@@ -1,0 +1,12 @@
+# Blender-Arbeitsdateien: gross und binaer. Im Repo liegen das Bau-Skript und die fertigen .glb
+*.blend
+*.blend[0-9]*
+
+# Build und Abhaengigkeiten
+node_modules/
+dist/
+target/
+
+# Geheimnisse
+.env
+.env.*
