@@ -14,16 +14,19 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useRef, useState } from "react";
 import type { Mitte } from "./auswahl";
-import { GRUNDKARTEN, type Grundkarte, RASTER_EBENEN, RASTER_QUELLEN } from "./ebenen";
-import type { Idee } from "./ausflug";
+import type { Idee, useFusswege } from "./ausflug";
 import type { Besuche } from "./besucht";
+import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN, RASTER_EBENEN, RASTER_QUELLEN } from "./ebenen";
+import type { KantonFlaeche } from "./kantone";
+import type { Punkt } from "./laden";
 import { type Ort, ortMitKennung, SYMBOL } from "./orte";
 import umriss from "./schweiz.json";
+import { linieVon, type Wanderung } from "./wanderungen";
 
 // MapLibre sucht den Worker sonst neben der gebündelten Datei, wo er nicht liegt.
 setWorkerUrl(workerUrl);
 
-const SCHWEIZ: [number, number, number, number] = [5.9, 45.8, 10.55, 47.85];
+export const SCHWEIZ: [number, number, number, number] = [5.9, 45.8, 10.55, 47.85];
 
 const DEUTSCH = {
   "AttributionControl.ToggleAttribution": "Quellen anzeigen",
@@ -57,6 +60,9 @@ const OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank
 /** Ausserhalb der Schweiz hat die Karte nur auf Übersichten nichts zu bieten. Nah an der Grenze braucht es das Ausland. */
 const NUR_UEBERSICHT = ["interpolate", ["linear"], ["zoom"], 9, 1, 10.5, 0] as ExpressionSpecification;
 
+/** Bis hierher lassen sich Kantone antippen, näher dran zählen Orte und Routen. */
+const KANTONE_BIS = 10;
+
 const STIL: StyleSpecification = {
   version: 8,
   sources: {
@@ -74,7 +80,15 @@ const STIL: StyleSpecification = {
       type: "geojson",
       data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: umriss } },
     },
+    kantone: { type: "geojson", data: LEER, tolerance: 0.2 },
+    kanton: { type: "geojson", data: LEER },
+    routen: {
+      type: "geojson",
+      data: LEER,
+      attribution: 'Routen: <a href="https://www.astra.admin.ch/" target="_blank" rel="noopener">ASTRA</a>',
+    },
     tour: { type: "geojson", data: LEER },
+    zeiger: { type: "geojson", data: LEER },
     ausflug: { type: "geojson", data: LEER },
     besucht: { type: "geojson", data: LEER },
     umkreis: { type: "geojson", data: LEER },
@@ -99,6 +113,44 @@ const STIL: StyleSpecification = {
       source: "grenze",
       layout: { "line-join": "round" },
       paint: { "line-width": 1.5, "line-opacity": NUR_UEBERSICHT },
+    },
+    {
+      id: "kantone",
+      type: "fill",
+      source: "kantone",
+      maxzoom: KANTONE_BIS,
+      paint: { "fill-opacity": ["case", ["boolean", ["feature-state", "drauf"], false], 0.22, 0], "fill-antialias": false },
+    },
+    {
+      id: "kantone-linie",
+      type: "line",
+      source: "kantone",
+      maxzoom: KANTONE_BIS,
+      layout: { "line-join": "round" },
+      paint: { "line-width": 0.8, "line-opacity": 0.55 },
+    },
+    // Alles ausser dem gewählten Kanton
+    {
+      id: "kanton-maske",
+      type: "fill",
+      source: "kanton",
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0.72, 14, 0.35], "fill-antialias": false },
+    },
+    {
+      id: "kanton-linie",
+      type: "line",
+      source: "kanton",
+      filter: ["==", ["geometry-type"], "LineString"],
+      layout: { "line-join": "round" },
+      paint: { "line-width": 3 },
+    },
+    {
+      id: "routen",
+      type: "line",
+      source: "routen",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.2, 10, 2.2, 13, 4], "line-opacity": 0.85 },
     },
     { id: "umkreis-flaeche", type: "fill", source: "umkreis", paint: { "fill-color": "#1769e0", "fill-opacity": 0.07 } },
     { id: "umkreis", type: "line", source: "umkreis", paint: { "line-color": "#1769e0", "line-width": 2 } },
@@ -185,8 +237,15 @@ const STIL: StyleSpecification = {
       type: "line",
       source: "ausflug",
       filter: ["==", ["geometry-type"], "LineString"],
-      // Gestrichelt, weil es Luftlinien sind und keine Wege
-      paint: { "line-color": ["get", "farbe"], "line-width": 3, "line-dasharray": [2, 1.5] },
+      paint: { "line-color": ["get", "farbe"], "line-width": 3.5 },
+    },
+    {
+      id: "ausflug-luftlinie",
+      type: "line",
+      source: "ausflug",
+      filter: ["==", ["get", "weg"], false],
+      // Weisse Lücken: Das ist eine Luftlinie und kein Weg.
+      paint: { "line-color": "#fff", "line-width": 4, "line-dasharray": [0.6, 1.6] },
     },
     {
       id: "ausflug",
@@ -212,6 +271,12 @@ const STIL: StyleSpecification = {
         "text-allow-overlap": true,
       },
       paint: { "text-color": "#fff" },
+    },
+    {
+      id: "zeiger",
+      type: "circle",
+      source: "zeiger",
+      paint: { "circle-radius": 7, "circle-color": "#1769e0", "circle-stroke-color": "#fff", "circle-stroke-width": 3 },
     },
     {
       id: "gewaehlt",
@@ -245,11 +310,16 @@ function faerbe(karte: MapLibre, dunkel: boolean) {
   const wald = dunkel ? "#7fc7a5" : "#245b46";
   karte.setPaintProperty("hintergrund", "background-color", flaeche);
   karte.setPaintProperty("ausland", "fill-color", flaeche);
-  karte.setPaintProperty("grenze", "line-color", wald);
-  karte.setPaintProperty("landeskarte", "raster-brightness-min", dunkel ? 0.95 : 0);
-  karte.setPaintProperty("landeskarte", "raster-brightness-max", dunkel ? 0.1 : 1);
-  karte.setPaintProperty("landeskarte", "raster-hue-rotate", dunkel ? 180 : 0);
-  karte.setPaintProperty("landeskarte", "raster-saturation", dunkel ? -0.15 : 0);
+  for (const id of ["grenze", "kantone-linie", "kanton-linie"]) karte.setPaintProperty(id, "line-color", wald);
+  karte.setPaintProperty("kantone", "fill-color", wald);
+  karte.setPaintProperty("kanton-maske", "fill-color", flaeche);
+  karte.setPaintProperty("routen", "line-color", dunkel ? "#5fd08f" : "#15803d");
+  for (const id of ["landeskarte", "winterkarte"]) {
+    karte.setPaintProperty(id, "raster-brightness-min", dunkel ? 0.95 : 0);
+    karte.setPaintProperty(id, "raster-brightness-max", dunkel ? 0.1 : 1);
+    karte.setPaintProperty(id, "raster-hue-rotate", dunkel ? 180 : 0);
+    karte.setPaintProperty(id, "raster-saturation", dunkel ? -0.15 : 0);
+  }
   for (const id of ["luftbild", "dufour", "siegfried"]) {
     karte.setPaintProperty(id, "raster-brightness-max", dunkel ? 0.75 : 1);
   }
@@ -282,6 +352,41 @@ function kreis({ lon, lat }: Mitte, km: number) {
   return { type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates: [punkte] } };
 }
 
+export const rahmenLinie = (punkte: Punkt[]) => punkte.reduce((b, p) => b.extend(p), new LngLatBounds());
+
+export const rahmenKanton = (k: KantonFlaeche) =>
+  rahmenLinie(k.geometry.coordinates.flatMap(([aussen]) => aussen as Punkt[]));
+
+/** Zeigt die Stelle aus dem Höhenprofil, am Rest der Oberfläche vorbei, damit es nicht ruckelt. */
+export const setzeZeiger = (karte: MapLibre | undefined, punkt?: Punkt) =>
+  karte
+    ?.getSource<GeoJSONSource>("zeiger")
+    ?.setData(
+      punkt ? { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: punkt } } : LEER,
+    );
+
+/** Die Fläche rundherum mit den Teilen des Kantons als Löchern, dazu fremde Inseln im Kanton und der Rand */
+function maske({ geometry }: KantonFlaeche) {
+  const teile = geometry.coordinates;
+  const welt = [[-40, 25], [60, 25], [60, 65], [-40, 65], [-40, 25]];
+  const flaechen = [[welt, ...teile.map(([aussen]) => aussen)], ...teile.flatMap(([, ...inseln]) => inseln.map((i) => [i]))];
+  return {
+    type: "FeatureCollection" as const,
+    features: [
+      ...flaechen.map((coordinates) => ({
+        type: "Feature" as const,
+        properties: {},
+        geometry: { type: "Polygon" as const, coordinates },
+      })),
+      ...teile.flat().map((coordinates) => ({
+        type: "Feature" as const,
+        properties: {},
+        geometry: { type: "LineString" as const, coordinates },
+      })),
+    ],
+  };
+}
+
 export const rahmenUm = (orte: { lon: number; lat: number }[]) =>
   orte.reduce((b, o) => b.extend([o.lon, o.lat]), new LngLatBounds());
 
@@ -298,12 +403,21 @@ type Props = {
   gewaehlt?: { lon: number; lat: number; art?: string };
   umkreis?: { mitte: Mitte; km: number };
   grundkarte: Grundkarte;
-  wege: boolean;
-  tour: number[][];
+  ebenen: Ebene[];
+  kantone: KantonFlaeche[];
+  /** Kürzel des hervorgehobenen Kantons */
+  kanton?: string;
+  /** Wanderungen zum Antippen, auf Wunsch schon auf der Übersicht */
+  routen: Wanderung[];
+  routenUeberall: boolean;
+  tour?: Wanderung;
   ausflug?: Idee;
+  fusswege: ReturnType<typeof useFusswege>;
   besuche: Besuche;
   dunkel: boolean;
   onWaehle: (ort: Ort) => void;
+  onWanderung: (id: string) => void;
+  onKanton: (kurz: string) => void;
   onBereit: (karte: MapLibre) => void;
 };
 
@@ -351,12 +465,18 @@ export function Karte(p: Props) {
       const treffer = ({ x, y }: { x: number; y: number }, r: number) =>
         m.getLayer("orte") &&
         m.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], {
-          layers: ["ausflug", "besucht", "orte", "buendel"],
+          layers: ["ausflug", "besucht", "orte", "buendel", "routen"],
         })[0];
+      const kantonBei = (punkt: { x: number; y: number }) =>
+        m.getLayer("kantone") && m.queryRenderedFeatures([punkt.x, punkt.y], { layers: ["kantone"] })[0];
       m.on("click", async (e) => {
         const f = treffer(e.point, 8);
-        if (!f) return;
-        if (f.properties.cluster && f.geometry.type === "Point") {
+        if (!f) {
+          const k = kantonBei(e.point);
+          if (k) aktuell.current.onKanton(k.properties.kurz);
+        } else if (f.layer.id === "routen") {
+          aktuell.current.onWanderung(f.properties.id);
+        } else if (f.properties.cluster && f.geometry.type === "Point") {
           const zoom = await m.getSource<GeoJSONSource>("orte")!.getClusterExpansionZoom(f.properties.cluster_id);
           m.easeTo({ center: f.geometry.coordinates as [number, number], zoom });
         } else {
@@ -365,9 +485,20 @@ export function Karte(p: Props) {
           if (ort) aktuell.current.onWaehle(ort);
         }
       });
+      let drauf: string | number | undefined;
+      const beruehre = (id?: string | number) => {
+        if (id === drauf) return;
+        if (drauf !== undefined) m.removeFeatureState({ source: "kantone", id: drauf });
+        if (id !== undefined) m.setFeatureState({ source: "kantone", id }, { drauf: true });
+        drauf = id;
+      };
       m.on("mousemove", (e) => {
-        m.getCanvas().style.cursor = treffer(e.point, 2) ? "pointer" : "";
+        const f = treffer(e.point, 2);
+        const k = f ? undefined : kantonBei(e.point);
+        beruehre(k?.properties.kurz === aktuell.current.kanton ? undefined : k?.id);
+        m.getCanvas().style.cursor = f || k ? "pointer" : "";
       });
+      m.on("mouseout", () => beruehre());
       return () => {
         setKarte(undefined);
         m.remove();
@@ -382,8 +513,34 @@ export function Karte(p: Props) {
     for (const id of Object.keys(GRUNDKARTEN)) {
       karte?.setLayoutProperty(id, "visibility", id === p.grundkarte ? "visible" : "none");
     }
-    karte?.setLayoutProperty("wege", "visibility", p.wege ? "visible" : "none");
-  }, [karte, p.grundkarte, p.wege]);
+    for (const id of ALLE_EBENEN) {
+      karte?.setLayoutProperty(id, "visibility", p.ebenen.includes(id) ? "visible" : "none");
+    }
+  }, [karte, p.grundkarte, p.ebenen]);
+
+  useEffect(() => {
+    karte?.getSource<GeoJSONSource>("kantone")?.setData({ type: "FeatureCollection", features: p.kantone });
+  }, [karte, p.kantone]);
+
+  useEffect(() => {
+    const k = p.kantone.find((k) => k.properties.kurz === p.kanton);
+    karte?.getSource<GeoJSONSource>("kanton")?.setData(k ? maske(k) : LEER);
+  }, [karte, p.kantone, p.kanton]);
+
+  useEffect(() => {
+    karte?.getSource<GeoJSONSource>("routen")?.setData({
+      type: "FeatureCollection",
+      features: p.routen.map((w) => ({
+        type: "Feature",
+        properties: { id: w.id },
+        geometry: { type: "LineString", coordinates: linieVon(w) },
+      })),
+    });
+  }, [karte, p.routen]);
+
+  useEffect(() => {
+    karte?.setLayerZoomRange("routen", p.routenUeberall ? 0 : KANTONE_BIS, 24);
+  }, [karte, p.routenUeberall]);
 
   useEffect(() => {
     karte?.getSource<GeoJSONSource>("orte")?.setData({
@@ -420,8 +577,11 @@ export function Karte(p: Props) {
         return [
           {
             type: "Feature" as const,
-            properties: { farbe },
-            geometry: { type: "LineString" as const, coordinates: tag.map((o) => [o.lon, o.lat]) },
+            properties: { farbe, weg: typeof p.fusswege[t] === "object" },
+            geometry: {
+              type: "LineString" as const,
+              coordinates: typeof p.fusswege[t] === "object" ? p.fusswege[t].linie : tag.map((o) => [o.lon, o.lat]),
+            },
           },
           ...tag.map((o) => ({
             type: "Feature" as const,
@@ -431,12 +591,16 @@ export function Karte(p: Props) {
         ];
       }),
     });
-  }, [karte, p.ausflug]);
+  }, [karte, p.ausflug, p.fusswege]);
 
   useEffect(() => {
     karte
       ?.getSource<GeoJSONSource>("tour")
-      ?.setData({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: p.tour } });
+      ?.setData(
+        p.tour
+          ? { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: linieVon(p.tour) } }
+          : LEER,
+      );
   }, [karte, p.tour]);
 
   useEffect(() => {

@@ -1,4 +1,6 @@
-export type Datei = "orte" | "wasser" | "militaer";
+import { ladeDatei } from "./laden";
+
+export type Datei = "orte" | "wasser" | "wirtschaft" | "unterkunft" | "militaer";
 
 type ArtInfo = { name: string; farbe: string; datei: Datei };
 
@@ -10,6 +12,11 @@ export const ARTEN = {
   aussicht: { name: "Aussichts\u00adpunkte", farbe: "#0f766e", datei: "orte" },
   huette: { name: "Hütten", farbe: "#a84a06", datei: "orte" },
   museum: { name: "Museen", farbe: "#1d4ed8", datei: "orte" },
+  erlebnis: { name: "Erlebnisse", farbe: "#b01e6b", datei: "orte" },
+  natur: { name: "Seen und Wasserfälle", farbe: "#147a3d", datei: "orte" },
+  ski: { name: "Skigebiete", farbe: "#33547d", datei: "orte" },
+  wirtschaft: { name: "Wirtschaften und Cafés", farbe: "#9a5b00", datei: "wirtschaft" },
+  unterkunft: { name: "Übernachten", farbe: "#4b4fa8", datei: "unterkunft" },
   wasser: { name: "Trinkwasser", farbe: "#0274ab", datei: "wasser" },
   bunker: { name: "Bunker", farbe: "#3f4a3c", datei: "militaer" },
   sperre: { name: "Panzer\u00adsperren", farbe: "#59682f", datei: "militaer" },
@@ -32,6 +39,10 @@ export type Ort = {
   lat: number;
   typ: string;
   name?: string;
+  /** Kürzel wie «FR» */
+  kanton?: string;
+  /** Von Hand gewählter Höhepunkt des Kantons */
+  tipp?: true;
   wiki?: string;
   /** In wie vielen Sprachen es einen Artikel gibt */
   rang?: number;
@@ -49,29 +60,20 @@ export type Daten = { stand: string; orte: Ort[] };
 
 export const hatText = (o: Ort) => Boolean(o.wiki || o.text || o.pdf);
 
-const geladen = new Map<Datei, Promise<Daten>>();
 const register = new Map<string, Ort>();
 
 export const ortMitKennung = (id: string) => register.get(id);
 
-/** Jede Datei nur einmal laden. Nach einem Fehler ist ein neuer Versuch möglich. */
-export function ladeOrte(datei: Datei): Promise<Daten> {
-  let laden = geladen.get(datei);
-  if (!laden) {
-    laden = fetch(`${import.meta.env.BASE_URL}daten/${datei}.json`)
-      .then((r): Promise<Daten> => {
-        if (!r.ok) throw new Error(`${datei}: HTTP ${r.status}`);
-        return r.json();
-      })
-      .then((daten) => {
-        for (const ort of daten.orte) register.set(ort.id, ort);
-        return daten;
-      });
-    laden.catch(() => geladen.delete(datei));
-    geladen.set(datei, laden);
-  }
-  return laden;
-}
+/** Gemerkte Orte kennen, auch wenn ihre Datei nicht geladen ist */
+export const macheBekannt = (orte: Ort[]) => {
+  for (const ort of orte) if (!register.has(ort.id)) register.set(ort.id, ort);
+};
+
+export const ladeOrte = (datei: Datei) =>
+  ladeDatei<Daten>(datei, (daten) => {
+    for (const ort of daten.orte) register.set(ort.id, ort);
+    return daten;
+  });
 
 const svg = import.meta.glob<string>("./symbole/*.svg", { query: "?raw", import: "default", eager: true });
 

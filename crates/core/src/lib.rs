@@ -44,7 +44,7 @@ pub fn tour_stats(dist_m: &[f64], height_m: &[f64]) -> Result<TourStats, JsError
 
 // ponytail: zählt jeden Höhenmeter. Passt für das swisstopo-Geländemodell,
 // verrauschtes GPS braucht in Phase 5 vorher eine Glättung.
-fn stats(dist_m: &[f64], height_m: &[f64]) -> Result<TourStats, &'static str> {
+pub fn stats(dist_m: &[f64], height_m: &[f64]) -> Result<TourStats, &'static str> {
     if dist_m.len() != height_m.len() {
         return Err("Distanzen und Höhen sind unterschiedlich lang");
     }
@@ -104,6 +104,74 @@ pub fn distances(lonlat: &[f64], lon: f64, lat: f64) -> Vec<f64> {
         .0
         .iter()
         .map(|&[x, y]| distance_m(lon, lat, x, y))
+        .collect()
+}
+
+/// Orte an einer Linie, in der Reihenfolge des Wegs. Gibt pro Ort drei Zahlen zurück:
+/// seine Nummer, die Meter ab Start und den Abstand zur Linie. Weiter als `max_m` entfernte fehlen.
+#[wasm_bindgen]
+pub fn along(line: &[f64], lonlat: &[f64], max_m: f64) -> Vec<f64> {
+    let line = line.as_chunks::<2>().0;
+    let mut start = 0.0;
+    let legs: Vec<_> = line
+        .windows(2)
+        .map(|w| {
+            let length = distance_m(w[0][0], w[0][1], w[1][0], w[1][1]);
+            start += length;
+            (w[0], w[1], start - length, length)
+        })
+        .collect();
+    let mut hits: Vec<[f64; 3]> = lonlat
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &p)| {
+            legs.iter()
+                .map(|&(a, b, start, length)| {
+                    let (t, away) = foot(p, a, b);
+                    [i as f64, start + t * length, away]
+                })
+                .min_by(|x, y| x[2].total_cmp(&y[2]))
+                .filter(|hit| hit[2] <= max_m)
+        })
+        .collect();
+    hits.sort_by(|x, y| x[1].total_cmp(&y[1]));
+    hits.into_flattened()
+}
+
+/// Lotfusspunkt von `p` auf der Strecke von `a` nach `b`: Anteil von 0 bis 1 und Abstand in Metern.
+/// Rechnet auf der Ebene um `p`, das genügt für ein paar Kilometer.
+pub fn foot(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> (f64, f64) {
+    const DEGREE: f64 = 111_195.0;
+    let flat = |q: [f64; 2]| ((q[0] - p[0]) * DEGREE * p[1].to_radians().cos(), (q[1] - p[1]) * DEGREE);
+    let ((ax, ay), (bx, by)) = (flat(a), flat(b));
+    let (dx, dy) = (bx - ax, by - ay);
+    let square = dx * dx + dy * dy;
+    let t = if square > 0.0 {
+        (-(ax * dx + ay * dy) / square).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    (t, (ax + t * dx).hypot(ay + t * dy))
+}
+
+/// Länge und Breite in Schweizer Landeskoordinaten LV95, auf rund einen Meter genau.
+/// Näherungsformeln von swisstopo.
+#[wasm_bindgen]
+pub fn to_lv95(lonlat: &[f64]) -> Vec<f64> {
+    lonlat
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .flat_map(|&[lon, lat]| {
+            let (l, p) = ((lon * 3600.0 - 26_782.5) / 1e4, (lat * 3600.0 - 169_028.66) / 1e4);
+            [
+                2_600_072.37 + 211_455.93 * l - 10_938.51 * l * p - 0.36 * l * p * p - 44.54 * l.powi(3),
+                1_200_147.07 + 308_807.95 * p + 3_745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p
+                    + 119.79 * p.powi(3),
+            ]
+        })
         .collect()
 }
 
@@ -237,6 +305,32 @@ mod tests {
         assert_eq!(m[1], 0.0);
         // Ein Grad Breite sind auf jeder Kugel dieses Umfangs 111,195 km.
         assert!((distance_m(8.0, 46.0, 8.0, 47.0) - 111_195.0).abs() < 1.0);
+    }
+
+    #[test]
+    fn orte_am_weg_in_der_reihenfolge_des_wegs() {
+        // Der Weg führt nach Osten und dann nach Norden. 0.001° Breite sind 111 m.
+        let line = [8.0, 47.0, 8.02, 47.0, 8.02, 47.02];
+        let places = [8.021, 47.01, 8.01, 47.001, 8.01, 47.01, 7.99, 47.0];
+        let hits = along(&line, &places, 300.0);
+        let (hits, _) = hits.as_chunks::<3>();
+        assert_eq!(hits.iter().map(|h| h[0]).collect::<Vec<_>>(), [1.0, 0.0]);
+        assert!(
+            (hits[0][1] - 758.0).abs() < 2.0 && (hits[0][2] - 111.2).abs() < 0.5,
+            "{hits:?}"
+        );
+        assert!((hits[1][1] - 2629.0).abs() < 5.0, "{hits:?}");
+        assert!(along(&[], &places, 300.0).is_empty());
+    }
+
+    #[test]
+    fn landeskoordinaten() {
+        // Rechenbeispiel aus der Anleitung von swisstopo: 46° 2' 38.87" N, 8° 43' 49.79" E
+        let c = to_lv95(&[8.0 + 43.0 / 60.0 + 49.79 / 3600.0, 46.0 + 2.0 / 60.0 + 38.87 / 3600.0]);
+        assert!(
+            (c[0] - 2_699_999.76).abs() < 0.1 && (c[1] - 1_099_999.97).abs() < 0.1,
+            "{c:?}"
+        );
     }
 
     /// Orte auf einer Linie nach Osten, bei 47° Nord sind 0.01° rund 758 m.

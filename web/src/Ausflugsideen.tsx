@@ -1,11 +1,20 @@
-import { useState } from "react";
-import { hoehepunkt, type Idee, type Reise, REISEN, seltenheit, type useAusflug } from "./ausflug";
-import { type Ort, SYMBOL } from "./orte";
-import { distanz } from "./Ortskarte";
+import { useEffect, useState } from "react";
+import { Anreise } from "./Anreise";
+import { hoehepunkt, type Idee, type Reise, REISEN, seltenheit, type useAusflug, type useFusswege } from "./ausflug";
+import { distances } from "./core/core";
+import { type Saison, SAISONS } from "./jahreszeit";
+import { kantonName } from "./kantone";
 import { luftlinie } from "./kern";
+import { type Liste, Merken } from "./Merken";
+import { ladeOrte, type Ort, SYMBOL } from "./orte";
+import { distanz } from "./Ortskarte";
+import { SaisonWahl } from "./Tourenliste";
+import { dauer, kilometer } from "./wanderungen";
 import { useArtikel } from "./wikipedia";
 
 const ohneBewegung = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const schlichterName = (reise: Reise) => REISEN[reise].replaceAll("\u00ad", "");
 
 type KartenProps = { reise: Reise; idee?: Idee; aktiv: boolean; gesperrt: boolean; onClick: () => void };
 
@@ -13,7 +22,7 @@ function Spielkarte({ reise, idee, aktiv, gesperrt, onClick }: KartenProps) {
   const ort = idee && hoehepunkt(idee);
   const artikel = useArtikel(ort?.wiki);
   const bild = artikel !== "fehler" && artikel?.bild?.quelle;
-  const name = REISEN[reise].replaceAll("\u00ad", "");
+  const name = schlichterName(reise);
   return (
     <li>
       <button
@@ -45,12 +54,17 @@ type Props = {
   bereit: boolean;
   /** Woher «In der Nähe» gemessen wird */
   mitte?: string;
+  saison: Saison;
+  onSaison: (s: Saison) => void;
+  wege: ReturnType<typeof useFusswege>;
+  liste: Liste;
   ziehe: (reise: Reise) => Promise<Idee>;
   onZeige: (idee: Idee) => void;
   onOrt: (o: Ort) => void;
 };
 
-export function Ausflugsideen({ ausflug, bereit, mitte, ziehe, onZeige, onOrt }: Props) {
+export function Ausflugsideen(p: Props) {
+  const { ausflug, bereit, mitte, ziehe, onZeige, onOrt, saison, onSaison, wege, liste } = p;
   const { idee, merke, aktiv, setAktiv } = ausflug;
   const [zieht, setZieht] = useState<Reise>();
   const [leer, setLeer] = useState(false);
@@ -83,6 +97,7 @@ export function Ausflugsideen({ ausflug, bereit, mitte, ziehe, onZeige, onOrt }:
   return (
     <section aria-labelledby="ideen">
       <h2 id="ideen">Ausflugsideen</h2>
+      <SaisonWahl saison={saison} onSaison={onSaison} />
       <ul className="spielkarten">
         {(Object.keys(REISEN) as Reise[]).map((reise) => (
           <Spielkarte
@@ -98,11 +113,15 @@ export function Ausflugsideen({ ausflug, bereit, mitte, ziehe, onZeige, onOrt }:
       <p role="status">
         {!aktiv && "Tippe auf eine Karte. Jeden Tag liegen neue Ideen bereit."}
         {zieht === "nah" && !mitte && "Standort wird gesucht …"}
-        {leer && "Dazu findet sich gerade nichts. Schalte unten mehr Arten ein."}
+        {leer && "Dazu findet sich gerade nichts. Nimm ein anderes Gebiet, eine andere Jahreszeit oder mehr Arten."}
       </p>
       {aktiv && offen && (
         <Plan
-          key={aktiv}
+          key={offen.flat().map((o) => o.id).join()}
+          reise={aktiv}
+          saison={saison}
+          wege={wege}
+          liste={liste}
           idee={offen}
           rundUm={aktiv === "nah" ? mitte : undefined}
           onOrt={onOrt}
@@ -114,24 +133,101 @@ export function Ausflugsideen({ ausflug, bereit, mitte, ziehe, onZeige, onOrt }:
   );
 }
 
-type PlanProps = { idee: Idee; rundUm?: string; onOrt: (o: Ort) => void; onNeu: () => void; onZu: () => void };
+/** Die drei nächsten Unterkünfte zum letzten Ort des ersten Tags */
+function Uebernachten({ bei, onOrt }: { bei: Ort; onOrt: (o: Ort) => void }) {
+  const [naechste, setNaechste] = useState<{ ort: Ort; meter: number }[] | "fehler">();
+  useEffect(() => {
+    let gilt = true;
+    ladeOrte("unterkunft").then(
+      ({ orte }) => {
+        const punkte = new Float64Array(orte.length * 2);
+        orte.forEach((o, i) => punkte.set([o.lon, o.lat], i * 2));
+        const meter = distances(punkte, bei.lon, bei.lat);
+        const nah = orte.map((ort, i) => ({ ort, meter: meter[i] })).sort((a, b) => a.meter - b.meter);
+        if (gilt) setNaechste(nah.slice(0, 3));
+      },
+      (e) => {
+        console.error("Unterkünfte", e);
+        if (gilt) setNaechste("fehler");
+      },
+    );
+    return () => {
+      gilt = false;
+    };
+  }, [bei]);
+  if (!Array.isArray(naechste)) return null;
+  return (
+    <div>
+      <h3>Übernachten</h3>
+      <ul className="liste">
+        {naechste.map(({ ort, meter }) => (
+          <li key={ort.id}>
+            <button type="button" onClick={() => onOrt(ort)}>
+              <img src={SYMBOL.unterkunft} alt="" width="26" height="26" />
+              <span>
+                {ort.name}
+                <small>{ort.typ}</small>
+              </span>
+              <span className="meter">{distanz(meter)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
-function Plan({ idee, rundUm, onOrt, onNeu, onZu }: PlanProps) {
+type PlanProps = {
+  reise: Reise;
+  idee: Idee;
+  saison: Saison;
+  wege: ReturnType<typeof useFusswege>;
+  liste: Liste;
+  rundUm?: string;
+  onOrt: (o: Ort) => void;
+  onNeu: () => void;
+  onZu: () => void;
+};
+
+function Plan({ reise, idee, saison, wege, liste, rundUm, onOrt, onNeu, onZu }: PlanProps) {
   const artikel = useArtikel(hoehepunkt(idee).wiki);
   const bild = artikel !== "fehler" && artikel?.bild;
   let nummer = 0;
+  const alle = idee.flat();
+  const kantone = [...new Set(alle.flatMap((o) => o.kanton ?? []))].map(kantonName);
+  const letzterTag = idee.at(-1)!;
+  const gehzeit = wege.reduce((s, w) => s + (typeof w === "object" ? w.minuten : 0), 0);
   return (
     <div className="plan">
+      {kantone.length > 0 && (
+        <p>
+          {kantone.length === 1 ? "Kanton" : "Kantone"} {kantone.join(", ")}
+        </p>
+      )}
       {idee.map((tag, t) => {
         const schritte = tag.slice(1).map((o, i) => luftlinie(tag[i], o));
         const start = nummer;
         nummer += tag.length;
+        const weg = wege[t];
         return (
           <div key={t}>
             <h3>
               {idee.length > 1 ? ["Samstag", "Sonntag"][t] : rundUm ? `Rund um ${rundUm}` : "Dein Tag"}
-              {schritte.length > 0 && <small>{distanz(schritte.reduce((a, b) => a + b, 0))} Luftlinie</small>}
+              {schritte.length > 0 && (
+                <small>
+                  {typeof weg === "object"
+                    ? `${dauer(weg.minuten)} zu Fuss`
+                    : `${distanz(schritte.reduce((a, b) => a + b, 0))} Luftlinie`}
+                </small>
+              )}
             </h3>
+            {typeof weg === "object" && (
+              <p className="leise">
+                {kilometer(weg.meter)}
+                {weg.auf === undefined ? ", ohne Aufstieg gerechnet" : `, ${weg.auf} m Aufstieg`}
+              </p>
+            )}
+            {weg === "fehler" && <p className="leise">Der Fussweg lässt sich gerade nicht berechnen.</p>}
             <ol className="liste" start={start + 1}>
               {tag.map((o, i) => (
                 <li key={o.id}>
@@ -149,9 +245,25 @@ function Plan({ idee, rundUm, onOrt, onNeu, onZu }: PlanProps) {
           </div>
         );
       })}
+      {idee.length > 1 && <Uebernachten bei={idee[0].at(-1)!} onOrt={onOrt} />}
+      <Merken
+        id={`idee:${alle.map((o) => o.id).join()}`}
+        vorhaben={{
+          name: `${schlichterName(reise)}: ${hoehepunkt(idee).name}`,
+          detail: `${alle.map((o) => o.name).join(", ")}, gezogen für ${SAISONS[saison]}`,
+          saison,
+          idee: { reise, tage: idee },
+        }}
+        liste={liste}
+      />
+      <Anreise
+        ziel={idee[0][0]}
+        ende={letzterTag.at(-1)}
+        gehzeit={idee.length === 1 ? gehzeit || undefined : undefined}
+        ohneRueckreise={idee.length > 1}
+      />
       <p className="leise">
-        Zufällige Idee, kein geprüfter Weg. Kläre Route, Öffnungszeiten und Wetter ab
-        {idee.length > 1 && ", die Übernachtung suchst du selbst"}.
+        Zufällige Idee. Den Fussweg berechnet OpenStreetMap, geprüft hat ihn niemand. Kläre Öffnungszeiten und Wetter ab.
         {bild && (
           <>
             {" "}

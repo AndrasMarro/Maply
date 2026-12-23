@@ -1,0 +1,71 @@
+import { useMemo, useState } from "react";
+import { reiz } from "./ausflug";
+import { useBilder } from "./fotos";
+import { kantonName } from "./kantone";
+import { ARTEN, type Ort, SYMBOL } from "./orte";
+
+const PRO_SEITE = 8;
+
+/** Das Wichtigste zuerst: von Hand gewählte Orte, dann bekannte. Höchstens zwei der gleichen Art pro Seite. */
+function reihenfolge(orte: Ort[]) {
+  const rest = orte.filter((o) => o.name && ARTEN[o.art].datei === "orte" && (o.tipp || o.wiki));
+  rest.sort((a, b) => Number(b.tipp ?? 0) - Number(a.tipp ?? 0) || reiz(b) - reiz(a));
+  const liste: Ort[] = [];
+  while (rest.length) {
+    const arten: Partial<Record<Ort["art"], number>> = {};
+    const seite: Ort[] = [];
+    for (const o of rest) {
+      if (seite.length === PRO_SEITE) break;
+      const n = arten[o.art] ?? 0;
+      if (n >= 2 && !o.tipp) continue;
+      arten[o.art] = n + 1;
+      seite.push(o);
+    }
+    liste.push(...seite);
+    const genommen = new Set(seite);
+    rest.splice(0, rest.length, ...rest.filter((o) => !genommen.has(o)));
+  }
+  return liste;
+}
+
+type Props = { kanton: string; orte: Ort[]; onOrt: (o: Ort) => void; onZu: () => void };
+
+export function Hoehepunkte({ kanton, orte, onOrt, onZu }: Props) {
+  const [seiten, setSeiten] = useState(1);
+  const alle = useMemo(() => reihenfolge(orte.filter((o) => o.kanton === kanton)), [orte, kanton]);
+  const gezeigt = alle.slice(0, seiten * PRO_SEITE);
+  const bilder = useBilder(gezeigt.flatMap((o) => o.wiki ?? []));
+  return (
+    <section aria-labelledby="hoehepunkte">
+      <h2 id="hoehepunkte">Höhepunkte: {kantonName(kanton)}</h2>
+      <ul className="kacheln">
+        {gezeigt.map((o) => (
+          <li key={o.id}>
+            <button type="button" onClick={() => onOrt(o)}>
+              {o.wiki && bilder[o.wiki] ? (
+                <img src={bilder[o.wiki]} alt="" loading="lazy" />
+              ) : (
+                <span className="ohnebild">
+                  <img src={SYMBOL[o.art]} alt="" width="40" height="40" />
+                </span>
+              )}
+              <strong>{o.name}</strong>
+              <small>{o.typ}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="knoepfe">
+        {alle.length > gezeigt.length && (
+          <button type="button" onClick={() => setSeiten(seiten + 1)}>
+            Mehr zeigen
+          </button>
+        )}
+        <button type="button" onClick={onZu}>
+          Ganze Schweiz
+        </button>
+      </div>
+      <p className="leise">Bilder: Wikimedia Commons, Urheber und Lizenz stehen beim Ort.</p>
+    </section>
+  );
+}
