@@ -89,14 +89,30 @@ fn minutes_per_km(slope: f64) -> f64 {
     }
 }
 
+/// Luftlinie zwischen zwei Punkten in Metern (Haversine).
+pub fn distance_m(lon1: f64, lat1: f64, lon2: f64, lat2: f64) -> f64 {
+    let (a1, a2) = (lat1.to_radians(), lat2.to_radians());
+    let h = ((a2 - a1) / 2.0).sin().powi(2) + a1.cos() * a2.cos() * ((lon2 - lon1).to_radians() / 2.0).sin().powi(2);
+    2.0 * 6_371_008.8 * h.sqrt().min(1.0).asin()
+}
+
+/// Luftlinien von einem Punkt zu vielen Orten. `lonlat` enthält Länge und Breite abwechselnd.
+#[wasm_bindgen]
+pub fn distances(lonlat: &[f64], lon: f64, lat: f64) -> Vec<f64> {
+    lonlat
+        .as_chunks()
+        .0
+        .iter()
+        .map(|&[x, y]| distance_m(lon, lat, x, y))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn minutes(length: f64, climb: f64) -> u32 {
-        stats(&[0.0, length], &[1000.0, 1000.0 + climb])
-            .unwrap()
-            .minutes
+        stats(&[0.0, length], &[1000.0, 1000.0 + climb]).unwrap().minutes
     }
 
     #[test]
@@ -119,11 +135,7 @@ mod tests {
 
     #[test]
     fn auf_und_abstieg_werden_getrennt_gezaehlt() {
-        let s = stats(
-            &[0.0, 500.0, 900.0, 900.0],
-            &[1100.0, 1180.0, 1150.0, 1150.0],
-        )
-        .unwrap();
+        let s = stats(&[0.0, 500.0, 900.0, 900.0], &[1100.0, 1180.0, 1150.0, 1150.0]).unwrap();
         assert_eq!((s.distance_m, s.ascent_m, s.descent_m), (900.0, 80.0, 30.0));
     }
 
@@ -134,5 +146,15 @@ mod tests {
         assert!(stats(&[], &[]).is_err());
         assert!(stats(&[0.0, 1.0], &[0.0, f64::NAN]).is_err());
         assert!(stats(&[0.0, 2.0, 1.0], &[0.0, 0.0, 0.0]).is_err());
+    }
+
+    #[test]
+    fn luftlinie_bern_zuerich() {
+        // Bahnhof Bern, Zürich HB und noch einmal Bern
+        let m = distances(&[8.5402, 47.3782, 7.4391, 46.9488], 7.4391, 46.9488);
+        assert!((m[0] - 95_900.0).abs() < 500.0, "{}", m[0]);
+        assert_eq!(m[1], 0.0);
+        // Ein Grad Breite sind auf jeder Kugel dieses Umfangs 111,195 km.
+        assert!((distance_m(8.0, 46.0, 8.0, 47.0) - 111_195.0).abs() < 1.0);
     }
 }

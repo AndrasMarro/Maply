@@ -1,0 +1,331 @@
+//! Abfragen bei OpenStreetMap, Wikidata und dem Geoportal des Bundes.
+
+use crate::osm::{Art, Element, Ort, weblink};
+use serde::{Deserialize, de::DeserializeOwned};
+use std::{collections::HashMap, error::Error, thread::sleep, time::Duration};
+use ureq::Agent;
+
+pub type Ergebnis<T> = Result<T, Box<dyn Error + Send + Sync>>;
+
+const WIKIDATA: &str = "https://query.wikidata.org/sparql";
+const OVERPASS: [&str; 2] = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+];
+const DENKMAELER: &str = "https://api3.geo.admin.ch/rest/services/api/MapServer/identify\
+    ?geometryType=esriGeometryEnvelope&geometry=5.9,45.8,10.6,47.9&sr=4326&imageDisplay=500,500,96\
+    &mapExtent=5.9,45.8,10.6,47.9&tolerance=0&layers=all:ch.vbs.armee-kriegsdenkmaeler\
+    &geometryFormat=geojson&lang=de&limit=200";
+
+const ABFRAGE_ORTE: &str = r#"[out:json][timeout:120];
+area["ISO3166-1"="CH"][admin_level=2]->.ch;
+(
+  nwr["historic"~"^(castle|ruins|monument|memorial|fort|tower|city_gate|battlefield|archaeological_site|tank_trap|bunker)$"](area.ch);
+  nwr["tourism"~"^(viewpoint|alpine_hut|wilderness_hut|museum)$"](area.ch);
+  nwr["military"~"^(bunker|tank_trap)$"](area.ch);
+  nwr["barrier"~"^(tank_trap|dragons_teeth)$"](area.ch);
+  nwr["building"="bunker"](area.ch);
+  node["amenity"="drinking_water"](area.ch);
+  nwr["amenity"="fountain"]["drinking_water"="yes"](area.ch);
+  nwr["natural"="spring"]["drinking_water"="yes"](area.ch);
+);
+out tags center;"#;
+
+const ABFRAGE_SCHLACHTEN: &str = r#"SELECT ?b ?bLabel (MIN(?d) AS ?datum) (SAMPLE(?p) AS ?punkt)
+  (SAMPLE(?o) AS ?ort) (SAMPLE(?g) AS ?gemeinde) WHERE {
+  { ?b wdt:P17 wd:Q39 } UNION { ?b wdt:P276/wdt:P17 wd:Q39 } UNION { ?b wdt:P131/wdt:P17 wd:Q39 }
+  ?b wdt:P31/wdt:P279* wd:Q178561.
+  OPTIONAL { ?b wdt:P585|wdt:P580 ?d }
+  OPTIONAL { ?b wdt:P625 ?p }
+  OPTIONAL { ?b wdt:P276/wdt:P625 ?o }
+  OPTIONAL { ?b wdt:P131/wdt:P625 ?g }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "de,fr,it,en" }
+} GROUP BY ?b ?bLabel"#;
+
+pub struct Netz(Agent);
+
+impl Netz {
+    pub fn neu() -> Self {
+        let agent = Agent::config_builder()
+            .user_agent("wanderkarten-daten/0.1")
+            .timeout_global(Some(Duration::from_secs(150)))
+            .build();
+        Netz(agent.into())
+    }
+
+    /// Drei Versuche mit Pause, weil die offenen Server zeitweise überlastet sind.
+    fn hole<T: DeserializeOwned>(
+        &self,
+        was: &str,
+        anfrage: impl Fn(&Agent, usize) -> Result<ureq::http::Response<ureq::Body>, ureq::Error>,
+    ) -> Ergebnis<T> {
+        let mut versuch = 0;
+        loop {
+            let antwort =
+                anfrage(&self.0, versuch).and_then(|mut a| a.body_mut().with_config().limit(80 << 20).read_json::<T>());
+            match antwort {
+                Ok(wert) => return Ok(wert),
+                Err(e) if versuch == 2 => return Err(format!("{was}: {e}").into()),
+                Err(e) => eprintln!("{was}: {e}, neuer Versuch"),
+            }
+            versuch += 1;
+            sleep(Duration::from_secs(15 * versuch as u64));
+        }
+    }
+
+    fn sparql(&self, was: &str, abfrage: &str) -> Ergebnis<Vec<Zeile>> {
+        let antwort: Sparql = self.hole(was, |a, _| {
+            a.post(WIKIDATA).send_form([("format", "json"), ("query", abfrage)])
+        })?;
+        Ok(antwort.results.bindings)
+    }
+
+    /// Alle Elemente und der Stand der Daten (`JJJJ-MM-TT`).
+    pub fn osm(&self) -> Ergebnis<(Vec<Element>, String)> {
+        #[derive(Deserialize)]
+        struct Antwort {
+            osm3s: Info,
+            elements: Vec<Element>,
+            /// Bricht die Abfrage ab, steht hier der Grund, und die Liste ist unvollständig.
+            remark: Option<String>,
+        }
+        #[derive(Deserialize)]
+        struct Info {
+            timestamp_osm_base: String,
+        }
+        let a: Antwort = self.hole("OpenStreetMap", |a, versuch| {
+            a.post(OVERPASS[versuch % OVERPASS.len()])
+                .send_form([("data", ABFRAGE_ORTE)])
+        })?;
+        if let Some(grund) = a.remark {
+            return Err(format!("OpenStreetMap unvollständig: {grund}").into());
+        }
+        Ok((a.elements, a.osm3s.timestamp_osm_base.chars().take(10).collect()))
+    }
+
+    /// Wikipedia-Artikel zu Wikidata-Nummern, Deutsch vor Französisch, Italienisch und Englisch.
+    pub fn artikel(&self, nummern: &[String]) -> Ergebnis<HashMap<String, String>> {
+        const SPRACHEN: [&str; 4] = ["de", "fr", "it", "en"];
+        let seiten = SPRACHEN.map(|s| format!("<https://{s}.wikipedia.org/>")).join(" ");
+        let mut beste: HashMap<String, (usize, String)> = HashMap::new();
+        for teil in nummern.chunks(800) {
+            let werte = teil.iter().map(|q| format!("wd:{q}")).collect::<Vec<_>>().join(" ");
+            let zeilen = self.sparql(
+                "Wikipedia-Artikel",
+                &format!("SELECT ?i ?seite ?titel WHERE {{ VALUES ?i {{ {werte} }} VALUES ?seite {{ {seiten} }} ?a schema:about ?i; schema:isPartOf ?seite; schema:name ?titel }}"),
+            )?;
+            for z in zeilen {
+                let (Some(i), Some(seite), Some(titel)) = (z.wert("i"), z.wert("seite"), z.wert("titel")) else {
+                    continue;
+                };
+                let Some(rang) = SPRACHEN
+                    .iter()
+                    .position(|s| seite.starts_with(&format!("https://{s}.")))
+                else {
+                    continue;
+                };
+                let neu = (rang, format!("{}:{titel}", SPRACHEN[rang]));
+                let nummer = letzter_teil(i).to_owned();
+                if beste.get(&nummer).is_none_or(|alt| neu.0 < alt.0) {
+                    beste.insert(nummer, neu);
+                }
+            }
+        }
+        Ok(beste.into_iter().map(|(q, (_, artikel))| (q, artikel)).collect())
+    }
+
+    pub fn schlachten(&self) -> Ergebnis<Vec<Ort>> {
+        Ok(self
+            .sparql("Schlachten", ABFRAGE_SCHLACHTEN)?
+            .iter()
+            .filter_map(schlacht)
+            .collect())
+    }
+
+    pub fn kriegsdenkmaeler(&self) -> Ergebnis<Vec<Ort>> {
+        #[derive(Deserialize)]
+        struct Antwort {
+            results: Vec<Eintrag>,
+        }
+        #[derive(Deserialize)]
+        struct Eintrag {
+            geometry: Punkte,
+            properties: Angaben,
+        }
+        #[derive(Deserialize)]
+        struct Punkte {
+            coordinates: Vec<[f64; 2]>,
+        }
+        #[derive(Deserialize)]
+        struct Angaben {
+            bezeichnung: Option<String>,
+            kategorie: Option<String>,
+            thema: Option<String>,
+            form: Option<String>,
+            baujahr: Option<String>,
+            link_zum_objekt: Option<String>,
+        }
+        let mut orte = Vec::new();
+        loop {
+            let adresse = format!("{DENKMAELER}&offset={}", orte.len());
+            let seite: Antwort = self.hole("Kriegsdenkmäler", |a, _| a.get(&adresse).call())?;
+            if seite.results.is_empty() {
+                return Ok(orte);
+            }
+            for Eintrag {
+                geometry,
+                properties: p,
+            } in seite.results
+            {
+                let [lon, lat] = *geometry.coordinates.first().ok_or("Kriegsdenkmal ohne Koordinate")?;
+                let mut o = Ort::neu(
+                    Art::Kriegsdenkmal,
+                    lon,
+                    lat,
+                    p.form.as_deref().unwrap_or("Kriegsdenkmal"),
+                );
+                o.name = p.bezeichnung;
+                o.info = Some(
+                    [p.kategorie, p.thema]
+                        .into_iter()
+                        .flatten()
+                        .collect::<Vec<_>>()
+                        .join(": "),
+                )
+                .filter(|i| !i.is_empty());
+                o.jahr = p.baujahr;
+                o.pdf = p.link_zum_objekt.and_then(|l| weblink(&l));
+                orte.push(o);
+            }
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct Sparql {
+    results: Bindings,
+}
+
+#[derive(Deserialize)]
+struct Bindings {
+    bindings: Vec<Zeile>,
+}
+
+#[derive(Deserialize)]
+struct Zeile(HashMap<String, Wert>);
+
+#[derive(Deserialize)]
+struct Wert {
+    value: String,
+}
+
+impl Zeile {
+    fn wert(&self, name: &str) -> Option<&str> {
+        self.0.get(name).map(|w| w.value.as_str())
+    }
+}
+
+fn letzter_teil(adresse: &str) -> &str {
+    adresse.rsplit('/').next().unwrap_or(adresse)
+}
+
+/// `Point(8.59 46.64)`
+fn punkt(wkt: &str) -> Option<(f64, f64)> {
+    let (lon, lat) = wkt.strip_prefix("Point(")?.strip_suffix(')')?.split_once(' ')?;
+    Some((lon.parse().ok()?, lat.parse().ok()?))
+}
+
+/// Nur das Jahr: Die Tage vor 1582 sind in Wikidata teils julianisch, teils gregorianisch.
+fn jahr(datum: &str) -> Option<String> {
+    let (vor_christus, rest) = match datum.strip_prefix('-') {
+        Some(rest) => (true, rest),
+        None => (false, datum),
+    };
+    let zahl: i32 = rest.split('-').next()?.parse().ok()?;
+    // Astronomische Zählung mit einem Jahr null: -0056 ist 57 v. Chr.
+    Some(if vor_christus {
+        format!("{} v. Chr.", zahl + 1)
+    } else {
+        zahl.to_string()
+    })
+}
+
+fn schlacht(z: &Zeile) -> Option<Ort> {
+    let genau = z.wert("punkt").and_then(punkt);
+    let (lon, lat) = genau.or_else(|| z.wert("ort").or(z.wert("gemeinde")).and_then(punkt))?;
+    // Manche Einträge nennen die Schweiz nur als Beteiligte, gekämpft wurde anderswo.
+    if !(5.9..=10.55).contains(&lon) || !(45.8..=47.85).contains(&lat) {
+        return None;
+    }
+    let mut o = Ort::neu(
+        Art::Schlacht,
+        lon,
+        lat,
+        if genau.is_some() {
+            "Schlachtort"
+        } else {
+            "Schlachtort, Lage ungefähr"
+        },
+    );
+    o.name = z.wert("bLabel").map(gross);
+    o.wikidata = z.wert("b").map(|b| letzter_teil(b).to_owned());
+    o.jahr = z.wert("datum").and_then(jahr);
+    Some(o)
+}
+
+/// Französische und italienische Namen beginnen in Wikidata klein.
+fn gross(name: &str) -> String {
+    let mut zeichen = name.chars();
+    zeichen
+        .next()
+        .map(|z| z.to_uppercase().chain(zeichen).collect())
+        .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn zeile(felder: &[(&str, &str)]) -> Zeile {
+        Zeile(
+            felder
+                .iter()
+                .map(|(k, v)| (k.to_string(), Wert { value: v.to_string() }))
+                .collect(),
+        )
+    }
+
+    #[test]
+    fn jahre() {
+        assert_eq!(jahr("1476-06-22T00:00:00Z").as_deref(), Some("1476"));
+        assert_eq!(jahr("0298-01-01T00:00:00Z").as_deref(), Some("298"));
+        assert_eq!(jahr("-0056-01-01T00:00:00Z").as_deref(), Some("57 v. Chr."));
+        assert_eq!(jahr("unbekannt"), None);
+    }
+
+    #[test]
+    fn schlacht_mit_genauem_und_ungefaehrem_ort() {
+        let z = zeile(&[
+            ("b", "http://www.wikidata.org/entity/Q1"),
+            ("bLabel", "bataille d'Amsteg"),
+            ("punkt", "Point(8.67 46.77)"),
+            ("ort", "Point(9 47)"),
+        ]);
+        let o = schlacht(&z).unwrap();
+        assert_eq!(
+            (o.name.as_deref(), o.lon, o.typ.as_str()),
+            (Some("Bataille d'Amsteg"), 8.67, "Schlachtort")
+        );
+        assert_eq!(o.wikidata.as_deref(), Some("Q1"));
+        assert_eq!(
+            schlacht(&zeile(&[("gemeinde", "Point(9 47)")])).unwrap().typ,
+            "Schlachtort, Lage ungefähr"
+        );
+    }
+
+    #[test]
+    fn schlachten_ausserhalb_fallen_weg() {
+        assert!(schlacht(&zeile(&[("punkt", "Point(2.5 49.8)"), ("ort", "Point(8 47)")])).is_none());
+        assert!(schlacht(&zeile(&[("bLabel", "ohne Ort")])).is_none());
+    }
+}

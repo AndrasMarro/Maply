@@ -2,7 +2,7 @@
 
 Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 0.** Die Karte läuft mit einer Beispieltour, Rust berechnet die Wanderzeit im Browser. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 1.** Rund 32 000 Orte sind auf der Karte, filterbar nach Art und Umkreis, viele mit Text zum Lesen. Wanderungen vorschlagen und planen folgt. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle für die Spiel-Ebene](blender/vorschau.png)
 
@@ -36,18 +36,21 @@ Voraussetzungen: [Node.js](https://nodejs.org/) ab 22.12 und [Rust](https://rust
 ```powershell
 cd web
 npm install
+npm run daten
 npm run dev
 ```
 
+`npm run daten` holt die Orte frisch aus den offenen Quellen. Das genügt einmal, die Dateien bleiben in `web/public/daten/`.
+
 Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Rust-Tests laufen im Hauptordner mit `cargo test`.
 
-Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht.
+Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Montags holt GitHub die Orte neu. Fällt eine Quelle aus, bleiben die alten Orte online.
 
 ## Aufbau
 
 ```text
 web/       Oberfläche und Karte
-crates/    Rechenkern in Rust
+crates/    Rust: core rechnet im Browser, data bereitet die Orte auf
 blender/   Bau-Skript für die 3D-Modelle und Vorschaubild
 models/    fertige Modelle als .glb
 docs/      Umsetzungsphasen und Pläne
@@ -69,8 +72,10 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 | Routen | [BRouter](https://brouter.de/), Valhalla als Reserve |
 | Fahrplan | [transport.opendata.ch](https://transport.opendata.ch/) |
 | Wetter | [Open-Meteo](https://open-meteo.com/) |
+| Schlachtorte | [Wikidata](https://www.wikidata.org/) |
+| Symbole | [Maki](https://github.com/mapbox/maki) und [Temaki](https://github.com/rapideditor/temaki), gemeinfrei (CC0) |
 | Kriegsdenkmäler | [Inventar der Schweizer Armee](https://www.vtg.admin.ch/de/inventario) |
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](LICENSE). Karten, Daten, Texte und Bilder aus den Quellen oben haben eigene Bedingungen und müssen in der App genannt werden.
+Der Code steht unter der [MIT-Lizenz](LICENSE). Karten, Daten, Texte und Bilder aus den Quellen oben haben eigene Bedingungen und müssen in der App genannt werden. Die Ortsdateien unter `daten/` enthalten Daten von OpenStreetMap und stehen unter der [ODbL](https://opendatacommons.org/licenses/odbl/).

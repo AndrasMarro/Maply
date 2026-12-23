@@ -4,8 +4,8 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 | Phase | Ergebnis | Umfang | Stand |
 |---|---|---|---|
-| [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | gebaut, noch nicht online |
-| [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | offen |
+| [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | gebaut, Pull Request offen |
+| [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | gebaut, noch nicht online |
 | [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | offen |
 | [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | offen |
 | [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | offen |
@@ -41,7 +41,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 - [x] `crates/core/` in Rust, als WebAssembly eingebunden
 - [x] Erste echte Rust-Funktion: Wanderzeit, Auf- und Abstieg aus dem Höhenprofil, mit Tests
 - [x] Landeskarte von swisstopo mit MapLibre, Quellenangabe sichtbar
-- [ ] GitHub Actions: testen, bauen, veröffentlichen (geschrieben, läuft erst nach dem Push)
+- [ ] GitHub Actions: testen, bauen, veröffentlichen (Prüfung läuft, veröffentlicht wird nach dem Merge)
 - [ ] Als Web-App auf dem Handy installierbar (vorbereitet, am Handy zu prüfen)
 
 **Fertig, wenn:** `https://andrasmarro.github.io/Maply/` am PC und am Handy die Landeskarte zeigt und die Rust-Tests in GitHub Actions grün sind.
@@ -52,14 +52,15 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Du findest ohne Ortskenntnis, was es in einer Gegend zu sehen gibt.
 
-- [ ] Ebenen: Landeskarte, Luftbild, Wanderwege, Dufourkarte, Siegfriedkarte
-- [ ] `crates/data/`: Rust-Programm, das OpenStreetMap und Wikidata wöchentlich zu Kartendateien aufbereitet
-- [ ] Orte: Burgen und Schlösser, Ruinen, Denkmäler, Aussichtspunkte, Hütten, Museen, Trinkwasser
-- [ ] Extra «Geschichte und Militär»: Bunker, Panzersperren, Sperrstellen, Kriegsdenkmäler, Schlachtorte
-- [ ] Filter nach Art, Umkreis und «hat einen Text»; deine Auswahl bleibt gespeichert
-- [ ] Ortskarte mit Wikipedia-Text, Bild und Quelle
-- [ ] Bunker mit Hinweis «öffentlich», «nur von aussen» oder «unbekannt»
-- [ ] Suche nach Orten und Adressen
+- [x] Ebenen: Landeskarte, Luftbild, Wanderwege, Dufourkarte, Siegfriedkarte
+- [x] `crates/data/`: Rust-Programm, das OpenStreetMap, Wikidata und das Inventar der Armee zu Kartendateien aufbereitet (der wöchentliche Lauf startet nach dem Merge)
+- [x] Orte: Burgen und Schlösser, Ruinen, Denkmäler, Aussichtspunkte, Hütten, Museen, Trinkwasser
+- [x] Extra «Geschichte und Militär»: Bunker, Panzersperren, Kriegsdenkmäler, Schlachtorte
+- [ ] Sperrstellen als eigene Ebene: Es fehlt eine offene Quelle mit Koordinaten. Ihre Bunker und Panzersperren sind einzeln auf der Karte.
+- [x] Filter nach Art, Umkreis und «hat einen Text»; deine Auswahl bleibt gespeichert
+- [x] Ortskarte mit Wikipedia-Text, Bild und Quelle
+- [x] Bunker mit Hinweis «öffentlich», «nur von aussen», «mit Bewilligung» oder «unbekannt»
+- [x] Suche nach Orten und Adressen
 
 **Fertig, wenn:** du alle Burgen im Umkreis von 20 km anzeigen kannst, das Suworow-Denkmal mit Text aufgeht und beim ersten Besuch keine Militär-Ebene sichtbar ist.
 
