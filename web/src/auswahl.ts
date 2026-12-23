@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { type Grundkarte, GRUNDKARTEN } from "./ebenen";
 import { ALLE_ARTEN, type Art, ARTEN } from "./orte";
+import { THEMEN, type Thema } from "./thema";
 
 export type Mitte = { name: string; lon: number; lat: number };
 
@@ -14,6 +15,7 @@ export type Auswahl = {
   mitte?: Mitte;
   grundkarte: Grundkarte;
   wege: boolean;
+  thema: Thema;
 };
 
 const START: Auswahl = {
@@ -22,6 +24,7 @@ const START: Auswahl = {
   km: 0,
   grundkarte: "landeskarte",
   wege: false,
+  thema: "auto",
 };
 
 const SCHLUESSEL = "maply.auswahl";
@@ -39,6 +42,7 @@ function lies(): Auswahl {
       mitte,
       grundkarte: Object.hasOwn(GRUNDKARTEN, g.grundkarte) ? g.grundkarte : START.grundkarte,
       wege: g.wege === true,
+      thema: THEMEN.includes(g.thema) ? g.thema : START.thema,
     };
   } catch {
     return START;

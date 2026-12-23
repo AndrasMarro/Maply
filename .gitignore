@@ -7,7 +7,6 @@ node_modules/
 dist/
 target/
 web/src/core/
-web/public/daten/
 
 # Geheimnisse
 .env

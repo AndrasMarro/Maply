@@ -25,14 +25,16 @@ export const ALLTAG = ALLE_ARTEN.filter((a) => ARTEN[a].datei !== "militaer");
 
 /** Gegenstück zu `Ort` in `crates/data/src/osm.rs` */
 export type Ort = {
-  /** Beim Laden vergeben, gilt für diesen Besuch */
-  nr: number;
+  /** Bleibt gleich, wenn die Orte neu geholt werden */
+  id: string;
   art: Art;
   lon: number;
   lat: number;
   typ: string;
   name?: string;
   wiki?: string;
+  /** In wie vielen Sprachen es einen Artikel gibt */
+  rang?: number;
   text?: string;
   info?: string;
   web?: string;
@@ -48,9 +50,9 @@ export type Daten = { stand: string; orte: Ort[] };
 export const hatText = (o: Ort) => Boolean(o.wiki || o.text || o.pdf);
 
 const geladen = new Map<Datei, Promise<Daten>>();
-const register: Ort[] = [];
+const register = new Map<string, Ort>();
 
-export const ortMitNummer = (nr: number): Ort | undefined => register[nr];
+export const ortMitKennung = (id: string) => register.get(id);
 
 /** Jede Datei nur einmal laden. Nach einem Fehler ist ein neuer Versuch möglich. */
 export function ladeOrte(datei: Datei): Promise<Daten> {
@@ -62,7 +64,7 @@ export function ladeOrte(datei: Datei): Promise<Daten> {
         return r.json();
       })
       .then((daten) => {
-        for (const ort of daten.orte) ort.nr = register.push(ort) - 1;
+        for (const ort of daten.orte) register.set(ort.id, ort);
         return daten;
       });
     laden.catch(() => geladen.delete(datei));

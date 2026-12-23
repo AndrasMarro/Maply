@@ -2,13 +2,15 @@
 
 Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 1.** Rund 32 000 Orte sind auf der Karte, filterbar nach Art und Umkreis, viele mit Text zum Lesen. Wanderungen vorschlagen und planen folgt. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 1.** Rund 32 000 Orte sind auf der Karte, filterbar nach Art und Umkreis, viele mit Text zum Lesen. Dazu kommen Ausflugsideen zum Aufdecken und deine besuchten Orte. Richtige Wanderrouten und das Planen folgen. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle für die Spiel-Ebene](blender/vorschau.png)
 
 ## Was Maply können soll
 
 - **Entdecken:** Burgen, Aussichtspunkte, Hütten, Denkmäler und Brunnen auf einer Karte, nach Wunsch gefiltert
+- **Aufdecken:** jeden Tag drei neue Ideen für die Umgebung, einen Tag oder ein Wochenende
+- **Sammeln:** festhalten, wo du schon warst
 - **Vorschlagen:** Wanderungen in der Nähe und bekannte Strecken wie der Murtenlauf, mit Schwierigkeit und Dauer
 - **Planen:** eigene Routen mit Höhenprofil, Anreise per Bahn und GPX-Export
 - **Vorbereiten:** Temperatur, UV, Wind und Wassermenge im Verlauf der Tour
@@ -36,15 +38,12 @@ Voraussetzungen: [Node.js](https://nodejs.org/) ab 22.12 und [Rust](https://rust
 ```powershell
 cd web
 npm install
-npm run daten
 npm run dev
 ```
 
-`npm run daten` holt die Orte frisch aus den offenen Quellen. Das genügt einmal, die Dateien bleiben in `web/public/daten/`.
+Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. Die Rust-Tests laufen im Hauptordner mit `cargo test`.
 
-Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Rust-Tests laufen im Hauptordner mit `cargo test`.
-
-Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Montags holt GitHub die Orte neu. Fällt eine Quelle aus, bleiben die alten Orte online.
+Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Montags holt GitHub die Orte neu. Fällt eine Quelle aus, bleiben die bisherigen online.
 
 ## Aufbau
 

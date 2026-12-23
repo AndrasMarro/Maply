@@ -1,15 +1,20 @@
-import { LngLatBounds, type Map as MapLibre } from "maplibre-gl";
+import type { Map as MapLibre } from "maplibre-gl";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { type Reise, useAusflug, zieheIdee } from "./ausflug";
+import { Ausflugsideen } from "./Ausflugsideen";
 import { type Mitte, UMKREISE, useAuswahl } from "./auswahl";
 import tour from "./beispieltour.json";
 import { Beispieltour } from "./Beispieltour";
+import { alsDatum, useBesucht } from "./besucht";
 import { distances } from "./core/core";
 import { GRUNDKARTEN, type Grundkarte } from "./ebenen";
-import { istBreit, Karte, umkreisRahmen, zeigePunkt, zeigeRahmen } from "./Karte";
+import { istBreit, Karte, rahmenUm, umkreisRahmen, zeigePunkt, zeigeRahmen } from "./Karte";
 import { kern } from "./kern";
+import { MeineOrte } from "./MeineOrte";
 import { ALLTAG, type Art, ARTEN, type Daten, type Datei, hatText, ladeOrte, MILITAER, type Ort, SYMBOL } from "./orte";
 import { distanz, Ortskarte } from "./Ortskarte";
 import { type Stelle, Suche } from "./Suche";
+import { useThema } from "./thema";
 
 type Treffer = { ort: Ort; meter?: number };
 
@@ -18,7 +23,9 @@ const KEINE: Ort[] = [];
 
 export function App() {
   const [auswahl, aendere] = useAuswahl();
-  const { arten, nurText, km, mitte, grundkarte, wege } = auswahl;
+  const { arten, nurText, km, mitte, grundkarte, wege, thema } = auswahl;
+  const { dunkel, naechstes } = useThema(thema);
+  const { besuche, schalte: schalteBesuch, ungesichert } = useBesucht();
   // Haken reagieren sofort, Liste und Karte folgen. Bei 30 000 Orten hängt sonst ein langsames Handy.
   const filter = useDeferredValue(auswahl);
   const [daten, setDaten] = useState<Partial<Record<Datei, Daten | "fehler">>>({});
@@ -71,6 +78,13 @@ export function App() {
   const orte = useMemo(() => (treffer.length ? treffer.map((t) => t.ort) : KEINE), [treffer]);
   const umkreis = useMemo(() => (km && mitte ? { km, mitte } : undefined), [km, mitte]);
 
+  const bereit = kernStand === "bereit" && Boolean(daten.orte) && daten.orte !== "fehler";
+  const ausflug = useAusflug(bereit);
+  const idee = useMemo(
+    () => ausflug.aktiv && ausflug.idee(ausflug.aktiv),
+    [ausflug.aktiv, ausflug.stand, bereit, alle],
+  );
+
   useEffect(() => setAnzahl(PRO_SEITE), [treffer]);
   useEffect(() => {
     // Klammern sind nötig: `scrollTo` gibt in neueren Browsern ein Promise zurück, das React aufrufen würde.
@@ -86,18 +100,32 @@ export function App() {
   };
   const kartenmitte = (): Mitte | undefined => {
     const c = karte.current?.getCenter();
-    return c && { name: "Kartenmitte", lon: c.lng, lat: c.lat };
+    return c && { name: "die Kartenmitte", lon: c.lng, lat: c.lat };
   };
-  const zuMir = () => {
+  const standort = () =>
+    new Promise<Mitte | undefined>((fertig) => {
+      if (!navigator.geolocation) return fertig(undefined);
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => fertig({ name: "deinen Standort", lon: coords.longitude, lat: coords.latitude }),
+        () => fertig(undefined),
+        { enableHighAccuracy: true, timeout: 10_000 },
+      );
+    });
+  const zuMir = async () => {
     setMeldung("Standort wird gesucht …");
-    const fehlt = () =>
-      setMeldung("Dein Standort ist nicht verfügbar. Nimm die Kartenmitte oder such oben einen Ort.");
-    if (!navigator.geolocation) return fehlt();
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => setzeUmkreis(km || 10, { name: "deinen Standort", lon: coords.longitude, lat: coords.latitude }),
-      fehlt,
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
+    const hier = await standort();
+    if (hier) setzeUmkreis(km || 10, hier);
+    else setMeldung("Dein Standort ist nicht verfügbar. Nimm die Kartenmitte oder such oben einen Ort.");
+  };
+  const ziehe = async (reise: Reise) => {
+    let rundUm = mitte;
+    if (reise === "nah" && !rundUm) {
+      rundUm = (await standort()) ?? kartenmitte();
+      aendere({ mitte: rundUm });
+    }
+    // Trinkwasser ist kein Ziel. Militärisches kommt nur vor, wenn es eingeschaltet ist.
+    const auswahl = alle.filter((o) => o.art !== "wasser" && arten.includes(o.art));
+    return zieheIdee(reise, auswahl, besuche, ausflug.stand.gesehen, rundUm);
   };
   const oeffne = (o: Ort, hinfliegen = true) => {
     setOrt(o);
@@ -129,7 +157,7 @@ export function App() {
   const stand = daten.orte !== "fehler" && daten.orte?.stand;
 
   return (
-    <div className="app">
+    <div className={dunkel ? "app dunkel" : "app"}>
       <Karte
         orte={orte}
         gewaehlt={ort ?? stelle}
@@ -137,6 +165,9 @@ export function App() {
         grundkarte={grundkarte}
         wege={wege}
         tour={tour.linie}
+        ausflug={idee}
+        besuche={besuche}
+        dunkel={dunkel}
         onWaehle={(o) => oeffne(o, false)}
         onBereit={(k) => {
           karte.current = k;
@@ -164,6 +195,21 @@ export function App() {
       <div className={offen ? "leiste" : "leiste zu"}>
         <header className="kopf">
           <h1>Maply</h1>
+          <button
+            type="button"
+            className="thema"
+            aria-label={dunkel ? "Helles Design" : "Dunkles Design"}
+            title={dunkel ? "Helles Design" : "Dunkles Design"}
+            onClick={() => aendere({ thema: naechstes })}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              {dunkel ? (
+                <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5v2.5m0 15V22M2 12h2.5m15 0H22M4.9 4.9l1.8 1.8m10.6 10.6 1.8 1.8m0-14.2-1.8 1.8M6.7 17.3l-1.8 1.8" />
+              ) : (
+                <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+              )}
+            </svg>
+          </button>
           <button type="button" className="klappe" aria-expanded={offen} onClick={() => setOffen(!offen)}>
             {offen ? "Karte gross" : "Filter und Liste"}
           </button>
@@ -175,6 +221,9 @@ export function App() {
             <Ortskarte
               ort={ort}
               meter={treffer.find((t) => t.ort === ort)?.meter}
+              besuch={besuche[ort.id]}
+              ungesichert={ungesichert}
+              onBesuch={() => schalteBesuch(ort)}
               onZurueck={() => setOrt(undefined)}
               onUmgebung={() => {
                 setOrt(undefined);
@@ -191,6 +240,14 @@ export function App() {
                   </button>
                 </p>
               )}
+              <Ausflugsideen
+                ausflug={ausflug}
+                bereit={bereit}
+                mitte={mitte?.name}
+                ziehe={ziehe}
+                onZeige={(i) => zeigeRahmen(karte.current, rahmenUm(i.flat()), 15)}
+                onOrt={oeffne}
+              />
               <section aria-labelledby="zeige">
                 <h2 id="zeige">Auf der Karte</h2>
                 <div className="arten">{ALLTAG.map(artSchalter)}</div>
@@ -237,7 +294,7 @@ export function App() {
                   {treffer.length === 0 && <p>Hier gibt es nichts zu deiner Auswahl. Nimm mehr Arten oder einen grösseren Umkreis.</p>}
                   <ul className="liste">
                     {treffer.slice(0, anzahl).map(({ ort: o, meter }) => (
-                      <li key={o.nr}>
+                      <li key={o.id}>
                         <button type="button" onClick={() => oeffne(o)}>
                           <img src={SYMBOL[o.art]} alt="" width="26" height="26" />
                           <span>
@@ -257,17 +314,17 @@ export function App() {
                 </section>
               )}
 
+              <MeineOrte
+                besuche={besuche}
+                onOrt={oeffne}
+                onZeige={(besuchte) => zeigeRahmen(karte.current, rahmenUm(besuchte), 13)}
+              />
               <Beispieltour
-                onZeige={() =>
-                  zeigeRahmen(
-                    karte.current,
-                    tour.linie.reduce((b, p) => b.extend(p as [number, number]), new LngLatBounds()),
-                  )
-                }
+                onZeige={() => zeigeRahmen(karte.current, rahmenUm(tour.linie.map(([lon, lat]) => ({ lon, lat }))))}
               />
               <p className="leise">
                 Prüfe vor dem Start Wetter, Saison und Sperrungen.
-                {stand && ` Stand der Orte: ${stand.split("-").reverse().map(Number).join(".")}`}
+                {stand && ` Stand der Orte: ${alsDatum(stand)}`}
               </p>
             </>
           )}

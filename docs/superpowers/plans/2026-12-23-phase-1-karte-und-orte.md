@@ -49,7 +49,7 @@
 
 ### 4. Veröffentlichen
 
-- [ ] Wöchentlicher Lauf; Daten pro Woche zwischengespeichert, damit nicht jeder Push die Server belastet
+- [ ] Wöchentlicher Lauf. Die Orte liegen im Repo, nur der Wochenlauf holt frische (geändert, nachdem OpenStreetMap den ersten Lauf auf GitHub mit 502 abbrach)
 
 ## Darauf achten
 

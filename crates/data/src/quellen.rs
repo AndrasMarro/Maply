@@ -44,6 +44,12 @@ const ABFRAGE_SCHLACHTEN: &str = r#"SELECT ?b ?bLabel (MIN(?d) AS ?datum) (SAMPL
 
 pub struct Netz(Agent);
 
+/// Artikel als `sprache:Titel` und in wie vielen Sprachen es einen gibt
+pub struct Artikel {
+    pub seite: String,
+    pub sprachen: Option<u32>,
+}
+
 impl Netz {
     pub fn neu() -> Self {
         let agent = Agent::config_builder()
@@ -53,7 +59,7 @@ impl Netz {
         Netz(agent.into())
     }
 
-    /// Drei Versuche mit Pause, weil die offenen Server zeitweise überlastet sind.
+    /// Fünf Versuche mit wachsender Pause, weil die offenen Server zeitweise überlastet sind.
     fn hole<T: DeserializeOwned>(
         &self,
         was: &str,
@@ -65,11 +71,11 @@ impl Netz {
                 anfrage(&self.0, versuch).and_then(|mut a| a.body_mut().with_config().limit(80 << 20).read_json::<T>());
             match antwort {
                 Ok(wert) => return Ok(wert),
-                Err(e) if versuch == 2 => return Err(format!("{was}: {e}").into()),
+                Err(e) if versuch == 4 => return Err(format!("{was}: {e}").into()),
                 Err(e) => eprintln!("{was}: {e}, neuer Versuch"),
             }
             versuch += 1;
-            sleep(Duration::from_secs(15 * versuch as u64));
+            sleep(Duration::from_secs(20 * versuch as u64));
         }
     }
 
@@ -103,31 +109,34 @@ impl Netz {
         Ok((a.elements, a.osm3s.timestamp_osm_base.chars().take(10).collect()))
     }
 
-    /// Wikipedia-Artikel zu Wikidata-Nummern, Deutsch vor Französisch, Italienisch und Englisch.
-    pub fn artikel(&self, nummern: &[String]) -> Ergebnis<HashMap<String, String>> {
+    /// Wikipedia-Artikel und Bekanntheit zu Wikidata-Nummern, Deutsch vor Französisch, Italienisch und Englisch.
+    pub fn artikel(&self, nummern: &[String]) -> Ergebnis<HashMap<String, Artikel>> {
         const SPRACHEN: [&str; 4] = ["de", "fr", "it", "en"];
         let seiten = SPRACHEN.map(|s| format!("<https://{s}.wikipedia.org/>")).join(" ");
-        let mut beste: HashMap<String, (usize, String)> = HashMap::new();
+        let mut beste: HashMap<String, (usize, Artikel)> = HashMap::new();
         for teil in nummern.chunks(800) {
             let werte = teil.iter().map(|q| format!("wd:{q}")).collect::<Vec<_>>().join(" ");
             let zeilen = self.sparql(
                 "Wikipedia-Artikel",
-                &format!("SELECT ?i ?seite ?titel WHERE {{ VALUES ?i {{ {werte} }} VALUES ?seite {{ {seiten} }} ?a schema:about ?i; schema:isPartOf ?seite; schema:name ?titel }}"),
+                &format!("SELECT ?i ?seite ?titel ?rang WHERE {{ VALUES ?i {{ {werte} }} VALUES ?seite {{ {seiten} }} ?a schema:about ?i; schema:isPartOf ?seite; schema:name ?titel. ?i wikibase:sitelinks ?rang }}"),
             )?;
             for z in zeilen {
                 let (Some(i), Some(seite), Some(titel)) = (z.wert("i"), z.wert("seite"), z.wert("titel")) else {
                     continue;
                 };
-                let Some(rang) = SPRACHEN
+                let Some(folge) = SPRACHEN
                     .iter()
                     .position(|s| seite.starts_with(&format!("https://{s}.")))
                 else {
                     continue;
                 };
-                let neu = (rang, format!("{}:{titel}", SPRACHEN[rang]));
+                let neu = Artikel {
+                    seite: format!("{}:{titel}", SPRACHEN[folge]),
+                    sprachen: z.wert("rang").and_then(|r| r.parse().ok()),
+                };
                 let nummer = letzter_teil(i).to_owned();
-                if beste.get(&nummer).is_none_or(|alt| neu.0 < alt.0) {
-                    beste.insert(nummer, neu);
+                if beste.get(&nummer).is_none_or(|alt| folge < alt.0) {
+                    beste.insert(nummer, (folge, neu));
                 }
             }
         }
@@ -158,6 +167,7 @@ impl Netz {
         }
         #[derive(Deserialize)]
         struct Angaben {
+            inventar_nr: String,
             bezeichnung: Option<String>,
             kategorie: Option<String>,
             thema: Option<String>,
@@ -179,6 +189,7 @@ impl Netz {
             {
                 let [lon, lat] = *geometry.coordinates.first().ok_or("Kriegsdenkmal ohne Koordinate")?;
                 let mut o = Ort::neu(
+                    p.inventar_nr,
                     Art::Kriegsdenkmal,
                     lon,
                     lat,
@@ -257,7 +268,9 @@ fn schlacht(z: &Zeile) -> Option<Ort> {
     if !(5.9..=10.55).contains(&lon) || !(45.8..=47.85).contains(&lat) {
         return None;
     }
+    let nummer = letzter_teil(z.wert("b")?).to_owned();
     let mut o = Ort::neu(
+        nummer.clone(),
         Art::Schlacht,
         lon,
         lat,
@@ -268,7 +281,7 @@ fn schlacht(z: &Zeile) -> Option<Ort> {
         },
     );
     o.name = z.wert("bLabel").map(gross);
-    o.wikidata = z.wert("b").map(|b| letzter_teil(b).to_owned());
+    o.wikidata = Some(nummer);
     o.jahr = z.wert("datum").and_then(jahr);
     Some(o)
 }
@@ -318,14 +331,23 @@ mod tests {
         );
         assert_eq!(o.wikidata.as_deref(), Some("Q1"));
         assert_eq!(
-            schlacht(&zeile(&[("gemeinde", "Point(9 47)")])).unwrap().typ,
+            schlacht(&zeile(&[("b", "Q2"), ("gemeinde", "Point(9 47)")]))
+                .unwrap()
+                .typ,
             "Schlachtort, Lage ungefähr"
         );
     }
 
     #[test]
     fn schlachten_ausserhalb_fallen_weg() {
-        assert!(schlacht(&zeile(&[("punkt", "Point(2.5 49.8)"), ("ort", "Point(8 47)")])).is_none());
-        assert!(schlacht(&zeile(&[("bLabel", "ohne Ort")])).is_none());
+        assert!(
+            schlacht(&zeile(&[
+                ("b", "Q3"),
+                ("punkt", "Point(2.5 49.8)"),
+                ("ort", "Point(8 47)")
+            ]))
+            .is_none()
+        );
+        assert!(schlacht(&zeile(&[("b", "Q4"), ("bLabel", "ohne Ort")])).is_none());
     }
 }

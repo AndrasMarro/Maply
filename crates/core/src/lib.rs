@@ -107,6 +107,87 @@ pub fn distances(lonlat: &[f64], lon: f64, lat: f64) -> Vec<f64> {
         .collect()
 }
 
+/// Zieht zufällig eine Ausflugsidee: einen Höhepunkt und Orte in seiner Nähe, in kurzer Reihenfolge.
+///
+/// - `lonlat`: Länge und Breite aller Orte abwechselnd
+/// - `weight`: Wie gern ein Ort gezogen wird, 0 schliesst ihn aus
+/// - `kind`: Art des Orts. Gemischte Ausflüge werden bevorzugt
+/// - `area`: Länge, Breite, kleinster und grösster Abstand des Höhepunkts in Metern. Leer heisst überall
+/// - `radius_m`: So weit dürfen die weiteren Orte vom Höhepunkt weg sein
+/// - `random`: Eine Zufallszahl von 0 bis 1 pro Ort, sie bestimmt auch die Anzahl
+///
+/// Gibt die Nummern der Orte zurück. Ohne passenden Höhepunkt ist die Liste leer.
+#[wasm_bindgen]
+pub fn draw_trip(lonlat: &[f64], weight: &[f64], kind: &[u8], area: &[f64], radius_m: f64, random: &[f64]) -> Vec<u32> {
+    let points = lonlat.as_chunks::<2>().0;
+    let gap = |a: usize, b: usize| distance_m(points[a][0], points[a][1], points[b][0], points[b][1]);
+    let count = points.len().min(weight.len()).min(kind.len());
+    let mut trip: Vec<usize> = Vec::new();
+
+    for &r in random {
+        let options: Vec<(usize, f64)> = (0..count)
+            .filter(|&i| weight[i] > 0.0)
+            .filter_map(|i| match trip.first() {
+                None => {
+                    let fits = match *area {
+                        [lon, lat, min, max] => (min..=max).contains(&distance_m(lon, lat, points[i][0], points[i][1])),
+                        _ => true,
+                    };
+                    fits.then_some((i, weight[i]))
+                }
+                Some(&main) => {
+                    // Näher als 150 m ist meist derselbe Ort noch einmal, etwa ein Turm der Burg.
+                    let fits = gap(main, i) <= radius_m && trip.iter().all(|&t| gap(t, i) >= 150.0);
+                    let known = trip.iter().any(|&t| kind[t] == kind[i]);
+                    fits.then_some((i, weight[i] * if known { 0.3 } else { 1.0 }))
+                }
+            })
+            .collect();
+        match pick(&options, r) {
+            Some(i) => trip.push(i),
+            None => break,
+        }
+    }
+    short_order(&trip, gap).into_iter().map(|i| i as u32).collect()
+}
+
+/// Gewichtete Auswahl mit einer Zufallszahl von 0 bis 1.
+fn pick(options: &[(usize, f64)], random: f64) -> Option<usize> {
+    let mut rest = random * options.iter().map(|o| o.1).sum::<f64>();
+    options
+        .iter()
+        .find(|o| {
+            rest -= o.1;
+            rest < 0.0
+        })
+        // Bei 1.0 oder durch Rundung bleibt der letzte.
+        .or(options.last())
+        .map(|o| o.0)
+}
+
+// ponytail: von jedem Start aus immer zum nächsten Ort. Für vier Orte genügt das,
+// echte Routen in Phase 3 rechnen mit Wegen statt Luftlinien.
+fn short_order(places: &[usize], gap: impl Fn(usize, usize) -> f64) -> Vec<usize> {
+    let from = |start: usize| {
+        let (mut rest, mut order, mut length) = (places.to_vec(), vec![places[start]], 0.0);
+        rest.swap_remove(start);
+        while !rest.is_empty() {
+            let last = order[order.len() - 1];
+            let next = (0..rest.len())
+                .min_by(|&a, &b| gap(last, rest[a]).total_cmp(&gap(last, rest[b])))
+                .unwrap();
+            length += gap(last, rest[next]);
+            order.push(rest.swap_remove(next));
+        }
+        (length, order)
+    };
+    (0..places.len())
+        .map(from)
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|best| best.1)
+        .unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -156,5 +237,43 @@ mod tests {
         assert_eq!(m[1], 0.0);
         // Ein Grad Breite sind auf jeder Kugel dieses Umfangs 111,195 km.
         assert!((distance_m(8.0, 46.0, 8.0, 47.0) - 111_195.0).abs() < 1.0);
+    }
+
+    /// Orte auf einer Linie nach Osten, bei 47° Nord sind 0.01° rund 758 m.
+    const LINE: [f64; 12] = [8.0, 47.0, 8.03, 47.0, 8.01, 47.0, 8.02, 47.0, 8.0101, 47.0, 9.0, 47.0];
+
+    #[test]
+    fn ausflug_bleibt_in_der_naehe_und_geht_der_reihe_nach() {
+        let mut trip = draw_trip(
+            &LINE,
+            &[1.0; 6],
+            &[0, 1, 2, 3, 4, 5],
+            &[8.0, 47.0, 0.0, 100.0],
+            3000.0,
+            &[0.5; 6],
+        );
+        if trip[0] != 0 {
+            trip.reverse();
+        }
+        // Ort 2 und 4 liegen 8 m auseinander, nur einer davon kommt vor. Ort 5 ist 76 km weg.
+        assert!(trip == [0, 2, 3, 1] || trip == [0, 4, 3, 1], "{trip:?}");
+    }
+
+    #[test]
+    fn ausflug_ohne_passenden_ort_ist_leer() {
+        let kinds = [0; 6];
+        assert!(draw_trip(&LINE, &[0.0; 6], &kinds, &[], 3000.0, &[0.5]).is_empty());
+        assert!(draw_trip(&LINE, &[1.0; 6], &kinds, &[7.0, 46.0, 0.0, 1000.0], 3000.0, &[0.5]).is_empty());
+        assert!(draw_trip(&[], &[], &[], &[], 3000.0, &[0.5]).is_empty());
+    }
+
+    #[test]
+    fn auswahl_folgt_den_gewichten() {
+        let options = [(7, 1.0), (8, 0.0), (9, 3.0)];
+        assert_eq!(
+            [0.0, 0.2, 0.3, 1.0].map(|r| pick(&options, r)),
+            [Some(7), Some(7), Some(9), Some(9)]
+        );
+        assert_eq!(pick(&[], 0.5), None);
     }
 }

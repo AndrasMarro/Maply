@@ -8,7 +8,12 @@ use maply_core::distance_m;
 use osm::{Art, Ort};
 use quellen::{Ergebnis, Netz};
 use serde::Serialize;
-use std::{collections::HashMap, env, fs, path::PathBuf, thread};
+use std::{
+    collections::{HashMap, HashSet},
+    env, fs,
+    path::PathBuf,
+    thread,
+};
 
 /// So viele Orte müssen es pro Art mindestens sein, rund drei Viertel des Stands vom Dezember 2026.
 /// Liefert eine Quelle plötzlich weniger, stimmt etwas nicht, und die alte Version bleibt online.
@@ -58,9 +63,14 @@ fn main() -> Ergebnis<()> {
     let artikel = netz.artikel(&nummern)?;
     for o in &mut orte {
         if let Some(a) = o.wikidata.as_ref().and_then(|q| artikel.get(q)) {
-            o.wiki = Some(a.clone());
+            o.wiki = Some(a.seite.clone());
+            o.rang = a.sprachen;
         }
     }
+
+    // Ein Denkmal kann im Inventar an mehreren Standorten stehen, in der App zählt jede Kennung nur einmal.
+    let mut kennungen = HashSet::new();
+    orte.retain(|o| kennungen.insert(o.id.clone()));
 
     pruefe(&orte)?;
     fs::create_dir_all(&ziel)?;

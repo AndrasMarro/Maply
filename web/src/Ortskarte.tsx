@@ -1,35 +1,6 @@
-import { useEffect, useState } from "react";
+import { alsDatum, type Besuch } from "./besucht";
 import { ARTEN, type Ort, SYMBOL } from "./orte";
-
-type Artikel = { text: string; link: string; bild?: { quelle: string; seite: string } };
-
-const nurHttps = (adresse: unknown) =>
-  typeof adresse === "string" && adresse.startsWith("https://") ? adresse : undefined;
-
-const artikelLink = (wiki: string) => {
-  const i = wiki.indexOf(":");
-  const titel = encodeURIComponent(wiki.slice(i + 1).replaceAll(" ", "_"));
-  return { basis: `https://${wiki.slice(0, i)}.wikipedia.org`, titel };
-};
-
-async function ladeArtikel(wiki: string, signal: AbortSignal): Promise<Artikel> {
-  const { basis, titel } = artikelLink(wiki);
-  const antwort = await fetch(`${basis}/api/rest_v1/page/summary/${titel}`, { signal });
-  if (!antwort.ok) throw new Error(`Wikipedia: HTTP ${antwort.status}`);
-  const a = await antwort.json();
-  const quelle = nurHttps(a.thumbnail?.source);
-  // Die Bildseite nennt Urheber und Lizenz, die Kurzfassung nicht.
-  const datei = nurHttps(a.originalimage?.source)?.split("?")[0].split("/").pop();
-  const aufCommons = a.originalimage?.source?.includes("/wikipedia/commons/");
-  return {
-    text: a.extract ?? "",
-    link: `${basis}/wiki/${titel}`,
-    bild:
-      quelle && datei
-        ? { quelle, seite: `${aufCommons ? "https://commons.wikimedia.org" : basis}/wiki/File:${datei}` }
-        : undefined,
-  };
-}
+import { artikelLink, useArtikel } from "./wikipedia";
 
 const ZUGANG = {
   öffentlich: "Öffentlich zugänglich",
@@ -65,18 +36,7 @@ export const distanz = (meter: number) =>
   meter < 950 ? `${Math.round(meter / 10) * 10} m` : `${(meter / 1000).toFixed(1).replace(".", ",")} km`;
 
 function Wikipedia({ wiki }: { wiki: string }) {
-  const [artikel, setArtikel] = useState<Artikel | "fehler">();
-  useEffect(() => {
-    const abbruch = new AbortController();
-    setArtikel(undefined);
-    ladeArtikel(wiki, AbortSignal.any([abbruch.signal, AbortSignal.timeout(10_000)])).then(setArtikel, (e) => {
-      if (abbruch.signal.aborted) return;
-      console.error("Wikipedia", e);
-      setArtikel("fehler");
-    });
-    return () => abbruch.abort();
-  }, [wiki]);
-
+  const artikel = useArtikel(wiki);
   if (!artikel) return <p className="leise" role="status">Text wird geladen …</p>;
   const { basis, titel } = artikelLink(wiki);
   if (artikel === "fehler") {
@@ -112,9 +72,18 @@ function Wikipedia({ wiki }: { wiki: string }) {
   );
 }
 
-type Props = { ort: Ort; meter?: number; onZurueck: () => void; onUmgebung: () => void };
+type Props = {
+  ort: Ort;
+  meter?: number;
+  besuch?: Besuch;
+  /** Der Browser hat den Besuch nicht gespeichert */
+  ungesichert: boolean;
+  onBesuch: () => void;
+  onZurueck: () => void;
+  onUmgebung: () => void;
+};
 
-export function Ortskarte({ ort, meter, onZurueck, onUmgebung }: Props) {
+export function Ortskarte({ ort, meter, besuch, ungesichert, onBesuch, onZurueck, onUmgebung }: Props) {
   const name = ort.name ?? ort.typ;
   return (
     <article className="ortskarte" aria-labelledby="ort-name" tabIndex={-1}>
@@ -132,6 +101,15 @@ export function Ortskarte({ ort, meter, onZurueck, onUmgebung }: Props) {
           </p>
         </div>
       </header>
+      <button type="button" className="besuch" aria-pressed={Boolean(besuch)} onClick={onBesuch}>
+        Hier war ich
+        {besuch && <small>{alsDatum(besuch.datum)}</small>}
+      </button>
+      {ungesichert && (
+        <p role="alert" className="warnung">
+          Dieser Browser speichert gerade nichts. Dein Besuch ist weg, sobald du die Seite schliesst.
+        </p>
+      )}
       {meter !== undefined && <p>{distanz(meter)} entfernt (Luftlinie)</p>}
       {ort.zugang && <p className={ort.zugang === "öffentlich" ? "zugang offen" : "zugang"}>{ZUGANG[ort.zugang]}</p>}
       {ort.info && <p>{ort.info}</p>}

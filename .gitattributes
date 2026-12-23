@@ -1,0 +1,2 @@
+# Erzeugte Ortsdateien: je eine lange Zeile, ein Vergleich hilft niemandem
+web/public/daten/*.json -text -diff linguist-generated

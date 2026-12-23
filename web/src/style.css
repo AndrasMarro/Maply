@@ -1,14 +1,32 @@
 :root {
-  --tinte: #1b241f;
-  --leise: #55615a;
-  --papier: #fffdf7;
-  --linie: #d9ddd3;
-  --wald: #245b46;
+  color-scheme: light dark;
+  --tinte: light-dark(#1b241f, #e9eee8);
+  --leise: light-dark(#55615a, #a5b1a9);
+  --papier: light-dark(#fffdf7, #161d19);
+  --feld: light-dark(#fff, #1f2823);
+  --flaeche: light-dark(#eef0e6, #232d27);
+  --linie: light-dark(#d9ddd3, #344039);
+  --rand: light-dark(#8a948d, #6f7c74);
+  --wald: light-dark(#245b46, #7fc7a5);
+  --knopf: light-dark(#245b46, #2c7357);
+  --knopf-dunkler: light-dark(#1a4534, #245f48);
+  --warnung: light-dark(#fff6dc, #3a3015);
+  --gut: light-dark(#dff0e2, #1d3a26);
+  --fokus: light-dark(#1769e0, #7ab0ff);
   --gelb: #ffd200;
   font-family: Frutiger, "Segoe UI", system-ui, sans-serif;
   color: var(--tinte);
   background: var(--papier);
   line-height: 1.4;
+}
+
+/* Ohne Angabe gilt die Einstellung des Geräts. */
+:root[data-thema="hell"] {
+  color-scheme: light;
+}
+
+:root[data-thema="dunkel"] {
+  color-scheme: dark;
 }
 
 * {
@@ -63,7 +81,7 @@ input[type="radio"] {
 }
 
 :focus-visible {
-  outline: 3px solid #1769e0;
+  outline: 3px solid var(--fokus);
   outline-offset: 2px;
 }
 
@@ -161,9 +179,9 @@ h2 {
   width: 100%;
   height: 44px;
   padding: 0 12px;
-  border: 1px solid #8a948d;
+  border: 1px solid var(--rand);
   border-radius: 6px;
-  background: #fff;
+  background: var(--feld);
   font-size: 1rem;
 }
 
@@ -194,7 +212,7 @@ h2 {
 
 .vorschlaege button:hover,
 .liste button:hover {
-  background: #f0f2e9;
+  background: var(--flaeche);
 }
 
 .vorschlaege span,
@@ -259,8 +277,6 @@ h2 {
 }
 
 .militaer summary {
-  min-height: 40px;
-  align-content: center;
   font-weight: 600;
 }
 
@@ -276,9 +292,9 @@ h2 {
   flex: none;
   height: 44px;
   padding: 0 8px;
-  border: 1px solid #8a948d;
+  border: 1px solid var(--rand);
   border-radius: 6px;
-  background: #fff;
+  background: var(--feld);
 }
 
 .knoepfe {
@@ -304,7 +320,7 @@ h2 {
 
 .knoepfe button:hover,
 .klappe:hover {
-  background: #e8efe7;
+  background: var(--flaeche);
 }
 
 .knopf {
@@ -312,13 +328,13 @@ h2 {
   min-height: 44px;
   border: 0;
   border-radius: 6px;
-  background: var(--wald);
+  background: var(--knopf);
   color: #fff;
   font-weight: 600;
 }
 
 .knopf:hover {
-  background: #1a4534;
+  background: var(--knopf-dunkler);
 }
 
 .textknopf {
@@ -336,7 +352,7 @@ h2 {
   padding: 10px 12px;
   border: 1px solid #b7791f;
   border-radius: 6px;
-  background: #fff6dc;
+  background: var(--warnung);
 }
 
 /* Ein Ort im Detail */
@@ -360,7 +376,7 @@ h2 {
   gap: 4px;
   padding: 10px 12px;
   border-radius: 6px;
-  background: #eef0e6;
+  background: var(--flaeche);
   white-space: pre-line;
 }
 
@@ -380,11 +396,11 @@ h2 {
 .zugang {
   padding: 8px 12px;
   border-radius: 6px;
-  background: #fff6dc;
+  background: var(--warnung);
 }
 
 .zugang.offen {
-  background: #dff0e2;
+  background: var(--gut);
 }
 
 .links {
@@ -405,6 +421,263 @@ h2 {
   clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%);
 }
 
+/* Hell und dunkel, in der Titelzeile rechts */
+.thema {
+  display: grid;
+  place-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--wald);
+}
+
+.thema:hover {
+  background: var(--flaeche);
+}
+
+.thema svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Ausflugsideen: drei verdeckte Karten zum Umdrehen */
+.spielkarten {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.spielkarten li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.spielkarte {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  perspective: 600px;
+}
+
+.spielkarte > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+/* Höhenlinien */
+.rueckseite {
+  border: 3px solid #fffdf7;
+  background: #245b46
+    repeating-radial-gradient(ellipse 70% 45% at 62% 38%, #245b46 0 7px, #4d8a70 7px 8.5px);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+.vorderseite {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  border: 3px solid var(--gelb);
+  background: var(--feld);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transform: rotateY(180deg);
+}
+
+.spielkarte.offen .rueckseite {
+  transform: rotateY(-180deg);
+}
+
+.spielkarte.offen .vorderseite {
+  transform: none;
+}
+
+.spielkarte:not(:disabled):hover {
+  translate: 0 -2px;
+}
+
+.spielkarte:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.spielkarte[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--fokus);
+}
+
+.vorderseite .foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vorderseite .wert {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 6px 3px;
+  border-bottom-right-radius: 6px;
+  background: var(--gelb);
+  color: #111;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vorderseite strong {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  padding: 4px 5px 5px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.plan {
+  display: grid;
+  gap: 14px;
+}
+
+h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+h3 small {
+  font-weight: 400;
+}
+
+ol.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste button > img:last-child {
+  margin-left: auto;
+}
+
+/* Farben wie TAGESFARBEN in Karte.tsx */
+.nummer {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #245b46;
+  color: #fff;
+}
+
+.nummer.zweiter {
+  background: #1d4ed8;
+}
+
+/* Besuchte Orte */
+.besuch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--wald);
+  border-radius: 6px;
+  background: none;
+  color: var(--wald);
+  font-weight: 600;
+}
+
+.besuch::before {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  content: "";
+}
+
+.besuch[aria-pressed="true"]::before {
+  border: 0;
+  background: #15803d
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.5 10.3 3 3 6-6.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.besuch small {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.zaehler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.zaehler li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.inhalt summary {
+  min-height: 40px;
+  align-content: center;
+}
+
+/* Knöpfe und Quellenangabe von MapLibre im dunklen Design */
+.karte .maplibregl-ctrl-group {
+  background: var(--feld);
+}
+
+.karte .maplibregl-ctrl-group button + button {
+  border-color: var(--linie);
+}
+
+.karte .maplibregl-ctrl-scale,
+.karte .maplibregl-ctrl-attrib {
+  border-color: var(--tinte);
+  background-color: color-mix(in srgb, var(--papier) 85%, transparent);
+  color: var(--tinte);
+}
+
+.karte .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.dunkel .maplibregl-ctrl-icon,
+.dunkel .maplibregl-ctrl-attrib-button {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spielkarte > span {
+    transition: none;
+  }
+}
+
 /* Kartenebenen, links neben den Knöpfen zum Zoomen */
 .ebenen {
   position: absolute;
@@ -412,7 +685,7 @@ h2 {
   right: 50px;
   z-index: 1;
   border-radius: 6px;
-  background: #fff;
+  background: var(--feld);
   box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
 }
 

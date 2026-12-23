@@ -7,6 +7,9 @@ pub type Tags = HashMap<String, String>;
 
 #[derive(Deserialize)]
 pub struct Element {
+    #[serde(rename = "type")]
+    typ: String,
+    id: u64,
     lon: Option<f64>,
     lat: Option<f64>,
     center: Option<Punkt>,
@@ -39,6 +42,8 @@ pub enum Art {
 /// Ein Ort, wie ihn die Web-App liest (`web/src/orte.ts`).
 #[derive(Debug, Serialize)]
 pub struct Ort {
+    /// Bleibt über alle Aktualisierungen gleich, damit besuchte Orte wiedergefunden werden
+    pub id: String,
     pub art: Art,
     pub lon: f64,
     pub lat: f64,
@@ -49,6 +54,9 @@ pub struct Ort {
     /// Artikel als `sprache:Titel`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wiki: Option<String>,
+    /// In wie vielen Sprachen es Artikel gibt, ein Mass für die Bekanntheit
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rang: Option<u32>,
     #[serde(skip)]
     pub wikidata: Option<String>,
     /// Inschrift
@@ -73,14 +81,16 @@ pub struct Ort {
 }
 
 impl Ort {
-    pub fn neu(art: Art, lon: f64, lat: f64, typ: &str) -> Self {
+    pub fn neu(id: String, art: Art, lon: f64, lat: f64, typ: &str) -> Self {
         Ort {
+            id,
             art,
             lon: runden(lon),
             lat: runden(lat),
             typ: typ.to_owned(),
             name: None,
             wiki: None,
+            rang: None,
             wikidata: None,
             text: None,
             info: None,
@@ -223,7 +233,8 @@ pub fn ort(e: &Element) -> Option<Ort> {
     let (art, typ) = bestimme(t)?;
     let text = |k: &str| t.get(k).map(|w| w.trim().to_owned()).filter(|w| !w.is_empty());
 
-    let mut o = Ort::neu(art, lon, lat, typ);
+    // «n» für Punkte, «w» für Wege, «r» für Relationen, wie in OpenStreetMap üblich
+    let mut o = Ort::neu(format!("{}{}", &e.typ[..1], e.id), art, lon, lat, typ);
     o.name = text("name:de").or_else(|| text("name"));
     o.wiki = text("wikipedia").and_then(|w| artikel(&w));
     // Mehrere Einträge sind mit Strichpunkt getrennt, der erste genügt.
@@ -262,6 +273,8 @@ mod tests {
 
     fn aus(tags: &[(&str, &str)]) -> Option<Ort> {
         ort(&Element {
+            typ: "way".into(),
+            id: 42,
             lon: Some(8.590_312_345),
             lat: Some(46.647_3),
             center: None,
@@ -281,7 +294,7 @@ mod tests {
         assert_eq!((o.art, o.lon), (Art::Denkmal, 8.59031));
         assert_eq!(o.wiki.as_deref(), Some("de:Suworow-Denkmal"));
         assert_eq!(o.wikidata.as_deref(), Some("Q655895"));
-        assert_eq!(o.zugang, None);
+        assert_eq!((o.zugang, o.id.as_str()), (None, "w42"));
     }
 
     #[test]
