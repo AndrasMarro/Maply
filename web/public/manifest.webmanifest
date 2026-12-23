@@ -1,7 +1,7 @@
 {
-  "name": "Maply – Wanderkarte Schweiz",
+  "name": "Maply – Wanderkarte Schweiz und Österreich",
   "short_name": "Maply",
-  "description": "Wanderungen in der Schweiz entdecken, planen und aufnehmen.",
+  "description": "Wanderungen in der Schweiz und in Österreich entdecken, planen und aufnehmen.",
   "lang": "de-CH",
   "start_url": ".",
   "scope": ".",

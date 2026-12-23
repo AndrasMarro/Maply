@@ -1,8 +1,10 @@
 //! Holt Orte aus offenen Quellen und schreibt die Kartendateien.
 //! Aufruf: `maply-data <Zielordner>` für die Orte, die sich laufend ändern,
 //! `maply-data <Zielordner> wanderungen` für die Wanderungen, einmal im Jahr genügt.
+//! Mit `at` nach dem Zielordner geht es um Österreich, die Dateien liegen dann im Unterordner `at`.
 
 mod kantone;
+mod oesterreich;
 mod osm;
 mod quellen;
 #[cfg(test)]
@@ -20,34 +22,78 @@ use std::{
     thread,
 };
 
-/// Seen, deren Mitte im Ausland liegt, stehen in Lausanne, Locarno, Lugano und Romanshorn am Ufer.
-const GRENZSEEN: [(&str, f64, f64); 4] = [
-    ("r332617", 6.62, 46.503),
-    ("r11758", 8.803, 46.163),
-    ("r1342576", 8.956, 46.0),
-    ("r1156846", 9.386, 47.566),
-];
+/// Was sich von Land zu Land unterscheidet
+struct Land {
+    iso: &'static str,
+    wikidata: &'static str,
+    /// West, Süd, Ost, Nord
+    rahmen: [f64; 4],
+    /// Seen, deren Mitte im Ausland liegt, stehen an einem Ort am eigenen Ufer.
+    grenzseen: &'static [(&'static str, f64, f64)],
+    /// So viele Orte müssen es pro Art mindestens sein, rund drei Viertel des Stands vom Dezember 2026.
+    /// Liefert eine Quelle plötzlich weniger, stimmt etwas nicht, und die alte Version bleibt online.
+    mindestens: [(Art, usize); 16],
+    tipps: &'static str,
+}
 
-/// So viele Orte müssen es pro Art mindestens sein, rund drei Viertel des Stands vom Dezember 2026.
-/// Liefert eine Quelle plötzlich weniger, stimmt etwas nicht, und die alte Version bleibt online.
-const MINDESTENS: [(Art, usize); 16] = [
-    (Art::Burg, 550),
-    (Art::Ruine, 700),
-    (Art::Denkmal, 1500),
-    (Art::Aussicht, 3400),
-    (Art::Huette, 650),
-    (Art::Museum, 900),
-    (Art::Erlebnis, 450),
-    (Art::Natur, 450),
-    (Art::Ski, 200),
-    (Art::Wirtschaft, 16000),
-    (Art::Unterkunft, 4000),
-    (Art::Wasser, 13000),
-    (Art::Bunker, 1000),
-    (Art::Sperre, 400),
-    (Art::Kriegsdenkmal, 850),
-    (Art::Schlacht, 45),
-];
+const SCHWEIZ: Land = Land {
+    iso: "CH",
+    wikidata: "Q39",
+    rahmen: [5.9, 45.8, 10.55, 47.85],
+    // Lausanne, Locarno, Lugano und Romanshorn
+    grenzseen: &[
+        ("r332617", 6.62, 46.503),
+        ("r11758", 8.803, 46.163),
+        ("r1342576", 8.956, 46.0),
+        ("r1156846", 9.386, 47.566),
+    ],
+    mindestens: [
+        (Art::Burg, 550),
+        (Art::Ruine, 700),
+        (Art::Denkmal, 1500),
+        (Art::Aussicht, 3400),
+        (Art::Huette, 650),
+        (Art::Museum, 900),
+        (Art::Erlebnis, 450),
+        (Art::Natur, 450),
+        (Art::Ski, 200),
+        (Art::Wirtschaft, 16000),
+        (Art::Unterkunft, 4000),
+        (Art::Wasser, 13000),
+        (Art::Bunker, 1000),
+        (Art::Sperre, 400),
+        (Art::Kriegsdenkmal, 850),
+        (Art::Schlacht, 45),
+    ],
+    tipps: include_str!("../tipps.txt"),
+};
+
+const OESTERREICH: Land = Land {
+    iso: "AT",
+    wikidata: "Q40",
+    rahmen: [9.53, 46.37, 17.17, 49.03],
+    // Bregenz
+    grenzseen: &[("r1156846", 9.74, 47.507)],
+    mindestens: [
+        (Art::Burg, 1050),
+        (Art::Ruine, 1200),
+        (Art::Denkmal, 5900),
+        (Art::Aussicht, 4000),
+        (Art::Huette, 1150),
+        (Art::Museum, 1200),
+        (Art::Erlebnis, 750),
+        (Art::Natur, 800),
+        (Art::Ski, 200),
+        (Art::Wirtschaft, 18000),
+        (Art::Unterkunft, 10000),
+        (Art::Wasser, 6800),
+        (Art::Bunker, 400),
+        (Art::Sperre, 12),
+        (Art::Kriegsdenkmal, 1000),
+        (Art::Schlacht, 50),
+    ],
+    tipps: include_str!("../tipps-at.txt"),
+};
 
 #[derive(Serialize)]
 struct Datei<'a> {
@@ -56,21 +102,42 @@ struct Datei<'a> {
 }
 
 fn main() -> Ergebnis<()> {
-    let ziel = PathBuf::from(env::args().nth(1).ok_or("Aufruf: maply-data <Zielordner>")?);
+    let mut ziel = PathBuf::from(
+        env::args()
+            .nth(1)
+            .ok_or("Aufruf: maply-data <Zielordner> [at] [wanderungen]")?,
+    );
     let netz = Netz::neu();
-    let kantone = netz.kantone()?;
+    let oesterreich = env::args().any(|a| a == "at");
+    let (land, kantone) = if oesterreich {
+        ziel.push("at");
+        (OESTERREICH, netz.bundeslaender()?)
+    } else {
+        (SCHWEIZ, netz.kantone()?)
+    };
     fs::create_dir_all(&ziel)?;
-    if env::args().nth(2).is_some_and(|a| a == "wanderungen") {
-        let json = wanderungen::schreibe(&netz, &kantone)?;
+    if env::args().any(|a| a == "wanderungen") {
+        let json = if oesterreich {
+            wanderungen::datei(&oesterreich::wanderungen(&netz, &kantone)?)?
+        } else {
+            wanderungen::schreibe(&netz, &kantone)?
+        };
         println!("wanderungen.json: {} KB", json.len() / 1024);
         fs::write(ziel.join("wanderungen.json"), json)?;
         return Ok(());
     }
 
     let (osm, denkmaeler, schlachten) = thread::scope(|s| {
-        let osm = s.spawn(|| netz.osm());
-        let denkmaeler = s.spawn(|| netz.kriegsdenkmaeler());
-        let schlachten = netz.schlachten();
+        let osm = s.spawn(|| netz.osm(land.iso));
+        // Ein Inventar wie das der Schweizer Armee gibt es für Österreich nicht.
+        let denkmaeler = s.spawn(|| {
+            if oesterreich {
+                Ok(Vec::new())
+            } else {
+                netz.kriegsdenkmaeler()
+            }
+        });
+        let schlachten = netz.schlachten(land.wikidata, land.rahmen);
         (osm.join().unwrap(), denkmaeler.join().unwrap(), schlachten)
     });
     let ((elemente, stand), denkmaeler, schlachten) = (osm?, denkmaeler?, schlachten?);
@@ -99,16 +166,17 @@ fn main() -> Ergebnis<()> {
     orte.retain(|o| kennungen.insert(o.id.clone()));
 
     for o in &mut orte {
-        if let Some(&(_, lon, lat)) = GRENZSEEN.iter().find(|s| s.0 == o.id) {
+        if let Some(&(_, lon, lat)) = land.grenzseen.iter().find(|s| s.0 == o.id) {
             (o.lon, o.lat) = (lon, lat);
         }
         o.kanton = kantone.bei(o.lon, o.lat).map(str::to_owned);
     }
     // Grosse Skigebiete reichen über die Grenze, ihr Mittelpunkt liegt dann im Ausland.
-    orte.retain(|o| o.art != Art::Ski || o.kanton.is_some());
+    // Bei den Schlachten in Österreich betrifft das vor allem das heutige Südtirol.
+    orte.retain(|o| o.kanton.is_some() || !(o.art == Art::Ski || oesterreich && o.art == Art::Schlacht));
 
     // Ändert sich in OpenStreetMap eine Kennung, fehlt der Tipp, bis die Liste nachgeführt ist.
-    for zeile in include_str!("../tipps.txt").lines().filter(|z| !z.starts_with('#')) {
+    for zeile in land.tipps.lines().filter(|z| !z.starts_with('#')) {
         let Some((id, rest)) = zeile.split_once(' ') else {
             continue;
         };
@@ -122,7 +190,7 @@ fn main() -> Ergebnis<()> {
         }
     }
 
-    pruefe(&orte)?;
+    pruefe(&orte, &land)?;
     fs::write(ziel.join("kantone.json"), kantone.datei()?)?;
     for (name, arten) in [
         (
@@ -167,12 +235,12 @@ fn doppelt(o: &Ort, denkmaeler: &[Ort], schlachten: &[Ort]) -> bool {
     }
 }
 
-fn pruefe(orte: &[Ort]) -> Ergebnis<()> {
+fn pruefe(orte: &[Ort], land: &Land) -> Ergebnis<()> {
     let mut anzahl: HashMap<Art, usize> = HashMap::new();
     for o in orte {
         *anzahl.entry(o.art).or_default() += 1;
     }
-    for (art, mindestens) in MINDESTENS {
+    for (art, mindestens) in land.mindestens {
         let n = anzahl.get(&art).copied().unwrap_or(0);
         println!("{art:?}: {n}");
         if n < mindestens {

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Anreise } from "./Anreise";
 import type { Besuch } from "./besucht";
 import { Infofenster } from "./Infofenster";
-import { kantonName } from "./kantone";
+import { gebiete } from "./kantone";
+import { LAND } from "./land";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenOrt } from "./merkliste";
 import { ARTEN, type Ort, SYMBOL } from "./orte";
@@ -18,7 +19,7 @@ const ZUGANG = {
 };
 
 const QUELLE = {
-  kriegsdenkmal: "Inventar der Armee- und Kriegsdenkmäler, OpenStreetMap",
+  kriegsdenkmal: LAND === "at" ? "OpenStreetMap" : "Inventar der Armee- und Kriegsdenkmäler, OpenStreetMap",
   schlacht: "Wikidata, OpenStreetMap",
 };
 
@@ -114,7 +115,7 @@ export function Ortskarte(p: Props) {
               .filter(Boolean)
               .join(", ")}
           </p>
-          {ort.kanton && <p>Kanton {kantonName(ort.kanton)}</p>}
+          {ort.kanton && <p>{gebiete([ort.kanton])}</p>}
         </div>
       </header>
       <Merken id={ort.id} vorhaben={vorhabenOrt(ort, Boolean(besuch))} liste={liste} />

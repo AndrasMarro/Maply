@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { reiz } from "./ausflug";
 import { useBilder } from "./fotos";
 import { kantonName } from "./kantone";
+import { HIER } from "./land";
 import { ARTEN, type Ort, SYMBOL } from "./orte";
 
 const PRO_SEITE = 8;
@@ -62,7 +63,7 @@ export function Hoehepunkte({ kanton, orte, onOrt, onZu }: Props) {
           </button>
         )}
         <button type="button" onClick={onZu}>
-          Ganze Schweiz
+          {HIER.ganz}
         </button>
       </div>
       <p className="leise">Bilder: Wikimedia Commons, Urheber und Lizenz stehen beim Ort.</p>

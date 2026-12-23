@@ -114,7 +114,7 @@ export const alleDaten = () => ({
   app: "Maply",
   erstellt: new Date().toISOString(),
   ...Object.fromEntries(
-    [...Object.values(LISTEN), "maply.auswahl", "maply.ausflug", "maply.entwurf", "maply.startort"].flatMap((s) => {
+    [...Object.values(LISTEN), "maply.land", "maply.auswahl", "maply.ausflug", "maply.entwurf", "maply.startort"].flatMap((s) => {
       const text = localStorage.getItem(s);
       if (!text) return [];
       try {

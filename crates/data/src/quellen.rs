@@ -17,28 +17,30 @@ const DENKMAELER: &str = "https://api3.geo.admin.ch/rest/services/api/MapServer/
     &mapExtent=5.9,45.8,10.6,47.9&tolerance=0&layers=all:ch.vbs.armee-kriegsdenkmaeler\
     &geometryFormat=geojson&lang=de&limit=200";
 
-const ABFRAGE_ORTE: &str = r#"[out:json][timeout:120];
-area["ISO3166-1"="CH"][admin_level=2]->.ch;
+/// `LAND` ist das Länderkürzel.
+const ABFRAGE_ORTE: &str = r#"[out:json][timeout:140];
+area["ISO3166-1"="LAND"][admin_level=2]->.land;
 (
-  nwr["historic"~"^(castle|ruins|monument|memorial|fort|tower|city_gate|battlefield|archaeological_site|tank_trap|bunker)$"](area.ch);
-  nwr["tourism"~"^(viewpoint|alpine_hut|wilderness_hut|museum)$"](area.ch);
-  nwr["tourism"~"^(attraction|theme_park|zoo|aquarium|hotel|guest_house|hostel|motel|camp_site)$"]["name"](area.ch);
-  nwr["amenity"~"^(restaurant|cafe|biergarten)$"]["name"](area.ch);
-  nwr["natural"="water"]["name"]["wikidata"](area.ch);
-  nwr["waterway"="waterfall"]["name"](area.ch);
-  nwr["landuse"="winter_sports"]["name"](area.ch);
-  nwr["military"~"^(bunker|tank_trap)$"](area.ch);
-  nwr["barrier"~"^(tank_trap|dragons_teeth)$"](area.ch);
-  nwr["building"="bunker"](area.ch);
-  node["amenity"="drinking_water"](area.ch);
-  nwr["amenity"="fountain"]["drinking_water"="yes"](area.ch);
-  nwr["natural"="spring"]["drinking_water"="yes"](area.ch);
+  nwr["historic"~"^(castle|ruins|monument|memorial|fort|tower|city_gate|battlefield|archaeological_site|tank_trap|bunker)$"](area.land);
+  nwr["tourism"~"^(viewpoint|alpine_hut|wilderness_hut|museum)$"](area.land);
+  nwr["tourism"~"^(attraction|theme_park|zoo|aquarium|hotel|guest_house|hostel|motel|camp_site)$"]["name"](area.land);
+  nwr["amenity"~"^(restaurant|cafe|biergarten)$"]["name"](area.land);
+  nwr["natural"="water"]["name"]["wikidata"](area.land);
+  nwr["waterway"="waterfall"]["name"](area.land);
+  nwr["landuse"="winter_sports"]["name"](area.land);
+  nwr["military"~"^(bunker|tank_trap)$"](area.land);
+  nwr["barrier"~"^(tank_trap|dragons_teeth)$"](area.land);
+  nwr["building"="bunker"](area.land);
+  node["amenity"="drinking_water"](area.land);
+  nwr["amenity"="fountain"]["drinking_water"="yes"](area.land);
+  nwr["natural"="spring"]["drinking_water"="yes"](area.land);
 );
 out tags center;"#;
 
+/// `LAND` ist die Nummer des Landes in Wikidata.
 const ABFRAGE_SCHLACHTEN: &str = r#"SELECT ?b ?bLabel (MIN(?d) AS ?datum) (SAMPLE(?p) AS ?punkt)
   (SAMPLE(?o) AS ?ort) (SAMPLE(?g) AS ?gemeinde) WHERE {
-  { ?b wdt:P17 wd:Q39 } UNION { ?b wdt:P276/wdt:P17 wd:Q39 } UNION { ?b wdt:P131/wdt:P17 wd:Q39 }
+  { ?b wdt:P17 wd:LAND } UNION { ?b wdt:P276/wdt:P17 wd:LAND } UNION { ?b wdt:P131/wdt:P17 wd:LAND }
   ?b wdt:P31/wdt:P279* wd:Q178561.
   OPTIONAL { ?b wdt:P585|wdt:P580 ?d }
   OPTIONAL { ?b wdt:P625 ?p }
@@ -117,8 +119,8 @@ impl Netz {
     }
 
     /// Alle Elemente und der Stand der Daten (`JJJJ-MM-TT`).
-    pub fn osm(&self) -> Ergebnis<(Vec<Element>, String)> {
-        let a: Antwort<Element> = self.overpass(ABFRAGE_ORTE)?;
+    pub fn osm(&self, land: &str) -> Ergebnis<(Vec<Element>, String)> {
+        let a: Antwort<Element> = self.overpass(&ABFRAGE_ORTE.replace("LAND", land))?;
         Ok((a.elements, a.osm3s.timestamp_osm_base.chars().take(10).collect()))
     }
 
@@ -167,11 +169,14 @@ impl Netz {
         Ok(beste.into_iter().map(|(q, (_, artikel))| (q, artikel)).collect())
     }
 
-    pub fn schlachten(&self) -> Ergebnis<Vec<Ort>> {
+    /// `rahmen` ist West, Süd, Ost, Nord. Manche Einträge nennen das Land nur als Beteiligtes, gekämpft wurde anderswo.
+    pub fn schlachten(&self, land: &str, rahmen: [f64; 4]) -> Ergebnis<Vec<Ort>> {
+        let [west, sued, ost, nord] = rahmen;
         Ok(self
-            .sparql("Schlachten", ABFRAGE_SCHLACHTEN)?
+            .sparql("Schlachten", &ABFRAGE_SCHLACHTEN.replace("LAND", land))?
             .iter()
             .filter_map(schlacht)
+            .filter(|o| (west..=ost).contains(&o.lon) && (sued..=nord).contains(&o.lat))
             .collect())
     }
 
@@ -286,7 +291,7 @@ fn jahr(datum: &str) -> Option<String> {
 }
 
 /// Schlachten, die Wikidata nur in einer anderen Sprache benennt
-const DEUTSCHE_NAMEN: [(&str, &str); 13] = [
+const DEUTSCHE_NAMEN: [(&str, &str); 34] = [
     ("Q2888041", "Schlacht bei Ulrichen"),
     ("Q3636446", "Schlacht bei Genf"),
     ("Q16964596", "Gefecht bei Fraubrunnen"),
@@ -300,16 +305,39 @@ const DEUTSCHE_NAMEN: [(&str, &str); 13] = [
     ("Q107261477", "Schlacht am Bodensee"),
     ("Q108032209", "Gefecht am Col de la Croix"),
     ("Q120269321", "Gefecht an der Teufelsbrücke"),
+    ("Q368207", "Schlacht bei Leobersdorf"),
+    ("Q1001663", "Schlacht an der Fischa"),
+    ("Q2887986", "Kampf um Innsbruck"),
+    ("Q2888045", "Gefecht bei Unken"),
+    ("Q2890357", "Gefecht bei Waidring"),
+    ("Q4871010", "Schlacht bei Feistritz"),
+    ("Q5035984", "Kapitulation von Dornbirn"),
+    ("Q5150714", "Gefecht bei Schöngrabern"),
+    ("Q11154688", "Schlacht bei Waidhofen"),
+    ("Q30693769", "Schlacht bei Wels"),
+    ("Q124981340", "Gefecht bei Jennersdorf"),
+    ("Q125030839", "Gefecht bei Markt Allhau"),
+    ("Q125030977", "Gefecht bei Kaisersteinbruch"),
+    ("Q125116962", "Gefecht bei Pilgersdorf"),
+    ("Q125117239", "Gefecht bei Kirchschlag"),
+    ("Q125117625", "Gefecht bei Apetlon"),
+    ("Q125117905", "Gefecht bei Hagensdorf"),
+    ("Q125122668", "Gefecht bei Pinkafeld"),
+    ("Q125122711", "Gefecht bei Oberwart"),
+    ("Q127225072", "Schlacht bei Hadersdorf am Kamp"),
+    ("Q130803606", "Schlacht bei Wien"),
 ];
 
 fn schlacht(z: &Zeile) -> Option<Ort> {
     let genau = z.wert("punkt").and_then(punkt);
     let (lon, lat) = genau.or_else(|| z.wert("ort").or(z.wert("gemeinde")).and_then(punkt))?;
-    // Manche Einträge nennen die Schweiz nur als Beteiligte, gekämpft wurde anderswo.
-    if !(5.9..=10.55).contains(&lon) || !(45.8..=47.85).contains(&lat) {
-        return None;
-    }
     let nummer = letzter_teil(z.wert("b")?).to_owned();
+    // Wikidata nennt das Kirchschlag im Waldviertel, gekämpft wurde in der Buckligen Welt.
+    let (lon, lat) = if nummer == "Q125117239" {
+        (16.284, 47.504)
+    } else {
+        (lon, lat)
+    };
     let mut o = Ort::neu(
         nummer.clone(),
         Art::Schlacht,
@@ -390,15 +418,7 @@ mod tests {
     }
 
     #[test]
-    fn schlachten_ausserhalb_fallen_weg() {
-        assert!(
-            schlacht(&zeile(&[
-                ("b", "Q3"),
-                ("punkt", "Point(2.5 49.8)"),
-                ("ort", "Point(8 47)")
-            ]))
-            .is_none()
-        );
+    fn schlacht_ohne_ort_faellt_weg() {
         assert!(schlacht(&zeile(&[("b", "Q4"), ("bLabel", "ohne Ort")])).is_none());
     }
 }

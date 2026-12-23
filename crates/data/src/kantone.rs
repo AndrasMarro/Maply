@@ -12,10 +12,10 @@ pub struct Kanton {
     rahmen: [f64; 4],
 }
 
-pub struct Kantone(Vec<Kanton>);
+pub struct Kantone(pub Vec<Kanton>);
 
 impl Kanton {
-    fn neu(kurz: String, teile: Vec<Vec<Vec<Punkt>>>) -> Self {
+    pub fn neu(kurz: String, teile: Vec<Vec<Vec<Punkt>>>) -> Self {
         let mut rahmen = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
         for [lon, lat] in teile.iter().flatten().flatten() {
             rahmen = [

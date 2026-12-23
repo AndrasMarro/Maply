@@ -18,13 +18,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Mitte } from "./auswahl";
 import type { Idee, useFusswege } from "./ausflug";
 import type { Besuche } from "./besucht";
-import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN, RASTER_EBENEN, RASTER_QUELLEN } from "./ebenen";
+import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN, OSM, RASTER_EBENEN, RASTER_QUELLEN } from "./ebenen";
 import { APP } from "./geraet";
 import type { KantonFlaeche } from "./kantone";
 import { APPKARTEN, kachel, ueberDenSpeicher } from "./kartenspeicher";
 import type { Punkt } from "./laden";
+import { HIER, LAND } from "./land";
+import schweiz from "./schweiz.json";
 import { type Ort, ortMitKennung, SYMBOL } from "./orte";
-import umriss from "./schweiz.json";
 import type { Spiel, Spielzug } from "./spiel";
 import type { Wegpunkt } from "./touren";
 import { linieVon, type Wanderung } from "./wanderungen";
@@ -33,7 +34,7 @@ import { linieVon, type Wanderung } from "./wanderungen";
 setWorkerUrl(workerUrl);
 if (APP) addProtocol(APPKARTEN.split(":")[0], kachel);
 
-export const SCHWEIZ: [number, number, number, number] = [5.9, 45.8, 10.55, 47.85];
+const umriss = LAND === "at" ? (await import("./oesterreich.json")).default : schweiz;
 
 const DEUTSCH = {
   "AttributionControl.ToggleAttribution": "Quellen anzeigen",
@@ -71,9 +72,8 @@ export function folge(karte: MapLibre, von: Punkt | undefined, zu: Punkt) {
 
 const LEER = { type: "FeatureCollection" as const, features: [] };
 const SCHRIFT = ["Segoe UI Semibold", "Roboto Medium", "Helvetica Neue", "Arial", "sans-serif"];
-const OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
-/** Ausserhalb der Schweiz hat die Karte nur auf Übersichten nichts zu bieten. Nah an der Grenze braucht es das Ausland. */
+/** Jenseits der Grenze hat die Karte nur auf Übersichten nichts zu bieten. Nah an der Grenze braucht es das Ausland. */
 const NUR_UEBERSICHT = ["interpolate", ["linear"], ["zoom"], 9, 1, 10.5, 0] as ExpressionSpecification;
 
 /** Bis hierher lassen sich Kantone antippen, näher dran zählen Orte und Routen. */
@@ -89,7 +89,7 @@ const STIL: StyleSpecification = {
   version: 8,
   sources: {
     ...RASTER_QUELLEN,
-    // Alles ausser der Schweiz, damit sie auf der Übersicht als Insel dasteht
+    // Alles ausser dem gewählten Land, damit es auf der Übersicht als Insel dasteht
     ausland: {
       type: "geojson",
       data: {
@@ -107,7 +107,8 @@ const STIL: StyleSpecification = {
     routen: {
       type: "geojson",
       data: LEER,
-      attribution: 'Routen: <a href="https://www.astra.admin.ch/" target="_blank" rel="noopener">ASTRA</a>',
+      attribution:
+        LAND === "at" ? `Routen: ${OSM}` : 'Routen: <a href="https://www.astra.admin.ch/" target="_blank" rel="noopener">ASTRA</a>',
     },
     tour: { type: "geojson", data: LEER },
     spur: { type: "geojson", data: LEER },
@@ -122,7 +123,7 @@ const STIL: StyleSpecification = {
       clusterRadius: 46,
       clusterMaxZoom: 15,
       clusterMinPoints: 3,
-      attribution: `Orte: ${OSM}, Wikidata, Schweizer Armee`,
+      attribution: `Orte: ${OSM}, Wikidata${LAND === "at" ? "" : ", Schweizer Armee"}`,
     },
     gewaehlt: { type: "geojson", data: LEER },
   },
@@ -491,16 +492,16 @@ export function Karte(p: Props) {
       const m = new MapLibre({
         container: box.current!,
         style: STIL,
-        bounds: SCHWEIZ,
+        bounds: HIER.rahmen,
         fitBoundsOptions: { padding: rand(12) },
-        maxBounds: [1, 43, 15.5, 50.5],
+        maxBounds: HIER.spielraum,
         maxZoom: 19,
         locale: DEUTSCH,
         transformRequest: APP ? ueberDenSpeicher : undefined,
       });
-      // Weiter weg als die ganze Schweiz gibt es nichts zu sehen.
+      // Weiter weg als das ganze Land gibt es nichts zu sehen.
       const grenzeZoom = () => {
-        const zoom = m.cameraForBounds(SCHWEIZ, { padding: rand(12) })?.zoom;
+        const zoom = m.cameraForBounds(HIER.rahmen, { padding: rand(12) })?.zoom;
         if (zoom) m.setMinZoom(zoom - 0.5);
       };
       grenzeZoom();

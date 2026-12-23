@@ -5,8 +5,8 @@ const SPEICHER = "maply-1";
 const GEDULD = 4000;
 /** Manche Server schicken `Vary: Origin`, dann fände man die eigenen Skripte nicht wieder. */
 const EGAL = { ignoreVary: true };
-const KARTEN = "https://wmts.geo.admin.ch";
-/** Der Bund erneuert Kacheln ohne Ankündigung. Nach 30 Tagen gilt zuerst wieder das Netz. */
+const KARTEN = ["https://wmts.geo.admin.ch", "https://mapsneu.wien.gv.at"];
+/** Die Karten werden ohne Ankündigung erneuert. Nach 30 Tagen gilt zuerst wieder das Netz. */
 const FRISCH = 30 * 86_400_000;
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -27,7 +27,7 @@ self.addEventListener("fetch", (e) => {
   const { request } = e;
   const { origin, pathname } = new URL(request.url);
   if (request.method !== "GET") return;
-  if (origin === KARTEN && request.cache !== "reload") return e.respondWith(kachel(request));
+  if (KARTEN.includes(origin) && request.cache !== "reload") return e.respondWith(kachel(request));
   if (origin !== location.origin) return;
   e.respondWith(pathname.includes("/assets/") ? vomGeraet(request) : ausDemNetz(e));
 });

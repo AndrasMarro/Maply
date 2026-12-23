@@ -1,5 +1,6 @@
 import type { Besuche } from "./besucht";
-import { kantonName, KANTONE } from "./kantone";
+import { ALLE, kantonName } from "./kantone";
+import { LAENDER, type Land } from "./land";
 import { ALLE_ARTEN, ARTEN, type Ort, SYMBOL } from "./orte";
 import { alsDatum } from "./speicher";
 import { kilometer, type Wanderung } from "./wanderungen";
@@ -7,7 +8,7 @@ import { kilometer, type Wanderung } from "./wanderungen";
 type Props = {
   besuche: Besuche;
   /** Aufgenommene und abgehakte, wie im Spielstand */
-  touren: Wanderung[];
+  touren: Pick<Wanderung, "meter" | "auf" | "kantone">[];
   onOrt: (o: Ort) => void;
   onZeige: (orte: Ort[]) => void;
 };
@@ -26,14 +27,19 @@ export function MeineOrte({ besuche, touren, onOrt, onZeige }: Props) {
           {kilometer(summe("meter"))} und {summe("auf")} m Aufstieg
         </p>
       )}
-      {kantone.size > 0 && (
-        <p>
-          <strong>
-            {kantone.size} von {Object.keys(KANTONE).length} Kantonen
-          </strong>
-          : {[...kantone].map(kantonName).sort().join(", ")}
-        </p>
-      )}
+      {(Object.keys(ALLE) as Land[]).map((land) => {
+        const da = Object.keys(ALLE[land]).filter((k) => kantone.has(k));
+        return (
+          da.length > 0 && (
+            <p key={land}>
+              <strong>
+                {da.length} von {Object.keys(ALLE[land]).length} {LAENDER[land].regionen}n
+              </strong>
+              : {da.map(kantonName).sort().join(", ")}
+            </p>
+          )
+        );
+      })}
       {liste.length === 0 ? (
         <p>Öffne einen Ort und tippe auf «Hier war ich». Auf der Karte bekommt er einen grünen Haken.</p>
       ) : (

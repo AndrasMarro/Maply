@@ -7,6 +7,8 @@ import {
   removeProtocol,
 } from "maplibre-gl";
 import { Fog } from "./core/core";
+import { SWISSTOPO, UNTERSTE_EBENE } from "./ebenen";
+import { HIER, LAND } from "./land";
 import { type Figur, hatModell, Modelle } from "./modelle";
 import type { Ort } from "./orte";
 
@@ -14,9 +16,9 @@ export type Wege = { lonlat: Float64Array; anfaenge: Uint32Array };
 export type Spielzug = { orte: Ort[]; gesammelt: ReadonlySet<string>; wege: Wege };
 
 const SCHRIFT = ["Segoe UI Semibold", "Roboto Medium", "Helvetica Neue", "Arial", "sans-serif"];
-const SWISSTOPO = '© <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a>';
 const LEER = { type: "FeatureCollection" as const, features: [] };
 
+const [west, sued, ost, nord] = HIER.rahmen;
 const GELAENDE = {
   type: "raster-dem" as const,
   tiles: ["https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"],
@@ -24,9 +26,20 @@ const GELAENDE = {
   tileSize: 512,
   // 13 m pro Pixel. Feiner sieht man auf dem Handy nicht, lädt aber viermal so viel.
   maxzoom: 12,
-  bounds: [5.14, 45.4, 11.48, 48.23] as [number, number, number, number],
+  bounds: [west - 0.76, sued - 0.4, ost + 0.93, nord + 0.38] as [number, number, number, number],
   attribution: 'Gelände: © <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn</a>',
 };
+
+/** Beide haben denselben Aufbau (OpenMapTiles). */
+const BODENKACHELN =
+  LAND === "at"
+    ? { type: "vector" as const, url: "https://tiles.openfreemap.org/planet" }
+    : {
+        type: "vector" as const,
+        tiles: ["https://vectortiles.geo.admin.ch/tiles/ch.swisstopo.base.vt/v1.0.0/{z}/{x}/{y}.pbf"],
+        maxzoom: 14,
+        attribution: SWISSTOPO,
+      };
 
 const breite = (duenn: number, dick: number) =>
   ["interpolate", ["exponential", 1.6], ["zoom"], 7, duenn, 11, duenn * 2.5, 16, dick] as never;
@@ -54,7 +67,7 @@ const BODEN: LayerSpecification[] = [
     type: "fill",
     source: "spiel-boden",
     "source-layer": "landcover",
-    filter: ["in", ["get", "subclass"], ["literal", ["forest", "scrub", "woody_plant", "loose_forest"]]],
+    filter: ["in", ["get", "subclass"], ["literal", ["forest", "wood", "scrub", "woody_plant", "loose_forest"]]],
     paint: { "fill-color": "#5da25a", "fill-opacity": 0.75, "fill-antialias": false },
   },
   {
@@ -220,17 +233,12 @@ export function starteSpiel(karte: MapLibre) {
   karte.addSource("spiel-gelaende", GELAENDE);
   // Dieselben Kacheln, aber eine eigene Quelle: Gelände und Schatten brauchen sie in anderer Auflösung.
   karte.addSource("spiel-schatten", GELAENDE);
-  karte.addSource("spiel-boden", {
-    type: "vector",
-    tiles: ["https://vectortiles.geo.admin.ch/tiles/ch.swisstopo.base.vt/v1.0.0/{z}/{x}/{y}.pbf"],
-    maxzoom: 14,
-    attribution: SWISSTOPO,
-  });
+  karte.addSource("spiel-boden", BODENKACHELN);
   karte.addSource("spiel-namen", { type: "geojson", data: LEER });
   karte.addSource("spiel-nebel", { type: "raster", tiles: adresse(), tileSize: 256, minzoom: 4, maxzoom: 14 });
 
   // Unter die zuschaltbaren Ebenen, damit gesperrte Wege und steile Hänge auch hier sichtbar sind
-  for (const e of BODEN) karte.addLayer(e, "neigung");
+  for (const e of BODEN) karte.addLayer(e, UNTERSTE_EBENE);
   karte.addLayer({ id: "spiel-nebel", type: "raster", source: "spiel-nebel" }, "umkreis-flaeche");
   const modelle = new Modelle((figuren) =>
     karte.getSource<GeoJSONSource>("spiel-namen")?.setData({

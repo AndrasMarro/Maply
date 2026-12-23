@@ -1,14 +1,14 @@
 # Maply
 
-Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
+Interaktive Wanderkarte für die Schweiz und Österreich: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 8.** Maply schlägt 978 Wanderungen vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. Fünf Schlachten und Feldzüge laufen Schritt für Schritt auf der Karte ab, zum Beispiel Suworows Zug über die Alpen. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Die Android-App nimmt auch bei gesperrtem Bildschirm auf. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 9.** Maply schlägt 978 Wanderungen in der Schweiz und 1430 in Österreich vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. Fünf Schlachten und Feldzüge laufen Schritt für Schritt auf der Karte ab, zum Beispiel Suworows Zug über die Alpen. Dazu kommen Höhepunkte pro Kanton und Bundesland, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Die Android-App nimmt auch bei gesperrtem Bildschirm auf. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle der Spiel-Karte](blender/vorschau.png)
 
 ## Was Maply können soll
 
-- **Entdecken:** Burgen, Seen, Museen, Skigebiete, Wirtschaften und Brunnen auf einer Karte, nach Art, Umkreis oder Kanton gefiltert
+- **Entdecken:** Burgen, Seen, Museen, Skigebiete, Wirtschaften und Brunnen auf einer Karte, nach Art, Umkreis, Kanton oder Bundesland gefiltert
 - **Aufdecken:** jeden Tag drei neue Ideen für die Umgebung, einen Tag oder ein Wochenende
 - **Sammeln:** festhalten, wo du schon warst
 - **Vorschlagen:** Wanderungen in der Nähe und bekannte Strecken wie der Murtenlauf, mit Schwierigkeit, Dauer, Jahreszeit und Anreise
@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. `npm run wanderungen` erneuert die Wanderrouten, einmal im Jahr genügt. Die Rust-Tests laufen im Hauptordner mit `cargo test`, die Tests für Abgleich und Linien in `web/` mit `npm test`.
+Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. `npm run wanderungen` erneuert die Wanderrouten, einmal im Jahr genügt. Für Österreich heissen die Befehle `npm run daten:at` und `npm run wanderungen:at`, die Dateien liegen in `web/public/daten/at/`. Die Rust-Tests laufen im Hauptordner mit `cargo test`, die Tests für Abgleich und Linien in `web/` mit `npm test`.
 
 Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Montags holt GitHub die Orte neu, die Wanderrouten nicht. Fällt eine Quelle aus, bleiben die bisherigen online.
 
@@ -88,15 +88,20 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 | Daten | Quelle |
 |---|---|
 | Karten, Wanderwege, Wegkategorien, Höhen, Grenzen | [swisstopo / geo.admin.ch](https://www.geo.admin.ch/) |
-| Gelände der Spiel-Karte | [Mapterhorn](https://mapterhorn.com/attribution), für die Schweiz aus swissALTI3D von swisstopo |
-| Wanderrouten und Sperrungen | Bundesamt für Strassen ASTRA, [SchweizMobil](https://schweizmobil.ch/) |
+| Karten von Österreich | [basemap.at](https://basemap.at/) (CC BY 4.0) |
+| Wegmarkierungen und Pisten in Österreich | [Waymarked Trails](https://hiking.waymarkedtrails.org/), aus OpenStreetMap |
+| Gelände der Spiel-Karte, Höhen ausserhalb der Schweiz | [Mapterhorn](https://mapterhorn.com/attribution), für die Schweiz aus swissALTI3D von swisstopo |
+| Boden der Spiel-Karte in Österreich | [OpenFreeMap](https://openfreemap.org/), aus OpenStreetMap |
+| Wanderrouten und Sperrungen in der Schweiz | Bundesamt für Strassen ASTRA, [SchweizMobil](https://schweizmobil.ch/) |
+| Wanderrouten und Grenzen in Österreich | [OpenStreetMap](https://www.openstreetmap.org/copyright) |
+| Ortssuche in Österreich | [Photon](https://photon.komoot.io/), aus OpenStreetMap |
 | Murtenlauf | [Murtenlauf](https://www.morat-fribourg.ch/), Linie aus OpenStreetMap |
 | Orte und Wege | [OpenStreetMap](https://www.openstreetmap.org/copyright) |
 | Texte und Bilder | Wikipedia, Wikidata, Wikimedia Commons |
 | Wegsuche | [OSRM](https://routing.openstreetmap.de/), als Reserve [Valhalla](https://valhalla.openstreetmap.de/), betrieben vom FOSSGIS e.V. |
 | Schiessanzeigen | Schweizer Armee, über geo.admin.ch |
 | Haltestellen, Wildruhezonen, historische Wege | BAV, BAFU und ASTRA, über geo.admin.ch |
-| Fahrplan | [transport.opendata.ch](https://transport.opendata.ch/) |
+| Fahrplan | [transport.opendata.ch](https://transport.opendata.ch/), in Österreich [Transitous](https://transitous.org/sources/) |
 | Wetter | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, kostenlos nur für nicht-kommerzielle Nutzung) |
 | Schlachtorte | [Wikidata](https://www.wikidata.org/) |
 | Verläufe der Schlachten | von Hand aus Wikipedia, dem Historischen Lexikon der Schweiz und weiteren Quellen, die bei jedem Schritt stehen |

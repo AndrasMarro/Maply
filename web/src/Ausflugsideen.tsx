@@ -3,7 +3,7 @@ import { Anreise } from "./Anreise";
 import { hoehepunkt, type Idee, type Reise, REISEN, seltenheit, type useAusflug, type useFusswege } from "./ausflug";
 import { distances } from "./core/core";
 import { type Saison, SAISONS } from "./jahreszeit";
-import { kantonName } from "./kantone";
+import { gebiete } from "./kantone";
 import { luftlinie } from "./kern";
 import { type Liste, Merken } from "./Merken";
 import { ladeOrte, type Ort, SYMBOL } from "./orte";
@@ -194,14 +194,14 @@ function Plan({ reise, idee, saison, wege, liste, rundUm, onOrt, onNeu, onZu }: 
   const bild = artikel !== "fehler" && artikel?.bild;
   let nummer = 0;
   const alle = idee.flat();
-  const kantone = [...new Set(alle.flatMap((o) => o.kanton ?? []))].map(kantonName);
+  const kantone = [...new Set(alle.flatMap((o) => o.kanton ?? []))];
   const letzterTag = idee.at(-1)!;
   const gehzeit = wege.reduce((s, w) => s + (typeof w === "object" ? w.minuten : 0), 0);
   return (
     <div className="plan">
       {kantone.length > 0 && (
         <p>
-          {kantone.length === 1 ? "Kanton" : "Kantone"} {kantone.join(", ")}
+          {gebiete(kantone)}
         </p>
       )}
       {idee.map((tag, t) => {

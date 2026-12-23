@@ -1,4 +1,5 @@
 import { official_path, to_lv95 } from "./core/core";
+import { ALLE } from "./kantone";
 import type { Punkt } from "./laden";
 
 /** Auskünfte vom Geoportal des Bundes zu einer Strecke, alle ohne Schlüssel */
@@ -99,8 +100,25 @@ export async function schiessplaetzeAn(linie: Punkt[], signal: AbortSignal): Pro
   return [...plaetze.values()];
 }
 
-/** Die Gemeinde an einer Stelle, ausserhalb der Schweiz nichts */
+/** Östlich davon liegt nichts mehr von der Schweiz. */
+export const OSTGRENZE = 10.5;
+
+/** Die Gemeinde an einer Stelle in der Schweiz oder in Österreich, anderswo nichts */
 export async function gemeindeBei(punkt: Punkt, signal: AbortSignal) {
+  return (punkt[0] < OSTGRENZE && (await schweizerGemeinde(punkt, signal))) || oesterreicherGemeinde(punkt, signal);
+}
+
+async function oesterreicherGemeinde([lon, lat]: Punkt, signal: AbortSignal) {
+  const antwort = await fetch(`https://photon.komoot.io/reverse?${new URLSearchParams({ lon: String(lon), lat: String(lat), lang: "de" })}`, { signal });
+  if (!antwort.ok) throw new Error(`Gemeinde: HTTP ${antwort.status}`);
+  const { features } = (await antwort.json()) as { features: { properties: Record<string, string | undefined> }[] };
+  const p = features[0]?.properties;
+  const kanton = Object.keys(ALLE.at).find((k) => ALLE.at[k] === p?.state);
+  const name = p?.city ?? p?.locality ?? p?.name ?? p?.county;
+  if (p?.countrycode === "AT" && kanton && name) return { name, kanton };
+}
+
+async function schweizerGemeinde(punkt: Punkt, signal: AbortSignal) {
   // Anfang Jahr fehlt der neue Stand noch, dann gilt der alte.
   const jahr = new Date().getFullYear();
   for (const timeInstant of [jahr, jahr - 1]) {

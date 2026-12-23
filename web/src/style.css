@@ -132,7 +132,7 @@ legend {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: 8px 6px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--linie);
 }
@@ -515,6 +515,21 @@ h2 {
 }
 
 /* Hell und dunkel, in der Titelzeile rechts */
+.land {
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 2px;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  background: var(--feld);
+  color: inherit;
+  font: inherit;
+}
+
+.land + .thema {
+  margin-left: 0;
+}
+
 .thema {
   display: grid;
   place-content: center;

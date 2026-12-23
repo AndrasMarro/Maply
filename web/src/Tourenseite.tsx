@@ -6,7 +6,7 @@ import type { Grundkarte } from "./ebenen";
 import { APP } from "./geraet";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { besteZeit, jetzt, SAISONS, schneefrei } from "./jahreszeit";
-import { kantonName } from "./kantone";
+import { gebiete, landVon } from "./kantone";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenWanderung } from "./merkliste";
 import { ladeOrte, type Ort, SYMBOL } from "./orte";
@@ -257,10 +257,11 @@ type Props = {
 export function Tourenseite(p: Props) {
   const { w, aufnahme, alle, orte, kernBereit, liste } = p;
   const { onZurueck, onOrt, onWanderung, onRoute, onZeiger, onAendern, onLoeschen } = p;
+  const inOesterreich = landVon(w.kantone[0]) === "at";
   const [sperrungen, setSperrungen] = useState<Sperrung[] | "fehler">();
   useEffect(() => {
     setSperrungen(undefined);
-    if (aufnahme) return () => onZeiger();
+    if (aufnahme || inOesterreich) return () => onZeiger();
     const abbruch = new AbortController();
     sperrungenAn(linieVon(w), AbortSignal.any([abbruch.signal, AbortSignal.timeout(12_000)])).then(setSperrungen, (e) => {
       if (abbruch.signal.aborted) return;
@@ -277,7 +278,7 @@ export function Tourenseite(p: Props) {
     () => (kernBereit ? amWeg(w, orte.filter((o) => o.name && o.art !== "wasser" && o.art !== "wirtschaft" && o.art !== "unterkunft"), 300) : []),
     [w, orte, kernBereit],
   );
-  const etappen = w.nr ? alle.filter((x) => x.nr === w.nr && x.route === w.route).sort((a, b) => (a.etappe ?? 0) - (b.etappe ?? 0)) : [];
+  const etappen = w.nr || w.etappe ? alle.filter((x) => x.nr === w.nr && x.route === w.route).sort((a, b) => (a.etappe ?? 0) - (b.etappe ?? 0)) : [];
   const nr = etappen.indexOf(w);
   const linie = linieVon(w);
   const [start, ende] = [linie[0], linie.at(-1)!].map(([lon, lat]) => ({ lon, lat }));
@@ -305,9 +306,7 @@ export function Tourenseite(p: Props) {
         </p>
         <h2 id="tour-name">{titel(w)}</h2>
         {w.kantone.length > 0 && (
-          <p>
-            {w.kantone.length === 1 ? "Kanton" : "Kantone"} {w.kantone.map(kantonName).join(", ")}
-          </p>
+          <p>{gebiete(w.kantone)}</p>
         )}
       </div>
       <p className="wegweiser" aria-label={aufnahme ? `Unterwegs ${dauer(unterwegs(aufnahme))}` : `Gehzeit ${dauer(w.minuten)}`}>
@@ -344,6 +343,11 @@ export function Tourenseite(p: Props) {
 
       {sperrungen === "fehler" && (
         <p className="warnung">Ob der Weg gesperrt ist, lässt sich gerade nicht abfragen. Prüf es vor dem Start.</p>
+      )}
+      {inOesterreich && !aufnahme && (
+        <p className="leise">
+          Gesperrte Wege kennt Maply in Österreich nicht. Frag vor dem Start bei der Hütte oder im Tourismusbüro nach.
+        </p>
       )}
       {Array.isArray(sperrungen) &&
         sperrungen.map((s) => (
@@ -437,7 +441,7 @@ export function Tourenseite(p: Props) {
             </button>
           </div>
           <button type="button" className="textknopf" onClick={() => onRoute(w.route)}>
-            Alle {etappen.length} Etappen
+            Alle {etappen.length} Etappen{inOesterreich && ", die Maply kennt"}
           </button>
         </section>
       )}
@@ -455,7 +459,10 @@ export function Tourenseite(p: Props) {
           : w.markiert !== undefined || w.name
             ? `${w.route}.`
             : "Weg: OpenStreetMap."}{" "}
-        Höhen und Wegkategorie: swisstopo. {w.osm && "Genaue Stufe: OpenStreetMap, sie kann veraltet sein. "}
+        {inOesterreich
+          ? `Höhen: Mapterhorn. ${w.schwer ? "Schwierigkeit: OpenStreetMap, sie kann veraltet sein. " : ""}`
+          : "Höhen und Wegkategorie: swisstopo. "}
+        {w.osm && "Genaue Stufe: OpenStreetMap, sie kann veraltet sein. "}
         Gehzeit ohne Pausen.
       </p>
     </article>
