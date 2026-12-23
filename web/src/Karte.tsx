@@ -48,8 +48,8 @@ function rand(abstand: number) {
   return { top: abstand, bottom: abstand, right: abstand, left: abstand + (istBreit() ? 372 : 0) };
 }
 
-export function zeigeRahmen(karte: MapLibre | undefined, rahmen: LngLatBoundsLike, maxZoom = 16) {
-  karte?.fitBounds(rahmen, { padding: rand(48), maxZoom });
+export function zeigeRahmen(karte: MapLibre | undefined, rahmen: LngLatBoundsLike, maxZoom = 16, abstand = 48) {
+  karte?.fitBounds(rahmen, { padding: rand(abstand), maxZoom });
 }
 
 export function zeigePunkt(karte: MapLibre | undefined, { lon, lat }: { lon: number; lat: number }) {
@@ -225,6 +225,29 @@ const STIL: StyleSpecification = {
       layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#1769e0", "line-width": 4.5 },
     },
+    // Alle Linien liegen unter den Orten. Über den 3D-Modellen der Spiel-Karte bekämen sie im Gelände Streifen.
+    {
+      id: "ausflug-rand",
+      type: "line",
+      source: "ausflug",
+      filter: ["==", ["geometry-type"], "LineString"],
+      paint: { "line-color": "#fff", "line-width": 6, "line-opacity": 0.85 },
+    },
+    {
+      id: "ausflug-linie",
+      type: "line",
+      source: "ausflug",
+      filter: ["==", ["geometry-type"], "LineString"],
+      paint: { "line-color": ["get", "farbe"], "line-width": 3.5 },
+    },
+    {
+      id: "ausflug-luftlinie",
+      type: "line",
+      source: "ausflug",
+      filter: ["==", ["get", "weg"], false],
+      // Weisse Lücken: Das ist eine Luftlinie und kein Weg.
+      paint: { "line-color": "#fff", "line-width": 4, "line-dasharray": [0.6, 1.6] },
+    },
     {
       id: "buendel",
       type: "circle",
@@ -284,28 +307,6 @@ const STIL: StyleSpecification = {
       type: "symbol",
       source: "besucht",
       layout: { "icon-image": ["get", "art"], "icon-allow-overlap": true },
-    },
-    {
-      id: "ausflug-rand",
-      type: "line",
-      source: "ausflug",
-      filter: ["==", ["geometry-type"], "LineString"],
-      paint: { "line-color": "#fff", "line-width": 6, "line-opacity": 0.85 },
-    },
-    {
-      id: "ausflug-linie",
-      type: "line",
-      source: "ausflug",
-      filter: ["==", ["geometry-type"], "LineString"],
-      paint: { "line-color": ["get", "farbe"], "line-width": 3.5 },
-    },
-    {
-      id: "ausflug-luftlinie",
-      type: "line",
-      source: "ausflug",
-      filter: ["==", ["get", "weg"], false],
-      // Weisse Lücken: Das ist eine Luftlinie und kein Weg.
-      paint: { "line-color": "#fff", "line-width": 4, "line-dasharray": [0.6, 1.6] },
     },
     {
       id: "ausflug",

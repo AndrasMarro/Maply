@@ -3,7 +3,8 @@ import { type Schiessplatz, schiessplaetzeAn } from "./bund";
 import { minutes_along, sun_times, water_l, weather_tips } from "./core/core";
 import { morgen, spaeter } from "./fahrplan";
 import { alsDatum, heute } from "./speicher";
-import { dauer, linieVon, stelleAuf, type Wanderung } from "./wanderungen";
+import { stelleAuf } from "./linie";
+import { dauer, linieVon, type Wanderung } from "./wanderungen";
 
 const TAG = 86_400_000;
 /** So viele Tage im Voraus gibt es eine Vorhersage. */

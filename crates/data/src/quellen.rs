@@ -285,6 +285,23 @@ fn jahr(datum: &str) -> Option<String> {
     })
 }
 
+/// Schlachten, die Wikidata nur in einer anderen Sprache benennt
+const DEUTSCHE_NAMEN: [(&str, &str); 13] = [
+    ("Q2888041", "Schlacht bei Ulrichen"),
+    ("Q3636446", "Schlacht bei Genf"),
+    ("Q16964596", "Gefecht bei Fraubrunnen"),
+    ("Q16964597", "Gefecht bei Lengnau"),
+    ("Q18712791", "Gefecht bei Oberwald"),
+    ("Q18712792", "Gefecht bei Schwyz"),
+    ("Q38250784", "Zweite Schlacht bei Ulrichen"),
+    ("Q55165167", "Gefecht bei Amsteg"),
+    ("Q55605028", "Gefecht am Gotthard"),
+    ("Q55605034", "Schlacht an der Linth"),
+    ("Q107261477", "Schlacht am Bodensee"),
+    ("Q108032209", "Gefecht am Col de la Croix"),
+    ("Q120269321", "Gefecht an der Teufelsbrücke"),
+];
+
 fn schlacht(z: &Zeile) -> Option<Ort> {
     let genau = z.wert("punkt").and_then(punkt);
     let (lon, lat) = genau.or_else(|| z.wert("ort").or(z.wert("gemeinde")).and_then(punkt))?;
@@ -304,7 +321,11 @@ fn schlacht(z: &Zeile) -> Option<Ort> {
             "Schlachtort, Lage ungefähr"
         },
     );
-    o.name = z.wert("bLabel").map(gross);
+    o.name = DEUTSCHE_NAMEN
+        .iter()
+        .find(|(q, _)| *q == nummer)
+        .map(|(_, name)| name.to_string())
+        .or_else(|| z.wert("bLabel").map(gross));
     o.wikidata = Some(nummer);
     o.jahr = z.wert("datum").and_then(jahr);
     Some(o)
@@ -354,6 +375,12 @@ mod tests {
             (Some("Bataille d'Amsteg"), 8.67, "Schlachtort")
         );
         assert_eq!(o.wikidata.as_deref(), Some("Q1"));
+        let deutsch = zeile(&[
+            ("b", "http://www.wikidata.org/entity/Q55165167"),
+            ("bLabel", "bataille d'Amsteg"),
+            ("punkt", "Point(8.67 46.77)"),
+        ]);
+        assert_eq!(schlacht(&deutsch).unwrap().name.as_deref(), Some("Gefecht bei Amsteg"));
         assert_eq!(
             schlacht(&zeile(&[("b", "Q2"), ("gemeinde", "Point(9 47)")]))
                 .unwrap()

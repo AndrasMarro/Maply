@@ -1,0 +1,255 @@
+{
+  "einleitung": "Frankreich hält die Schweiz besetzt. Der russische Feldmarschall Alexander Suworow, fast 70 Jahre alt, soll von Italien her über den Gotthard kommen und sich vor Zürich mit zwei verbündeten Armeen vereinigen. Mit rund 21’000 Mann bricht er auf. Es wird ein Zug über vier Pässe, bei dem der eigentliche Auftrag schon nach zwei Tagen verloren ist.",
+  "ausgang": "Von rund 21’000 Mann bleiben etwa 15’000. Suworow führt sie über Chur aus dem Land, am 12. Oktober verlässt er Graubünden über die St. Luzisteig. Keine der grossen Schlachten hat er selbst verloren, sein Ziel hat er trotzdem verfehlt: Die Franzosen bleiben in der Schweiz.",
+  "seiten": ["Russen und Österreicher", "Franzosen"],
+  "quellen": {
+    "via": { "name": "Wikipedia: Via Suworow", "url": "https://de.wikipedia.org/wiki/Via_Suworow" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Suworow", "url": "https://hls-dhs-dss.ch/de/articles/041517" },
+    "gotthard": { "name": "Wikipedia (englisch): Battle of Gotthard Pass", "url": "https://en.wikipedia.org/wiki/Battle_of_Gotthard_Pass" },
+    "teufel": { "name": "Wikipedia (englisch): Battle of the Devil’s Bridge", "url": "https://en.wikipedia.org/wiki/Battle_of_Devil%27s_Bridge" },
+    "suworow": { "name": "Wikipedia: Alexander Suworow", "url": "https://de.wikipedia.org/wiki/Alexander_Wassiljewitsch_Suworow" },
+    "naefels": { "name": "Wikipedia: Schlacht bei Näfels (1799)", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_N%C3%A4fels_(1799)" },
+    "muotatal": { "name": "Wikipedia: Schlacht im Muotatal", "url": "https://de.wikipedia.org/wiki/Schlacht_im_Muotatal" }
+  },
+  "einheiten": {
+    "suworow": { "name": "Suworow", "seite": 0, "staerke": "Hauptmacht, zusammen mit Rosenberg rund 21’000 Mann" },
+    "rosenberg": { "name": "Rosenberg", "seite": 0, "staerke": "rund 6000 Mann" },
+    "auffenberg": { "name": "Auffenberg", "seite": 0, "staerke": "rund 2000 Österreicher" },
+    "bagration": { "name": "Bagration", "seite": 0, "staerke": "Vorhut, später Nachhut" },
+    "gudin": { "name": "Gudin", "seite": 1, "staerke": "rund 3800 Mann" },
+    "lecourbe": { "name": "Lecourbe", "seite": 1, "staerke": "Reserve aus Altdorf und die Brigade Loison", "reiter": true },
+    "molitor": { "name": "Molitor", "seite": 1, "staerke": "eine Brigade, später verstärkt" },
+    "massena": { "name": "Masséna", "seite": 1, "staerke": "Oberbefehl, hier mit der Division Mortier" }
+  },
+  "schritte": [
+    {
+      "zeit": "24. September, Morgen",
+      "von": "1799-09-24T06:00",
+      "bis": "1799-09-24T14:00",
+      "titel": "Drei Kolonnen nehmen den Gotthard in die Zange",
+      "text": "Suworow zieht mit der Hauptmacht durch die Leventina nach Airolo. Rosenberg ist schon über den Lukmanier nach Disentis marschiert und soll über den Oberalppass in den Rücken der Franzosen kommen. Auffenbergs Österreicher steigen über den Chrüzlipass, um das Reusstal bei Amsteg zu sperren.",
+      "ungefaehr": "Die Kolonnen sind auf den heutigen Talwegen eingezeichnet. Den genauen Pfad kennt Maply nicht.",
+      "quellen": ["gotthard"],
+      "wege": {
+        "suworow": [[8.7971, 46.479], [8.747, 46.493], [8.693, 46.511], [8.647, 46.521], [8.60882, 46.52773]],
+        "rosenberg": [[8.8496, 46.7029], [8.7737, 46.6811], [8.717, 46.659], [8.6716, 46.6599]],
+        "auffenberg": [[8.8496, 46.7029], [8.7737, 46.6811], [8.7481, 46.7227]],
+        "gudin": [{ "wanderung": "55.01", "teil": [0.12, 0.12] }]
+      }
+    },
+    {
+      "zeit": "24. September, ab 14 Uhr",
+      "von": "1799-09-24T14:00",
+      "bis": "1799-09-24T18:00",
+      "titel": "Sturm auf den Gotthardpass",
+      "text": "Mit Verspätung greift Suworow in drei Gruppen an. Die Franzosen geben Airolo rasch auf und weichen durch die Tremola von Stellung zu Stellung zurück. Erst als russische Truppen über die Berge hinweg oberhalb des Passes auftauchen, räumen sie ihn. Rund 1200 Verbündete sind tot oder verletzt. Gleichzeitig drängt Rosenberg die Franzosen vom Oberalppass nach Andermatt.",
+      "ungefaehr": "Die Wege von Rosenberg und Auffenberg sind geschätzt.",
+      "quellen": ["gotthard", "via"],
+      "wanderung": "55.01",
+      "wege": {
+        "suworow": [{ "wanderung": "55.01" }],
+        "gudin": [{ "wanderung": "55.01", "teil": [0.12, 1] }, { "wanderung": "55.02", "teil": [0, 0.2] }],
+        "rosenberg": [[8.6716, 46.6599], [8.638, 46.648], [8.59487, 46.63713]],
+        "auffenberg": [[8.7481, 46.7227], [8.723, 46.745], [8.7005, 46.7671]]
+      },
+      "kaempfe": [{ "name": "Gotthardpass", "punkt": [8.56691, 46.55548] }, { "name": "Oberalppass", "punkt": [8.6716, 46.6599] }]
+    },
+    {
+      "zeit": "24. September, Abend",
+      "von": "1799-09-24T18:00",
+      "bis": "1799-09-24T23:00",
+      "titel": "Hospental fällt in der Nacht",
+      "text": "Um 21 Uhr sind die Russen in Hospental. General Gudin versucht im Dunkeln einen Gegenstoss, kommt aber nicht durch. Weil Rosenberg in Andermatt den Weg nach Norden versperrt, lässt Gudin seine Geschütze stehen und zieht Richtung Furkapass ab. In den nächsten zwei Tagen fehlt seine Brigade.",
+      "ungefaehr": "Gudins Rückzug ist entlang der heutigen Strasse eingezeichnet.",
+      "quellen": ["gotthard", "via"],
+      "wanderung": "55.02",
+      "wege": {
+        "suworow": [{ "wanderung": "55.02", "teil": [0, 0.703] }],
+        "gudin": [{ "wanderung": "55.02", "teil": [0.2, 0.703] }, [8.5031, 46.5983], [8.47, 46.588]],
+        "rosenberg": [[8.59487, 46.63713]]
+      },
+      "kaempfe": [{ "name": "Hospental", "punkt": [8.5692, 46.6201] }]
+    },
+    {
+      "zeit": "25. September, Vormittag",
+      "von": "1799-09-25T06:00",
+      "bis": "1799-09-25T11:00",
+      "titel": "Urnerloch und Teufelsbrücke",
+      "text": "Hinter Andermatt führt der einzige Weg durch das Urnerloch, einen 65 Meter langen Tunnel, und dann über die Teufelsbrücke. Die Franzosen schiessen in den Ausgang und reissen einen kleineren Bogen am Übergang ein. Russische Trupps klettern darum über den Bäzberg und den Nätschen und waten durch die Reuss. Von zwei Seiten bedrängt, ziehen die Verteidiger ab. Das Suworow-Denkmal in der Schlucht erinnert daran.",
+      "ungefaehr": "Der Umgehungsweg über den Bäzberg ist nur in groben Zügen bekannt.",
+      "quellen": ["teufel", "gotthard"],
+      "wanderung": "suworow-denkmal",
+      "wege": {
+        "suworow": [{ "wanderung": "55.02", "teil": [0.703, 1] }, { "wanderung": "55.03", "teil": [0, 0.12] }],
+        "rosenberg": [[8.59487, 46.63713], [8.575, 46.6372], [8.582, 46.644], [8.5895, 46.6474]],
+        "lecourbe": [{ "wanderung": "55.04", "teil": [1, 0] }, { "wanderung": "55.03", "teil": [1, 0.17] }],
+        "auffenberg": [[8.7005, 46.7671], [8.6672, 46.7728]]
+      },
+      "kaempfe": [{ "name": "Teufelsbrücke", "punkt": [8.5907, 46.6473] }, { "name": "Amsteg", "punkt": [8.6672, 46.7728] }]
+    },
+    {
+      "zeit": "25. September, ab 11 Uhr",
+      "von": "1799-09-25T11:00",
+      "bis": "1799-09-25T21:00",
+      "titel": "Lecourbe kehrt um",
+      "text": "Lecourbe erfährt, dass Auffenberg in seinem Rücken Amsteg besetzt hat. Mit 1600 Mann eilt er zurück und wirft die Österreicher aus dem Dorf. Die Russen flicken unterdessen die Brücke mit Balken und den Schärpen der Offiziere. Gegen 17 Uhr rückt die Kolonne darüber und lagert nachts vor Amsteg. Lecourbe brennt dort die Brücke nieder. Am selben Tag greift Masséna Zürich an, wovon Suworow noch nichts weiss.",
+      "ungefaehr": "Auffenbergs Stellung am Hang oberhalb von Amsteg ist geschätzt.",
+      "quellen": ["gotthard", "teufel"],
+      "wanderung": "55.03",
+      "wege": {
+        "suworow": [{ "wanderung": "55.03", "teil": [0.12, 1] }, { "wanderung": "55.04", "teil": [0, 0.3] }],
+        "lecourbe": [{ "wanderung": "55.03", "teil": [0.17, 1] }, { "wanderung": "55.04", "teil": [0, 0.412] }],
+        "auffenberg": [[8.6672, 46.7728], [8.685, 46.765]]
+      },
+      "kaempfe": [{ "name": "Amsteg", "punkt": [8.6672, 46.7728] }]
+    },
+    {
+      "zeit": "26. September",
+      "von": "1799-09-26T06:00",
+      "bis": "1799-09-26T18:00",
+      "titel": "In Altdorf endet die Strasse",
+      "text": "Gegen Mittag ziehen die Verbündeten in Altdorf ein, um 18 Uhr kommt Suworow an. Lecourbe zieht sich nach Seedorf auf die andere Seite der Reuss zurück und verbrennt die Brücken. Dem Urnersee entlang gibt es keinen Weg. Die Vorräte sind fast aufgebraucht, die Soldaten kauen auf Tierhäuten. Suworow entscheidet sich für den Umweg über den Chinzigpass ins Muotatal.",
+      "ungefaehr": "Das letzte Stück bis Seedorf ist geschätzt.",
+      "quellen": ["gotthard", "via"],
+      "wanderung": "55.04",
+      "wege": {
+        "suworow": [{ "wanderung": "55.04", "teil": [0.3, 1] }],
+        "auffenberg": [[8.685, 46.765], [8.67, 46.7723], { "wanderung": "55.04", "teil": [0.412, 0.95] }],
+        "lecourbe": [{ "wanderung": "55.04", "teil": [0.412, 0.874] }, [8.6268, 46.8633], [8.6137, 46.8826]]
+      },
+      "kaempfe": [{ "name": "Altdorf", "punkt": [8.64505, 46.88114] }]
+    },
+    {
+      "zeit": "27. September",
+      "von": "1799-09-27T05:00",
+      "bis": "1799-09-27T21:00",
+      "titel": "Über den Chinzigpass",
+      "text": "Auf einem schmalen Pfad steigt das Heer im Gänsemarsch auf über 2000 Meter und ins Muotatal hinunter. Die Spitze ist am Abend unten, der Schluss steht noch in Altdorf. Dort greift Lecourbe um 17 Uhr an, Rosenbergs Nachhut schlägt ihn zurück.",
+      "ungefaehr": "Lecourbes Angriff auf Altdorf ist vereinfacht eingezeichnet.",
+      "quellen": ["via", "suworow"],
+      "wanderung": "55.05",
+      "wege": {
+        "suworow": [{ "wanderung": "55.05" }, { "wanderung": "55.06" }],
+        "rosenberg": [{ "wanderung": "55.05", "teil": [0, 0] }],
+        "lecourbe": [[8.6137, 46.8826], [8.638, 46.883], [8.6137, 46.8826]]
+      },
+      "kaempfe": [{ "name": "Altdorf", "punkt": [8.64505, 46.88114] }]
+    },
+    {
+      "zeit": "28. und 29. September",
+      "von": "1799-09-28T05:00",
+      "bis": "1799-09-29T20:00",
+      "titel": "Schlechte Nachrichten im Muotatal",
+      "text": "In Regen und Schnee folgt Rosenberg über den Pass. Im Muotatal erfährt Suworow, dass die Verbündeten bei Zürich und an der Linth geschlagen sind. Der Marsch nach Schwyz hat keinen Sinn mehr. Am 29. September beschliesst der Kriegsrat im Frauenkloster St. Josef, über den Pragelpass ins Glarnerland auszuweichen.",
+      "quellen": ["muotatal", "suworow", "via"],
+      "wanderung": "55.06",
+      "wege": {
+        "suworow": [{ "wanderung": "55.06", "teil": [1, 1] }],
+        "rosenberg": [{ "wanderung": "55.05" }, { "wanderung": "55.06" }]
+      }
+    },
+    {
+      "zeit": "30. September",
+      "von": "1799-09-30T06:00",
+      "bis": "1799-09-30T21:00",
+      "titel": "Über den Pragelpass ins Klöntal",
+      "text": "Auffenberg und Bagration gehen voraus und drängen die Brigade Molitor bis ans Ende des Klöntalersees zurück. Suworow folgt mit der Hauptmacht. Rosenberg bleibt als Nachhut im Muotatal und weist dort einen ersten Vorstoss von Masséna ab.",
+      "ungefaehr": "Wie weit die Hauptmacht an diesem Tag kam, ist geschätzt.",
+      "quellen": ["muotatal", "naefels", "via"],
+      "wanderung": "55.07",
+      "wege": {
+        "bagration": [{ "wanderung": "55.07" }, { "wanderung": "55.08", "teil": [0, 0.3] }],
+        "suworow": [{ "wanderung": "55.07", "teil": [0, 0.55] }],
+        "molitor": [{ "wanderung": "55.08", "teil": [0.05, 0.5] }],
+        "rosenberg": [{ "wanderung": "55.06", "teil": [1, 1] }]
+      },
+      "kaempfe": [{ "name": "Klöntal", "punkt": [8.9779, 47.0223] }]
+    },
+    {
+      "zeit": "1. Oktober, im Glarnerland",
+      "von": "1799-10-01T06:00",
+      "bis": "1799-10-01T21:00",
+      "titel": "Näfels versperrt den Weg",
+      "text": "Bagration stösst über Netstal nach Näfels vor. Das Dorf wechselt bis zu sechs Mal den Besitzer. Dann erhalten die Franzosen Verstärkung, darunter Schweizer der 2. helvetischen Halbbrigade. Gegen 21 Uhr gehen die Russen nach Netstal zurück. Der Weg ins Unterland bleibt zu, während Suworow Glarus erreicht.",
+      "ungefaehr": "Die Bewegungen zwischen Netstal und Näfels sind stark vereinfacht.",
+      "quellen": ["naefels", "muotatal"],
+      "wanderung": "55.08",
+      "wege": {
+        "bagration": [{ "wanderung": "55.08", "teil": [0.3, 0.811] }, [9.0562, 47.0627], [9.0646, 47.0967], [9.0562, 47.0627]],
+        "molitor": [{ "wanderung": "55.08", "teil": [0.5, 0.811] }, [9.0562, 47.0627], [9.0646, 47.0987], [9.068, 47.105]],
+        "suworow": [{ "wanderung": "55.07", "teil": [0.55, 1] }, { "wanderung": "55.08", "teil": [0, 0.811] }]
+      },
+      "kaempfe": [{ "name": "Näfels", "punkt": [9.0646, 47.0987] }]
+    },
+    {
+      "zeit": "1. Oktober, im Muotatal",
+      "von": "1799-10-01T08:00",
+      "bis": "1799-10-01T18:00",
+      "titel": "Rosenberg schlägt Masséna",
+      "text": "Masséna greift die Nachhut nun ernsthaft an, unterschätzt sie aber und lässt die Hänge unbesetzt. Rosenberg wirft ihn bis Schwyz zurück. An der Steinernen Brücke im Schlattli bricht unter den Franzosen eine Panik aus. Sie verlieren fünf Geschütze und rund 1000 Gefangene. Der Rückzug der Russen ist gesichert.",
+      "ungefaehr": "Die Wege im Tal sind geschätzt.",
+      "quellen": ["muotatal"],
+      "wege": {
+        "massena": [[8.665, 46.995], [8.71, 46.9845], [8.735, 46.982], [8.71, 46.9845], [8.665, 46.995], [8.6443, 47.0112], [8.6538, 47.0231]],
+        "rosenberg": [[8.77206, 46.97249], [8.737, 46.9815], [8.71, 46.9845], [8.665, 46.995]]
+      },
+      "kaempfe": [{ "name": "Muotatal", "punkt": [8.735, 46.982] }]
+    },
+    {
+      "zeit": "2. bis 4. Oktober",
+      "von": "1799-10-02T06:00",
+      "bis": "1799-10-04T20:00",
+      "titel": "Kriegsrat in Glarus",
+      "text": "Rosenberg kommt über den Pragelpass nach. Am 4. Oktober ist das Heer in Glarus beisammen, hungrig, fast ohne Munition und viele ohne Schuhe. Acht von zehn Generälen wollen über den Panixerpass nach Graubünden ausweichen. Suworow gibt nach.",
+      "ungefaehr": "Ob der Kriegsrat am 2. oder erst am 4. Oktober tagte, geben die Quellen verschieden an.",
+      "quellen": ["naefels", "suworow", "via"],
+      "wanderung": "55.08",
+      "wege": {
+        "rosenberg": [[8.665, 46.995], [8.71, 46.9845], [8.737, 46.9815], { "wanderung": "55.07" }, { "wanderung": "55.08" }],
+        "suworow": [{ "wanderung": "55.08", "teil": [0.811, 1] }],
+        "bagration": [[9.0562, 47.0627]],
+        "molitor": [[9.068, 47.105]]
+      }
+    },
+    {
+      "zeit": "5. Oktober",
+      "von": "1799-10-04T22:00",
+      "bis": "1799-10-05T19:00",
+      "titel": "Im Schnee nach Elm",
+      "text": "In der Nacht bricht das Heer nach Süden auf, durch das Sernftal hinauf nach Elm. Bagration deckt den Rückzug. Wer verwundet ist und nicht gehen kann, bleibt in Glarus und den Dörfern zurück.",
+      "ungefaehr": "Der französische Bericht legt den Aufbruch eine Nacht später. Wie weit die Verfolger kamen, ist geschätzt.",
+      "quellen": ["via", "naefels", "suworow"],
+      "wanderung": "55.09",
+      "wege": {
+        "suworow": [{ "wanderung": "55.09" }],
+        "bagration": [[9.0562, 47.0627], [9.07133, 47.03958], { "wanderung": "55.09", "teil": [0, 0.93] }],
+        "molitor": [[9.068, 47.105], [9.0562, 47.0627], [9.07133, 47.03958], { "wanderung": "55.09", "teil": [0, 0.8] }]
+      },
+      "kaempfe": [{ "name": "Gefechte der Nachhut", "punkt": [9.1506, 46.9795] }]
+    },
+    {
+      "zeit": "6. und 7. Oktober",
+      "von": "1799-10-06T05:00",
+      "bis": "1799-10-07T12:00",
+      "titel": "Der Panixerpass",
+      "text": "Der Winter ist früh gekommen. Ohne Brot, ohne Geld und zum grössten Teil ohne Schuhe steigt das Heer auf 2407 Meter, Auffenbergs Österreicher voran. Gepäck, Munition und Maultiere sind laut Masséna schon vorher grösstenteils verloren gegangen. Auf der anderen Seite liegt das Dorf Pigniu.",
+      "quellen": ["via", "naefels", "hls"],
+      "wanderung": "55.10",
+      "wege": {
+        "suworow": [{ "wanderung": "55.10" }]
+      }
+    },
+    {
+      "zeit": "7. Oktober",
+      "von": "1799-10-07T12:00",
+      "bis": "1799-10-07T20:00",
+      "titel": "Ankunft in Ilanz",
+      "text": "In Ilanz am Vorderrhein ist das Heer den Franzosen entkommen. Vom 8. bis 10. Oktober rastet es in Chur.",
+      "quellen": ["via", "hls"],
+      "wanderung": "55.11",
+      "wege": {
+        "suworow": [{ "wanderung": "55.11" }]
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 6.** Maply schlägt 978 Wanderungen vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 7.** Maply schlägt 978 Wanderungen vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. Fünf Schlachten und Feldzüge laufen Schritt für Schritt auf der Karte ab, zum Beispiel Suworows Zug über die Alpen. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle der Spiel-Karte](blender/vorschau.png)
 
@@ -18,7 +18,7 @@ Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehm
 - **Abgleichen:** mit einem freiwilligen Konto dieselben Touren und Listen auf PC und Handy
 - **Aufnehmen:** Strecke, Steigung, Tempo und Sehenswürdigkeiten im Rückblick, solange der Bildschirm an ist
 - **Spielen:** 3D-Karte, die sich aufdeckt, wo du schon warst, mit gesammelten Orten und Medaillen
-- **Extra Geschichte und Militär** (zuschaltbar): Bunker, Sperrstellen, Kriegsdenkmäler und animierte Schlachten
+- **Extra Geschichte und Militär** (zuschaltbar): Bunker, Sperrstellen, Kriegsdenkmäler und Schlachten zum Abspielen, mit Text und Quelle zu jedem Schritt
 
 ## Technik
 
@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. `npm run wanderungen` erneuert die Wanderrouten, einmal im Jahr genügt. Die Rust-Tests laufen im Hauptordner mit `cargo test`, die Tests für den Abgleich in `web/` mit `npm test`.
+Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. `npm run wanderungen` erneuert die Wanderrouten, einmal im Jahr genügt. Die Rust-Tests laufen im Hauptordner mit `cargo test`, die Tests für Abgleich und Linien in `web/` mit `npm test`.
 
 Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Montags holt GitHub die Orte neu, die Wanderrouten nicht. Fällt eine Quelle aus, bleiben die bisherigen online.
 
@@ -80,6 +80,7 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 | Fahrplan | [transport.opendata.ch](https://transport.opendata.ch/) |
 | Wetter | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, kostenlos nur für nicht-kommerzielle Nutzung) |
 | Schlachtorte | [Wikidata](https://www.wikidata.org/) |
+| Verläufe der Schlachten | von Hand aus Wikipedia, dem Historischen Lexikon der Schweiz und weiteren Quellen, die bei jedem Schritt stehen |
 | Symbole | [Maki](https://github.com/mapbox/maki) und [Temaki](https://github.com/rapideditor/temaki), gemeinfrei (CC0) |
 | Kriegsdenkmäler | [Inventar der Schweizer Armee](https://www.vtg.admin.ch/de/inventario) |
 

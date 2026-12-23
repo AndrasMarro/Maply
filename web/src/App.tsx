@@ -30,6 +30,7 @@ import { kern } from "./kern";
 import { useKonto, ZURUECK } from "./konto";
 import { Kontobereich } from "./Kontobereich";
 import type { Punkt } from "./laden";
+import { stelleAuf } from "./linie";
 import { MeineOrte } from "./MeineOrte";
 import { Vorhabenliste } from "./Vorhabenliste";
 import { useMerkliste, type Vorhaben, vorhabenWanderung } from "./merkliste";
@@ -57,7 +58,9 @@ import { useThema } from "./thema";
 import { Tourenseite } from "./Tourenseite";
 import { Tourenliste } from "./Tourenliste";
 import { Lesefehler, type Tour, useTouren, type Wegpunkt, werteAus } from "./touren";
-import { ladeWanderungen, linieVon, OHNE_FILTER, stelleAuf, suche, titel, type Wanderung } from "./wanderungen";
+import { Verlaufsseite } from "./Verlaufsseite";
+import { type Eintrag, VERLAEUFE } from "./verlauf";
+import { ladeWanderungen, linieVon, OHNE_FILTER, suche, titel, type Wanderung } from "./wanderungen";
 
 type Treffer = { ort: Ort; meter?: number };
 
@@ -66,6 +69,8 @@ type Reiter = keyof typeof REITER;
 
 const PRO_SEITE = 40;
 const KEINE: Ort[] = [];
+const KEINE_ROUTEN: Wanderung[] = [];
+const KEINE_KANTONE: KantonFlaeche[] = [];
 /** Kein Ziel für einen Ausflug */
 const NEBENBEI: Art[] = ["wasser", "wirtschaft", "unterkunft"];
 
@@ -98,6 +103,7 @@ export function App() {
   const [imSpiel, setImSpiel] = useState(false);
   const [standOffen, setStandOffen] = useState(false);
   const [spielFehler, setSpielFehler] = useState(false);
+  const [verlauf, setVerlauf] = useState<Eintrag>();
   const planung = usePlanung(kernStand === "bereit");
   const aufnahme = useAufnahme(kernStand === "bereit");
   const karte = useRef<MapLibre>(undefined);
@@ -181,7 +187,7 @@ export function App() {
   );
   const fusswege = useFusswege(idee);
   const gezeigteIdee = reiter === "entdecken" && !wanderung ? idee : undefined;
-  const plant = reiter === "planen" && !wanderung;
+  const plant = reiter === "planen" && !wanderung && !verlauf;
   const findeTour = (id?: string) => (id ? (touren.werte[id]?.w ?? routen?.find((w) => w.id === id)) : undefined);
   /** Die Tour, der man bei der Aufnahme folgt */
   const begleiter = aufnahme.lauf ? findeTour(aufnahme.lauf.tour) : wanderung;
@@ -216,8 +222,8 @@ export function App() {
     const { gesammelt, wege } = spielstand;
     // Wo man war, bleibt sichtbar, egal was gefiltert ist. So hält es auch die normale Karte.
     const besucht = Object.values(besuche).flatMap(({ ort }) => (gesammelt.has(ort.id) ? ort : []));
-    return { orte: [...besucht, ...orte.filter((o) => !besuche[o.id])], gesammelt, wege };
-  }, [imSpiel, spielstand, orte, besuche]);
+    return { orte: [...besucht, ...(verlauf ? [] : orte.filter((o) => !besuche[o.id]))], gesammelt, wege };
+  }, [imSpiel, spielstand, orte, besuche, verlauf]);
 
   // Im Taschenmodus sieht niemand die Karte, dann braucht sie auch keinen Strom.
   const hier = aufnahme.live?.linie.at(-1);
@@ -230,15 +236,17 @@ export function App() {
     spur.current.hier = hier;
   }, [bereiteKarte, tasche, aufnahme.laeuft, aufnahme.live]);
 
+  /** Der Verlauf hat die Karte für sich, solange nichts über ihm liegt. */
+  const zeigtVerlauf = Boolean(verlauf && !ort && !wanderung && !aufnahmeOffen && !standOffen);
   /** Etwas liegt über der Übersicht */
-  const detail = Boolean(ort || wanderung || aufnahmeOffen || standOffen);
+  const detail = Boolean(ort || wanderung || aufnahmeOffen || standOffen || verlauf);
   useEffect(() => setAnzahl(PRO_SEITE), [treffer]);
   useEffect(() => {
     // Klammern sind nötig: `scrollTo` gibt in neueren Browsern ein Promise zurück, das React aufrufen würde.
     inhalt.current?.scrollTo(0, detail ? 0 : rollstand.current);
     // Schliesst am Handy die Tastatur und führt Screenreader zum Ort.
     if (detail) inhalt.current?.querySelector<HTMLElement>("article:not([hidden] *)")?.focus({ preventScroll: true });
-  }, [ort, wanderung, aufnahmeOffen, standOffen]);
+  }, [ort, wanderung, aufnahmeOffen, standOffen, verlauf]);
 
   const zeigeKanton = (kurz?: string) => {
     const flaeche = kantone.find((k) => k.properties.kurz === kurz);
@@ -254,6 +262,7 @@ export function App() {
     setWanderung(undefined);
     setAufnahmeOffen(false);
     setStandOffen(false);
+    setVerlauf(undefined);
   };
   const waehleReiter = (r: Reiter) => {
     rollstand.current = 0;
@@ -350,6 +359,13 @@ export function App() {
     setOrt(undefined);
     setAufnahmeOffen(false);
     setStandOffen(true);
+    setOffen(true);
+  };
+  const oeffneVerlauf = (v: Eintrag) => {
+    merkeRollstand();
+    schliesse();
+    setStelle(undefined);
+    setVerlauf(v);
     setOffen(true);
   };
   const schalteSpiel = () => {
@@ -455,14 +471,14 @@ export function App() {
   return (
     <div className={dunkel ? "app dunkel" : "app"}>
       <Karte
-        orte={orte}
+        orte={zeigtVerlauf ? KEINE : orte}
         gewaehlt={ort ?? stelle}
-        umkreis={umkreis}
+        umkreis={zeigtVerlauf ? undefined : umkreis}
         grundkarte={grundkarte}
         ebenen={ebenen}
-        kantone={kantone}
+        kantone={zeigtVerlauf ? KEINE_KANTONE : kantone}
         kanton={kanton}
-        routen={aufKarte}
+        routen={zeigtVerlauf ? KEINE_ROUTEN : aufKarte}
         routenUeberall={reiter === "wandern"}
         tour={tourlinie}
         spur={spur.current.linie}
@@ -478,7 +494,7 @@ export function App() {
               }
             : undefined
         }
-        ausflug={gezeigteIdee}
+        ausflug={zeigtVerlauf ? undefined : gezeigteIdee}
         fusswege={fusswege}
         besuche={besuche}
         spiel={spielzug}
@@ -614,6 +630,7 @@ export function App() {
                 setzeUmkreis(km || 5, { name: ort.name ?? ort.typ, lon: ort.lon, lat: ort.lat });
               }}
               onRoute={() => plane({ name: ort.name ?? ort.typ, lon: ort.lon, lat: ort.lat })}
+              onVerlauf={oeffneVerlauf}
             />
           )}
           {aufnahmeOffen && (
@@ -658,6 +675,20 @@ export function App() {
                 onWanderung={oeffneWanderung}
                 onRoute={zeigeRoute}
                 onZeiger={(anteil) => zeigeAnteil(linieVon(wanderung), anteil)}
+              />
+            </div>
+          )}
+          {verlauf && (
+            <div hidden={!zeigtVerlauf}>
+              <Verlaufsseite
+                key={verlauf.id}
+                eintrag={verlauf}
+                karte={bereiteKarte}
+                routen={wanderungen}
+                aktiv={zeigtVerlauf}
+                onRouten={ladeRouten}
+                onWanderung={oeffneWanderung}
+                onZurueck={() => setVerlauf(undefined)}
               />
             </div>
           )}
@@ -756,6 +787,22 @@ export function App() {
                 <details className="militaer" open={arten.some((a) => MILITAER.includes(a)) || undefined}>
                   <summary>Geschichte und Militär</summary>
                   <div className="arten">{MILITAER.map(artSchalter)}</div>
+                  <h3>Schlachten und Feldzüge zum Abspielen</h3>
+                  <ul className="liste">
+                    {VERLAEUFE.map((v) => (
+                      <li key={v.id}>
+                        <button type="button" onClick={() => oeffneVerlauf(v)}>
+                          <img src={SYMBOL.schlacht} alt="" width="26" height="26" />
+                          <span>
+                            {v.titel}
+                            <small>
+                              {v.jahr}, {v.ort}
+                            </small>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </details>
                 <label className="haken">
                   <input type="checkbox" checked={nurText} onChange={() => aendere({ nurText: !nurText })} />

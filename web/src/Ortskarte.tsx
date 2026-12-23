@@ -7,6 +7,7 @@ import { type Liste, Merken } from "./Merken";
 import { vorhabenOrt } from "./merkliste";
 import { ARTEN, type Ort, SYMBOL } from "./orte";
 import { alsDatum } from "./speicher";
+import { type Eintrag, VERLAEUFE } from "./verlauf";
 import { artikelLink, useArtikel } from "./wikipedia";
 
 const ZUGANG = {
@@ -91,9 +92,12 @@ type Props = {
   onZurueck: () => void;
   onUmgebung: () => void;
   onRoute: () => void;
+  onVerlauf: (v: Eintrag) => void;
 };
 
-export function Ortskarte({ ort, meter, besuch, ungesichert, liste, onBesuch, onZurueck, onUmgebung, onRoute }: Props) {
+export function Ortskarte(p: Props) {
+  const { ort, meter, besuch, ungesichert, liste, onBesuch, onZurueck, onUmgebung, onRoute, onVerlauf } = p;
+  const verlauf = VERLAEUFE.find((v) => v.schlachten.includes(ort.id));
   const name = ort.name ?? ort.typ;
   const [fenster, setFenster] = useState(false);
   return (
@@ -131,6 +135,11 @@ export function Ortskarte({ ort, meter, besuch, ungesichert, liste, onBesuch, on
           <span className="leise">Inschrift</span>
           {ort.text}
         </blockquote>
+      )}
+      {verlauf && (
+        <button type="button" className="knopf" onClick={() => onVerlauf(verlauf)}>
+          Auf der Karte abspielen: {verlauf.titel}
+        </button>
       )}
       {ort.wiki && <Wikipedia wiki={ort.wiki} />}
       <button type="button" className="knopf" onClick={() => setFenster(true)}>

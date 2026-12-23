@@ -10,8 +10,8 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | online, am Handy zu prüfen |
 | [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | online, Supabase fehlt noch |
 | [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | online, echte Wanderung fehlt noch |
-| [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | gebaut, am Handy zu prüfen |
-| [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | offen |
+| [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | online, am Handy zu prüfen |
+| [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | gebaut, am Handy zu prüfen |
 | [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | offen |
 | [9 Österreich](#phase-9-österreich) | Karte und Orte auch für Österreich | mittel | offen |
 
@@ -175,14 +175,14 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Schlachten und Feldzüge laufen auf der Karte ab, mit Text zu jedem Schritt.
 
-- [ ] Datenformat für Verläufe: Einheit, Weg, Zeit, Text, Quelle, Genauigkeit
-- [ ] Abspielen, Pause, Zeitleiste, einzelne Schritte
-- [ ] Suworow 1799 entlang der Via Suworow
-- [ ] Schlacht bei Murten 1476
-- [ ] Danach: Zürich 1799, Grauholz und Neuenegg 1798, Napoleon über den Grossen St. Bernhard 1800
+- [x] Datenformat für Verläufe: Einheit, Weg, Zeit, Text, Quelle, Genauigkeit
+- [x] Abspielen, Pause, Zeitleiste, einzelne Schritte
+- [x] Suworow 1799 entlang der Via Suworow
+- [x] Schlacht bei Murten 1476
+- [x] Danach: Zürich 1799, Grauholz und Neuenegg 1798, Napoleon über den Grossen St. Bernhard 1800
 - [ ] Verteidigungsanlagen mit Baugeschichte aus dem armasuisse-Inventar, falls die Nutzung geklärt ist
-- [ ] Aus jedem Verlauf direkt zur passenden Wanderung
-- [ ] Deutsche Namen für zwölf Schlachten, die Wikidata nur auf Englisch, Französisch oder Italienisch kennt
+- [x] Aus jedem Verlauf direkt zur passenden Wanderung
+- [x] Deutsche Namen für 13 Schlachten, die Wikidata nur auf Englisch, Französisch oder Italienisch kennt
 
 **Fertig, wenn:** Suworows Zug von Airolo bis Ilanz abspielbar ist, jeder Schritt eine Quelle nennt und Unsicheres als ungefähr markiert ist.
 

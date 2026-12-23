@@ -1,0 +1,96 @@
+{
+  "einleitung": "Österreich beherrscht Norditalien. Napoleon Bonaparte, seit einem halben Jahr Erster Konsul, will den Gegner von hinten packen. Mit rund 40’000 Mann zieht er im Mai durch die Waadt und das Wallis und steigt über einen Pass, auf dem noch Schnee liegt.",
+  "ausgang": "Am 14. Juni gewinnt Bonaparte bei Marengo, Norditalien ist wieder französisch. Weitere Kolonnen waren gleichzeitig über den Gotthard, den Simplon und den Kleinen St. Bernhard gekommen. Das berühmte Bild von Jacques-Louis David zeigt ihn auf einem steigenden Schimmel. In Wirklichkeit ritt er ein Maultier.",
+  "seiten": ["Österreicher", "Franzosen"],
+  "quellen": {
+    "empire": { "name": "napoleon-empire.org (englisch): Zweiter Italienfeldzug", "url": "https://www.napoleon-empire.org/en/battles/second-campaign-italy-military-operations.php" },
+    "fondation": { "name": "Fondation Napoléon (französisch): Col du Grand-Saint-Bernard", "url": "https://www.napoleon.org/magazine/lieux/col-du-grand-saint-bernard/" },
+    "bild": { "name": "Wikipedia (französisch): Bonaparte franchissant le Grand-Saint-Bernard", "url": "https://fr.wikipedia.org/wiki/Bonaparte_franchissant_le_Grand-Saint-Bernard" },
+    "marengo": { "name": "Wikipedia (englisch): Marengo campaign", "url": "https://en.wikipedia.org/wiki/Marengo_campaign" },
+    "bard": { "name": "Wikipedia (französisch): Fort de Bard", "url": "https://fr.wikipedia.org/wiki/Fort_de_Bard" }
+  },
+  "einheiten": {
+    "bonaparte": { "name": "Bonaparte", "seite": 1, "staerke": "mit seinem Stab", "reiter": true },
+    "heer": { "name": "Reservearmee", "seite": 1, "staerke": "rund 40’000 Mann, in Divisionen gestaffelt" },
+    "lannes": { "name": "Lannes", "seite": 1, "staerke": "Vorhut" },
+    "bard": { "name": "Festung Bard", "seite": 0, "staerke": "400 Mann mit 26 Geschützen" }
+  },
+  "schritte": [
+    {
+      "zeit": "9. bis 13. Mai",
+      "von": "1800-05-09T06:00",
+      "bis": "1800-05-13T18:00",
+      "titel": "Truppenschau am Genfersee",
+      "text": "Bonaparte trifft vor Tagesanbruch in Genf ein und lässt sich den Weg über den Pass erklären. Am 12. Mai mustert er zwei Divisionen auf der Ebene von Saint-Sulpice bei Lausanne, am 13. Mai eine weitere auf dem Marktplatz von Vevey.",
+      "ungefaehr": "Der Weg von Genf bis Lausanne ist geschätzt, danach folgt er der heutigen ViaFrancigena.",
+      "quellen": ["empire"],
+      "wanderung": "70.04",
+      "wege": {
+        "bonaparte": [[6.1425, 46.2046], [6.2326, 46.3834], [6.5463, 46.5102], [6.6264, 46.5069], { "wanderung": "70.04" }],
+        "heer": [[6.5463, 46.5102]]
+      }
+    },
+    {
+      "zeit": "15. und 16. Mai",
+      "von": "1800-05-15T02:00",
+      "bis": "1800-05-16T20:00",
+      "titel": "Die Vorhut geht über den Pass",
+      "text": "Früh am 15. Mai steigt General Lannes mit der Vorhut von Bourg-Saint-Pierre auf. Am 16. Mai nimmt er Aosta. Das übrige Heer rückt durch das Rhonetal nach, Bonaparte ist an diesem Tag in Saint-Maurice.",
+      "ungefaehr": "Der Abstieg nach Aosta und die Lage des Heers sind geschätzt.",
+      "quellen": ["marengo", "empire"],
+      "wanderung": "70.10",
+      "wege": {
+        "lannes": [{ "wanderung": "70.10" }, [7.2303, 45.82], [7.3206, 45.737]],
+        "bonaparte": [{ "wanderung": "70.05" }, { "wanderung": "70.06" }],
+        "heer": [[6.5463, 46.5102], [6.6264, 46.5069], { "wanderung": "70.04" }, { "wanderung": "70.05" }, { "wanderung": "70.06" }]
+      },
+      "kaempfe": [{ "name": "Aosta", "punkt": [7.3206, 45.737] }]
+    },
+    {
+      "zeit": "17. bis 20. Mai",
+      "von": "1800-05-17T06:00",
+      "bis": "1800-05-20T01:00",
+      "titel": "Kanonen in Baumstämmen",
+      "text": "Tag für Tag steigt eine Division auf. Wagen und Lafetten werden zerlegt, die Rohre in ausgehöhlte Baumstämme gelegt und von Hand über den Schnee gezogen. Die Bauern, die dafür angeworben wurden, geben nach wenigen Stunden auf, also ziehen die Soldaten selbst. Bonaparte leitet alles von Martigny aus. Im Aostatal bleibt Lannes unterdessen vor der Festung Bard stecken.",
+      "ungefaehr": "Die Divisionen sind zu einem Heer zusammengefasst, der Weg im Aostatal ist geschätzt.",
+      "quellen": ["empire", "fondation", "marengo"],
+      "wanderung": "70.09",
+      "wege": {
+        "heer": [{ "wanderung": "70.07" }, { "wanderung": "70.08" }, { "wanderung": "70.09" }, { "wanderung": "70.10" }],
+        "bonaparte": [{ "wanderung": "70.07" }],
+        "lannes": [[7.3206, 45.737], [7.6146, 45.749], [7.7447, 45.612]],
+        "bard": [[7.745, 45.6085]]
+      },
+      "kaempfe": [{ "name": "Châtillon", "punkt": [7.6146, 45.749] }, { "name": "Bard", "punkt": [7.745, 45.6085] }]
+    },
+    {
+      "zeit": "20. Mai",
+      "von": "1800-05-20T02:00",
+      "bis": "1800-05-20T21:00",
+      "titel": "Bonaparte auf dem Maultier",
+      "text": "Mit den Letzten überquert Bonaparte selbst den Pass. In Bourg-Saint-Pierre isst er zu Mittag, dann bringt ihn der einheimische Führer Dorsaz auf einem Maultier hinauf. Statt des roten Mantels vom Gemälde trägt er einen grauen Überrock und auf dem Hut ein Wachstuch. Am nächsten Tag ist er in Aosta.",
+      "ungefaehr": "Das letzte Stück in Italien ist geschätzt. Manche Quellen nennen auch den 14. Mai als Tag des Übergangs.",
+      "quellen": ["bild", "fondation", "empire"],
+      "wanderung": "70.10",
+      "wege": {
+        "bonaparte": [{ "wanderung": "70.08" }, { "wanderung": "70.09" }, { "wanderung": "70.10" }, [7.2303, 45.82]],
+        "heer": [{ "wanderung": "70.10", "teil": [1, 1] }, [7.2303, 45.82], [7.3206, 45.737]]
+      }
+    },
+    {
+      "zeit": "21. Mai bis 2. Juni",
+      "von": "1800-05-21T06:00",
+      "bis": "1800-06-02T18:00",
+      "titel": "Nachts an der Festung Bard vorbei",
+      "text": "Die Festung sperrt mit 26 Geschützen das ganze Tal. Fusstruppen und Reiter umgehen sie auf Bergpfaden. Für die Kanonen wird die Strasse mit Mist bestreut, die Räder werden mit Stroh umwickelt, dann ziehen Soldaten sie nachts unter den Mauern vorbei. Am 22. Mai fällt Ivrea. Die Festung ergibt sich erst nach rund zwei Wochen, als Bonaparte schon in Mailand einzieht.",
+      "ungefaehr": "Der Weg durchs Aostatal ist geschätzt.",
+      "quellen": ["empire", "bard", "marengo"],
+      "wege": {
+        "bonaparte": [[7.2303, 45.82], [7.3206, 45.737], [7.6146, 45.749], [7.7447, 45.612], [7.876, 45.467]],
+        "heer": [[7.3206, 45.737], [7.6146, 45.749], [7.7447, 45.612], [7.876, 45.467]],
+        "bard": [[7.745, 45.6085]]
+      },
+      "kaempfe": [{ "name": "Bard", "punkt": [7.745, 45.6085] }, { "name": "Ivrea", "punkt": [7.876, 45.467] }]
+    }
+  ]
+}
