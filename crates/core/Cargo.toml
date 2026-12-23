@@ -10,6 +10,7 @@ repository = "https://github.com/AndrasMarro/Maply"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+roxmltree = "0.21"
 wasm-bindgen = "0.2"
 
 # Spart den Download von Binaryen; bei wenigen KB bringt es nichts.

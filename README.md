@@ -2,7 +2,7 @@
 
 Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 2.** Maply schlägt 978 Wanderungen vor, mit Höhenprofil, Kanton, bester Jahreszeit und Anreise per Zug oder Bus. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Wirtschaften, Skigebiete, Ausflugsideen und eine Merkliste. Eigene Routen planen folgt in Phase 3. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 3.** Maply schlägt 978 Wanderungen vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern und als GPX austauschen. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Das Login folgt in Phase 4. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle für die Spiel-Ebene](blender/vorschau.png)
 
@@ -13,7 +13,7 @@ Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehm
 - **Sammeln:** festhalten, wo du schon warst
 - **Vorschlagen:** Wanderungen in der Nähe und bekannte Strecken wie der Murtenlauf, mit Schwierigkeit, Dauer, Jahreszeit und Anreise
 - **Vormerken:** eine Merkliste, sortiert nach der Jahreszeit, in der es passt
-- **Planen:** eigene Routen mit Höhenprofil und GPX-Export
+- **Planen:** eigene Routen mit Höhenprofil, dazu GPX importieren und exportieren
 - **Vorbereiten:** Temperatur, UV, Wind und Wassermenge im Verlauf der Tour
 - **Aufnehmen:** Strecke, Steigung und Sehenswürdigkeiten im Rückblick
 - **Spielen:** 3D-Karte, die sich aufdeckt, wo du schon warst
@@ -66,14 +66,16 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 
 | Daten | Quelle |
 |---|---|
-| Karten, Wanderwege, Höhen, Kantonsgrenzen | [swisstopo / geo.admin.ch](https://www.geo.admin.ch/) |
+| Karten, Wanderwege, Wegkategorien, Höhen, Grenzen | [swisstopo / geo.admin.ch](https://www.geo.admin.ch/) |
 | Wanderrouten und Sperrungen | Bundesamt für Strassen ASTRA, [SchweizMobil](https://schweizmobil.ch/) |
 | Murtenlauf | [Murtenlauf](https://www.morat-fribourg.ch/), Linie aus OpenStreetMap |
 | Orte und Wege | [OpenStreetMap](https://www.openstreetmap.org/copyright) |
 | Texte und Bilder | Wikipedia, Wikidata, Wikimedia Commons |
-| Fusswege der Ausflugsideen | [OSRM](https://routing.openstreetmap.de/), betrieben vom FOSSGIS e.V. |
+| Wegsuche | [OSRM](https://routing.openstreetmap.de/), als Reserve [Valhalla](https://valhalla.openstreetmap.de/), betrieben vom FOSSGIS e.V. |
+| Schiessanzeigen | Schweizer Armee, über geo.admin.ch |
+| Haltestellen, Wildruhezonen, historische Wege | BAV, BAFU und ASTRA, über geo.admin.ch |
 | Fahrplan | [transport.opendata.ch](https://transport.opendata.ch/) |
-| Wetter (ab Phase 3) | [Open-Meteo](https://open-meteo.com/) |
+| Wetter | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, kostenlos nur für nicht-kommerzielle Nutzung) |
 | Schlachtorte | [Wikidata](https://www.wikidata.org/) |
 | Symbole | [Maki](https://github.com/mapbox/maki) und [Temaki](https://github.com/rapideditor/temaki), gemeinfrei (CC0) |
 | Kriegsdenkmäler | [Inventar der Schweizer Armee](https://www.vtg.admin.ch/de/inventario) |

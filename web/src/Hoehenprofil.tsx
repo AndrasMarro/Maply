@@ -6,7 +6,13 @@ const H = 110;
 const OBEN = 8;
 
 /** Höhe über die Strecke. `onZeiger` meldet den Anteil des Wegs, damit die Karte die Stelle zeigt. */
-export function Hoehenprofil({ w, onZeiger }: { w: Wanderung; onZeiger: (anteil?: number) => void }) {
+export function Hoehenprofil({
+  w,
+  onZeiger,
+}: {
+  w: Pick<Wanderung, "profil" | "hoch" | "tief" | "meter">;
+  onZeiger: (anteil?: number) => void;
+}) {
   const [i, setI] = useState<number>();
   const { profil } = w;
   // Unter 200 m Unterschied sähe sonst jeder Hügel wie ein Berg aus.

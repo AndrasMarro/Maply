@@ -2,18 +2,24 @@
 
 use crate::{
     kantone::Kantone,
-    linie::{Punkt, kodiere, vereinfache},
     quellen::{Ergebnis, Netz},
 };
-use maply_core::{distance_m, foot, stats, to_lv95};
+use maply_core::{
+    distance_m, foot,
+    line::{Point as Punkt, encode, evenly, sample, simplify},
+    paths::{hardest, official_path},
+    stats, to_lv95,
+};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, thread};
+use std::{collections::HashMap, io::Cursor, thread};
 
 const ETAPPEN: &str = "https://api3.geo.admin.ch/rest/services/api/MapServer/identify\
     ?geometryType=esriGeometryEnvelope&geometry=5.9,45.8,10.6,47.9&sr=4326&imageDisplay=500,500,96\
     &mapExtent=5.9,45.8,10.6,47.9&tolerance=0&layers=all:ch.astra.wanderland\
     &geometryFormat=geojson&lang=de&limit=200";
 const PROFIL: &str = "https://api3.geo.admin.ch/rest/services/profile.json";
+const WEGKARTE: &str = "https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap\
+    &LAYERS=ch.swisstopo.swisstlm3d-wanderwege&STYLES=&CRS=EPSG:2056&FORMAT=image/png&TRANSPARENT=true";
 const LAND: &str = r#"[out:json][timeout:120];area["ISO3166-1"~"^(CH|LI)$"][admin_level=2]->.ch;"#;
 
 /// Strecken, die es im Wanderland nicht gibt
@@ -57,9 +63,15 @@ struct Wanderung {
     minuten: u32,
     tief: i32,
     hoch: i32,
-    /// SAC-Skala 1 bis 6. Fehlt, wenn OpenStreetMap nichts dazu weiss
+    /// SAC-Skala 1 bis 6. Fehlt, wenn niemand etwas dazu weiss
     #[serde(skip_serializing_if = "Option::is_none")]
     schwer: Option<u8>,
+    /// Die Wegkategorie steht so in der amtlichen Wegkarte
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    amtlich: bool,
+    /// Die Stufe laut OpenStreetMap, sie kann der amtlichen Karte widersprechen
+    #[serde(skip_serializing_if = "Option::is_none")]
+    osm: Option<u8>,
     kantone: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     start: Option<Halt>,
@@ -131,15 +143,21 @@ fn wanderung(netz: &Netz, s: &Strecke, kantone: &Kantone, wege: &Wege, halte: &[
     let (Some(&anfang), Some(&ende)) = (s.linie.first(), s.linie.last()) else {
         return Err(format!("{}: leere Linie", s.id).into());
     };
-    let (mut distanz, hoehe) = netz.profil(&vereinfache(&s.linie, 4.0))?;
+    let (mut distanz, hoehe) = netz.profil(&simplify(&s.linie, 4.0))?;
     if let (Some(offiziell), Some(&gezeichnet)) = (s.laenge_m, distanz.last()) {
         distanz.iter_mut().for_each(|d| *d *= offiziell / gezeichnet);
     }
     let werte = stats(&distanz, &hoehe).map_err(|e| format!("{}: {e}", s.id))?;
 
+    let osm = wege.schwierigkeit(&s.linie);
+    let amtlich = match s.schwer {
+        Some(_) => None,
+        None => netz.wegkategorie(&s.linie)?,
+    };
+
     // Alle 100 m nachsehen, durch welche Kantone es geht. Reihenfolge wie unterwegs.
     let mut durch: Vec<String> = Vec::new();
-    for p in proben(&s.linie, 100.0) {
+    for p in sample(&s.linie, 100.0) {
         if let Some(k) = kantone.bei(p[0], p[1]).filter(|k| !durch.iter().any(|d| d == k)) {
             durch.push(k.to_owned());
         }
@@ -159,53 +177,16 @@ fn wanderung(netz: &Netz, s: &Strecke, kantone: &Kantone, wege: &Wege, halte: &[
         minuten: werte.minutes,
         tief: ganz(hoehe.iter().copied().fold(f64::MAX, f64::min)),
         hoch: ganz(hoehe.iter().copied().fold(f64::MIN, f64::max)),
-        schwer: s.schwer.or_else(|| wege.schwierigkeit(&s.linie)),
+        schwer: s.schwer.or(eingestuft(osm, amtlich)),
+        amtlich: amtlich.is_some(),
+        osm,
         kantone: durch,
         start: haltestelle(halte, anfang),
         ziel: haltestelle(halte, ende),
         web: s.web.clone(),
-        linie: kodiere(&vereinfache(&s.linie, 12.0)),
-        profil: gleichmaessig(&distanz, &hoehe, HOEHEN).into_iter().map(ganz).collect(),
+        linie: encode(&simplify(&s.linie, 12.0)),
+        profil: evenly(&distanz, &hoehe, HOEHEN).into_iter().map(ganz).collect(),
     })
-}
-
-/// Punkte in gleichem Abstand entlang der Linie, Anfang und Ende inbegriffen.
-fn proben(linie: &[Punkt], schritt: f64) -> Vec<Punkt> {
-    let mut punkte = Vec::from_iter(linie.first().copied());
-    let mut rest = schritt;
-    for w in linie.windows(2) {
-        let laenge = distance_m(w[0][0], w[0][1], w[1][0], w[1][1]);
-        let mut weg = rest;
-        while weg <= laenge {
-            let t = weg / laenge;
-            punkte.push([w[0][0] + t * (w[1][0] - w[0][0]), w[0][1] + t * (w[1][1] - w[0][1])]);
-            weg += schritt;
-        }
-        rest = weg - laenge;
-    }
-    punkte.extend(linie.last());
-    punkte
-}
-
-/// Höhen an `anzahl` gleichmässig verteilten Stellen, dazwischen geradlinig.
-fn gleichmaessig(distanz: &[f64], hoehe: &[f64], anzahl: usize) -> Vec<f64> {
-    let ende = distanz[distanz.len() - 1];
-    let mut i = 0;
-    (0..anzahl)
-        .map(|n| {
-            let d = ende * n as f64 / (anzahl - 1) as f64;
-            while i + 2 < distanz.len() && distanz[i + 1] < d {
-                i += 1;
-            }
-            let laenge = distanz[i + 1] - distanz[i];
-            let t = if laenge > 0.0 {
-                ((d - distanz[i]) / laenge).clamp(0.0, 1.0)
-            } else {
-                0.0
-            };
-            hoehe[i] + t * (hoehe[i + 1] - hoehe[i])
-        })
-        .collect()
 }
 
 /// «ViaSuworow (Andermatt - Wassen)» wird zu Route, Start und Ziel.
@@ -269,10 +250,9 @@ impl Wege {
         }
     }
 
-    /// Die schwierigste Stelle von mindestens 100 m Länge.
-    /// Kürzer berühren sich auch Wege, die sich nur kreuzen.
+    /// Die schwierigste Stelle von mindestens 100 m Länge
     fn schwierigkeit(&self, linie: &[Punkt]) -> Option<u8> {
-        let stufen: Vec<u8> = proben(linie, 25.0)
+        let stufen: Vec<u8> = sample(linie, 25.0)
             .into_iter()
             .map(|p| {
                 self.0
@@ -285,9 +265,17 @@ impl Wege {
                     .map_or(0, |(_, t)| t)
             })
             .collect();
-        (1..=6)
-            .rev()
-            .find(|t| stufen.windows(5).any(|w| w.iter().all(|s| s >= t)))
+        hardest(&stufen)
+    }
+}
+
+/// Die amtliche Kategorie (1, 2 oder 4) gibt den Rahmen vor, OpenStreetMap die genaue Stufe darin.
+fn eingestuft(osm: Option<u8>, amtlich: Option<u8>) -> Option<u8> {
+    match amtlich {
+        None => osm,
+        Some(1) => amtlich,
+        Some(2) => osm.map(|o| o.clamp(2, 3)).or(amtlich),
+        Some(_) => osm.map(|o| o.max(4)).or(amtlich),
     }
 }
 
@@ -366,6 +354,35 @@ impl Netz {
                 .send_form([("geom", geom.as_str()), ("sr", "2056"), ("nb_points", "300")])
         })?;
         Ok(stellen.into_iter().map(|s| (s.dist, s.alts.comb)).unzip())
+    }
+
+    /// Die Farbe in der amtlichen Wanderwegkarte: 1 für gelb, 2 für rot und 4 für blau
+    fn wegkategorie(&self, linie: &[Punkt]) -> Ergebnis<Option<u8>> {
+        let lv95 = to_lv95(linie.as_flattened());
+        let punkte = lv95.as_chunks::<2>().0;
+        let rand = |i: usize| {
+            let werte = punkte.iter().map(|p| p[i]);
+            let (tief, hoch) = werte.fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(v), b.max(v)));
+            ((tief - 100.0).floor(), (hoch + 100.0).ceil())
+        };
+        let ((west, ost), (sued, nord)) = (rand(0), rand(1));
+        // 4 m pro Bildpunkt, bei langen Strecken gröber
+        let meter = ((ost - west).max(nord - sued) / 2500.0).max(4.0);
+        let (breite, hoehe) = (((ost - west) / meter).ceil(), ((nord - sued) / meter).ceil());
+        let rahmen = [west, nord - hoehe * meter, west + breite * meter, nord];
+        let adresse = format!(
+            "{WEGKARTE}&BBOX={}&WIDTH={breite}&HEIGHT={hoehe}",
+            rahmen.map(|v| v.to_string()).join(",")
+        );
+        let png = self.bytes("Wegkarte", |a| a.get(&adresse).call())?;
+        let mut bild = png::Decoder::new(Cursor::new(png)).read_info()?;
+        let mut rgba = vec![0; bild.output_buffer_size().ok_or("Wegkarte: Bild zu gross")?];
+        let info = bild.next_frame(&mut rgba)?;
+        if (info.color_type, info.bit_depth) != (png::ColorType::Rgba, png::BitDepth::Eight) {
+            return Err(format!("Wegkarte: unerwartetes Bild {:?}", info.color_type).into());
+        }
+        let weg = official_path(&rgba, info.width as usize, &rahmen, linie.as_flattened());
+        Ok(Some(weg.level).filter(|l| *l > 0))
     }
 
     fn schwierige_wege(&self) -> Ergebnis<Wege> {
@@ -466,6 +483,21 @@ mod tests {
     }
 
     #[test]
+    fn amtliche_kategorie_geht_vor() {
+        assert_eq!(eingestuft(Some(4), None), Some(4));
+        assert_eq!(eingestuft(Some(4), Some(1)), Some(1));
+        assert_eq!(
+            [None, Some(1), Some(3), Some(4)].map(|o| eingestuft(o, Some(2))),
+            [2, 2, 3, 3].map(Some)
+        );
+        assert_eq!(
+            [None, Some(2), Some(5)].map(|o| eingestuft(o, Some(4))),
+            [4, 4, 5].map(Some)
+        );
+        assert_eq!(eingestuft(None, None), None);
+    }
+
+    #[test]
     fn bahnhof_vor_naeherem_bus() {
         let halt = |art, name: &str, lat| Haltestelle {
             art,
@@ -478,17 +510,6 @@ mod tests {
         assert_eq!(art(47.0), Some(("zug", 667)));
         assert_eq!(art(46.995), Some(("bus", 667)));
         assert_eq!(art(46.9), None);
-    }
-
-    #[test]
-    fn proben_und_profil_sind_gleichmaessig() {
-        let p = proben(&[[8.0, 47.0], [8.0, 47.001], [8.0, 47.003]], 100.0);
-        assert_eq!(p.len(), 5);
-        assert!((p[2][1] - 47.001_798_7).abs() < 1e-6, "{p:?}");
-        assert_eq!(
-            gleichmaessig(&[0.0, 10.0, 40.0], &[100.0, 200.0, 500.0], 5),
-            [100.0, 200.0, 300.0, 400.0, 500.0]
-        );
     }
 
     #[test]

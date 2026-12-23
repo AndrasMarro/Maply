@@ -1,5 +1,10 @@
 //! Rechenkern von Maply. Läuft als WebAssembly im Browser.
 
+pub mod gpx;
+pub mod line;
+pub mod paths;
+pub mod tips;
+
 use wasm_bindgen::prelude::*;
 
 /// Schweizer Wanderzeit-Formel: Minuten pro Kilometer als Polynom der Steigung

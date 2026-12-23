@@ -3,7 +3,6 @@
 //! `maply-data <Zielordner> wanderungen` für die Wanderungen, einmal im Jahr genügt.
 
 mod kantone;
-mod linie;
 mod osm;
 mod quellen;
 mod wanderungen;

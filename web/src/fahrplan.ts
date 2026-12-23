@@ -96,5 +96,8 @@ export async function verbindungen(von: string, nach: string, wann: string, sign
 }
 
 /** Rechnet auf einer Uhrzeit wie `2026-12-26T07:02` weiter, unabhängig von der Zeitzone des Geräts. */
+/** Morgen um acht, in der Zeit des Geräts */
+export const morgen = () => `${new Date(Date.now() + 86_400_000).toLocaleDateString("sv")}T08:00`;
+
 export const spaeter = (wann: string, minuten: number) =>
   new Date(Date.parse(`${wann}:00Z`) + minuten * 60_000).toISOString().slice(0, 16);

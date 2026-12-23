@@ -3,6 +3,7 @@ import {
   besteHaltestelle,
   type Haltestelle,
   haltestellenBei,
+  morgen,
   spaeter,
   type Verbindung,
   verbindungen,
@@ -20,8 +21,6 @@ const lies = () => {
   }
 };
 
-/** Morgen um acht, in der Zeit des Geräts */
-const morgen = () => `${new Date(Date.now() + 86_400_000).toLocaleDateString("sv")}T08:00`;
 const uhr = (wann: string) => wann.slice(11, 16);
 const PAUSE = 60;
 

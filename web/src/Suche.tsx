@@ -48,7 +48,7 @@ async function sucheStellen(text: string, signal: AbortSignal): Promise<Stelle[]
   };
   // Ohne echten Treffer schlägt der Dienst ähnlich klingende Orte vor, die niemand gemeint hat.
   const worte = alsAscii(text).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
-  return results
+  const stellen = results
     .filter(({ attrs }) => worte.length === 0 || worte.some((w) => attrs.detail.includes(w)))
     .map(({ attrs: a }) => {
       const doc = new DOMParser().parseFromString(a.label, "text/html");
@@ -56,13 +56,20 @@ async function sucheStellen(text: string, signal: AbortSignal): Promise<Stelle[]
       doc.querySelector("i")?.remove();
       const zahlen = a.geom_st_box2d.match(/-?[\d.]+/g)?.slice(1).map(Number) ?? [];
       return {
-        name: doc.body.textContent.trim(),
+        name: doc.body.textContent.replace(/\s+/g, " ").trim(),
         typ: typ.replace("Flurname swisstopo", "Flurname"),
         lon: a.lon,
         lat: a.lat,
         rahmen: (zahlen.length === 4 ? zahlen : [a.lon, a.lat, a.lon, a.lat]) as Stelle["rahmen"],
         gemeinde: a.origin === "gg25",
       };
+    });
+  return stellen
+    .filter((s, i) => stellen.findIndex((t) => t.name === s.name && t.typ === s.typ) === i)
+    .map((s) => {
+      // Die Mitte einer Gemeindefläche liegt gern auf einem Berg, gemeint ist das Dorf.
+      const dorf = s.gemeinde && stellen.find((t) => !t.gemeinde && /^(Ort)?$/.test(t.typ) && t.name.startsWith(s.name));
+      return dorf ? { ...s, lon: dorf.lon, lat: dorf.lat } : s;
     });
 }
 

@@ -1,9 +1,7 @@
 //! Kantonsgrenzen von swisstopo: Zuordnung der Orte und eine verkleinerte Datei für die Karte.
 
-use crate::{
-    linie::{Punkt, kodiere, vereinfache},
-    quellen::{Ergebnis, Netz},
-};
+use crate::quellen::{Ergebnis, Netz};
+use maply_core::line::{Point as Punkt, encode, simplify};
 use serde::{Deserialize, Serialize};
 
 pub struct Kanton {
@@ -69,7 +67,7 @@ impl Kantone {
                 teile: k
                     .teile
                     .iter()
-                    .map(|t| t.iter().map(|ring| kodiere(&vereinfache(ring, 25.0))).collect())
+                    .map(|t| t.iter().map(|ring| encode(&simplify(ring, 25.0))).collect())
                     .collect(),
             })
             .collect();

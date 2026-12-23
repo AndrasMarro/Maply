@@ -1,60 +1,126 @@
-import { to_lv95, tour_stats } from "./core/core";
+import { encode_line, even_heights, to_lv95, tour_stats } from "./core/core";
 import { dekodiere, type Punkt } from "./laden";
-import type { Ort } from "./orte";
 
-export type Fussweg = { linie: Punkt[]; meter: number; minuten: number; /** Fehlt ohne Höhendienst */ auf?: number };
+export type Stelle = { lon: number; lat: number };
+export type Hoehen = { auf: number; ab: number; tief: number; hoch: number; /** In gleichen Abständen */ profil: number[] };
+export type Masse = { meter: number; minuten: number; /** Fehlen ohne Höhendienst, dann gilt die Zeit im Flachen */ hoehen?: Hoehen };
+export type Fussweg = Masse & {
+  linie: Punkt[];
+  /** Meter ab Start bei jeder Stelle, durch die der Weg führt */
+  abschnitte: number[];
+};
 
 const geholt = new Map<string, Promise<Fussweg>>();
 
-/** Der Weg von Ort zu Ort, aus OpenStreetMap, mit Höhen von swisstopo. Zwei Abfragen pro Tag eines Ausflugs. */
-export function fusswegDurch(orte: Ort[]): Promise<Fussweg> {
-  const stellen = orte.map((o) => `${o.lon},${o.lat}`).join(";");
-  let weg = geholt.get(stellen);
+/** Der Weg von Stelle zu Stelle, aus OpenStreetMap, mit Höhen von swisstopo */
+export function fusswegDurch(stellen: Stelle[]): Promise<Fussweg> {
+  const schluessel = stellen.map((s) => `${s.lon},${s.lat}`).join(";");
+  let weg = geholt.get(schluessel);
   if (!weg) {
     weg = hole(stellen);
-    weg.catch(() => geholt.delete(stellen));
-    geholt.set(stellen, weg);
+    // Fehlen auch nur die Höhen, ist ein neuer Versuch besser als das Gemerkte.
+    weg.then(
+      (w) => w.hoehen || geholt.delete(schluessel),
+      () => geholt.delete(schluessel),
+    );
+    geholt.set(schluessel, weg);
   }
   return weg;
 }
 
-async function hole(stellen: string): Promise<Fussweg> {
-  const antwort = await fetch(
-    `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${stellen}?overview=full&geometries=polyline`,
-    { signal: AbortSignal.timeout(12_000) },
-  );
-  const { code, routes } = await antwort.json();
-  if (code !== "Ok") throw new Error(`Fussweg: ${code}`);
-  const linie = dekodiere(routes[0].geometry);
-  const hoehen = await hoehenprofil(linie).catch((e): Hoehe[] => {
-    console.error("Höhenprofil", e);
-    return [];
+type Route = { linie: Punkt[]; etappen: number[] };
+
+async function hole(stellen: Stelle[]): Promise<Fussweg> {
+  const { linie, etappen } = await osrm(stellen).catch((e) => {
+    console.warn("Wegsuche, es übernimmt der zweite Dienst", e);
+    return valhalla(stellen);
   });
-  // Ohne Höhen rechnet die Formel wie im Flachen.
-  const ohne = hoehen.length === 0;
-  const s = tour_stats(
-    ohne ? Float64Array.of(0, routes[0].distance) : Float64Array.from(hoehen, (p) => p.dist),
-    ohne ? Float64Array.of(0, 0) : Float64Array.from(hoehen, (p) => p.alts.COMB),
-  );
-  const weg = { linie, meter: s.distance_m, minuten: s.minutes, auf: ohne ? undefined : Math.round(s.ascent_m) };
-  s.free();
-  return weg;
+  let meter = 0;
+  const abschnitte = [0, ...etappen.map((m) => (meter += m))];
+  if (meter < 1) throw new Error("Der Weg hat keine Länge");
+  return { linie, abschnitte, ...(await vermesse(linie, meter)) };
 }
 
-type Hoehe = { dist: number; alts: { COMB: number } };
+async function osrm(stellen: Stelle[]): Promise<Route> {
+  const pfad = stellen.map((s) => `${s.lon},${s.lat}`).join(";");
+  const antwort = await fetch(
+    `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${pfad}?overview=full&geometries=polyline`,
+    { signal: AbortSignal.timeout(10_000) },
+  );
+  const { code, routes } = await antwort.json();
+  if (code !== "Ok") throw new Error(`OSRM: ${code}`);
+  return { linie: dekodiere(routes[0].geometry), etappen: routes[0].legs.map((l: { distance: number }) => l.distance) };
+}
 
-async function hoehenprofil(linie: Punkt[]): Promise<Hoehe[]> {
-  const lv95 = to_lv95(Float64Array.from(linie.flat()));
+async function valhalla(stellen: Stelle[]): Promise<Route> {
+  const antwort = await fetch("https://valhalla1.openstreetmap.de/route", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      locations: stellen.map(({ lon, lat }) => ({ lon, lat })),
+      costing: "pedestrian",
+      // Ohne Angabe meidet der Dienst alles über T1.
+      costing_options: { pedestrian: { max_hiking_difficulty: 4, use_ferry: 0 } },
+      directions_type: "none",
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!antwort.ok) throw new Error(`Valhalla: HTTP ${antwort.status}`);
+  const { trip } = (await antwort.json()) as { trip: { legs: { shape: string; summary: { length: number } }[] } };
+  return {
+    linie: trip.legs.flatMap((l) => dekodiere(l.shape, 6)),
+    etappen: trip.legs.map((l) => l.summary.length * 1000),
+  };
+}
+
+type Profil = { dist: Float64Array; hoehen: Float64Array };
+
+/** Misst eine Linie. `ersatz` gilt, wenn swisstopo dort keine Höhen kennt. */
+export async function vermesse(linie: Punkt[], meter: number, ersatz?: Profil): Promise<Masse> {
+  const profil = await hoehenprofil(linie).catch((e) => {
+    console.error("Höhenprofil", e);
+    return ersatz;
+  });
+  if (!profil) {
+    const s = tour_stats(Float64Array.of(0, meter), Float64Array.of(0, 0));
+    const flach = { meter, minuten: s.minutes };
+    s.free();
+    return flach;
+  }
+  const { dist, hoehen } = profil;
+  const s = tour_stats(dist, hoehen);
+  const masse = {
+    meter: s.distance_m,
+    minuten: s.minutes,
+    hoehen: {
+      auf: Math.round(s.ascent_m),
+      ab: Math.round(s.descent_m),
+      tief: Math.round(hoehen.reduce((a, b) => Math.min(a, b))),
+      hoch: Math.round(hoehen.reduce((a, b) => Math.max(a, b))),
+      // Gleich viele Stellen wie bei den Vorschlägen, siehe `HOEHEN` in crates/data
+      profil: Array.from(even_heights(dist, hoehen, 90), Math.round),
+    },
+  };
+  s.free();
+  return masse;
+}
+
+async function hoehenprofil(linie: Punkt[]): Promise<Profil> {
+  const schlank = dekodiere(encode_line(Float64Array.from(linie.flat()), 4));
+  const lv95 = to_lv95(Float64Array.from(schlank.flat()));
   const geom = {
     type: "LineString",
-    coordinates: linie.map((_, i) => [Math.round(lv95[2 * i]), Math.round(lv95[2 * i + 1])]),
+    coordinates: schlank.map((_, i) => [Math.round(lv95[2 * i]), Math.round(lv95[2 * i + 1])]),
   };
-  const antwort = await fetch("https://api3.geo.admin.ch/rest/services/profile.json?sr=2056&nb_points=200", {
+  const antwort = await fetch("https://api3.geo.admin.ch/rest/services/profile.json?sr=2056&nb_points=300", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(geom),
     signal: AbortSignal.timeout(12_000),
   });
   if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
-  return antwort.json();
+  const stellen: { dist: number; alts: { COMB: number | null } }[] = await antwort.json();
+  // Ausserhalb des Geländemodells fehlen Höhen oder stehen auf null.
+  if (stellen.length < 2 || stellen.some((s) => !s.alts.COMB)) throw new Error("Keine Höhen für diese Gegend");
+  return { dist: Float64Array.from(stellen, (s) => s.dist), hoehen: Float64Array.from(stellen, (s) => s.alts.COMB!) };
 }

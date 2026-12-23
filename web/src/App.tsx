@@ -5,7 +5,7 @@ import { Ausflugsideen } from "./Ausflugsideen";
 import { type Mitte, useAuswahl } from "./auswahl";
 import { useBesucht } from "./besucht";
 import { distances } from "./core/core";
-import { ALLE_EBENEN, EBENEN, GRUNDKARTEN, type Grundkarte } from "./ebenen";
+import { EBENEN, type Ebene, GRUNDKARTEN, type Grundkarte, GRUPPEN } from "./ebenen";
 import { Gebiet } from "./Gebiet";
 import { Hoehepunkte } from "./Hoehepunkte";
 import { jetzt } from "./jahreszeit";
@@ -23,6 +23,7 @@ import {
   zeigeRahmen,
 } from "./Karte";
 import { kern } from "./kern";
+import type { Punkt } from "./laden";
 import { MeineOrte } from "./MeineOrte";
 import { Vorhabenliste } from "./Vorhabenliste";
 import { useMerkliste, type Vorhaben } from "./merkliste";
@@ -40,16 +41,19 @@ import {
   SYMBOL,
 } from "./orte";
 import { distanz, Ortskarte } from "./Ortskarte";
+import { Planen } from "./Planen";
+import { usePlanung } from "./planung";
 import { alsDatum } from "./speicher";
 import { type Stelle, Suche } from "./Suche";
 import { useThema } from "./thema";
 import { Tourenseite } from "./Tourenseite";
 import { Tourenliste } from "./Tourenliste";
-import { ladeWanderungen, linieVon, OHNE_FILTER, stelleAuf, suche, type Wanderung } from "./wanderungen";
+import { type Tour, useTouren, type Wegpunkt } from "./touren";
+import { ladeWanderungen, linieVon, OHNE_FILTER, stelleAuf, suche, titel, type Wanderung } from "./wanderungen";
 
 type Treffer = { ort: Ort; meter?: number };
 
-const REITER = { entdecken: "Entdecken", wandern: "Wandern", meine: "Meine" } as const;
+const REITER = { entdecken: "Entdecken", wandern: "Wandern", planen: "Planen", meine: "Meine" } as const;
 type Reiter = keyof typeof REITER;
 
 const PRO_SEITE = 40;
@@ -63,6 +67,7 @@ export function App() {
   const { dunkel, naechstes } = useThema(thema);
   const { besuche, schalte: schalteBesuch, ungesichert } = useBesucht();
   const liste = useMerkliste();
+  const touren = useTouren();
   // Haken reagieren sofort, Liste und Karte folgen. Bei 30 000 Orten hängt sonst ein langsames Handy.
   const filter = useDeferredValue(auswahl);
   const [daten, setDaten] = useState<Partial<Record<Datei, Daten | "fehler">>>({});
@@ -79,6 +84,7 @@ export function App() {
   const [anzahl, setAnzahl] = useState(PRO_SEITE);
   const [meldung, setMeldung] = useState("");
   const [bereiteKarte, setBereiteKarte] = useState<MapLibre>();
+  const planung = usePlanung(kernStand === "bereit");
   const karte = useRef<MapLibre>(undefined);
   const inhalt = useRef<HTMLDivElement>(null);
   /** So weit war die Übersicht gescrollt, bevor sich ein Ort oder eine Wanderung öffnete */
@@ -160,6 +166,14 @@ export function App() {
   );
   const fusswege = useFusswege(idee);
   const gezeigteIdee = reiter === "entdecken" && !wanderung ? idee : undefined;
+  const plant = reiter === "planen" && !wanderung;
+  const tourlinie = useMemo(() => {
+    if (wanderung) return { linie: linieVon(wanderung), weg: true };
+    if (!plant || planung.punkte.length < 2) return undefined;
+    return planung.weg
+      ? { linie: planung.weg.linie, weg: true }
+      : { linie: planung.punkte.map((p): Punkt => [p.lon, p.lat]), weg: false };
+  }, [wanderung, plant, planung.weg, planung.punkte]);
 
   useEffect(() => setAnzahl(PRO_SEITE), [treffer]);
   useEffect(() => {
@@ -250,6 +264,24 @@ export function App() {
     setOffen(true);
     zeigeRahmen(karte.current, rahmenLinie(linieVon(w)));
   };
+  const zeigeAnteil = (linie: Punkt[] | undefined, anteil?: number) =>
+    setzeZeiger(karte.current, linie && anteil !== undefined ? stelleAuf(linie, anteil) : undefined);
+  const oeffneTour = ({ w }: Tour) => oeffneWanderung(w);
+  const aendereTour = (t: Tour) => {
+    if (planung.punkte.length && planung.id !== t.w.id && !confirm("Deine angefangene Route wird ersetzt. Weiter?")) return;
+    planung.oeffne(t);
+    waehleReiter("planen");
+  };
+  const loescheTour = ({ w }: Tour) => {
+    if (!confirm(`«${titel(w)}» löschen? Die Tour verschwindet auch von der Merkliste.`)) return;
+    touren.setze(w.id);
+    if (liste.werte[`tour:${w.id}`]) liste.setze(`tour:${w.id}`);
+    setWanderung(undefined);
+  };
+  const plane = (p: Wegpunkt) => {
+    waehleReiter("planen");
+    planung.dazu(p);
+  };
   const zeigeWanderungen = (ws: Wanderung[]) => {
     if (ws.length) zeigeRahmen(karte.current, rahmenLinie(ws.flatMap(linieVon)));
   };
@@ -264,7 +296,8 @@ export function App() {
   const oeffneVorhaben = (v: Vorhaben) => {
     if (v.ort) return oeffne(v.ort);
     if (v.wanderung) {
-      const w = routen?.find((w) => w.id === v.wanderung!.id);
+      const { id } = v.wanderung;
+      const w = touren.werte[id]?.w ?? routen?.find((w) => w.id === id);
       if (w) oeffneWanderung(w);
     } else if (v.idee) {
       const { reise, tage } = v.idee;
@@ -285,6 +318,12 @@ export function App() {
     if (hinfliegen || !istBreit()) zeigePunkt(karte.current, o);
   };
   const nimmStelle = (s: Stelle) => {
+    if (plant) {
+      setOrt(undefined);
+      // «Göschenen (UR) - Göschenen» ist als Name eines Punkts zu lang.
+      planung.dazu({ name: s.name.replace(/ \([A-Z]{2}\)( - .*)?$/, ""), lon: s.lon, lat: s.lat });
+      return zeigeRahmen(karte.current, rahmenUm([...planung.punkte, s]), 15);
+    }
     schliesse();
     setStelle(s);
     // Der gesuchte Ort wird gleich die Mitte für den Umkreis.
@@ -305,6 +344,7 @@ export function App() {
       <span>{ARTEN[art].name}</span>
     </label>
   );
+  const eigene = wanderung && touren.werte[wanderung.id];
   const stand = daten.orte !== "fehler" && daten.orte?.stand;
   const gebiet = (
     <Gebiet
@@ -329,11 +369,22 @@ export function App() {
         kanton={kanton}
         routen={aufKarte}
         routenUeberall={reiter === "wandern"}
-        tour={wanderung}
+        tour={tourlinie}
+        plan={
+          plant
+            ? {
+                punkte: planung.punkte,
+                onDazu: (p, aufRoute) => {
+                  setOrt(undefined);
+                  planung.dazu(p, aufRoute);
+                },
+                onVersetze: planung.versetze,
+              }
+            : undefined
+        }
         ausflug={gezeigteIdee}
         fusswege={fusswege}
         besuche={besuche}
-        dunkel={dunkel}
         onWaehle={(o) => oeffne(o, false)}
         onWanderung={(id) => {
           const w = routen?.find((w) => w.id === id);
@@ -364,21 +415,26 @@ export function App() {
             </label>
           ))}
         </fieldset>
-        <fieldset>
-          <legend>Darüber</legend>
-          {ALLE_EBENEN.map((id) => (
-            <label key={id}>
-              <input
-                type="checkbox"
-                checked={ebenen.includes(id)}
-                onChange={() =>
-                  aendere({ ebenen: ebenen.includes(id) ? ebenen.filter((e) => e !== id) : [...ebenen, id] })
-                }
-              />
-              {EBENEN[id]}
-            </label>
-          ))}
-        </fieldset>
+        {Object.entries(GRUPPEN).map(([gruppe, ids]) => (
+          <fieldset key={gruppe}>
+            <legend>{gruppe}</legend>
+            {ids.map((id: Ebene) => (
+              <label key={id}>
+                <input
+                  type="checkbox"
+                  checked={ebenen.includes(id)}
+                  onChange={() =>
+                    aendere({ ebenen: ebenen.includes(id) ? ebenen.filter((e) => e !== id) : [...ebenen, id] })
+                  }
+                />
+                <span>
+                  {EBENEN[id].name}
+                  {EBENEN[id].hinweis && <small>{EBENEN[id].hinweis}</small>}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
       </details>
 
       <div className={offen ? "leiste" : "leiste zu"}>
@@ -433,12 +489,15 @@ export function App() {
                 waehleReiter("entdecken");
                 setzeUmkreis(km || 5, { name: ort.name ?? ort.typ, lon: ort.lon, lat: ort.lat });
               }}
+              onRoute={() => plane({ name: ort.name ?? ort.typ, lon: ort.lon, lat: ort.lat })}
             />
           )}
           {wanderung && (
             <div hidden={Boolean(ort)}>
               <Tourenseite
                 key={wanderung.id}
+                onAendern={eigene?.punkte && (() => aendereTour(eigene))}
+                onLoeschen={eigene && (() => loescheTour(eigene))}
                 w={wanderung}
                 alle={routen ?? []}
                 orte={sichtbar}
@@ -448,9 +507,7 @@ export function App() {
                 onOrt={oeffne}
                 onWanderung={oeffneWanderung}
                 onRoute={zeigeRoute}
-                onZeiger={(anteil) =>
-                  setzeZeiger(karte.current, anteil === undefined ? undefined : stelleAuf(linieVon(wanderung), anteil))
-                }
+                onZeiger={(anteil) => zeigeAnteil(linieVon(wanderung), anteil)}
               />
             </div>
           )}
@@ -483,6 +540,15 @@ export function App() {
                   Routen: Wanderland Schweiz (ASTRA). Prüfe vor dem Start Wetter, Schnee und Sperrungen.
                 </p>
               </>
+            )}
+            {reiter === "planen" && (
+              <Planen
+                planung={planung}
+                touren={touren}
+                bereit={kernStand === "bereit"}
+                onTour={oeffneTour}
+                onZeiger={(anteil) => zeigeAnteil(planung.weg?.linie, anteil)}
+              />
             )}
             {reiter === "meine" && (
               <>
