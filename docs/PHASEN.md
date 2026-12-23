@@ -8,8 +8,8 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | online, am Handy zu prüfen |
 | [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | online, am Handy zu prüfen |
 | [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | online, am Handy zu prüfen |
-| [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | gebaut, Supabase fehlt noch |
-| [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | offen |
+| [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | online, Supabase fehlt noch |
+| [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | gebaut, echte Wanderung fehlt noch |
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | offen |
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | offen |
 | [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | offen |
@@ -142,17 +142,18 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Du zeichnest eine Tour auf und siehst danach, was du gemacht hast.
 
-- [ ] Aufnahme mit GPS, laufend gesichert, damit ein Absturz nichts löscht
-- [ ] Taschenmodus: Bildschirm bleibt an, ist aber schwarz und reagiert nicht auf Berührung
-- [ ] GPX-Import von Uhr oder anderer App als gleichwertiger Weg
-- [ ] Glättung ungenauer GPS-Punkte in Rust
-- [ ] Rückblick: Strecke, Steigung, Tempo, Höhengrafik
-- [ ] Rückblick: Sehenswürdigkeiten und historische Ereignisse am Weg
-- [ ] Karte einer Tour vorab für unterwegs ohne Empfang speichern
+- [x] Aufnahme mit GPS, laufend gesichert, damit ein Absturz nichts löscht
+- [x] Taschenmodus: Bildschirm bleibt an, ist aber schwarz und reagiert nur auf langes Halten
+- [x] GPX-Import von Uhr oder anderer App als gleichwertiger Weg
+- [x] Glättung ungenauer GPS-Punkte in Rust
+- [x] Rückblick: Strecke, Steigung, Tempo, Höhengrafik
+- [x] Rückblick: Sehenswürdigkeiten und historische Ereignisse am Weg
+- [x] Karte einer Tour vorab für unterwegs ohne Empfang speichern
+- [ ] Echte Wanderung von mindestens zwei Stunden aufnehmen, Akkuverbrauch notieren
 
 **Fertig, wenn:** eine echte Wanderung von mindestens zwei Stunden ohne Lücke aufgezeichnet ist und der Akkuverbrauch notiert wurde.
 
-**Grenze:** Drückst du die Sperrtaste, stoppt die Aufnahme im Browser. Das löst erst Phase 8.
+**Grenze:** Drückst du die Sperrtaste, stoppt die Aufnahme im Browser. Das löst erst Phase 8. Den Akkuverbrauch zeigt der Rückblick nur in Chrome auf Android an, sonst vorher und nachher ablesen.
 
 ## Phase 6: Spiel-Karte
 
@@ -180,6 +181,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 - [ ] Danach: Zürich 1799, Grauholz und Neuenegg 1798, Napoleon über den Grossen St. Bernhard 1800
 - [ ] Verteidigungsanlagen mit Baugeschichte aus dem armasuisse-Inventar, falls die Nutzung geklärt ist
 - [ ] Aus jedem Verlauf direkt zur passenden Wanderung
+- [ ] Deutsche Namen für zwölf Schlachten, die Wikidata nur auf Englisch, Französisch oder Italienisch kennt
 
 **Fertig, wenn:** Suworows Zug von Airolo bis Ilanz abspielbar ist, jeder Schritt eine Quelle nennt und Unsicheres als ungefähr markiert ist.
 
@@ -226,4 +228,4 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 |---|---|
 | Android oder iPhone? | Phase 5 (Test), Phase 8 |
 | Dürfen wir Texte aus dem armasuisse-Inventar übernehmen? | Phase 1, Phase 7 |
-| Wie viele Kartenkacheln erlaubt swisstopo zum Speichern unterwegs? | Phase 5 |
+| Reichen höchstens 1000 Kacheln pro Tour als faire Nutzung? Der Bund nennt [keine Zahl](https://www.geo.admin.ch/en/general-terms-of-use-fsdi). | sobald viele Leute Maply nutzen |

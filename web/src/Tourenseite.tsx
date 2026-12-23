@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Anreise } from "./Anreise";
 import { type Sperrung, sperrungenAn } from "./bund";
 import { along, performance_km } from "./core/core";
+import type { Grundkarte } from "./ebenen";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { besteZeit, jetzt, SAISONS, schneefrei } from "./jahreszeit";
 import { kantonName } from "./kantone";
@@ -10,8 +11,9 @@ import { vorhabenWanderung } from "./merkliste";
 import { ladeOrte, type Ort, SYMBOL } from "./orte";
 import { distanz } from "./Ortskarte";
 import { alsDatum, heute } from "./speicher";
-import { speichereGpx } from "./touren";
-import { dauer, kilometer, linieVon, nurKategorie, titel, type Wanderung, wegart } from "./wanderungen";
+import { type Aufnahme, speichereGpx, unterwegs } from "./touren";
+import { Unterwegskarte } from "./Unterwegskarte";
+import { dauer, kilometer, linieVon, nurKategorie, titel, uhrzeit, type Wanderung, wegart } from "./wanderungen";
 import { Wetter } from "./Wetter";
 
 const SAC = [
@@ -53,30 +55,37 @@ function Schwierigkeit({ w }: { w: Wanderung }) {
   );
 }
 
-type AmWeg = { ort: Ort; ab: number };
+type AmWeg = { ort: Ort; /** Meter ab Start */ ab: number; /** Meter neben dem Weg */ weit: number };
 
 /** Orte höchstens `abstand` Meter neben dem Weg, in der Reihenfolge, in der man vorbeikommt */
 function amWeg(w: Wanderung, orte: Ort[], abstand: number): AmWeg[] {
   const lonlat = new Float64Array(orte.length * 2);
   orte.forEach((o, i) => lonlat.set([o.lon, o.lat], i * 2));
   const treffer = along(Float64Array.from(linieVon(w).flat()), lonlat, abstand);
-  return Array.from({ length: treffer.length / 3 }, (_, i) => ({ ort: orte[treffer[3 * i]], ab: treffer[3 * i + 1] }));
+  return Array.from({ length: treffer.length / 3 }, (_, i) => ({
+    ort: orte[treffer[3 * i]],
+    ab: treffer[3 * i + 1],
+    weit: treffer[3 * i + 2],
+  }));
 }
 
-function OrteAmWeg({ liste, onOrt }: { liste: AmWeg[]; onOrt: (o: Ort) => void }) {
+/** `wann` macht aus den Metern ab Start die Uhrzeit, zu der man dort war. */
+function OrteAmWeg({ liste, wann, onOrt }: { liste: AmWeg[]; wann?: (ab: number) => string; onOrt: (o: Ort) => void }) {
   const [alle, setAlle] = useState(false);
   return (
     <>
       <ul className="liste">
-        {(alle ? liste : liste.slice(0, 8)).map(({ ort: o, ab }) => (
+        {(alle ? liste : liste.slice(0, 8)).map(({ ort: o, ab, weit }) => (
           <li key={o.id}>
             <button type="button" onClick={() => onOrt(o)}>
               <img src={SYMBOL[o.art]} alt="" width="26" height="26" />
               <span>
                 {o.name ?? o.typ}
-                {o.name && <small>{o.typ}</small>}
+                <small>
+                  {[o.name && o.typ, o.jahr, weit > 300 && `${distanz(weit)} neben dem Weg`].filter(Boolean).join(", ")}
+                </small>
               </span>
-              <span className="meter">nach {distanz(ab)}</span>
+              <span className="meter">{wann ? wann(ab) : `nach ${distanz(ab)}`}</span>
             </button>
           </li>
         ))}
@@ -90,60 +99,144 @@ function OrteAmWeg({ liste, onOrt }: { liste: AmWeg[]; onOrt: (o: Ort) => void }
   );
 }
 
-/** Wirtschaften und Brunnen sind grosse Dateien und kommen erst auf Wunsch. */
-function Einkehren({ w, onOrt }: { w: Wanderung; onOrt: (o: Ort) => void }) {
-  const [liste, setListe] = useState<{ wirtschaften: AmWeg[]; wasser: AmWeg[] } | "laedt" | "fehler">();
-  const lade = () => {
-    if (liste && liste !== "fehler") return;
-    setListe("laedt");
-    Promise.all([ladeOrte("wirtschaft"), ladeOrte("wasser")]).then(
-      ([wirtschaft, wasser]) =>
-        setListe({ wirtschaften: amWeg(w, wirtschaft.orte, 200), wasser: amWeg(w, wasser.orte, 60) }),
+/** Zugeklappt, der Inhalt lädt erst beim Aufklappen. */
+function Nachladen<T>({ titel, lade, children }: { titel: string; lade: () => Promise<T>; children: (inhalt: T) => ReactNode }) {
+  const [inhalt, setInhalt] = useState<{ da: T } | "laedt" | "fehler">();
+  const hole = () => {
+    if (inhalt && inhalt !== "fehler") return;
+    setInhalt("laedt");
+    lade().then(
+      (da) => setInhalt({ da }),
       (e) => {
-        console.error("Einkehren", e);
-        setListe("fehler");
+        console.error(titel, e);
+        setInhalt("fehler");
       },
     );
   };
-  // Vom Start über alle Brunnen bis zum Ziel: das längste Stück ohne Wasser
-  const stellen = typeof liste === "object" ? [0, ...liste.wasser.map((b) => b.ab), w.meter] : [];
-  const trocken = Math.max(...stellen.slice(1).map((m, i) => m - stellen[i]));
   return (
-    <details onToggle={(e) => e.currentTarget.open && lade()}>
-      <summary>Einkehren und Trinkwasser am Weg</summary>
-      {liste === "laedt" && <p role="status">Wird geladen …</p>}
-      {liste === "fehler" && (
+    <details onToggle={(e) => e.currentTarget.open && hole()}>
+      <summary>{titel}</summary>
+      {inhalt === "laedt" && <p role="status">Wird geladen …</p>}
+      {inhalt === "fehler" && (
         <p role="alert">
           Das liess sich nicht laden.{" "}
-          <button type="button" className="textknopf" onClick={lade}>
+          <button type="button" className="textknopf" onClick={hole}>
             Noch einmal versuchen
           </button>
         </p>
       )}
-      {typeof liste === "object" && (
+      {typeof inhalt === "object" && children(inhalt.da)}
+    </details>
+  );
+}
+
+type AmWegProps = { w: Wanderung; wann?: (ab: number) => string; onOrt: (o: Ort) => void };
+
+/** Wirtschaften und Brunnen sind grosse Dateien und kommen erst auf Wunsch. */
+function Einkehren({ w, wann, onOrt }: AmWegProps) {
+  const lade = async () => {
+    const [wirtschaft, wasser] = await Promise.all([ladeOrte("wirtschaft"), ladeOrte("wasser")]);
+    return { wirtschaften: amWeg(w, wirtschaft.orte, 200), wasser: amWeg(w, wasser.orte, 60) };
+  };
+  return (
+    <Nachladen titel="Einkehren und Trinkwasser am Weg" lade={lade}>
+      {({ wirtschaften, wasser }) => {
+        // Vom Start über alle Brunnen bis zum Ziel: das längste Stück ohne Wasser
+        const stellen = [0, ...wasser.map((b) => b.ab), w.meter];
+        const trocken = Math.max(...stellen.slice(1).map((m, i) => m - stellen[i]));
+        return (
+          <>
+            <p>
+              {wasser.length === 0
+                ? "Keine bekannte Trinkwasserstelle direkt am Weg. Nimm genug mit."
+                : `${wasser.length === 1 ? "1 Trinkwasserstelle" : `${wasser.length} Trinkwasserstellen`} direkt am Weg. Das längste Stück ohne misst ${distanz(trocken)}.`}
+            </p>
+            {wasser.length > 0 && (
+              <p className="leise">
+                Wasser nach {[...new Set(wasser.map((b) => distanz(b.ab)))].join(", ")}. Im Winter sind Brunnen oft
+                abgestellt.
+              </p>
+            )}
+            {wirtschaften.length ? (
+              <OrteAmWeg liste={wirtschaften} wann={wann} onOrt={onOrt} />
+            ) : (
+              <p>Keine bekannte Wirtschaft am Weg. Pack Proviant ein.</p>
+            )}
+            <p className="leise">Ob offen ist, sagt dir die Wirtschaft. Im Winter und in der Zwischensaison ist oft zu.</p>
+          </>
+        );
+      }}
+    </Nachladen>
+  );
+}
+
+/** Ein Schlachtfeld ist gross und sein Punkt auf der Karte ungenau. */
+const SCHLACHT_M = 5000;
+
+/** Zeigt auch, was auf der Karte ausgeschaltet ist, aber nur auf Wunsch. */
+function Geschichte({ w, wann, onOrt }: AmWegProps) {
+  const lade = async () => {
+    const { orte } = await ladeOrte("militaer");
+    const schlachten = amWeg(w, orte.filter((o) => o.art === "schlacht"), SCHLACHT_M);
+    return { schlachten, rest: amWeg(w, orte.filter((o) => o.art !== "schlacht"), 300) };
+  };
+  return (
+    <Nachladen titel="Geschichte und Militär am Weg" lade={lade}>
+      {({ schlachten, rest }) => (
         <>
-          <p>
-            {liste.wasser.length === 0
-              ? "Keine bekannte Trinkwasserstelle direkt am Weg. Nimm genug mit."
-              : `${liste.wasser.length === 1 ? "1 Trinkwasserstelle" : `${liste.wasser.length} Trinkwasserstellen`} direkt am Weg. Das längste Stück ohne misst ${distanz(trocken)}.`}
-          </p>
-          {liste.wasser.length > 0 && (
-            <p className="leise">Wasser nach {[...new Set(liste.wasser.map((b) => distanz(b.ab)))].join(", ")}. Im Winter sind Brunnen oft abgestellt.</p>
+          {schlachten.length > 0 && (
+            <>
+              <h4>Schlachten im Umkreis von 5 km</h4>
+              <OrteAmWeg liste={schlachten} wann={(ab) => `nach ${distanz(ab)}`} onOrt={onOrt} />
+            </>
           )}
-          {liste.wirtschaften.length ? (
-            <OrteAmWeg liste={liste.wirtschaften} onOrt={onOrt} />
-          ) : (
-            <p>Keine bekannte Wirtschaft am Weg. Pack Proviant ein.</p>
+          {rest.length > 0 && (
+            <>
+              <h4>Kriegsdenkmäler und Anlagen am Weg</h4>
+              <OrteAmWeg liste={rest} wann={wann} onOrt={onOrt} />
+            </>
           )}
-          <p className="leise">Ob offen ist, sagt dir die Wirtschaft. Im Winter und in der Zwischensaison ist oft zu.</p>
+          {schlachten.length + rest.length === 0 && (
+            <p>Maply kennt hier keine Schlacht im Umkreis von 5 km und keine Anlage direkt am Weg.</p>
+          )}
         </>
       )}
-    </details>
+    </Nachladen>
+  );
+}
+
+const tag = (ms: number) => alsDatum(new Date(ms).toLocaleDateString("sv"));
+
+/** Wann, wie lange und wie schnell */
+function Rueckblick({ w, a }: { w: Wanderung; a: Aufnahme }) {
+  const ende = a.beginn + a.zeit.at(-1)! * 1000;
+  const pausen = unterwegs(a) - Math.round(a.bewegt / 60);
+  return (
+    <>
+      <p>
+        <strong>
+          {tag(a.beginn)}, {uhrzeit(a.beginn)} bis {tag(ende) !== tag(a.beginn) && `${tag(ende)}, `}
+          {uhrzeit(ende)} Uhr
+        </strong>
+        <br />
+        {dauer(Math.round(a.bewegt / 60))} in Bewegung{pausen > 0 && `, ${dauer(pausen)} Pause`}. Auf dem Wegweiser stünden{" "}
+        {dauer(w.minuten)}.
+      </p>
+      {a.luecke > 0 && (
+        <p className="warnung">
+          Auf {distanz(a.luecke)} fehlte das GPS-Signal. Dort zeigt die Linie den direkten Weg, die Strecke war wohl länger.
+        </p>
+      )}
+    </>
   );
 }
 
 type Props = {
   w: Wanderung;
+  /** Nur bei Touren mit Zeiten */
+  aufnahme?: Aufnahme;
+  grundkarte: Grundkarte;
+  onAufnehmen: () => void;
   alle: Wanderung[];
   /** Orte, die auf der Karte sichtbar sein dürfen */
   orte: Ort[];
@@ -161,10 +254,12 @@ type Props = {
 };
 
 export function Tourenseite(p: Props) {
-  const { w, alle, orte, kernBereit, liste, onZurueck, onOrt, onWanderung, onRoute, onZeiger, onAendern, onLoeschen } = p;
+  const { w, aufnahme, alle, orte, kernBereit, liste } = p;
+  const { onZurueck, onOrt, onWanderung, onRoute, onZeiger, onAendern, onLoeschen } = p;
   const [sperrungen, setSperrungen] = useState<Sperrung[] | "fehler">();
   useEffect(() => {
     setSperrungen(undefined);
+    if (aufnahme) return () => onZeiger();
     const abbruch = new AbortController();
     sperrungenAn(linieVon(w), AbortSignal.any([abbruch.signal, AbortSignal.timeout(12_000)])).then(setSperrungen, (e) => {
       if (abbruch.signal.aborted) return;
@@ -188,6 +283,12 @@ export function Tourenseite(p: Props) {
   const id = `tour:${w.id}`;
   const vorhaben = vorhabenWanderung(w, titel(w));
   const gemacht = liste.werte[id]?.erledigt;
+  const wann =
+    aufnahme &&
+    ((ab: number) => {
+      const i = Math.min(aufnahme.zeit.length - 1, Math.round((ab / w.meter) * (aufnahme.zeit.length - 1)));
+      return `${uhrzeit(aufnahme.beginn + aufnahme.zeit[i] * 1000)} Uhr`;
+    });
   const saison = jetzt();
 
   return (
@@ -208,10 +309,11 @@ export function Tourenseite(p: Props) {
           </p>
         )}
       </div>
-      <p className="wegweiser" aria-label={`Gehzeit ${dauer(w.minuten)}`}>
+      <p className="wegweiser" aria-label={aufnahme ? `Unterwegs ${dauer(unterwegs(aufnahme))}` : `Gehzeit ${dauer(w.minuten)}`}>
         <span>{w.nach}</span>
-        <strong>{dauer(w.minuten)}</strong>
+        <strong>{dauer(aufnahme ? unterwegs(aufnahme) : w.minuten)}</strong>
       </p>
+      {aufnahme && <Rueckblick w={w} a={aufnahme} />}
       <dl className="werte">
         <div>
           <dt>Länge</dt>
@@ -225,6 +327,12 @@ export function Tourenseite(p: Props) {
           <dt>Abstieg</dt>
           <dd>{w.ab} m</dd>
         </div>
+        {aufnahme && (
+          <div>
+            <dt title="In Bewegung, ohne Pausen">Tempo</dt>
+            <dd>{((w.meter / Math.max(1, aufnahme.bewegt)) * 3.6).toFixed(1).replace(".", ",")} km/h</dd>
+          </div>
+        )}
         {kernBereit && (
           <div>
             <dt title="Länge in km, dazu 1 pro 100 m Aufstieg und 1 pro 150 m steilen Abstieg">Leistungs-km</dt>
@@ -244,28 +352,34 @@ export function Tourenseite(p: Props) {
             {s.text && <span>{s.text}</span>}
           </p>
         ))}
-      {!schneefrei(w.hoch, saison) && (
+      {!aufnahme && !schneefrei(w.hoch, saison) && (
         <p className="warnung">
           Im {SAISONS[saison]} liegt hier auf {w.hoch} m oft Schnee. Besser: {besteZeit(w.hoch)}.
         </p>
       )}
 
-      <Hoehenprofil w={w} onZeiger={onZeiger} />
+      <Hoehenprofil w={w} aufnahme={aufnahme} onZeiger={onZeiger} />
 
       <Schwierigkeit w={w} />
-      <p>
-        <strong>Beste Zeit: {besteZeit(w.hoch)}</strong>
-        <br />
-        <span className="leise">Faustregel nach dem höchsten Punkt, kein Schneebericht</span>
-      </p>
-
-      <Merken id={id} vorhaben={vorhaben} liste={liste} />
+      {!aufnahme && (
+        <>
+          <p>
+            <strong>Beste Zeit: {besteZeit(w.hoch)}</strong>
+            <br />
+            <span className="leise">Faustregel nach dem höchsten Punkt, kein Schneebericht</span>
+          </p>
+          <Merken id={id} vorhaben={vorhaben} liste={liste} />
+        </>
+      )}
       <button
         type="button"
         className="besuch"
         aria-pressed={Boolean(gemacht)}
         onClick={() =>
-          liste.setze(id, { ...(liste.werte[id] ?? vorhaben), erledigt: gemacht ? undefined : heute() })
+          liste.setze(id, {
+            ...(liste.werte[id] ?? vorhaben),
+            erledigt: gemacht ? undefined : aufnahme ? new Date(aufnahme.beginn).toLocaleDateString("sv") : heute(),
+          })
         }
       >
         Habe ich gemacht
@@ -277,7 +391,12 @@ export function Tourenseite(p: Props) {
             Route ändern
           </button>
         )}
-        <button type="button" disabled={!kernBereit} onClick={() => speichereGpx(w)}>
+        {!aufnahme && (
+          <button type="button" onClick={p.onAufnehmen}>
+            Diese Tour aufnehmen
+          </button>
+        )}
+        <button type="button" disabled={!kernBereit} onClick={() => speichereGpx(w, aufnahme)}>
           Als GPX herunterladen
         </button>
         {onLoeschen && (
@@ -287,19 +406,23 @@ export function Tourenseite(p: Props) {
         )}
       </div>
 
-      {kernBereit && <Wetter w={w} />}
+      {kernBereit && !aufnahme && <Wetter w={w} />}
 
       <section aria-labelledby="am-weg">
         <h3 id="am-weg">Das liegt am Weg</h3>
         {sehenswert.length ? (
-          <OrteAmWeg key={w.id} liste={sehenswert} onOrt={onOrt} />
+          <OrteAmWeg key={w.id} liste={sehenswert} wann={wann} onOrt={onOrt} />
         ) : (
           <p>Zu deiner Auswahl an Orten liegt hier nichts Bekanntes direkt am Weg.</p>
         )}
-        {kernBereit && <Einkehren key={w.id} w={w} onOrt={onOrt} />}
+        {kernBereit && <Geschichte key={`g${w.id}`} w={w} wann={wann} onOrt={onOrt} />}
+        {kernBereit && <Einkehren key={w.id} w={w} wann={wann} onOrt={onOrt} />}
       </section>
 
-      <Anreise ziel={start} ende={ende} gehzeit={w.minuten} />
+      {!aufnahme && <Anreise ziel={start} ende={ende} gehzeit={w.minuten} />}
+      {kernBereit && !aufnahme && "caches" in window && navigator.serviceWorker?.controller && (
+        <Unterwegskarte key={`${w.id}${p.grundkarte}`} w={w} karte={p.grundkarte} />
+      )}
 
       {etappen.length > 1 && (
         <section aria-labelledby="etappen">

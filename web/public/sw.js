@@ -1,10 +1,13 @@
-// Hält die App und die geladenen Orte auf dem Gerät, damit Maply auch ohne Empfang aufgeht.
-// Kartenkacheln und fremde Dienste bleiben aussen vor, offline-Karten kommen in Phase 5.
+// Hält die App und die geladenen Orte auf dem Gerät, damit Maply auch ohne Empfang aufgeht. Dazu kommen die
+// Karten, die man für eine Tour gespeichert hat (src/kartenspeicher.ts). Andere Dienste bleiben aussen vor.
 const SPEICHER = "maply-1";
 /** Länger wartet niemand gern, wenn es schon eine Fassung auf dem Gerät gibt. */
 const GEDULD = 4000;
 /** Manche Server schicken `Vary: Origin`, dann fände man die eigenen Skripte nicht wieder. */
 const EGAL = { ignoreVary: true };
+const KARTEN = "https://wmts.geo.admin.ch";
+/** Der Bund erneuert Kacheln ohne Ankündigung. Nach 30 Tagen gilt zuerst wieder das Netz. */
+const FRISCH = 30 * 86_400_000;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -23,7 +26,9 @@ self.addEventListener("message", (e) => {
 self.addEventListener("fetch", (e) => {
   const { request } = e;
   const { origin, pathname } = new URL(request.url);
-  if (request.method !== "GET" || origin !== location.origin) return;
+  if (request.method !== "GET") return;
+  if (origin === KARTEN && request.cache !== "reload") return e.respondWith(kachel(request));
+  if (origin !== location.origin) return;
   e.respondWith(pathname.includes("/assets/") ? vomGeraet(request) : ausDemNetz(e));
 });
 
@@ -42,6 +47,15 @@ async function vomGeraet(request) {
     }
   }
   return antwort;
+}
+
+/** Eine Kachel aus einer der gespeicherten Karten, sonst wie immer aus dem Netz */
+async function kachel(request) {
+  const da = await caches.match(request.url, EGAL).catch(() => undefined);
+  if (!da) return fetch(request);
+  if (Date.now() - Number(da.headers.get("X-Gespeichert")) < FRISCH) return da;
+  const netz = fetch(request).then((antwort) => (antwort.ok ? antwort : da));
+  return Promise.race([netz, new Promise((fertig) => setTimeout(fertig, 1500, da))]).catch(() => da);
 }
 
 /** Seite und Orte: das Neuste aus dem Netz, sonst das vom letzten Mal */

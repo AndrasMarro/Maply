@@ -1,22 +1,48 @@
 import { gemeindeBei, kantoneAn, wegkategorie } from "./bund";
-import { encode_line, read_gpx, write_gpx } from "./core/core";
-import { type Hoehen, type Masse, type Stelle, vermesse } from "./fussweg";
+import { clean_track, encode_line, even_heights, read_gpx, write_gpx } from "./core/core";
+import { type Hoehen, type Masse, type Stelle, STELLEN, vermesse } from "./fussweg";
 import { KANTONE } from "./kantone";
 import { luftlinie } from "./kern";
 import { dekodiere, type Punkt } from "./laden";
-import { ladeHerunter, useSpeicher } from "./speicher";
+import { alsDatum, ladeHerunter, useSpeicher } from "./speicher";
 import { linieVon, titel, type Wanderung } from "./wanderungen";
 
 export type Wegpunkt = Stelle & { name?: string };
 
-/** Eine eigene Tour, geplant oder aus einer GPX-Datei. Nur geplante haben Wegpunkte und lassen sich ändern. */
-export type Tour = { w: Wanderung; punkte?: Wegpunkt[]; /** Zeitstempel für die Reihenfolge */ stand: number };
+/** Was eine Tour mit Zeiten zusätzlich weiss */
+export type Aufnahme = {
+  /** Start in Millisekunden seit 1970 */
+  beginn: number;
+  /** Sekunden ab Start an denselben Stellen wie `profil`, Pausen inbegriffen */
+  zeit: number[];
+  /** Sekunden ohne Pausen */
+  bewegt: number;
+  /** Meter ohne GPS-Signal */
+  luecke: number;
+  /** Verbrauchter Akku in Prozentpunkten */
+  akku?: number;
+};
+
+/**
+ * Eine eigene Tour: geplant, aufgenommen oder aus einer GPX-Datei. Nur geplante haben Wegpunkte und lassen
+ * sich ändern.
+ */
+export type Tour = {
+  w: Wanderung;
+  punkte?: Wegpunkt[];
+  aufnahme?: Aufnahme;
+  /** Zeitstempel für die Reihenfolge */
+  stand: number;
+};
+
+/** Minuten vom Start bis ans Ziel, mit Pausen */
+export const unterwegs = (a: Aufnahme) => Math.round(a.zeit.at(-1)! / 60);
 
 const zahlen = (...werte: unknown[]) => werte.every((z) => typeof z === "number" && Number.isFinite(z));
 const texte = (...werte: unknown[]) => werte.every((t) => typeof t === "string");
 export const istWegpunkt = (p: Wegpunkt) => zahlen(p?.lon, p?.lat) && (p.name === undefined || texte(p.name));
 
-function gueltig({ w, punkte, stand }: Tour) {
+function gueltig({ w, punkte, aufnahme: a, stand }: Tour) {
   return (
     Boolean(w) &&
     texte(w.id, w.route, w.von, w.nach, w.linie) &&
@@ -27,7 +53,8 @@ function gueltig({ w, punkte, stand }: Tour) {
     Array.isArray(w.profil) &&
     w.profil.length > 1 &&
     zahlen(...w.profil) &&
-    (!punkte || (Array.isArray(punkte) && punkte.every(istWegpunkt)))
+    (!punkte || (Array.isArray(punkte) && punkte.every(istWegpunkt))) &&
+    (!a || (zahlen(a.beginn, a.bewegt, a.luecke) && a.zeit?.length === w.profil.length && zahlen(...a.zeit)))
   );
 }
 
@@ -88,13 +115,22 @@ export class Lesefehler extends Error {}
 export async function liesGpx(datei: File): Promise<Tour> {
   if (datei.size > GROESSTE) throw new Lesefehler("Diese Datei ist grösser als 20 MB.");
   let spur: ReturnType<typeof read_gpx>;
+  const route = "Aus einer GPX-Datei";
   try {
     spur = read_gpx(await datei.text());
   } catch (e) {
     throw new Lesefehler(e instanceof Error ? e.message : String(e));
   }
-  const { name, lonlat, dist } = spur;
+  const { lonlat, dist, times, heights } = spur;
+  const name = spur.name || datei.name.replace(/\.gpx$/i, "");
   const meter = dist[dist.length - 1];
+  // Geplante Routen tragen manchmal auch Zeiten, dann aber oft überall dieselbe.
+  if (times.length && times[times.length - 1] - times[0] > meter / 10) {
+    spur.free();
+    const punkte = new Float64Array(times.length * 5);
+    times.forEach((t, i) => punkte.set([t, lonlat[2 * i], lonlat[2 * i + 1], 5, heights[i] ?? Number.NaN], i * 5));
+    return werteAus(punkte, { name, route });
+  }
   // Gleichmässig verteilt glättet sich das Zittern der GPS-Höhen.
   const hoehen = spur.even(200);
   spur.free();
@@ -102,16 +138,44 @@ export async function liesGpx(datei: File): Promise<Tour> {
   const ersatz = hoehen.length ? { dist: hoehen.map((_, i) => (i / 199) * meter), hoehen } : undefined;
   const { hoehen: gemessen, ...rest } = await vermesse(linie, meter, ersatz);
   if (!gemessen) throw new Lesefehler("Für diese Strecke liessen sich keine Höhen laden. Ausserhalb der Schweiz müssen sie in der Datei stehen.");
-  return baueTour({
-    name: name || datei.name.replace(/\.gpx$/i, ""),
-    route: "Aus einer GPX-Datei",
-    linie,
-    masse: { ...rest, hoehen: gemessen },
+  return baueTour({ name, route, linie, masse: { ...rest, hoehen: gemessen } });
+}
+
+/** Macht aus rohen GPS-Punkten, wie `clean_track` sie liest, eine Tour mit Zeiten. */
+export async function werteAus(punkte: Float64Array, { name = "", route = "", akku }: { name?: string; route?: string; akku?: number }) {
+  const spur = clean_track(punkte);
+  const { start, lonlat, dist, seconds, heights, moving_s, gap_m, gaps } = spur;
+  spur.free();
+  const meter = dist.at(-1) ?? 0;
+  if (meter < 50) throw new Lesefehler("Das ist zu kurz für eine Tour. Es sind weniger als 50 m aufgezeichnet.");
+  const linie = dekodiere(encode_line(lonlat, 4));
+  // Ohne Internet fehlten der Tour für immer Ortsnamen, Kantone und die genauen Höhen.
+  await gemeindeBei(linie[0], AbortSignal.timeout(10_000)).catch((e) => {
+    console.error("Auswerten", e);
+    throw new Lesefehler("Zum Auswerten braucht Maply kurz Internet. Versuch es noch einmal, sobald du Empfang hast.");
   });
+  const { hoehen, ...rest } = await vermesse(linie, meter, heights.length ? { dist, hoehen: heights } : undefined, gaps);
+  if (!hoehen) throw new Lesefehler("Die Höhen für diese Strecke fehlen gerade. Versuch es später noch einmal.");
+  const beginn = Math.round(start * 1000);
+  const tour = await baueTour({
+    name,
+    route: route || `Aufgenommen am ${alsDatum(new Date(beginn).toLocaleDateString("sv"))}`,
+    linie,
+    masse: { ...rest, hoehen },
+  });
+  const aufnahme: Aufnahme = {
+    beginn,
+    zeit: Array.from(even_heights(dist, seconds, STELLEN), Math.round),
+    bewegt: Math.round(moving_s),
+    luecke: Math.round(gap_m),
+    akku,
+  };
+  return { ...tour, aufnahme };
 }
 
 /** Lädt die Tour als GPX-Datei herunter, zum Beispiel für die Uhr oder die swisstopo-App. */
-export function speichereGpx(w: Wanderung) {
-  const gpx = write_gpx(titel(w), Float64Array.from(linieVon(w).flat()), Float64Array.from(w.profil));
+export function speichereGpx(w: Wanderung, a?: Aufnahme) {
+  const zeiten = Float64Array.from(a?.zeit ?? [], (s) => a!.beginn / 1000 + s);
+  const gpx = write_gpx(titel(w), Float64Array.from(linieVon(w).flat()), Float64Array.from(w.profil), zeiten);
   ladeHerunter(gpx, "application/gpx+xml", `${titel(w).replace(/[^\p{L}\p{N}–-]+/gu, " ").trim() || "Tour"}.gpx`);
 }

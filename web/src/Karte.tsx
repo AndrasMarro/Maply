@@ -55,6 +55,15 @@ export function zeigePunkt(karte: MapLibre | undefined, { lon, lat }: { lon: num
   if (karte) zeigeRahmen(karte, [lon, lat, lon, lat], Math.max(14, karte.getZoom()));
 }
 
+/** Hält die eigene Position in der Mitte, solange man die Karte nicht selbst wegschiebt. */
+export function folge(karte: MapLibre, von: Punkt | undefined, zu: Punkt) {
+  if (!von) return zeigePunkt(karte, { lon: zu[0], lat: zu[1] });
+  const offset: [number, number] = [istBreit() ? 186 : 0, 0];
+  const { clientWidth, clientHeight } = karte.getContainer();
+  const { x, y } = karte.project(von);
+  if (Math.hypot(x - clientWidth / 2 - offset[0], y - clientHeight / 2) < 60) karte.easeTo({ center: zu, offset });
+}
+
 const LEER = { type: "FeatureCollection" as const, features: [] };
 const SCHRIFT = ["Segoe UI Semibold", "Roboto Medium", "Helvetica Neue", "Arial", "sans-serif"];
 const OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
@@ -96,6 +105,7 @@ const STIL: StyleSpecification = {
       attribution: 'Routen: <a href="https://www.astra.admin.ch/" target="_blank" rel="noopener">ASTRA</a>',
     },
     tour: { type: "geojson", data: LEER },
+    spur: { type: "geojson", data: LEER },
     zeiger: { type: "geojson", data: LEER },
     ausflug: { type: "geojson", data: LEER },
     besucht: { type: "geojson", data: LEER },
@@ -199,6 +209,20 @@ const STIL: StyleSpecification = {
       source: "tour",
       filter: ["==", ["get", "weg"], false],
       paint: { "line-color": "#fff", "line-width": 5, "line-dasharray": [0.6, 1.6] },
+    },
+    {
+      id: "spur-rand",
+      type: "line",
+      source: "spur",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#fff", "line-width": 8 },
+    },
+    {
+      id: "spur",
+      type: "line",
+      source: "spur",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#1769e0", "line-width": 4.5 },
     },
     {
       id: "buendel",
@@ -306,6 +330,13 @@ const STIL: StyleSpecification = {
         "text-allow-overlap": true,
       },
       paint: { "text-color": "#fff" },
+    },
+    {
+      id: "spur-ende",
+      type: "circle",
+      source: "spur",
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: { "circle-radius": 8, "circle-color": "#1769e0", "circle-stroke-color": "#fff", "circle-stroke-width": 3 },
     },
     {
       id: "zeiger",
@@ -419,6 +450,8 @@ type Props = {
   routenUeberall: boolean;
   /** `weg: false` heisst Luftlinie */
   tour?: { linie: Punkt[]; weg: boolean };
+  /** Was die laufende Aufnahme bisher hat */
+  spur?: Punkt[];
   /** Beim Planen setzt ein Klick Punkte, sie lassen sich ziehen. */
   plan?: {
     punkte: Wegpunkt[];
@@ -616,6 +649,23 @@ export function Karte(p: Props) {
           : LEER,
       );
   }, [karte, p.tour]);
+
+  useEffect(() => {
+    const linie = p.spur;
+    karte?.getSource<GeoJSONSource>("spur")?.setData(
+      linie?.length
+        ? {
+            type: "FeatureCollection",
+            features: [
+              ...(linie.length > 1
+                ? [{ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: linie } }]
+                : []),
+              { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: linie.at(-1)! } },
+            ],
+          }
+        : LEER,
+    );
+  }, [karte, p.spur]);
 
   const wegpunkte = p.plan?.punkte;
   useEffect(() => {

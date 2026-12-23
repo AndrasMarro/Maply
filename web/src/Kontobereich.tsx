@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { alleDaten } from "./abgleich";
 import { ANBIETER, type Anbieter, EINGERICHTET, type Konto, ladeAnbieter, ZURUECK } from "./konto";
 import { heute, ladeHerunter } from "./speicher";
+import { uhrzeit } from "./wanderungen";
 
 /** Wer gerade von der Anmeldung zurückkommt, soll das Ergebnis sehen und nicht den Anfang der Merkliste. */
 let zeigen = ZURUECK;
@@ -115,7 +116,7 @@ function Angemeldet({ konto }: { konto: Konto }) {
           {lauf === "wartet"
             ? "Der Abgleich ist gerade nicht möglich und läuft später von selbst weiter. Deine Änderungen sind auf diesem Gerät gespeichert."
             : lauf === "ruht" && zuletzt
-              ? `Abgeglichen um ${zuletzt.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}`
+              ? `Abgeglichen um ${uhrzeit(zuletzt.getTime())}`
               : "Wird abgeglichen …"}
         </p>
       )}

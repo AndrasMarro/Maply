@@ -767,12 +767,8 @@ ol.liste {
   margin-top: 4px;
 }
 
-.profil {
-  display: grid;
-}
-
-.profil > * {
-  grid-column: 1;
+.profil > div {
+  position: relative;
 }
 
 .profil figcaption {
@@ -781,7 +777,7 @@ ol.liste {
 }
 
 .profil svg {
-  grid-row: 2;
+  display: block;
   width: 100%;
   border-bottom: 1px solid var(--rand);
 }
@@ -810,7 +806,8 @@ ol.liste {
 
 /* Liegt unsichtbar über der Grafik: So geht es mit Maus, Finger und Pfeiltasten. */
 .profil input {
-  grid-row: 2;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -819,7 +816,7 @@ ol.liste {
   touch-action: pan-y;
 }
 
-.profil:has(input:focus-visible) svg {
+.profil > div:has(input:focus-visible) {
   outline: 3px solid var(--fokus);
   outline-offset: 2px;
 }
@@ -1289,6 +1286,108 @@ h4 {
   border-top: 1px solid var(--linie);
 }
 
+/* Aufnahme */
+.aufnahmeknopf {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--feld);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.aufnahmeknopf:hover {
+  background: var(--flaeche);
+}
+
+.aufnahmeknopf::before {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c8102e;
+  content: "";
+}
+
+.aufnahmeknopf.laeuft {
+  background: #c8102e;
+  color: #fff;
+}
+
+.aufnahmeknopf.laeuft::before {
+  background: #fff;
+}
+
+.ortskarte .werte dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.ortskarte progress {
+  width: 100%;
+  accent-color: var(--wald);
+}
+
+.tasche {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 24px;
+  border: 0;
+  background: #000;
+  color: #8a8a8a;
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tasche[open] {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+}
+
+.tasche::backdrop {
+  background: #000;
+}
+
+.tasche p {
+  max-width: 34ch;
+}
+
+.tasche strong {
+  display: block;
+  font-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.tasche button {
+  min-height: 64px;
+  margin-top: 40px;
+  padding: 0 24px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: linear-gradient(#444 0 0) no-repeat 0 0 / 0 100%;
+  color: inherit;
+}
+
+/* So lange wie HALTEN in Aufnahmeblatt.tsx */
+.tasche .haelt {
+  background-size: 100% 100%;
+  transition: background-size 1.5s linear;
+}
+
 .ebenen label small {
   display: block;
   color: var(--leise);
@@ -1345,6 +1444,11 @@ h4 {
     border: 1px solid var(--linie);
     border-radius: 8px;
     box-shadow: 0 2px 10px rgb(27 36 31 / 0.18);
+  }
+
+  .aufnahmeknopf {
+    top: 12px;
+    left: 384px;
   }
 
   .klappe {

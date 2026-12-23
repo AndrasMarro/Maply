@@ -67,6 +67,13 @@ const kacheln = (pfad: string, typ: string) =>
     ? `https://wmts.geo.admin.ch/1.0.0/${pfad}/3857/{z}/{x}/{y}.${typ}`
     : `https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${pfad}&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true`;
 
+/** Adresse einer einzelnen Kachel einer Grundkarte */
+export const kachelAdresse = (karte: Grundkarte, stufe: number, spalte: number, zeile: number) =>
+  kacheln(GRUNDKARTEN[karte].pfad, GRUNDKARTEN[karte].typ)
+    .replace("{z}", String(stufe))
+    .replace("{x}", String(spalte))
+    .replace("{y}", String(zeile));
+
 function quelle({ pfad, typ = "png", maxzoom }: { pfad: string; typ?: string; maxzoom: number }): SourceSpecification {
   return {
     type: "raster",
