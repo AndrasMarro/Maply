@@ -1,6 +1,9 @@
 //! Abfragen bei OpenStreetMap, Wikidata und dem Geoportal des Bundes.
 
-use crate::osm::{Art, Element, Ort, weblink};
+use crate::{
+    bilder::{self, Bild},
+    osm::{Art, Element, Ort, weblink},
+};
 use serde::{Deserialize, de::DeserializeOwned};
 use std::{collections::HashMap, error::Error, thread::sleep, time::Duration};
 use ureq::Agent;
@@ -34,6 +37,17 @@ area["ISO3166-1"="LAND"][admin_level=2]->.land;
   node["amenity"="drinking_water"](area.land);
   nwr["amenity"="fountain"]["drinking_water"="yes"](area.land);
   nwr["natural"="spring"]["drinking_water"="yes"](area.land);
+  nwr["amenity"~"^(place_of_worship|monastery)$"]["name"]["wikidata"](area.land);
+  nwr["historic"="monastery"]["name"]["wikidata"](area.land);
+  nwr["amenity"~"^(townhall|courthouse)$"]["name"]["wikidata"](area.land);
+  nwr["office"="government"]["name"]["wikidata"](area.land);
+  nwr["building"~"^(government|parliament)$"]["name"]["wikidata"](area.land);
+  nwr["name"~"^(Schweizerische|Österreichische|Oesterreichische) Nationalbank$|^Liechtensteinische Landesbank$"](area.land);
+  nwr["ruins"="yes"]["name"]["wikidata"](area.land);
+  nwr["historic"="mine"]["name"](area.land);
+  nwr["abandoned"="yes"]["name"](area.land);
+  nwr["abandoned:building"]["name"](area.land);
+  nwr["abandoned:tourism"]["name"](area.land);
   ZUSATZ
 );
 out tags center;"#;
@@ -49,6 +63,15 @@ const ABFRAGE_SCHLACHTEN: &str = r#"SELECT ?b ?bLabel (MIN(?d) AS ?datum) (SAMPL
   OPTIONAL { ?b wdt:P131/wdt:P625 ?g }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "de,fr,it,en" }
 } GROUP BY ?b ?bLabel"#;
+
+const ABFRAGE_BILDER: &str = r#"SELECT ?i ?p ?b WHERE {
+  SERVICE wikibase:box {
+    ?i wdt:P625 ?p.
+    bd:serviceParam wikibase:cornerSouthWest "Point(SUEDWEST)"^^geo:wktLiteral;
+      wikibase:cornerNorthEast "Point(NORDOST)"^^geo:wktLiteral.
+  }
+  ?i wdt:P18 ?b.
+}"#;
 
 pub struct Netz(Agent);
 
@@ -168,6 +191,29 @@ impl Netz {
             }
         }
         Ok(beste.into_iter().map(|(q, (_, artikel))| (q, artikel)).collect())
+    }
+
+    /// Alles mit Bild und Ort in Wikidata. Das ganze Land auf einmal wäre für den Dienst zu viel.
+    pub fn bilder(&self, [west, sued, ost, nord]: [f64; 4]) -> Ergebnis<Vec<Bild>> {
+        let mut alle = Vec::new();
+        for x in 0..(ost - west).ceil() as u32 {
+            for y in 0..((nord - sued) * 2.0).ceil() as u32 {
+                let (w, s) = (west + f64::from(x), sued + f64::from(y) / 2.0);
+                let abfrage = ABFRAGE_BILDER
+                    .replace("SUEDWEST", &format!("{w:.4} {s:.4}"))
+                    .replace("NORDOST", &format!("{:.4} {:.4}", w + 1.0, s + 0.5));
+                alle.extend(self.sparql("Bilder", &abfrage)?.iter().filter_map(|z| {
+                    let (lon, lat) = z.wert("p").and_then(punkt)?;
+                    Some(Bild {
+                        nummer: letzter_teil(z.wert("i")?).to_owned(),
+                        lon,
+                        lat,
+                        datei: bilder::datei(letzter_teil(z.wert("b")?))?,
+                    })
+                }));
+            }
+        }
+        Ok(alle)
     }
 
     /// `rahmen` ist West, Süd, Ost, Nord. Manche Einträge nennen das Land nur als Beteiligtes, gekämpft wurde anderswo.

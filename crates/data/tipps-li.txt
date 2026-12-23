@@ -1,0 +1,13 @@
+# Höhepunkte in Liechtenstein, von Hand gewählt. Aufbau wie in tipps.txt.
+
+r1252853 Schloss Vaduz
+w437733962 Burg Gutenberg
+w243055643 Liechtensteinisches Landesmuseum
+w28712148 Kunstmuseum Liechtenstein
+n9837941651 Postmuseum
+w28712150 Kathedrale St. Florin
+n935278222 Landtag
+w145395030 Pfälzerhütte
+w62033426 Ruine Alt-Schellenberg
+n5752404321 Russendenkmal
+r11145583 Grauspitz

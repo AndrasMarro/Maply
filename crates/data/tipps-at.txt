@@ -8,12 +8,16 @@ w339559100 Burg Güssing
 w366174726 Burg Lockenhaus
 w30344611 Familypark
 # Kärnten
+w179181268 Gurker Dom
 w122050909 Burg Hochosterwitz
 w1195098065 Minimundus
 w244329356 Aussichtsturm Pyramidenkogel
 w81396787 Affenberg Landskron
 r301560 Wörthersee
 # Niederösterreich
+w29746118 Stift Göttweig
+w95860743 Kernkraftwerk Zwentendorf
+w118969400 Südbahnhotel
 w41656763 Stift Melk
 w109313697 Burgruine Aggstein
 w25730418 Burgruine Dürnstein
@@ -29,6 +33,7 @@ n4158830159 Kaiservilla
 w31340724 Ars Electronica Center
 w81178354 KZ-Gedenkstätte Mauthausen
 # Salzburg
+w239345806 Salzburger Dom
 w58379993 Festung Hohensalzburg
 r1324604 Festung Hohenwerfen
 n297820337 Eisriesenwelt
@@ -37,6 +42,7 @@ n469959241 Liechtensteinklamm
 r4205967 Großglockner Hochalpenstraße
 w64132876 Mozarts Geburtshaus
 # Steiermark
+w78222886 Basilika Mariazell
 w190122615 Uhrturm
 r1706992 Riegersburg
 w115798606 Zotter Schokoladen Manufaktur
@@ -45,6 +51,7 @@ w24752055 Grüner See
 n701236713 Abenteuer Erzberg
 r1226855 Schloss Eggenberg
 # Tirol
+w11550008 Dom zu St. Jakob
 r4845290 Swarovski Kristallwelten | de:Swarovski Kristallwelten
 w377700239 Goldenes Dachl
 r1432849 Schloss Ambras
@@ -61,6 +68,7 @@ w156354626 inatura-ErlebnisNaturschau Dornbirn
 w8597039 Silvretta-Stausee
 w218444202 Alpenwildpark Pfänder
 # Wien
+r54286 Parlament
 w8756754 Schloss Schönbrunn
 w8079437 Tiergarten Schönbrunn
 w212496461 Stephansdom

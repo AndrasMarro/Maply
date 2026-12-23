@@ -1,6 +1,7 @@
-//! Österreich: Bundesländer und Wanderungen aus OpenStreetMap, Höhen aus Geländekacheln.
+//! Österreich und Liechtenstein: Grenzen und Wanderungen aus OpenStreetMap, Höhen aus Geländekacheln.
 
 use crate::{
+    Land,
     kantone::{Kanton, Kantone},
     quellen::{Ergebnis, Netz},
     wanderungen::{Haltestelle, Rohling, Wanderung, Wege, stufe},
@@ -21,7 +22,9 @@ use std::{
 
 type Angaben = HashMap<String, String>;
 
-const GEBIET: &str = r#"[out:json][timeout:180];area["ISO3166-1"="AT"][admin_level=2]->.land;"#;
+fn gebiet(iso: &str) -> String {
+    format!(r#"[out:json][timeout:180];area["ISO3166-1"="{iso}"][admin_level=2]->.land;"#)
+}
 
 /// Übliche Kürzel. Sie dürfen nicht gleich lauten wie die der Kantone.
 const LAENDER: [(&str, &str); 9] = [
@@ -44,8 +47,6 @@ const PIXEL: usize = 512;
 const LUECKE_M: f64 = 40.0;
 /// Kürzer ist es ein Spaziergang, länger keine Tagestour.
 const LAENGE_M: std::ops::RangeInclusive<f64> = 3_000.0..=30_000.0;
-/// So viele Wanderungen höchstens pro Kartenfeld von rund 10 km Seitenlänge
-const PRO_FELD: usize = 3;
 
 /// Eine Relation, bei den Routen auch ein Weg ohne `members`
 #[derive(Deserialize)]
@@ -148,16 +149,35 @@ fn verbinde(teile: &[Vec<Punkt>]) -> Option<Vec<Punkt>> {
 
 impl Netz {
     pub fn bundeslaender(&self) -> Ergebnis<Kantone> {
-        let abfrage = format!(
-            r#"{GEBIET}rel["boundary"="administrative"]["admin_level"="4"]["ISO3166-2"~"^AT-"](area.land);out geom;"#
-        );
-        let relationen = self.overpass::<Relation>(&abfrage)?.elements;
-        LAENDER
+        let bereich = gebiet("AT");
+        self.grenzen(
+            &format!(
+                r#"{bereich}rel["boundary"="administrative"]["admin_level"="4"]["ISO3166-2"~"^AT-"](area.land);out geom;"#
+            ),
+            &LAENDER,
+        )
+    }
+
+    /// Liechtenstein ist zu klein für Kantone und zählt als Ganzes. FL steht auch auf den Autos.
+    pub fn fuerstentum(&self) -> Ergebnis<Kantone> {
+        self.grenzen(
+            r#"[out:json][timeout:60];rel["ISO3166-1"="LI"]["admin_level"="2"];out geom;"#,
+            &[("LI", "FL")],
+        )
+    }
+
+    fn grenzen(&self, abfrage: &str, regionen: &[(&str, &str)]) -> Ergebnis<Kantone> {
+        let relationen = self.overpass::<Relation>(abfrage)?.elements;
+        regionen
             .iter()
             .map(|(iso, kurz)| {
                 let r = relationen
                     .iter()
-                    .find(|r| r.tags.get("ISO3166-2").is_some_and(|i| i == iso))
+                    .find(|r| {
+                        ["ISO3166-1", "ISO3166-2"]
+                            .iter()
+                            .any(|k| r.tags.get(*k).is_some_and(|i| i == iso))
+                    })
                     .ok_or_else(|| format!("{iso} fehlt"))?;
                 let ringe = |rolle: &str| {
                     ringe(
@@ -180,7 +200,7 @@ impl Netz {
     }
 
     /// Alle benannten Routen, die eine Tageswanderung sein können, samt Verlauf und den Angaben zu ihren Wegen
-    fn routen(&self) -> Ergebnis<(Vec<Relation>, HashMap<u64, Angaben>)> {
+    fn routen(&self, bereich: &str) -> Ergebnis<(Vec<Relation>, HashMap<u64, Angaben>)> {
         #[derive(Deserialize)]
         struct Umriss {
             id: u64,
@@ -195,7 +215,7 @@ impl Netz {
             maxlon: f64,
         }
         let abfrage =
-            format!(r#"{GEBIET}rel["type"="route"]["route"~"^(hiking|foot)$"]["name"](area.land);out tags bb;"#);
+            format!(r#"{bereich}rel["type"="route"]["route"~"^(hiking|foot)$"]["name"](area.land);out tags bb;"#);
         let nummern: Vec<String> = self
             .overpass::<Umriss>(&abfrage)?
             .elements
@@ -225,9 +245,9 @@ impl Netz {
     }
 
     /// Orte, Hütten und Gipfel, nach denen sich Start und Ziel benennen lassen
-    fn namen(&self) -> Ergebnis<Vec<Name>> {
+    fn namen(&self, bereich: &str) -> Ergebnis<Vec<Name>> {
         let abfrage = format!(
-            r#"{GEBIET}(node["place"~"^(city|town|village|hamlet|suburb)$"]["name"](area.land);node["natural"~"^(peak|saddle)$"]["name"](area.land);node["tourism"="alpine_hut"]["name"](area.land););out;"#
+            r#"{bereich}(node["place"~"^(city|town|village|hamlet|suburb)$"]["name"](area.land);node["natural"~"^(peak|saddle)$"]["name"](area.land);node["tourism"="alpine_hut"]["name"](area.land););out;"#
         );
         Ok(self
             .overpass::<Knoten>(&abfrage)?
@@ -429,18 +449,20 @@ fn schwierigkeit(r: &Relation, wege: &HashMap<u64, Angaben>, linie: &[Punkt]) ->
     bekannt.schwierigkeit(linie).filter(|s| *s >= 3 || offen <= pfade / 3.0)
 }
 
-pub fn wanderungen(netz: &Netz, laender: &Kantone) -> Ergebnis<Vec<Wanderung>> {
+pub fn wanderungen(netz: &Netz, land: &Land, laender: &Kantone) -> Ergebnis<Vec<Wanderung>> {
     // Nacheinander, OpenStreetMap erlaubt nur wenige Abfragen gleichzeitig.
-    let (routen, wege) = netz.routen()?;
-    let namen = netz.namen()?;
-    let halte: Vec<Haltestelle> = netz.haltestellen(GEBIET)?;
+    let bereich = gebiet(land.iso);
+    let (routen, wege) = netz.routen(&bereich)?;
+    let namen = netz.namen(&bereich)?;
+    let halte: Vec<Haltestelle> = netz.haltestellen(&bereich)?;
     println!(
         "{} Routen, {} Haltestellen, {} Namen",
         routen.len(),
         halte.len(),
         namen.len()
     );
-    if routen.len() < 3_000 || halte.len() < 20_000 || namen.len() < 15_000 {
+    let [min_routen, min_halte, min_namen] = land.routen;
+    if routen.len() < min_routen || halte.len() < min_halte || namen.len() < min_namen {
         return Err("zu wenige Routen, Haltestellen oder Namen".into());
     }
 
@@ -463,7 +485,7 @@ pub fn wanderungen(netz: &Netz, laender: &Kantone) -> Ergebnis<Vec<Wanderung>> {
             lose += 1;
             continue;
         };
-        // Der ganze Weg muss in Österreich liegen, sonst fehlen Karte und Orte.
+        // Der ganze Weg muss im Land liegen, sonst fehlen Karte und Orte.
         let drin = sample(&linie, 500.0).iter().all(|p| laender.bei(p[0], p[1]).is_some());
         if !drin {
             continue;
@@ -487,7 +509,7 @@ pub fn wanderungen(netz: &Netz, laender: &Kantone) -> Ergebnis<Vec<Wanderung>> {
         auswahl.extend(
             feld.into_iter()
                 .enumerate()
-                .filter(|(i, (_, r, _))| *i < PRO_FELD || r.tags["name"].starts_with("Stadtwanderweg"))
+                .filter(|(i, (_, r, _))| *i < land.pro_feld || r.tags["name"].starts_with("Stadtwanderweg"))
                 .map(|(_, w)| w),
         );
     }

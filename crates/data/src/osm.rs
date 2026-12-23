@@ -1,5 +1,6 @@
 //! Macht aus Elementen von OpenStreetMap Orte für die Karte.
 
+use crate::bilder;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -23,7 +24,7 @@ struct Punkt {
     lat: f64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Art {
     Burg,
@@ -35,6 +36,9 @@ pub enum Art {
     Erlebnis,
     Natur,
     Ski,
+    Kirche,
+    Staat,
+    Lost,
     Wasser,
     Wirtschaft,
     Unterkunft,
@@ -68,6 +72,9 @@ pub struct Ort {
     /// In wie vielen Sprachen es Artikel gibt, ein Mass für die Bekanntheit
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rang: Option<u32>,
+    /// Dateiname bei Wikimedia Commons
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bild: Option<String>,
     #[serde(skip)]
     pub wikidata: Option<String>,
     /// Inschrift
@@ -107,6 +114,7 @@ impl Ort {
             tipp: false,
             wiki: None,
             rang: None,
+            bild: None,
             wikidata: None,
             text: None,
             info: None,
@@ -197,6 +205,15 @@ fn bestimme(t: &Tags) -> Option<(Art, &'static str)> {
         "ruins" => return Some((Art::Ruine, "Ruine")),
         "archaeological_site" => return Some((Art::Ruine, "Archäologische Fundstelle")),
         "battlefield" => return Some((Art::Schlacht, "Schlachtfeld")),
+        _ => {}
+    }
+    if tag("tourism") == "museum" {
+        return Some((Art::Museum, "Museum"));
+    }
+    if let Some(gefunden) = gotteshaus(t).or_else(|| staat(t)) {
+        return Some(gefunden);
+    }
+    match tag("historic") {
         "monument" => return Some((Art::Denkmal, "Denkmal")),
         "memorial" => {
             return Some(match tag("memorial") {
@@ -215,11 +232,16 @@ fn bestimme(t: &Tags) -> Option<(Art, &'static str)> {
         }
         _ => {}
     }
+    // Schaubergwerke und Aussichtspunkte in Ruinen sind nicht verlassen.
+    if !["attraction", "theme_park", "viewpoint"].contains(&tag("tourism"))
+        && let Some(gefunden) = verlassen(t)
+    {
+        return Some(gefunden);
+    }
     match tag("tourism") {
         "viewpoint" => return Some((Art::Aussicht, "Aussichtspunkt")),
         "alpine_hut" => return Some((Art::Huette, "Berghütte")),
         "wilderness_hut" => return Some((Art::Huette, "Unbewartete Hütte")),
-        "museum" => return Some((Art::Museum, "Museum")),
         "theme_park" => return Some((Art::Erlebnis, "Freizeitpark")),
         "zoo" => return Some((Art::Erlebnis, "Zoo oder Tierpark")),
         "aquarium" => return Some((Art::Erlebnis, "Aquarium")),
@@ -274,7 +296,160 @@ fn bestimme(t: &Tags) -> Option<(Art, &'static str)> {
     if tag("amenity") == "drinking_water" || tag("amenity") == "fountain" && tag("drinking_water") == "yes" {
         return Some((Art::Wasser, "Trinkwasser"));
     }
+    if verfallen {
+        return Some((
+            Art::Ruine,
+            match tag("building") {
+                "church" | "chapel" | "cathedral" => "Kirchenruine",
+                "monastery" => "Klosterruine",
+                _ => "Ruine",
+            },
+        ));
+    }
     stadt(t)
+}
+
+/// Kirchen und Klöster mit einem Eintrag in Wikidata, sonst kämen Tausende Hauskapellen dazu.
+fn gotteshaus(t: &Tags) -> Option<(Art, &'static str)> {
+    let tag = |k: &str| t.get(k).map(String::as_str).unwrap_or("");
+    if !t.contains_key("wikidata") {
+        return None;
+    }
+    let typ = match (tag("amenity"), tag("historic")) {
+        ("monastery", _) | (_, "monastery") => "Kloster",
+        ("place_of_worship", _) => match (tag("religion"), tag("building")) {
+            ("christian" | "", "chapel") => "Kapelle",
+            ("christian" | "", "cathedral") => "Kathedrale",
+            ("christian" | "", _) => "Kirche",
+            ("muslim", _) => "Moschee",
+            ("jewish", _) => "Synagoge",
+            ("buddhist" | "hindu" | "sikh", _) => "Tempel",
+            _ => "Gotteshaus",
+        },
+        _ => return None,
+    };
+    Some((Art::Kirche, typ))
+}
+
+/// Wo ein Land, ein Kanton oder eine Stadt regiert wird. Es zählt der Name, denn als Behörden sind auch Passbüros und
+/// Feuerwehren eingetragen.
+fn staat(t: &Tags) -> Option<(Art, &'static str)> {
+    let tag = |k: &str| t.get(k).map(String::as_str).unwrap_or("");
+    let name = tag("name").to_lowercase();
+    let heisst = |worte: &[&str]| worte.iter().any(|w| name.contains(w));
+    if heisst(&["nationalbank", "liechtensteinische landesbank"]) && tag("amenity") != "fast_food" {
+        return Some((Art::Staat, "Staatsbank"));
+    }
+    let amt = ["townhall", "courthouse"].contains(&tag("amenity"))
+        || tag("amenity") == "parliament"
+        || ["government", "parliament"].contains(&tag("building"))
+        || tag("office") == "government"
+        || t.contains_key("government");
+    if !amt || heisst(&["bezirksgericht", "regionalgericht", "schlichtung", "justizanstalt"]) {
+        return None;
+    }
+    let typen: [(&str, &[&str]); 6] = [
+        (
+            "Parlament",
+            &[
+                "bundeshaus",
+                "parlament",
+                "landtag",
+                "parlement",
+                "grossrats",
+                "grand conseil",
+            ],
+        ),
+        (
+            "Regierungsgebäude",
+            &[
+                "regierung",
+                "kanzleramt",
+                "präsidentschaft",
+                "landhaus",
+                "gouvernement",
+                "governo",
+            ],
+        ),
+        ("Ministerium", &["bundesministerium"]),
+        ("Gericht", &["gericht", "tribunal", "justiz", "justice"]),
+        (
+            "Rathaus",
+            &[
+                "rathaus",
+                "stadthaus",
+                "hôtel de ville",
+                "maison de ville",
+                "municipio",
+                "palazzo civico",
+            ],
+        ),
+        (
+            "Internationale Organisation",
+            &[
+                "united nations",
+                "nations unies",
+                "vereinte nationen",
+                "palais des nations",
+            ],
+        ),
+    ];
+    typen
+        .iter()
+        .find(|(_, worte)| heisst(worte))
+        .map(|(typ, _)| (Art::Staat, *typ))
+}
+
+/// Verlassene Gebäude, Bahnen und Bergwerke. Ehemalige Lager sind Gedenkorte und gehören nicht dazu.
+fn verlassen(t: &Tags) -> Option<(Art, &'static str)> {
+    let tag = |k: &str| t.get(k).map(String::as_str).unwrap_or("");
+    let ist = |k: &str| !matches!(tag(k), "" | "no");
+    let bergwerk = tag("historic") == "mine";
+    let etwas = |wort: &str| t.keys().any(|k| k.contains(wort));
+    if tag("abandoned:amenity") == "prison_camp"
+        // Davon steht nichts mehr, und verlassene Weiler ohne Gebäude sind nur ein Name auf der Karte.
+        || etwas("demolished:")
+        || tag("place") == "locality"
+        || !(bergwerk || ist("abandoned") || ist("abandoned:building") || ist("abandoned:tourism"))
+    {
+        return None;
+    }
+    Some((
+        Art::Lost,
+        if bergwerk {
+            "Stillgelegtes Bergwerk"
+        } else if etwas("aerialway") {
+            "Stillgelegte Seilbahn"
+        } else if [tag("tourism"), tag("building"), tag("abandoned:tourism")].contains(&"hotel") {
+            "Verlassenes Hotel"
+        } else if etwas("railway")
+            || tag("historic") == "railway"
+            || tag("route") == "tracks"
+            || [tag("building"), tag("abandoned:building")].contains(&"train_station")
+        {
+            "Stillgelegte Bahn"
+        } else if ["church", "chapel"].contains(&tag("abandoned:building")) {
+            "Verlassene Kirche"
+        } else {
+            "Verlassener Ort"
+        },
+    ))
+}
+
+/// Dateiname bei Wikimedia Commons, wenn jemand das Bild direkt beim Ort eingetragen hat
+fn bild(t: &Tags) -> Option<String> {
+    ["wikimedia_commons", "image"].iter().find_map(|k| {
+        let wert = t.get(*k)?.split(';').next()?.trim();
+        match wert.split_once("File:") {
+            Some((davor, name)) if davor.is_empty() || davor.contains("//commons.wikimedia.org/") => {
+                bilder::datei(name)
+            }
+            None if wert.contains("//upload.wikimedia.org/wikipedia/commons/") && !wert.contains("/thumb/") => {
+                bilder::datei(wert.rsplit('/').next()?)
+            }
+            _ => None,
+        }
+    })
 }
 
 /// Was Maply nur in Städten holt, siehe `WIEN` in main.rs
@@ -295,17 +470,6 @@ fn stadt(t: &Tags) -> Option<(Art, &'static str)> {
         return None;
     }
     Some(match (tag("amenity"), tag("leisure")) {
-        ("place_of_worship", _) => (
-            Art::Erlebnis,
-            match tag("religion") {
-                "christian" if tag("building") == "chapel" => "Kapelle",
-                "christian" | "" => "Kirche",
-                "muslim" => "Moschee",
-                "jewish" => "Synagoge",
-                "buddhist" | "hindu" | "sikh" => "Tempel",
-                _ => "Gotteshaus",
-            },
-        ),
         ("fountain", _) => (Art::Denkmal, "Brunnen"),
         ("public_bath", _) => (Art::Erlebnis, "Bad"),
         (_, "park" | "garden") => (Art::Natur, "Park"),
@@ -347,7 +511,28 @@ pub fn ort(e: &Element) -> Option<Ort> {
         .and_then(|w| w.split(';').next().map(|q| q.trim().to_owned()))
         .filter(|q| q.len() > 1 && q.starts_with('Q') && q[1..].bytes().all(|b| b.is_ascii_digit()));
 
-    let nur_mit_name = [Art::Erlebnis, Art::Natur, Art::Ski, Art::Wirtschaft, Art::Unterkunft];
+    // Einzelne Filialen der Staatsbanken haben keinen eigenen Eintrag.
+    if typ == "Staatsbank" && o.wikidata.is_none() {
+        o.wikidata = o.name.as_deref().map(|n| {
+            let nummer = match n.chars().next() {
+                Some('S') => "Q597394",
+                Some('L') => "Q615886",
+                _ => "Q670723",
+            };
+            nummer.to_owned()
+        });
+    }
+
+    let nur_mit_name = [
+        Art::Erlebnis,
+        Art::Natur,
+        Art::Ski,
+        Art::Kirche,
+        Art::Staat,
+        Art::Lost,
+        Art::Wirtschaft,
+        Art::Unterkunft,
+    ];
     if nur_mit_name.contains(&art) && (o.name.is_none() || t.get("access").is_some_and(|a| a == "private")) {
         return None;
     }
@@ -362,6 +547,7 @@ pub fn ort(e: &Element) -> Option<Ort> {
     if art == Art::Wasser {
         return Some(o);
     }
+    o.bild = bild(t);
     o.text = text("inscription");
     o.web = text("website")
         .or_else(|| text("contact:website"))
@@ -473,7 +659,7 @@ mod tests {
         let ist = |art, typ: &str| Some((art, typ.to_owned()));
         assert_eq!(
             typ(&[("amenity", "place_of_worship"), ("religion", "jewish")]),
-            ist(Art::Erlebnis, "Synagoge")
+            ist(Art::Kirche, "Synagoge")
         );
         assert_eq!(typ(&[("amenity", "fountain")]), ist(Art::Denkmal, "Brunnen"));
         assert_eq!(
@@ -485,6 +671,89 @@ mod tests {
             ist(Art::Wirtschaft, "Heuriger")
         );
         assert!(aus(&[("leisure", "park"), ("name", "Grünfläche")]).is_none());
+    }
+
+    #[test]
+    fn staat_und_verlassenes() {
+        let q = ("wikidata", "Q1");
+        let typ = |tags: &[(&str, &str)]| aus(tags).map(|o| (o.art, o.typ));
+        let ist = |art, typ: &str| Some((art, typ.to_owned()));
+        assert_eq!(
+            typ(&[
+                ("building", "government"),
+                ("name", "Bundeshaus – Parlamentsgebäude"),
+                q
+            ]),
+            ist(Art::Staat, "Parlament")
+        );
+        assert_eq!(
+            typ(&[("amenity", "bank"), ("name", "Schweizerische Nationalbank")]),
+            ist(Art::Staat, "Staatsbank")
+        );
+        assert_eq!(typ(&[("office", "government"), ("name", "Passbüro"), q]), None);
+        assert_eq!(
+            typ(&[("amenity", "courthouse"), ("name", "Bezirksgericht Uster"), q]),
+            None
+        );
+        // Ein Schloss mit Rathaus bleibt ein Schloss.
+        let schloss = [("historic", "castle"), ("amenity", "townhall"), ("name", "Rathaus"), q];
+        assert_eq!(typ(&schloss).unwrap().0, Art::Burg);
+
+        let n = ("name", "X");
+        assert_eq!(
+            typ(&[("abandoned", "yes"), ("tourism", "hotel"), n]),
+            ist(Art::Lost, "Verlassenes Hotel")
+        );
+        assert_eq!(
+            typ(&[("historic", "mine"), n]),
+            ist(Art::Lost, "Stillgelegtes Bergwerk")
+        );
+        assert_eq!(
+            typ(&[("historic", "mine"), ("tourism", "museum"), n]).unwrap().0,
+            Art::Museum
+        );
+        assert_eq!(
+            typ(&[("abandoned", "yes"), ("abandoned:amenity", "prison_camp"), n]),
+            None
+        );
+        for weg in [("demolished:bridge", "yes"), ("place", "locality")] {
+            assert_eq!(typ(&[("abandoned", "yes"), weg, n]), None);
+        }
+        assert_eq!(
+            typ(&[("amenity", "fast_food"), ("name", "Würstelstand bei der Nationalbank")]),
+            None
+        );
+        assert_eq!(
+            typ(&[("ruins", "yes"), ("building", "church"), n]),
+            ist(Art::Ruine, "Kirchenruine")
+        );
+    }
+
+    #[test]
+    fn eingetragene_bilder() {
+        let bild = |k: &str, w: &str| aus(&[("historic", "castle"), (k, w)]).unwrap().bild;
+        assert_eq!(
+            bild("wikimedia_commons", "File:Burg_A.jpg").as_deref(),
+            Some("Burg A.jpg")
+        );
+        assert_eq!(
+            bild(
+                "image",
+                "https://commons.wikimedia.org/wiki/File:Bundeshaus_Bern_2009,_Flooffy.jpg"
+            )
+            .as_deref(),
+            Some("Bundeshaus Bern 2009, Flooffy.jpg")
+        );
+        assert_eq!(
+            bild(
+                "image",
+                "https://upload.wikimedia.org/wikipedia/commons/8/81/Tarasptrinkhalle.jpg"
+            )
+            .as_deref(),
+            Some("Tarasptrinkhalle.jpg")
+        );
+        assert_eq!(bild("wikimedia_commons", "Category:Burg"), None);
+        assert_eq!(bild("image", "https://example.org/File:Burg.jpg"), None);
     }
 
     #[test]
