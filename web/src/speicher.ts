@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { APP, teile } from "./geraet";
 
 /** Meldet im selben Tab: `detail` ist die Liste, die der Abgleich geändert hat, oder leer bei einer Änderung von Hand. */
 export const GEAENDERT = "maply:geaendert";
@@ -80,6 +81,7 @@ export function useSpeicher<T>(schluessel: string, gueltig: (wert: T) => boolean
 }
 
 export function ladeHerunter(inhalt: string, art: string, name: string) {
+  if (APP) return void teile(name, art, inhalt).catch((e) => console.error("Teilen", e));
   const adresse = URL.createObjectURL(new Blob([inhalt], { type: art }));
   const link = document.createElement("a");
   link.href = adresse;

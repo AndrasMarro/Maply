@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { clean_track, encode_line } from "./core/core";
+import { APP, beendeDienst, neuePunkte, starteDienst } from "./geraet";
 import { dekodiere, type Punkt } from "./laden";
 import { type Fix, leereSpur, liesSpur, sichere } from "./spur";
 
@@ -40,6 +41,13 @@ function liesLauf(): Lauf | undefined {
   }
 }
 
+/** Warum der Dienst der App nicht startet */
+const DIENSTFEHLER: Record<string, string> = {
+  erlaubnis: "Maply darf deinen Standort nicht sehen. Erlaube ihn in den Einstellungen des Handys unter Apps, Maply, Berechtigungen.",
+  ungenau: "Maply bekommt nur deinen ungefähren Standort. Erlaube in den Einstellungen des Handys den genauen Standort.",
+  aus: "Der Standort ist auf diesem Handy ausgeschaltet. Schalte ihn ein und starte neu.",
+};
+
 /** Kennt nur Chrome. */
 const ladestand = async () => {
   const akku = await (navigator as { getBattery?: () => Promise<{ level: number }> }).getBattery?.().catch(() => undefined);
@@ -47,8 +55,8 @@ const ladestand = async () => {
 };
 
 /**
- * Nimmt den Weg auf, solange Maply sichtbar ist. Jeder Punkt wird sofort gesichert, nach einem Neuladen läuft
- * die Aufnahme weiter.
+ * Nimmt den Weg auf, im Browser solange Maply sichtbar ist, in der App auch bei gesperrtem Bildschirm. Jeder
+ * Punkt wird sofort gesichert, nach einem Neuladen läuft die Aufnahme weiter.
  */
 export function useAufnahme(kernBereit: boolean) {
   const [lauf, setLauf] = useState(liesLauf);
@@ -130,6 +138,13 @@ export function useAufnahme(kernBereit: boolean) {
     rechner.current();
     if (!laeuft) return;
     const uhr = setInterval(() => rechner.current(), TAKT);
+    if (APP) {
+      const halt = folgeDienst(beginn);
+      return () => {
+        clearInterval(uhr);
+        halt();
+      };
+    }
     const nummer = navigator.geolocation.watchPosition(
       ({ coords: c }) => {
         // Die Uhr des Geräts und nicht `timestamp`: Manche GPS-Empfänger melden ein falsches Datum.
@@ -160,9 +175,46 @@ export function useAufnahme(kernBereit: boolean) {
     };
   }, [beginn, geladen, laeuft, kernBereit]);
 
+  /** In der App schreibt ein Dienst die Punkte auf. Hier wird er gestartet und mitgelesen, solange man hinschaut. */
+  const folgeDienst = (beginn: number) => {
+    let gilt = true;
+    (async () => {
+      try {
+        await starteDienst(beginn);
+      } catch (e) {
+        const grund = (e as { message?: string })?.message ?? String(e);
+        console.warn("Aufnahme", grund);
+        if (!gilt) return;
+        setMeldung(DIENSTFEHLER[grund] ?? "Die Aufnahme lässt sich nicht starten. Öffne Maply neu.");
+        if (!punkte.current.length) verwerfe();
+        return;
+      }
+      for (; gilt; await new Promise((weiter) => setTimeout(weiter, 1000))) {
+        if (document.hidden) continue;
+        const neu = await neuePunkte().catch((e) => {
+          console.error("Aufnahme", e);
+          return [] as Fix[];
+        });
+        if (!gilt || !neu.length) continue;
+        const erste = !punkte.current.length;
+        punkte.current.push(...neu);
+        // Nach dem Entsperren kommen viele auf einmal, dann soll die Anzeige nicht auf den Takt warten.
+        if (erste || neu.length > 5) rechner.current();
+      }
+    })();
+    return () => {
+      gilt = false;
+    };
+  };
+
+  // Beendet, verworfen oder vergessen: Ohne Aufnahme darf kein Dienst weiterlaufen.
+  useEffect(() => {
+    if (APP && !laeuft) beendeDienst().catch((e) => console.error("Aufnahme", e));
+  }, [laeuft]);
+
   // Der Bildschirm muss an bleiben, sonst bekommt die Seite kein GPS. Beim Wegschalten verfällt die Bitte.
   useEffect(() => {
-    if (!laeuft) return;
+    if (!laeuft || APP) return;
     let sperre: WakeLockSentinel | undefined;
     let gilt = true;
     const bitte = async () => {
@@ -202,7 +254,7 @@ export function useAufnahme(kernBereit: boolean) {
     punkte: () => Float64Array.from(punkte.current.flat()),
     async starte(tour?: string) {
       setMeldung("");
-      if (!navigator.geolocation) return setMeldung("Dieser Browser gibt keinen Standort heraus.");
+      if (!APP && !navigator.geolocation) return setMeldung("Dieser Browser gibt keinen Standort heraus.");
       await leereSpur().catch(() => setUngesichert(true));
       const akku = await ladestand();
       setze({ beginn: Date.now(), tour, akku });

@@ -11,7 +11,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | online, Supabase fehlt noch |
 | [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | online, echte Wanderung fehlt noch |
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | online, am Handy zu prüfen |
-| [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | gebaut, am Handy zu prüfen |
+| [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | online, am Handy zu prüfen |
 | [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | offen |
 | [9 Österreich](#phase-9-österreich) | Karte und Orte auch für Österreich | mittel | offen |
 
@@ -227,7 +227,6 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 | Frage | Nötig für |
 |---|---|
-| Android oder iPhone? | Phase 5 (Test), Phase 8 |
 | Dürfen wir Texte aus dem armasuisse-Inventar übernehmen? | Phase 1, Phase 7 |
 | Verträgt [Mapterhorn](https://mapterhorn.com/data-access) viele Besucher? Die Seite nennt keine Grenzen und keine Garantie. Fällt das Gelände aus, bleibt die Spiel-Karte flach. | sobald viele Leute Maply nutzen |
 | Reichen höchstens 1000 Kacheln pro Tour als faire Nutzung? Der Bund nennt [keine Zahl](https://www.geo.admin.ch/en/general-terms-of-use-fsdi). | sobald viele Leute Maply nutzen |

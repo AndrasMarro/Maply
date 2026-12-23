@@ -1,7 +1,8 @@
 /**
  * Die rohen GPS-Punkte der laufenden Aufnahme. Sie liegen in IndexedDB, weil jeder Punkt sofort gesichert
- * wird und eine lange Tour Zehntausende davon hat.
+ * wird und eine lange Tour Zehntausende davon hat. In der App schreibt sie der Dienst in eine Datei.
  */
+import { allePunkte, APP, leerePunkte } from "./geraet";
 
 /** Sekunden seit 1970, Länge, Breite, Genauigkeit in Metern, Höhe (NaN ohne Angabe), wie `clean_track` sie liest */
 export type Fix = [zeit: number, lon: number, lat: number, genau: number, hoehe: number];
@@ -34,5 +35,5 @@ async function tue<T>(modus: IDBTransactionMode, was: (s: IDBObjectStore) => IDB
 }
 
 export const sichere = (f: Fix) => tue("readwrite", (s) => s.add(f));
-export const liesSpur = () => tue<Fix[]>("readonly", (s) => s.getAll());
-export const leereSpur = () => tue("readwrite", (s) => s.clear());
+export const liesSpur = () => (APP ? allePunkte() : tue<Fix[]>("readonly", (s) => s.getAll()));
+export const leereSpur = () => (APP ? leerePunkte() : tue("readwrite", (s) => s.clear()));

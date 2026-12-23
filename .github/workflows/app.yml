@@ -1,0 +1,67 @@
+name: Handy-App prüfen
+
+# Baut die App und nimmt im Emulator eine Tour mit gesperrtem Bildschirm auf. Dauert, darum nur bei Änderungen daran.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/app.yml
+      - crates/core/**
+      - web/package-lock.json
+      - web/src-tauri/**
+      - web/src/aufnahme.ts
+      - web/src/geraet.ts
+      - web/src/spur.ts
+      - web/src/Aufnahmeblatt.tsx
+      - web/tests/android.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add wasm32-unknown-unknown x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            web/src-tauri
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      # Dieselbe Fassung wie fürs Handy, nur für den Prozessor des Emulators und von aussen bedienbar.
+      - run: NDK_HOME="$ANDROID_NDK_LATEST_HOME" npx tauri android build --ci --apk --target x86_64 --features devtools
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          working-directory: web
+          script: node tests/android.mjs "$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: bilder
+          path: web/bilder

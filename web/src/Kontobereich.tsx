@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { alleDaten } from "./abgleich";
+import { APP, WEBSEITE } from "./geraet";
 import { ANBIETER, type Anbieter, EINGERICHTET, type Konto, ladeAnbieter, ZURUECK } from "./konto";
 import { heute, ladeHerunter } from "./speicher";
 import { uhrzeit } from "./wanderungen";
@@ -37,7 +38,7 @@ export function Kontobereich({ konto }: { konto: Konto }) {
         </button>
       </div>
       <p className="leise">
-        <a href={`${import.meta.env.BASE_URL}datenschutz.html`}>Datenschutz</a>
+        <a href={`${APP ? WEBSEITE : import.meta.env.BASE_URL}datenschutz.html`}>Datenschutz</a>
       </p>
     </section>
   );

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { along } from "./core/core";
+import { APP } from "./geraet";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { distanz } from "./Ortskarte";
 import { HOECHSTENS, type Planung } from "./planung";
@@ -211,7 +212,8 @@ export function Planen({ planung: p, touren, bereit, onTour, onZeiger }: Props) 
           {laeuft === "liest" ? "Datei wird gelesen …" : "GPX-Datei öffnen"}
           <input
             type="file"
-            accept=".gpx,application/gpx+xml"
+            // Android kennt die Endung oft nicht und liesse die Dateien in der App nicht auswählen.
+            accept={APP ? undefined : ".gpx,application/gpx+xml"}
             disabled={!bereit || Boolean(laeuft)}
             onChange={(e) => {
               const [datei] = e.target.files ?? [];

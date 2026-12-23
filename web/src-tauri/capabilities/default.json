@@ -1,0 +1,6 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "windows": ["main"],
+  "permissions": ["geraet:default", "core:app:allow-register-listener", "core:app:allow-remove-listener"]
+}
