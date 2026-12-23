@@ -1,4 +1,5 @@
 import { ladeDatei } from "./laden";
+import type { Land } from "./land";
 
 export type Datei = "orte" | "wasser" | "wirtschaft" | "unterkunft" | "militaer";
 
@@ -77,8 +78,8 @@ export const macheBekannt = (orte: Ort[]) => {
   for (const ort of orte) if (!register.has(ort.id)) register.set(ort.id, ort);
 };
 
-export const ladeOrte = (datei: Datei) =>
-  ladeDatei<Daten>(datei, (daten) => {
+export const ladeOrte = (land: Land, datei: Datei) =>
+  ladeDatei<Daten>(land, datei, (daten) => {
     for (const ort of daten.orte) register.set(ort.id, ort);
     return daten;
   });

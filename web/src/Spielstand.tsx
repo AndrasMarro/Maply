@@ -1,5 +1,5 @@
-import { KANTONE, kantonName } from "./kantone";
-import { HIER } from "./land";
+import { ALLE, kantonName } from "./kantone";
+import { ALLE_LAENDER, LAENDER } from "./land";
 import { type Abzeichen, type Stand, stufe } from "./spielrechnung";
 import { Zurueck } from "./Zurueck";
 
@@ -76,28 +76,35 @@ export function Spielstand({ stand, imSpiel, onSpiel, onKanton, onZurueck }: Pro
               <Medaille key={a.name} a={a} />
             ))}
           </ul>
-          <h3>
-            {HIER.regionen}: {stand.kantone.size} von {Object.keys(KANTONE).length}
-          </h3>
-          <ul className="kantone">
-            {Object.keys(KANTONE).map((k) => {
-              const n = stand.kantone.get(k);
-              return (
-                <li key={k}>
-                  <button
-                    type="button"
-                    className={n === undefined ? undefined : "da"}
-                    aria-label={`${kantonName(k)}: ${n === undefined ? "noch nicht besucht" : orte(n)}`}
-                    title={kantonName(k)}
-                    onClick={() => onKanton(k)}
-                  >
-                    {k}
-                    <small>{n ?? "–"}</small>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {ALLE_LAENDER.map((l) => {
+            const alle = Object.keys(ALLE[l]);
+            return (
+              <div key={l}>
+                <h3>
+                  {LAENDER[l].regionen}: {alle.filter((k) => stand.kantone.has(k)).length} von {alle.length}
+                </h3>
+                <ul className="kantone">
+                  {alle.map((k) => {
+                    const n = stand.kantone.get(k);
+                    return (
+                      <li key={k}>
+                        <button
+                          type="button"
+                          className={n === undefined ? undefined : "da"}
+                          aria-label={`${kantonName(k)}: ${n === undefined ? "noch nicht besucht" : orte(n)}`}
+                          title={kantonName(k)}
+                          onClick={() => onKanton(k)}
+                        >
+                          {k}
+                          <small>{n ?? "–"}</small>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </>
       )}
     </article>

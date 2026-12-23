@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   besteHaltestelle,
   FAHRPLAN,
+  fahrplanland,
   type Haltestelle,
   haltestellenBei,
   morgen,
@@ -50,6 +51,7 @@ type Props = {
 };
 
 export function Anreise({ ziel, ende, gehzeit, ohneRueckreise }: Props) {
+  const land = fahrplanland(ziel);
   const [halte, setHalte] = useState<Haltestelle[] | "fehler">();
   const [von, setVon] = useState(lies);
   const [wann, setWann] = useState(morgen);
@@ -103,14 +105,14 @@ export function Anreise({ ziel, ende, gehzeit, ohneRueckreise }: Props) {
       } catch {
         // Dann tippt man den Startort beim nächsten Mal neu.
       }
-      setHin(await verbindungen(von.trim(), bei!.id, wann, signal));
+      setHin(await verbindungen(land, von.trim(), bei!.id, wann, signal));
     });
   const sucheZurueck = (erste: Verbindung) =>
     frage(async (signal) => {
       const start = ende ? besteHaltestelle(await haltestellenBei(ende, signal)) : bei;
       if (!start) throw new Error("Keine Haltestelle am Ende");
       const ab = spaeter(erste.an, (gehzeit ?? 60) + PAUSE);
-      setZurueck({ ab, von: start.name, liste: await verbindungen(start.id, von.trim(), ab, signal) });
+      setZurueck({ ab, von: start.name, liste: await verbindungen(land, start.id, von.trim(), ab, signal) });
     });
 
   return (
@@ -143,7 +145,7 @@ export function Anreise({ ziel, ende, gehzeit, ohneRueckreise }: Props) {
               <input
                 type="text"
                 required
-                placeholder={`Bahnhof, zum Beispiel ${FAHRPLAN.beispiel}`}
+                placeholder={`Bahnhof, zum Beispiel ${FAHRPLAN[land].beispiel}`}
                 value={von}
                 onChange={(e) => setVon(e.target.value)}
               />
@@ -173,8 +175,8 @@ export function Anreise({ ziel, ende, gehzeit, ohneRueckreise }: Props) {
           )}
           <p className="leise">
             Fahrplan:{" "}
-            <a href={FAHRPLAN.adresse} target="_blank" rel="noopener">
-              {FAHRPLAN.name}
+            <a href={FAHRPLAN[land].adresse} target="_blank" rel="noopener">
+              {FAHRPLAN[land].name}
             </a>
             . Entfernungen sind Luftlinien.
           </p>

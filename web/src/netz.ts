@@ -1,7 +1,6 @@
 import type { ExpressionSpecification, LayerSpecification } from "maplibre-gl";
 import { useEffect, useState } from "react";
 import { ladeDatei } from "./laden";
-import { LAND } from "./land";
 import { meter } from "./linie";
 
 type Typ = "u" | "s" | "tram" | "wlb";
@@ -11,15 +10,13 @@ export type Netz = { linien: { name: string; typ: Typ; linie: string }[]; haltes
 export const STADT_WIEN = '<a href="https://data.wien.gv.at/" target="_blank" rel="noopener">Stadt Wien – data.wien.gv.at</a>';
 
 /** U-Bahn, S-Bahn und Strassenbahn in Wien */
-export function ladeNetz(): Promise<Netz> {
-  return LAND === "at" ? ladeDatei<Netz>("netz") : Promise.resolve({ linien: [], haltestellen: [] });
-}
+export const ladeNetz = () => ladeDatei<Netz>("at", "netz");
 
-export function useNetz() {
+export function useNetz(an: boolean) {
   const [netz, setNetz] = useState<Netz>();
   useEffect(() => {
-    ladeNetz().then(setNetz, (e) => console.error("Liniennetz", e));
-  }, []);
+    if (an) ladeNetz().then(setNetz, (e) => console.error("Liniennetz", e));
+  }, [an]);
   return netz;
 }
 

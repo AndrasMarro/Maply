@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import { AUFTRITTE } from "./auftritte";
 import { Fenster } from "./Fenster";
-import { KANTONE, type KantonFlaeche, kantonName, umriss } from "./kantone";
-import { HIER } from "./land";
+import { ALLE, type KantonFlaeche, kantonName, umriss } from "./kantone";
+import { HIER, LAND } from "./land";
 
 export function Umriss({ flaeche }: { flaeche?: KantonFlaeche }) {
   if (!flaeche) return <svg viewBox="0 0 100 100" aria-hidden="true" />;
@@ -23,7 +23,7 @@ type Props = {
 
 /** Alle Kantone oder Bundesländer nebeneinander, wie die Figuren in einem Spiel */
 export function Kantonswahl({ flaechen, gewaehlt, onWaehle, onZu }: Props) {
-  const kurze = Object.keys(KANTONE).sort((a, b) => kantonName(a).localeCompare(kantonName(b), "de"));
+  const kurze = Object.keys(ALLE[LAND]).sort((a, b) => kantonName(a).localeCompare(kantonName(b), "de"));
   return (
     <Fenster titel={`${HIER.region} wählen`} art="kantonswahl" onZu={onZu}>
       <button type="button" className="ganz" aria-pressed={!gewaehlt} onClick={() => onWaehle()}>

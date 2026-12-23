@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BEKANNTE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN } from "./ebenen";
-import { KANTONE } from "./kantone";
-import { HIER, liegtIn } from "./land";
+import { landVon } from "./kantone";
+import { BEIDE, liegtIn } from "./land";
 import { ALLE_ARTEN, type Art, ARTEN } from "./orte";
 import { THEMEN, type Thema } from "./thema";
 
@@ -43,8 +43,7 @@ function lies(): Auswahl {
     const m = g.mitte;
     // Eine Art, die der gespeicherte Stand nicht kennt, erscheint wie beim ersten Besuch.
     const kennt = (a: Art) => (Array.isArray(g.kennt) ? g.kennt.includes(a) : !SPAETER.includes(a));
-    // Nach dem Wechsel des Landes liegt die alte Mitte am falschen Ort.
-    const mitte = typeof m?.name === "string" && Number.isFinite(m.lon) && Number.isFinite(m.lat) && liegtIn(HIER.rahmen, m) ? m : undefined;
+    const mitte = typeof m?.name === "string" && Number.isFinite(m.lon) && Number.isFinite(m.lat) && liegtIn(BEIDE, m) ? m : undefined;
     return {
       arten: Array.isArray(g.arten)
         ? ALLE_ARTEN.filter((a) => g.arten.includes(a) || (!kennt(a) && START.arten.includes(a)))
@@ -52,8 +51,8 @@ function lies(): Auswahl {
       nurText: g.nurText === true,
       km: mitte && UMKREISE.includes(g.km) ? g.km : 0,
       mitte,
-      kanton: Object.hasOwn(KANTONE, g.kanton) ? g.kanton : undefined,
-      grundkarte: Object.hasOwn(GRUNDKARTEN, g.grundkarte) ? g.grundkarte : START.grundkarte,
+      kanton: landVon(g.kanton) ? g.kanton : undefined,
+      grundkarte: Object.values(GRUNDKARTEN).some((k) => Object.hasOwn(k, g.grundkarte)) ? g.grundkarte : START.grundkarte,
       ebenen: Array.isArray(g.ebenen)
         ? BEKANNTE_EBENEN.filter((e) => g.ebenen.includes(e) || (e === "ubahn" && !g.kennt?.includes?.("ubahn")))
         : ([...START.ebenen, ...(g.wege === true ? ["wege"] : [])] as Ebene[]),

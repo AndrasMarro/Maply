@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { HIER, LAND } from "./land";
+import { LAENDER, LAND } from "./land";
 import { type Ort, SYMBOL } from "./orte";
 
 /** Ein Ort oder eine Adresse von swisstopo oder aus OpenStreetMap */
@@ -33,8 +33,14 @@ const alsAscii = (s: string) =>
     .normalize("NFD")
     .replace(/\p{M}/gu, "");
 
-const sucheStellen = (text: string, signal: AbortSignal) =>
-  (LAND === "at" ? sucheInOesterreich : sucheInDerSchweiz)(text, signal);
+/** Sucht in beiden Ländern. Das, in dem man gerade ist, geht vor, und fällt ein Dienst aus, genügt der andere. */
+async function sucheStellen(text: string, signal: AbortSignal) {
+  const beide = [sucheInDerSchweiz(text, signal), sucheInOesterreich(text, signal)];
+  const [hier, dort] = await Promise.allSettled(LAND === "at" ? beide.reverse() : beide);
+  if (hier.status === "rejected" && dort.status === "rejected") throw hier.reason;
+  const funde = (f: typeof hier) => (f.status === "fulfilled" ? f.value : []);
+  return [...funde(hier), ...funde(dort).slice(0, 4)];
+}
 
 /** Was Photon findet, in unseren Worten */
 const ARTEN: Record<string, string> = {
@@ -54,7 +60,7 @@ const ARTEN: Record<string, string> = {
 
 async function sucheInOesterreich(text: string, signal: AbortSignal): Promise<Stelle[]> {
   // Der Rahmen reicht weit nach Bayern, darum mehr Treffer holen als zeigen.
-  const frage = new URLSearchParams({ q: text, lang: "de", limit: "40", bbox: HIER.rahmen.join() });
+  const frage = new URLSearchParams({ q: text, lang: "de", limit: "40", bbox: LAENDER.at.rahmen.join() });
   for (const ohne of ["office", "shop", "building", "landuse", "amenity:townhall"]) frage.append("osm_tag", `!${ohne}`);
   const antwort = await fetch(`https://photon.komoot.io/api/?${frage}`, { signal });
   if (!antwort.ok) throw new Error(`Suche: HTTP ${antwort.status}`);
@@ -139,9 +145,11 @@ type Props = {
   onOrt: (o: Ort) => void;
   onStelle: (s: Stelle) => void;
   onRoute: (route: string) => void;
+  /** Jemand will suchen: Zeit, die Orte beider Länder zu laden */
+  onAnfang: () => void;
 };
 
-export function Suche({ orte, routen, onOrt, onStelle, onRoute }: Props) {
+export function Suche({ orte, routen, onOrt, onStelle, onRoute, onAnfang }: Props) {
   const [text, setText] = useState("");
   const [stellen, setStellen] = useState<Stelle[]>([]);
   const [zustand, setZustand] = useState<"ruht" | "sucht" | "fehler">("ruht");
@@ -249,6 +257,7 @@ export function Suche({ orte, routen, onOrt, onStelle, onRoute }: Props) {
           aria-label="Ort, Sehenswürdigkeit oder Wanderroute suchen"
           placeholder="Ort, Sehenswürdigkeit, Route"
           value={text}
+          onFocus={onAnfang}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && setText("")}
           autoComplete="off"

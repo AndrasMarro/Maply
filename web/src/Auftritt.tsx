@@ -2,8 +2,8 @@ import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { AUFTRITTE } from "./auftritte";
 import { useBilder } from "./fotos";
 import { reihenfolge } from "./Hoehepunkte";
-import { KANTONE, type KantonFlaeche, kantonName, umriss } from "./kantone";
-import { HIER } from "./land";
+import { ALLE, type KantonFlaeche, kantonName, landVon, umriss } from "./kantone";
+import { LAENDER } from "./land";
 import type { Art, Ort } from "./orte";
 import { lies, schreibe } from "./speicher";
 import { useEbene } from "./stapel";
@@ -14,26 +14,27 @@ const GESEHEN = "maply.auftritte";
 export const warDa = (kanton: string) => Boolean(lies(GESEHEN)[kanton]);
 
 /** Wie oft jeder Kanton vorkommt */
-function zaehle(kantone: (string | undefined)[]) {
-  const zahl = Object.fromEntries(Object.keys(KANTONE).map((k) => [k, 0]));
+function zaehle(alle: string[], kantone: (string | undefined)[]) {
+  const zahl = Object.fromEntries(alle.map((k) => [k, 0]));
   for (const k of kantone) if (k && k in zahl) zahl[k]++;
   return zahl;
 }
 
 /** Die Balken messen sich am stärksten Kanton oder Bundesland. */
 function kraefte(kanton: string, orte: Ort[], routen: Wanderung[]) {
-  const mit = (...arten: Art[]) => zaehle(orte.filter((o) => arten.includes(o.art)).map((o) => o.kanton));
+  const alle = Object.keys(ALLE[landVon(kanton)!]);
+  const mit = (...arten: Art[]) => zaehle(alle, orte.filter((o) => arten.includes(o.art)).map((o) => o.kanton));
   const tabellen: Record<string, Record<string, number>> = {
     "Burgen und Ruinen": mit("burg", "ruine"),
     Museen: mit("museum"),
     Aussichtspunkte: mit("aussicht"),
-    Wanderungen: zaehle(routen.flatMap((w) => w.kantone)),
-    "Höchster Punkt": Object.fromEntries(Object.keys(KANTONE).map((k) => [k, AUFTRITTE[k].hoehe])),
+    Wanderungen: zaehle(alle, routen.flatMap((w) => w.kantone)),
+    "Höchster Punkt": Object.fromEntries(alle.map((k) => [k, AUFTRITTE[k].hoehe])),
   };
   return Object.entries(tabellen).map(([name, tabelle]) => {
     const wert = tabelle[kanton];
     const werte = Object.values(tabelle);
-    return { name, wert, anteil: wert / Math.max(...werte, 1), platz: 1 + werte.filter((w) => w > wert).length };
+    return { name, wert, von: alle.length, anteil: wert / Math.max(...werte, 1), platz: 1 + werte.filter((w) => w > wert).length };
   });
 }
 
@@ -116,12 +117,12 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
         </header>
         {orte.length > 0 && (
           <dl className="kraefte">
-            {werte.map(({ name, wert, anteil, platz }) => (
+            {werte.map(({ name, wert, von, anteil, platz }) => (
               <div key={name} style={{ "--anteil": anteil } as CSSProperties}>
                 <dt>{name}</dt>
                 <dd>
                   <strong>{name === "Höchster Punkt" ? `${wert} m` : wert}</strong>
-                  <small>{platz === 1 ? "Nummer 1" : `Platz ${platz} von ${Object.keys(KANTONE).length}`}</small>
+                  <small>{platz === 1 ? "Nummer 1" : `Platz ${platz} von ${von}`}</small>
                 </dd>
                 <i aria-hidden="true" />
               </div>
@@ -141,7 +142,7 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
           </ul>
         )}
         <button type="button" className="los" ref={los} onClick={() => dialog.current?.close()}>
-          {`${HIER.region} entdecken`}
+          {`${LAENDER[landVon(kanton)!].region} entdecken`}
         </button>
         <button type="button" className="rund zu" aria-label="Auftritt schliessen" onClick={() => dialog.current?.close()}>
           <Zeichen name="zu" />

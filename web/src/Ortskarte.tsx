@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Anreise } from "./Anreise";
 import type { Besuch } from "./besucht";
 import { Infofenster } from "./Infofenster";
-import { gebiete } from "./kantone";
-import { LAND } from "./land";
+import { gebiete, landVon } from "./kantone";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenOrt } from "./merkliste";
 import { type Halt, naechsteUbahn, useNetz } from "./netz";
@@ -23,7 +22,8 @@ const ZUGANG = {
 };
 
 const QUELLE = {
-  kriegsdenkmal: LAND === "at" ? "OpenStreetMap" : "Inventar der Armee- und Kriegsdenkmäler, OpenStreetMap",
+  // Das Inventar der Armee gibt es nur in der Schweiz.
+  kriegsdenkmal: "Inventar der Armee- und Kriegsdenkmäler, OpenStreetMap",
   schlacht: "Wikidata, OpenStreetMap",
 };
 
@@ -114,7 +114,7 @@ export function Ortskarte(p: Props) {
   const verlauf = VERLAEUFE.find((v) => v.schlachten.includes(ort.id));
   const name = ort.name ?? ort.typ;
   const [fenster, setFenster] = useState(false);
-  const ubahn = naechsteUbahn(useNetz(), ort);
+  const ubahn = naechsteUbahn(useNetz(ort.kanton === "Wien"), ort);
   return (
     <article className="ortskarte" aria-labelledby="ort-name" tabIndex={-1}>
       <Zurueck wohin={wohin} onClick={onZurueck} />
@@ -201,7 +201,7 @@ export function Ortskarte(p: Props) {
       </div>
       <p className="leise">
         Ort:{" "}
-        {[!ort.id.startsWith("wien") && (QUELLE[ort.art as keyof typeof QUELLE] ?? "OpenStreetMap"), ort.quelle && "Stadt Wien – data.wien.gv.at, CC BY 4.0"]
+        {[!ort.id.startsWith("wien") && ((ort.art !== "kriegsdenkmal" || landVon(ort.kanton) !== "at") && QUELLE[ort.art as keyof typeof QUELLE] || "OpenStreetMap"), ort.quelle && "Stadt Wien – data.wien.gv.at, CC BY 4.0"]
           .filter(Boolean)
           .join("; ")}
       </p>

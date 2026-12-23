@@ -3,7 +3,7 @@ import { Anreise } from "./Anreise";
 import { hoehepunkt, type Idee, type Reise, REISEN, seltenheit, type useAusflug, type useFusswege } from "./ausflug";
 import { distances } from "./core/core";
 import { type Saison, SAISONS } from "./jahreszeit";
-import { gebiete } from "./kantone";
+import { gebiete, landVon } from "./kantone";
 import { luftlinie } from "./kern";
 import { type Liste, Merken } from "./Merken";
 import { ladeOrte, type Ort, SYMBOL } from "./orte";
@@ -138,7 +138,7 @@ function Uebernachten({ bei, onOrt }: { bei: Ort; onOrt: (o: Ort) => void }) {
   const [naechste, setNaechste] = useState<{ ort: Ort; meter: number }[] | "fehler">();
   useEffect(() => {
     let gilt = true;
-    ladeOrte("unterkunft").then(
+    ladeOrte(landVon(bei.kanton) ?? "ch", "unterkunft").then(
       ({ orte }) => {
         const punkte = new Float64Array(orte.length * 2);
         orte.forEach((o, i) => punkte.set([o.lon, o.lat], i * 2));

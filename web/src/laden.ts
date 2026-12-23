@@ -1,19 +1,20 @@
-import { HIER } from "./land";
+import { LAENDER, type Land } from "./land";
 
 const geladen = new Map<string, Promise<unknown>>();
 
-/** Eine der erzeugten Dateien für das gewählte Land, jede nur einmal. Nach einem Fehler ist ein neuer Versuch möglich. */
-export function ladeDatei<T>(name: string, danach: (daten: T) => T = (d) => d): Promise<T> {
-  let laden = geladen.get(name) as Promise<T> | undefined;
+/** Eine der erzeugten Dateien eines Landes, jede nur einmal. Nach einem Fehler ist ein neuer Versuch möglich. */
+export function ladeDatei<T>(land: Land, name: string, danach: (daten: T) => T = (d) => d): Promise<T> {
+  const pfad = `${LAENDER[land].ordner}${name}`;
+  let laden = geladen.get(pfad) as Promise<T> | undefined;
   if (!laden) {
-    laden = fetch(`${import.meta.env.BASE_URL}daten/${HIER.ordner}${name}.json`)
+    laden = fetch(`${import.meta.env.BASE_URL}daten/${pfad}.json`)
       .then((r): Promise<T> => {
-        if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+        if (!r.ok) throw new Error(`${pfad}: HTTP ${r.status}`);
         return r.json();
       })
       .then(danach);
-    laden.catch(() => geladen.delete(name));
-    geladen.set(name, laden);
+    laden.catch(() => geladen.delete(pfad));
+    geladen.set(pfad, laden);
   }
   return laden;
 }

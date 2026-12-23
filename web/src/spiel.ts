@@ -7,8 +7,8 @@ import {
   removeProtocol,
 } from "maplibre-gl";
 import { Fog } from "./core/core";
-import { SWISSTOPO, UNTERSTE_EBENE } from "./ebenen";
-import { HIER, LAND } from "./land";
+import { UNTERSTE_EBENE } from "./ebenen";
+import { BEIDE } from "./land";
 import { type Figur, hatModell, Modelle } from "./modelle";
 import type { Ort } from "./orte";
 
@@ -18,7 +18,7 @@ export type Spielzug = { orte: Ort[]; gesammelt: ReadonlySet<string>; wege: Wege
 const SCHRIFT = ["Segoe UI Semibold", "Roboto Medium", "Helvetica Neue", "Arial", "sans-serif"];
 const LEER = { type: "FeatureCollection" as const, features: [] };
 
-const [west, sued, ost, nord] = HIER.rahmen;
+const [west, sued, ost, nord] = BEIDE;
 const GELAENDE = {
   type: "raster-dem" as const,
   tiles: ["https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"],
@@ -30,16 +30,8 @@ const GELAENDE = {
   attribution: 'Gelände: © <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn</a>',
 };
 
-/** Beide haben denselben Aufbau (OpenMapTiles). */
-const BODENKACHELN =
-  LAND === "at"
-    ? { type: "vector" as const, url: "https://tiles.openfreemap.org/planet" }
-    : {
-        type: "vector" as const,
-        tiles: ["https://vectortiles.geo.admin.ch/tiles/ch.swisstopo.base.vt/v1.0.0/{z}/{x}/{y}.pbf"],
-        maxzoom: 14,
-        attribution: SWISSTOPO,
-      };
+/** Für beide Länder dieselben, damit an der Grenze nichts aufhört */
+const BODENKACHELN = { type: "vector" as const, url: "https://tiles.openfreemap.org/planet" };
 
 const breite = (duenn: number, dick: number) =>
   ["interpolate", ["exponential", 1.6], ["zoom"], 7, duenn, 11, duenn * 2.5, 16, dick] as never;

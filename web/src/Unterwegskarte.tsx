@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GRUNDKARTEN, type Grundkarte } from "./ebenen";
+import { GRUNDKARTEN, type Grundkarte, grundkarteIn } from "./ebenen";
+import { landVon } from "./kantone";
 import { type Gespeichert, gespeicherteKarte, kachelnUm, speichereKarte, vergissKarte } from "./kartenspeicher";
 import { alsDatum } from "./speicher";
 import { linieVon, type Wanderung } from "./wanderungen";
@@ -9,12 +10,14 @@ const megabyte = (bytes: number) => `${Math.max(1, Math.round(bytes / 1e6))} MB`
 const KACHEL = 25_000;
 
 /** Die Karte rund um eine Tour, für unterwegs ohne Empfang */
-export function Unterwegskarte({ w, karte }: { w: Wanderung; karte: Grundkarte }) {
+export function Unterwegskarte({ w, karte: gewuenscht }: { w: Wanderung; karte: Grundkarte }) {
+  const land = landVon(w.kantone[0]) ?? "ch";
+  const karte = grundkarteIn(land, gewuenscht);
   const [da, setDa] = useState<Gespeichert>();
   const [anteil, setAnteil] = useState<number>();
   const [fehler, setFehler] = useState("");
   const abbruch = useRef<AbortController>(undefined);
-  const adressen = useMemo(() => kachelnUm(linieVon(w), karte), [w, karte]);
+  const adressen = useMemo(() => kachelnUm(land, linieVon(w), karte), [w, land, karte]);
 
   useEffect(() => {
     gespeicherteKarte(w.id).then(setDa, (e) => console.error("Kartenspeicher", e));
@@ -39,13 +42,13 @@ export function Unterwegskarte({ w, karte }: { w: Wanderung; karte: Grundkarte }
       setAnteil(undefined);
     }
   };
-  const { name } = GRUNDKARTEN[karte]!;
+  const { name } = GRUNDKARTEN[land][karte]!;
   return (
     <section aria-labelledby="unterwegskarte">
       <h3 id="unterwegskarte">Karte ohne Empfang</h3>
       {da ? (
         <p>
-          {GRUNDKARTEN[da.karte]?.name ?? "Eine Karte"} vom {alsDatum(da.stand)} ist auf diesem Gerät ({megabyte(da.bytes)}).
+          {GRUNDKARTEN[land][da.karte]?.name ?? "Eine Karte"} vom {alsDatum(da.stand)} ist auf diesem Gerät ({megabyte(da.bytes)}).
         </p>
       ) : (
         <p>Speichert die {name} rund um diese Tour auf dem Gerät, ungefähr {megabyte(adressen.length * KACHEL)}.</p>
