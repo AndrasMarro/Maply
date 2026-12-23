@@ -3,9 +3,7 @@ import { reiz } from "./ausflug";
 import { useBilder } from "./fotos";
 import { kantonName } from "./kantone";
 import { Infofenster } from "./Infofenster";
-import { HIER } from "./land";
 import { ARTEN, type Ort, SYMBOL } from "./orte";
-import { Zeichen } from "./Zeichen";
 
 const PRO_SEITE = 8;
 
@@ -35,29 +33,16 @@ type Props = {
   kanton: string;
   orte: Ort[];
   onOrt: (o: Ort) => void;
-  onAuftritt: () => void;
-  onZu: () => void;
 };
 
-export function Hoehepunkte({ kanton, orte, onOrt, onAuftritt, onZu }: Props) {
+export function Hoehepunkte({ kanton, orte, onOrt }: Props) {
   const [imFenster, setImFenster] = useState<Ort>();
   const [seiten, setSeiten] = useState(1);
   const alle = useMemo(() => reihenfolge(orte.filter((o) => o.kanton === kanton)), [orte, kanton]);
   const gezeigt = alle.slice(0, seiten * PRO_SEITE);
   const bilder = useBilder(gezeigt.flatMap((o) => o.wiki ?? []));
   return (
-    <section aria-labelledby="hoehepunkte">
-      <h2 id="hoehepunkte">Höhepunkte: {kantonName(kanton)}</h2>
-      <div className="knoepfe">
-        <button type="button" onClick={onAuftritt}>
-          <Zeichen name="hilfe" gross={20} />
-          Auftritt
-        </button>
-        <button type="button" onClick={onZu}>
-          <Zeichen name="zu" gross={20} />
-          {HIER.ganz}
-        </button>
-      </div>
+    <section aria-label={`Höhepunkte: ${kantonName(kanton)}`}>
       <ul className="kacheln">
         {gezeigt.map((o) => (
           <li key={o.id}>

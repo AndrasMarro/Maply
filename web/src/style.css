@@ -446,8 +446,166 @@ input[role="switch"]:checked::before {
   translate: 18px;
 }
 
-.militaer summary {
+/* Gewählter Kanton in einer Zeile, darunter die Unterteilung von «Entdecken» */
+.gebietskopf {
+  display: grid;
+  gap: 10px;
+}
+
+.gebietskopf > div:first-child {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.gebietskopf > div > .fahne {
+  height: 30px;
+}
+
+.gebietskopf .wahl {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  border-radius: var(--ecke);
+  background: none;
+  color: inherit;
+  font-size: 1.1875rem;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.gebietskopf .wahl:hover {
+  background: var(--flaeche);
+}
+
+.gebietskopf .wahl .zeichen {
+  flex: none;
+}
+
+.gebietskopf .rund {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: none;
+  box-shadow: none;
+}
+
+.gebietskopf .rund:is(:hover, [aria-expanded="true"]) {
+  background: var(--ton);
+}
+
+.unterteilung {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--flaeche);
+}
+
+.unterteilung button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--leise);
+  font-size: 0.875rem;
   font-weight: 600;
+}
+
+.unterteilung button:hover {
+  color: var(--tinte);
+}
+
+.unterteilung [aria-pressed="true"] {
+  background: var(--feld);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  color: var(--tinte);
+}
+
+/* Wehende Fahne: Jeder Streifen zeigt sein Stück vom Bild und schwingt etwas später als der vorige. */
+.fahne {
+  display: inline-flex;
+  flex: none;
+  height: 44px;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+
+.fahne i {
+  flex: 1;
+  /* Überlappt um einen Hauch, sonst blitzen Fugen auf. */
+  margin-right: -0.5px;
+  background: var(--bild) calc(var(--i) * 100% / (var(--n) - 1)) 0 / calc(var(--n) * 100%) 100% no-repeat;
+}
+
+.fahnen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: end;
+}
+
+.fahnen > :is(button, span) {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.fahnen > button:is(:hover, [aria-pressed="true"]) {
+  background: color-mix(in srgb, currentcolor 16%, transparent);
+}
+
+.fahnen small {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.fahnen p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.fahnen p:empty {
+  display: none;
+}
+
+.fahnen a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fahne i {
+    animation: wehen 0.9s ease-in-out calc(var(--i) * -0.13s) infinite alternate;
+  }
+}
+
+@keyframes wehen {
+  from {
+    filter: brightness(1.1);
+    /* An der Stange steht das Tuch still, aussen schlägt es am weitesten aus. */
+    translate: 0 calc(var(--i) * -0.28px);
+  }
+
+  to {
+    filter: brightness(0.84);
+    translate: 0 calc(var(--i) * 0.28px);
+  }
 }
 
 /* Felder: Beschriftung oben (Gebiet, Filter, Fahrplan) oder daneben (.zeile) */
@@ -1990,11 +2148,6 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 }
 
 /* Verläufe: Schlachten und Feldzüge */
-.militaer h3 {
-  margin: 12px 0 2px;
-  font-size: 1rem;
-}
-
 .verlauf {
   scroll-margin-top: 16px;
 }
@@ -2947,6 +3100,23 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   color: #fff;
 }
 
+.auftritt .ton {
+  right: 66px;
+}
+
+.auftritt .fahne {
+  height: clamp(38px, 7dvh, 68px);
+}
+
+.berg {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: 8px;
+  color: color-mix(in srgb, var(--balken) 80%, #fff);
+  vertical-align: -4px;
+}
+
 .auftritt .zu:hover {
   background: #000;
 }
@@ -2959,8 +3129,8 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 
   .buehne {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    grid-template-rows: 1fr auto auto auto auto 1fr;
-    gap: min(22px, 2.4dvh) 40px;
+    grid-template-rows: 1fr repeat(5, auto) 1fr;
+    gap: min(20px, 2.1dvh) 40px;
     padding: 20px 56px;
   }
 
@@ -2972,16 +3142,20 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
     grid-row: 2;
   }
 
-  .kraefte {
+  .auftritt .fahnen {
     grid-row: 3;
   }
 
-  .asse {
+  .kraefte {
     grid-row: 4;
   }
 
-  .los {
+  .asse {
     grid-row: 5;
+  }
+
+  .los {
+    grid-row: 6;
   }
 
   .auftritt h2 {

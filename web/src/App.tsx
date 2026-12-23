@@ -11,6 +11,7 @@ import { distances } from "./core/core";
 import { GRUNDKARTEN, type Grundkarte, grundkarteIn, gruppenIn } from "./ebenen";
 import { Gebiet } from "./Gebiet";
 import { Haltestellenkarte } from "./Haltestellenkarte";
+import { Gebietskopf } from "./Gebietskopf";
 import { Hoehepunkte } from "./Hoehepunkte";
 import { jetzt } from "./jahreszeit";
 import { type KantonFlaeche, ladeKantone, landVon } from "./kantone";
@@ -83,6 +84,9 @@ const PRO_SEITE = 40;
 const KEINE: Ort[] = [];
 const KEINE_ROUTEN: Wanderung[] = [];
 const KEINE_EBENEN: never[] = [];
+/** So ist «Entdecken» unterteilt. Höhepunkte gibt es nur, wenn ein Kanton oder Bundesland gewählt ist. */
+const TEILE = { hoehepunkte: "Höhepunkte", ideen: "Ideen", karte: "Karte", geschichte: "Geschichte" };
+type Teil = keyof typeof TEILE;
 const KEINE_KANTONE: KantonFlaeche[] = [];
 /** Kein Ziel für einen Ausflug */
 const NEBENBEI: Art[] = ["wasser", "wirtschaft", "unterkunft"];
@@ -127,6 +131,7 @@ export function App() {
   const [wahlOffen, setWahlOffen] = useState(false);
   /** Dieser Kanton stellt sich gerade vor. */
   const [auftritt, setAuftritt] = useState<string>();
+  const [gewaehlterTeil, setGewaehlterTeil] = useState<Teil>("hoehepunkte");
   const planung = usePlanung(kernStand === "bereit");
   const aufnahme = useAufnahme(kernStand === "bereit");
   const karte = useRef<MapLibre>(undefined);
@@ -331,6 +336,7 @@ export function App() {
     setOffen(true);
   };
   const setzeKanton = (kurz?: string) => {
+    if (kurz) setGewaehlterTeil("hoehepunkte");
     const l = landVon(kurz);
     if (l) setzeLand(l);
     aendere({ kanton: kurz, km: 0 });
@@ -342,7 +348,10 @@ export function App() {
   const setzeUmkreis = (neuKm: number, neuMitte: Mitte | undefined) => {
     aendere({ km: neuKm, mitte: neuMitte, ...(neuKm ? { kanton: undefined } : {}) });
     setMeldung("");
-    if (neuKm && neuMitte) zeigeRahmen(karte.current, umkreisRahmen(neuMitte, neuKm));
+    if (neuKm && neuMitte) {
+      setGewaehlterTeil("karte");
+      zeigeRahmen(karte.current, umkreisRahmen(neuMitte, neuKm));
+    }
   };
   const kartenmitte = (): Mitte | undefined => karte.current && { name: "die Kartenmitte", ...blickpunkt(karte.current) };
   /** Die Leiste folgt der Karte: Wer nach Österreich schiebt, bekommt dort Bundesländer, Ideen und Schlachten. */
@@ -552,6 +561,7 @@ export function App() {
   );
   const eigene = wanderung && touren.werte[wanderung.id];
   const stand = ortsdaten !== "fehler" && ortsdaten?.stand;
+  const teil = gewaehlterTeil === "hoehepunkte" && !kanton ? "ideen" : gewaehlterTeil;
   const gebiet = (
     <Gebiet
       auswahl={auswahl}
@@ -904,39 +914,50 @@ export function App() {
                   </button>
                 </p>
               )}
-              {gebiet}
-              {kernStand === "fehler" && km > 0 && (
-                <p role="alert">Dieser Browser kann den Umkreis nicht berechnen. Du siehst alle Orte.</p>
-              )}
-              {kanton && bereit && (
-                <Hoehepunkte
-                  key={kanton}
+              {kanton ? (
+                <Gebietskopf
+                  // Eigener Schlüssel, weil die Höhepunkte daneben schon den Namen des Kantons haben
+                  key={`kopf-${kanton}`}
                   kanton={kanton}
-                  orte={alle}
-                  onOrt={oeffne}
+                  onWahl={() => setWahlOffen(true)}
                   onAuftritt={() => setAuftritt(kanton)}
                   onZu={() => setzeKanton()}
                 />
+              ) : (
+                gebiet
               )}
-              <Ausflugsideen
-                saison={saison}
-                onSaison={setSaison}
-                wege={fusswege}
-                liste={liste}
-                ausflug={ausflug}
-                bereit={bereit}
-                mitte={mitte?.name}
-                ziehe={ziehe}
-                onZeige={(i) => zeigeRahmen(karte.current, rahmenUm(i.flat()), 15)}
-                onOrt={oeffne}
-              />
-              <section aria-labelledby="zeige">
-                <h2 id="zeige">Auf der Karte</h2>
-                <div className="arten">{ALLTAG.map(artSchalter)}</div>
-                <details className="militaer" open={arten.some((a) => MILITAER.includes(a)) || undefined}>
-                  <summary>Geschichte und Militär</summary>
-                  <div className="arten">{MILITAER.map(artSchalter)}</div>
-                  <h3>Schlachten und Feldzüge zum Abspielen</h3>
+              <div className="unterteilung" role="group" aria-label="Was gezeigt wird">
+                {(Object.keys(TEILE) as Teil[])
+                  .filter((t) => kanton || t !== "hoehepunkte")
+                  .map((t) => (
+                    <button key={t} type="button" aria-pressed={t === teil} onClick={() => setGewaehlterTeil(t)}>
+                      {TEILE[t]}
+                    </button>
+                  ))}
+              </div>
+              {kernStand === "fehler" && km > 0 && (
+                <p role="alert">Dieser Browser kann den Umkreis nicht berechnen. Du siehst alle Orte.</p>
+              )}
+              {teil === "hoehepunkte" && kanton && bereit && (
+                <Hoehepunkte key={kanton} kanton={kanton} orte={alle} onOrt={oeffne} />
+              )}
+              {teil === "ideen" && (
+                <Ausflugsideen
+                  saison={saison}
+                  onSaison={setSaison}
+                  wege={fusswege}
+                  liste={liste}
+                  ausflug={ausflug}
+                  bereit={bereit}
+                  mitte={mitte?.name}
+                  ziehe={ziehe}
+                  onZeige={(i) => zeigeRahmen(karte.current, rahmenUm(i.flat()), 15)}
+                  onOrt={oeffne}
+                />
+              )}
+              {teil === "geschichte" && (
+                <section aria-labelledby="geschichte">
+                  <h2 id="geschichte">Schlachten und Feldzüge zum Abspielen</h2>
                   <ul className="liste">
                     {VERLAEUFE.filter((v) => v.land === land).map((v) => (
                       <li key={v.id}>
@@ -952,14 +973,22 @@ export function App() {
                       </li>
                     ))}
                   </ul>
-                </details>
-                <label className="schalter-zeile">
-                  <input type="checkbox" role="switch" checked={nurText} onChange={() => aendere({ nurText: !nurText })} />
-                  Nur Orte mit Text zum Lesen
-                </label>
-              </section>
+                  <h2>Geschichte und Militär auf der Karte</h2>
+                  <div className="arten">{MILITAER.map(artSchalter)}</div>
+                </section>
+              )}
+              {teil === "karte" && (
+                <section aria-labelledby="zeige">
+                  <h2 id="zeige">Auf der Karte</h2>
+                  <div className="arten">{ALLTAG.map(artSchalter)}</div>
+                  <label className="schalter-zeile">
+                    <input type="checkbox" role="switch" checked={nurText} onChange={() => aendere({ nurText: !nurText })} />
+                    Nur Orte mit Text zum Lesen
+                  </label>
+                </section>
+              )}
 
-              {umkreis && kernStand === "bereit" && (
+              {teil === "karte" && umkreis && kernStand === "bereit" && (
                 <section aria-labelledby="treffer">
                   <h2 id="treffer">{treffer.length === 1 ? "1 Ort" : `${treffer.length} Orte`}</h2>
                   {treffer.length === 0 && <p>Hier gibt es nichts zu deiner Auswahl. Nimm mehr Arten oder einen grösseren Umkreis.</p>}

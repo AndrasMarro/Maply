@@ -1,8 +1,10 @@
-import { type CSSProperties, useEffect, useMemo, useRef } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { AUFTRITTE } from "./auftritte";
+import { Fahnen } from "./Fahnen";
 import { useBilder } from "./fotos";
 import { reihenfolge } from "./Hoehepunkte";
 import { ALLE, type KantonFlaeche, kantonName, landVon, umriss } from "./kantone";
+import { auftrittsklang, schalteTon, tonAn } from "./klang";
 import { LAENDER } from "./land";
 import type { Art, Ort } from "./orte";
 import { lies, schreibe } from "./speicher";
@@ -52,9 +54,11 @@ type Props = {
 export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const los = useRef<HTMLButtonElement>(null);
+  const [ton, setTon] = useState(tonAn);
   useEbene(true, () => dialog.current?.close());
   useEffect(() => {
     dialog.current?.showModal();
+    auftrittsklang();
     los.current?.focus({ preventScroll: true });
     dialog.current?.scrollTo(0, 0);
     try {
@@ -111,15 +115,22 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
           <p className="ansage">Auftritt für</p>
           <h2 id="auftritt-name">{name}</h2>
           <p className="spruch">{spruch}</p>
-          <p className="steckbrief">
-            {hauptort === name ? `Höchster Punkt: ${gipfel}` : `Hauptort ${hauptort}, höchster Punkt ${gipfel}`}
-          </p>
+          {hauptort !== name && <p className="steckbrief">Hauptort {hauptort}</p>}
         </header>
+        <Fahnen kanton={kanton} />
         {orte.length > 0 && (
           <dl className="kraefte">
             {werte.map(({ name, wert, von, anteil, platz }) => (
               <div key={name} style={{ "--anteil": anteil } as CSSProperties}>
-                <dt>{name}</dt>
+                <dt>
+                  {name}
+                  {name === "Höchster Punkt" && (
+                    <strong className="berg">
+                      <Zeichen name="berg" gross={18} />
+                      {gipfel}
+                    </strong>
+                  )}
+                </dt>
                 <dd>
                   <strong>{name === "Höchster Punkt" ? `${wert} m` : wert}</strong>
                   <small>{platz === 1 ? "Nummer 1" : `Platz ${platz} von ${von}`}</small>
@@ -143,6 +154,18 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
         )}
         <button type="button" className="los" ref={los} onClick={() => dialog.current?.close()}>
           {`${LAENDER[landVon(kanton)!].region} entdecken`}
+        </button>
+        <button
+          type="button"
+          className="rund zu ton"
+          aria-label="Ton"
+          aria-pressed={ton}
+          onClick={() => {
+            schalteTon(!ton);
+            setTon(!ton);
+          }}
+        >
+          <Zeichen name={ton ? "ton" : "stumm"} />
         </button>
         <button type="button" className="rund zu" aria-label="Auftritt schliessen" onClick={() => dialog.current?.close()}>
           <Zeichen name="zu" />
