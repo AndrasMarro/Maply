@@ -2,7 +2,7 @@
 
 Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Planung.** Es gibt noch keine lauffähige App, nur erste 3D-Modelle. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 0.** Die Karte läuft mit einer Beispieltour, Rust berechnet die Wanderzeit im Browser. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle für die Spiel-Ebene](blender/vorschau.png)
 
@@ -29,15 +29,29 @@ Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehm
 | 3D-Modelle | Blender, exportiert als GLB |
 | Handy-App (später) | Tauri |
 
+## Lokal starten
+
+Voraussetzungen: [Node.js](https://nodejs.org/) ab 22.12 und [Rust](https://rustup.rs/) mit WebAssembly-Ziel (`rustup target add wasm32-unknown-unknown`). Unter Windows braucht Rust zusätzlich die Microsoft C++ Build Tools.
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Rust-Tests laufen im Hauptordner mit `cargo test`.
+
+Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht.
+
 ## Aufbau
 
 ```text
+web/       Oberfläche und Karte
+crates/    Rechenkern in Rust
 blender/   Bau-Skript für die 3D-Modelle und Vorschaubild
 models/    fertige Modelle als .glb
 docs/      Umsetzungsphasen und Pläne
 ```
-
-`web/` (Oberfläche) und `crates/` (Rust) kommen in Phase 0 dazu.
 
 ## 3D-Modelle neu bauen
 

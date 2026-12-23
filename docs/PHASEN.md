@@ -4,7 +4,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 | Phase | Ergebnis | Umfang | Stand |
 |---|---|---|---|
-| [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | offen |
+| [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | gebaut, noch nicht online |
 | [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | offen |
 | [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | offen |
 | [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | offen |
@@ -37,12 +37,12 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Die leere App ist online und jede Änderung auf `main` erscheint automatisch.
 
-- [ ] `web/` mit React, TypeScript und Vite, Basis-Pfad `/Maply/`
-- [ ] `crates/core/` in Rust, als WebAssembly eingebunden
-- [ ] Erste echte Rust-Funktion: Wanderzeit aus Strecke, Aufstieg und Abstieg, mit Tests
-- [ ] Landeskarte von swisstopo mit MapLibre, Quellenangabe sichtbar
-- [ ] GitHub Actions: testen, bauen, veröffentlichen
-- [ ] Als Web-App auf dem Handy installierbar
+- [x] `web/` mit React, TypeScript und Vite, Basis-Pfad `/Maply/`
+- [x] `crates/core/` in Rust, als WebAssembly eingebunden
+- [x] Erste echte Rust-Funktion: Wanderzeit, Auf- und Abstieg aus dem Höhenprofil, mit Tests
+- [x] Landeskarte von swisstopo mit MapLibre, Quellenangabe sichtbar
+- [ ] GitHub Actions: testen, bauen, veröffentlichen (geschrieben, läuft erst nach dem Push)
+- [ ] Als Web-App auf dem Handy installierbar (vorbereitet, am Handy zu prüfen)
 
 **Fertig, wenn:** `https://andrasmarro.github.io/Maply/` am PC und am Handy die Landeskarte zeigt und die Rust-Tests in GitHub Actions grün sind.
 
