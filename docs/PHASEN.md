@@ -17,6 +17,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [10 Auftritt](#phase-10-auftritt) | Neue Oberfläche, Auftritt pro Kanton, mehr Wien | mittel | online, am Handy zu prüfen |
 | [11 Wien und Schlachten](#phase-11-wien-und-schlachten) | Schlachten für Österreich, lebendigere Animation, U-Bahn und Denkmäler in Wien | mittel | online, am Handy zu prüfen |
 | [12 Film, Fahnen und Christkindlmärkte](#phase-12-film-fahnen-und-christkindlmärkte) | Schlachten als Film, beide Länder auf einer Karte, Fahnen, Hymnen und Märkte | gross | online, am Handy zu prüfen |
+| [13 Liechtenstein und Lost Places](#phase-13-liechtenstein-und-lost-places) | Drittes Land, verlässliche Bilder, Kirchen, Staatsbauten und Lost Places | mittel | gebaut, noch nicht online |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -283,6 +284,25 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 **Fertig, wenn:** du «Wien 1683» im Vollbild ansiehst, danach auf der Karte in die Schweiz fährst und Maply das Land selbst wechselt.
 
 **Grenzen:** Die Truppenstärken sind gerundet, die Aufstellungen aus Beschreibungen gezeichnet. Fahnen und Hymnen kommen von Wikimedia Commons und brauchen Internet. Freie Aufnahmen fanden sich nur für einen Teil der Kantone und Bundesländer. Eine alte Karte in guter Auflösung für ganz Österreich gibt es nicht frei. Die Daten der Märkte gelten für die Saison 2026 und müssen jeden Herbst nachgeführt werden (`web/public/daten/advent.json` und `web/public/daten/at/advent.json`). Die Android-App 0.2.0 kennt diese Phase noch nicht.
+
+---
+
+## Phase 13: Liechtenstein und Lost Places
+
+**Ziel:** Liechtenstein gehört dazu, Bilder laden, und man findet auch Kirchen, Staatsbauten und verlassene Orte.
+
+**Detailplan:** [Phase 13](superpowers/plans/2026-12-23-phase-13-liechtenstein-und-lost-places.md)
+
+- [x] Liechtenstein mit Orten, 46 Wanderungen, Grenze, Auftritt, Fahne und Hymne
+- [x] Das Bild steht schon in den Ortsdaten, die App muss es nicht mehr suchen
+- [x] Ohne freies Foto zeigt Maply das amtliche Luftbild
+- [x] Kirchen und Klöster, Parlamente, Regierungsgebäude, Rathäuser, Gerichte und Nationalbanken in allen drei Ländern
+- [x] Lost Places mit Hinweis, ob man hinein darf
+- [x] Alle Orte aus der gewünschten Liste, neu dazu die Festung Hohentwiel und das Grand Hôtel Locarno
+
+**Fertig, wenn:** du bei Liechtenstein den Auftritt siehst, das Bundeshaus mit Bild findest und das Grand Hôtel Locarno unter Lost Places steht.
+
+**Grenzen:** Fotos von Google Maps gehen nicht: Dafür bräuchte es einen Schlüssel mit hinterlegter Zahlung, der im Browser für alle sichtbar wäre, und speichern darf man die Bilder nicht. Kirchen erscheinen nur mit einem Eintrag in Wikidata. Bei Lost Places aus OpenStreetMap ist oft nicht bekannt, ob man hinein darf. Was von Hand dazukam, steht in `crates/data/hand.json` und muss ab und zu geprüft werden. Die Android-App 0.2.0 kennt diese Phase noch nicht.
 
 ---
 
