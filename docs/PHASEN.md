@@ -6,7 +6,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 |---|---|---|---|
 | [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | online, am Handy zu prüfen |
 | [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | online, am Handy zu prüfen |
-| [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | offen |
+| [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | online, am Handy zu prüfen |
 | [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | offen |
 | [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | offen |
 | [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | offen |
@@ -79,13 +79,22 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Maply schlägt passende Wanderungen vor und zeigt, wie du hinkommst.
 
-- [ ] Bekannte Strecken: Murtenlauf (17,17 km), Via Suworow, nationale und regionale Wanderland-Routen
-- [ ] Vorschläge in der Nähe, nach Standort oder gewähltem Ort
-- [ ] Ausflugsideen aus Phase 1 mit echten Wegen statt Luftlinien und mit Übernachtung fürs Wochenende
-- [ ] Filter: Länge, Aufstieg, Dauer, Schwierigkeit T1 bis T6
-- [ ] Tourenseite: Höhenprofil, Wanderzeit, Sehenswürdigkeiten am Weg
-- [ ] Anreise und Rückreise mit Bahn und Bus ab deinem Startort
-- [ ] Hinweis auf Saison und Wintersperren, wo bekannt
+- [x] Bekannte Strecken: Murtenlauf (17,17 km), Via Suworow, nationale, regionale und lokale Wanderland-Routen, zusammen 978 Wanderungen
+- [x] Vorschläge in der Nähe, nach Standort, gewähltem Ort oder Kanton
+- [x] Ausflugsideen aus Phase 1 mit echten Wegen statt Luftlinien und mit Übernachtung fürs Wochenende
+- [x] Filter: Länge, Aufstieg, Dauer, Schwierigkeit T1 bis T6
+- [x] Tourenseite: Höhenprofil, Wanderzeit, Sehenswürdigkeiten, Wirtschaften und Trinkwasser am Weg
+- [x] Anreise und Rückreise mit Zug, Bus, Schiff und Seilbahn ab deinem Startort
+- [x] Hinweis auf Saison und Sperrungen, wo bekannt
+
+**Danach dazugekommen:**
+
+- [x] Kantone: einen Kanton hervorheben, mit seinen Höhepunkten und Wanderungen; Kanton bei jedem Ort und jeder Route
+- [x] Fenster mit dem ganzen Wikipedia-Text und Fotos zum Durchblättern
+- [x] Merkliste mit Jahreszeit und eigenen Einträgen, Ideen und Vorschläge passend zur Jahreszeit
+- [x] Neue Orte: Sehenswürdigkeiten, Natur, Skigebiete, Wirtschaften, Unterkünfte
+- [x] Winterkarte, Winterwanderwege, Schneeschuhwege, Skilifte
+- [ ] Schwierigkeit für die 189 Wanderungen, bei denen OpenStreetMap sie nicht kennt
 
 **Fertig, wenn:** die Tour Göschenen–Andermatt über das Suworow-Denkmal Verbindungen ab Bern, Höhenprofil und die Orte am Weg zeigt.
 
@@ -207,5 +216,4 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 |---|---|
 | Android oder iPhone? | Phase 5 (Test), Phase 8 |
 | Dürfen wir Texte aus dem armasuisse-Inventar übernehmen? | Phase 1, Phase 7 |
-| Dürfen wir die Wanderland-Routen dauerhaft speichern oder nur anzeigen? | Phase 2 |
 | Wie viele Kartenkacheln erlaubt swisstopo zum Speichern unterwegs? | Phase 5 |

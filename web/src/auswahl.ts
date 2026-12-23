@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { type Grundkarte, GRUNDKARTEN } from "./ebenen";
+import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN } from "./ebenen";
+import { KANTONE } from "./kantone";
 import { ALLE_ARTEN, type Art, ARTEN } from "./orte";
 import { THEMEN, type Thema } from "./thema";
 
@@ -13,8 +14,10 @@ export type Auswahl = {
   /** 0 = ganze Schweiz */
   km: number;
   mitte?: Mitte;
+  /** Kürzel, ohne Angabe die ganze Schweiz */
+  kanton?: string;
   grundkarte: Grundkarte;
-  wege: boolean;
+  ebenen: Ebene[];
   thema: Thema;
 };
 
@@ -23,9 +26,12 @@ const START: Auswahl = {
   nurText: false,
   km: 0,
   grundkarte: "landeskarte",
-  wege: false,
+  ebenen: ["routen"],
   thema: "auto",
 };
+
+/** Arten, die es in der ersten Version noch nicht gab */
+const SPAETER: Art[] = ["erlebnis", "natur", "ski"];
 
 const SCHLUESSEL = "maply.auswahl";
 
@@ -34,14 +40,21 @@ function lies(): Auswahl {
   try {
     const g = JSON.parse(localStorage.getItem(SCHLUESSEL) ?? "{}");
     const m = g.mitte;
+    // Eine Art, die der gespeicherte Stand nicht kennt, erscheint wie beim ersten Besuch.
+    const kennt = (a: Art) => (Array.isArray(g.kennt) ? g.kennt.includes(a) : !SPAETER.includes(a));
     const mitte = typeof m?.name === "string" && Number.isFinite(m.lon) && Number.isFinite(m.lat) ? m : undefined;
     return {
-      arten: Array.isArray(g.arten) ? ALLE_ARTEN.filter((a) => g.arten.includes(a)) : START.arten,
+      arten: Array.isArray(g.arten)
+        ? ALLE_ARTEN.filter((a) => g.arten.includes(a) || (!kennt(a) && START.arten.includes(a)))
+        : START.arten,
       nurText: g.nurText === true,
       km: mitte && UMKREISE.includes(g.km) ? g.km : 0,
       mitte,
+      kanton: Object.hasOwn(KANTONE, g.kanton) ? g.kanton : undefined,
       grundkarte: Object.hasOwn(GRUNDKARTEN, g.grundkarte) ? g.grundkarte : START.grundkarte,
-      wege: g.wege === true,
+      ebenen: Array.isArray(g.ebenen)
+        ? ALLE_EBENEN.filter((e) => g.ebenen.includes(e))
+        : ([...START.ebenen, ...(g.wege === true ? ["wege"] : [])] as Ebene[]),
       thema: THEMEN.includes(g.thema) ? g.thema : START.thema,
     };
   } catch {
@@ -54,7 +67,7 @@ export function useAuswahl() {
   const [auswahl, setAuswahl] = useState(lies);
   useEffect(() => {
     try {
-      localStorage.setItem(SCHLUESSEL, JSON.stringify(auswahl));
+      localStorage.setItem(SCHLUESSEL, JSON.stringify({ ...auswahl, kennt: ALLE_ARTEN }));
     } catch {
       // Privater Modus oder Speicher voll: Die Auswahl gilt dann nur für diesen Besuch.
     }

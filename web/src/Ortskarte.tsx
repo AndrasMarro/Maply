@@ -1,5 +1,12 @@
-import { alsDatum, type Besuch } from "./besucht";
+import { useState } from "react";
+import { Anreise } from "./Anreise";
+import type { Besuch } from "./besucht";
+import { Infofenster } from "./Infofenster";
+import { kantonName } from "./kantone";
+import { type Liste, Merken } from "./Merken";
+import { vorhabenOrt } from "./merkliste";
 import { ARTEN, type Ort, SYMBOL } from "./orte";
+import { alsDatum } from "./speicher";
 import { artikelLink, useArtikel } from "./wikipedia";
 
 const ZUGANG = {
@@ -63,10 +70,11 @@ function Wikipedia({ wiki }: { wiki: string }) {
       )}
       <p lang={wiki.slice(0, wiki.indexOf(":"))}>{artikel.text}</p>
       <p className="leise">
+        Text:{" "}
         <a href={artikel.link} target="_blank" rel="noopener">
-          Ganzen Artikel lesen
-        </a>{" "}
-        (Wikipedia, CC BY-SA 4.0)
+          Wikipedia
+        </a>
+        , CC BY-SA 4.0
       </p>
     </>
   );
@@ -78,17 +86,19 @@ type Props = {
   besuch?: Besuch;
   /** Der Browser hat den Besuch nicht gespeichert */
   ungesichert: boolean;
+  liste: Liste;
   onBesuch: () => void;
   onZurueck: () => void;
   onUmgebung: () => void;
 };
 
-export function Ortskarte({ ort, meter, besuch, ungesichert, onBesuch, onZurueck, onUmgebung }: Props) {
+export function Ortskarte({ ort, meter, besuch, ungesichert, liste, onBesuch, onZurueck, onUmgebung }: Props) {
   const name = ort.name ?? ort.typ;
+  const [fenster, setFenster] = useState(false);
   return (
     <article className="ortskarte" aria-labelledby="ort-name" tabIndex={-1}>
       <button type="button" className="textknopf" onClick={onZurueck}>
-        ‹ Zurück zur Übersicht
+        ‹ Zurück
       </button>
       <header>
         <img src={SYMBOL[ort.art]} alt="" width="34" height="34" />
@@ -99,8 +109,10 @@ export function Ortskarte({ ort, meter, besuch, ungesichert, onBesuch, onZurueck
               .filter(Boolean)
               .join(", ")}
           </p>
+          {ort.kanton && <p>Kanton {kantonName(ort.kanton)}</p>}
         </div>
       </header>
+      <Merken id={ort.id} vorhaben={vorhabenOrt(ort, Boolean(besuch))} liste={liste} />
       <button type="button" className="besuch" aria-pressed={Boolean(besuch)} onClick={onBesuch}>
         Hier war ich
         {besuch && <small>{alsDatum(besuch.datum)}</small>}
@@ -120,6 +132,10 @@ export function Ortskarte({ ort, meter, besuch, ungesichert, onBesuch, onZurueck
         </blockquote>
       )}
       {ort.wiki && <Wikipedia wiki={ort.wiki} />}
+      <button type="button" className="knopf" onClick={() => setFenster(true)}>
+        {ort.wiki ? "Ganzer Text und Fotos" : "Fotos und mehr"}
+      </button>
+      {fenster && <Infofenster ort={ort} onZu={() => setFenster(false)} />}
       {ort.offen && <p>Öffnungszeiten: {zeiten(ort.offen)}</p>}
       {(ort.web || ort.pdf) && (
         <p className="links">
@@ -135,9 +151,12 @@ export function Ortskarte({ ort, meter, besuch, ungesichert, onBesuch, onZurueck
           )}
         </p>
       )}
-      <button type="button" className="knopf" onClick={onUmgebung}>
-        Was gibt es in der Nähe?
-      </button>
+      <Anreise ziel={ort} />
+      <div className="knoepfe">
+        <button type="button" onClick={onUmgebung}>
+          Was gibt es in der Nähe?
+        </button>
+      </div>
       <p className="leise">Ort: {QUELLE[ort.art as keyof typeof QUELLE] ?? "OpenStreetMap"}</p>
     </article>
   );

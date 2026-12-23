@@ -1,14 +1,40 @@
-import { alsDatum, type Besuche } from "./besucht";
+import type { Besuche } from "./besucht";
+import { kantonName, KANTONE } from "./kantone";
+import type { Vorhaben } from "./merkliste";
 import { ALLE_ARTEN, ARTEN, type Ort, SYMBOL } from "./orte";
+import { alsDatum } from "./speicher";
+import { kilometer } from "./wanderungen";
 
-type Props = { besuche: Besuche; onOrt: (o: Ort) => void; onZeige: (orte: Ort[]) => void };
+type Props = {
+  besuche: Besuche;
+  /** Abgehakte Wanderungen aus der Merkliste */
+  touren: Vorhaben[];
+  onOrt: (o: Ort) => void;
+  onZeige: (orte: Ort[]) => void;
+};
 
-export function MeineOrte({ besuche, onOrt, onZeige }: Props) {
+export function MeineOrte({ besuche, touren, onOrt, onZeige }: Props) {
+  const summe = (was: "meter" | "auf") => touren.reduce((s, t) => s + (t.wanderung?.[was] || 0), 0);
+  const kantone = new Set(Object.values(besuche).flatMap((b) => b.ort.kanton ?? []));
   const liste = Object.values(besuche).sort((a, b) => b.datum.localeCompare(a.datum));
   const arten = ALLE_ARTEN.map((art) => ({ art, n: liste.filter((b) => b.ort.art === art).length })).filter((a) => a.n);
   return (
     <section aria-labelledby="meine">
       <h2 id="meine">Da war ich schon</h2>
+      {touren.length > 0 && (
+        <p>
+          <strong>{touren.length === 1 ? "1 Wanderung" : `${touren.length} Wanderungen`}</strong>, zusammen{" "}
+          {kilometer(summe("meter"))} und {summe("auf")} m Aufstieg
+        </p>
+      )}
+      {kantone.size > 0 && (
+        <p>
+          <strong>
+            {kantone.size} von {Object.keys(KANTONE).length} Kantonen
+          </strong>
+          : {[...kantone].map(kantonName).sort().join(", ")}
+        </p>
+      )}
       {liste.length === 0 ? (
         <p>Öffne einen Ort und tippe auf «Hier war ich». Auf der Karte bekommt er einen grünen Haken.</p>
       ) : (

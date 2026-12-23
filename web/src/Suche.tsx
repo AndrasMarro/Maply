@@ -66,9 +66,18 @@ async function sucheStellen(text: string, signal: AbortSignal): Promise<Stelle[]
     });
 }
 
-type Props = { orte: Ort[]; onOrt: (o: Ort) => void; onStelle: (s: Stelle) => void };
+/** Eine Wanderroute mit allen Etappen */
+export type Route = { route: string; etappen: number };
 
-export function Suche({ orte, onOrt, onStelle }: Props) {
+type Props = {
+  orte: Ort[];
+  routen: Route[];
+  onOrt: (o: Ort) => void;
+  onStelle: (s: Stelle) => void;
+  onRoute: (route: string) => void;
+};
+
+export function Suche({ orte, routen, onOrt, onStelle, onRoute }: Props) {
   const [text, setText] = useState("");
   const [stellen, setStellen] = useState<Stelle[]>([]);
   const [zustand, setZustand] = useState<"ruht" | "sucht" | "fehler">("ruht");
@@ -90,10 +99,15 @@ export function Suche({ orte, onOrt, onStelle }: Props) {
         rang: (name === gesucht ? 0 : 4) + (ort.wiki ? 0 : 2) + (name.startsWith(gesucht) ? 0 : 1),
         laenge: name.length,
       }))
-      .sort((a, b) => a.rang - b.rang || a.laenge - b.laenge)
+      .sort((a, b) => a.rang - b.rang || a.laenge - b.laenge || (b.ort.rang ?? 0) - (a.ort.rang ?? 0))
       .slice(0, 5)
       .map((t) => t.ort);
   }, [text, verzeichnis]);
+
+  const wege = useMemo(() => {
+    const s = schlicht(text);
+    return s.length < 3 ? [] : routen.filter((r) => schlicht(r.route).includes(s)).slice(0, 3);
+  }, [text, routen]);
 
   useEffect(() => {
     setStellen([]);
@@ -131,12 +145,25 @@ export function Suche({ orte, onOrt, onStelle }: Props) {
     setText("");
     onStelle(s);
   };
+  const nimmRoute = ({ route }: Route) => {
+    setText("");
+    onRoute(route);
+  };
   const offen = text.trim().length >= 2;
 
   // Heisst eine Gemeinde genau so, ist fast immer sie gemeint: «Murten (FR)» vor «Murtenholzhütte».
   const genau = stellen.filter((s) => s.gemeinde && schlicht(s.name.replace(/\(.*/, "")) === schlicht(text)).slice(0, 1);
-  const vorschlaege: (Ort | Stelle)[] = [...genau, ...eigene, ...stellen.filter((s) => !genau.includes(s))];
-  const nimm = (v: Ort | Stelle) => ("rahmen" in v ? nimmStelle(v) : nimmOrt(v));
+  // Wer «Murtenlauf» schreibt, meint die Strecke. Wer «Suworow» schreibt, eher das Denkmal.
+  const zuerst = wege.filter((r) => schlicht(r.route).startsWith(schlicht(text)));
+  const vorschlaege: (Ort | Stelle | Route)[] = [
+    ...genau,
+    ...zuerst,
+    ...eigene,
+    ...wege.filter((r) => !zuerst.includes(r)),
+    ...stellen.filter((s) => !genau.includes(s)),
+  ];
+  const nimm = (v: Ort | Stelle | Route) =>
+    "route" in v ? nimmRoute(v) : "rahmen" in v ? nimmStelle(v) : nimmOrt(v);
 
   // Enter wartet auf swisstopo, damit schnelles Tippen nicht beim falschen Ort landet.
   useEffect(() => {
@@ -155,8 +182,8 @@ export function Suche({ orte, onOrt, onStelle }: Props) {
       >
         <input
           type="search"
-          aria-label="Ort, Adresse oder Sehenswürdigkeit suchen"
-          placeholder="Ort oder Sehenswürdigkeit"
+          aria-label="Ort, Sehenswürdigkeit oder Wanderroute suchen"
+          placeholder="Ort, Sehenswürdigkeit, Route"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && setText("")}
@@ -173,12 +200,19 @@ export function Suche({ orte, onOrt, onStelle }: Props) {
                   {"art" in v ? (
                     <img src={SYMBOL[v.art]} alt="" width="26" height="26" />
                   ) : (
-                    <span className="punkt" aria-hidden="true" />
+                    <span className={"route" in v ? "punkt weg" : "punkt"} aria-hidden="true" />
                   )}
-                  <span>
-                    {v.name}
-                    {v.typ && <small>{v.typ}</small>}
-                  </span>
+                  {"route" in v ? (
+                    <span>
+                      {v.route}
+                      <small>{v.etappen > 1 ? `Wanderroute, ${v.etappen} Etappen` : "Wanderung"}</small>
+                    </span>
+                  ) : (
+                    <span>
+                      {v.name}
+                      {v.typ && <small>{"kanton" in v && v.kanton ? `${v.typ}, ${v.kanton}` : v.typ}</small>}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}

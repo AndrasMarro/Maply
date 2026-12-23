@@ -22,6 +22,11 @@ area["ISO3166-1"="CH"][admin_level=2]->.ch;
 (
   nwr["historic"~"^(castle|ruins|monument|memorial|fort|tower|city_gate|battlefield|archaeological_site|tank_trap|bunker)$"](area.ch);
   nwr["tourism"~"^(viewpoint|alpine_hut|wilderness_hut|museum)$"](area.ch);
+  nwr["tourism"~"^(attraction|theme_park|zoo|aquarium|hotel|guest_house|hostel|motel|camp_site)$"]["name"](area.ch);
+  nwr["amenity"~"^(restaurant|cafe|biergarten)$"]["name"](area.ch);
+  nwr["natural"="water"]["name"]["wikidata"](area.ch);
+  nwr["waterway"="waterfall"]["name"](area.ch);
+  nwr["landuse"="winter_sports"]["name"](area.ch);
   nwr["military"~"^(bunker|tank_trap)$"](area.ch);
   nwr["barrier"~"^(tank_trap|dragons_teeth)$"](area.ch);
   nwr["building"="bunker"](area.ch);
@@ -44,6 +49,20 @@ const ABFRAGE_SCHLACHTEN: &str = r#"SELECT ?b ?bLabel (MIN(?d) AS ?datum) (SAMPL
 
 pub struct Netz(Agent);
 
+/// Antwort von OpenStreetMap
+#[derive(Deserialize)]
+pub struct Antwort<T> {
+    osm3s: Info,
+    pub elements: Vec<T>,
+    /// Bricht die Abfrage ab, steht hier der Grund, und die Liste ist unvollständig.
+    remark: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Info {
+    timestamp_osm_base: String,
+}
+
 /// Artikel als `sprache:Titel` und in wie vielen Sprachen es einen gibt
 pub struct Artikel {
     pub seite: String,
@@ -60,15 +79,15 @@ impl Netz {
     }
 
     /// Fünf Versuche mit wachsender Pause, weil die offenen Server zeitweise überlastet sind.
-    fn hole<T: DeserializeOwned>(
+    pub fn hole<T: DeserializeOwned>(
         &self,
         was: &str,
         anfrage: impl Fn(&Agent, usize) -> Result<ureq::http::Response<ureq::Body>, ureq::Error>,
     ) -> Ergebnis<T> {
         let mut versuch = 0;
         loop {
-            let antwort =
-                anfrage(&self.0, versuch).and_then(|mut a| a.body_mut().with_config().limit(80 << 20).read_json::<T>());
+            let antwort = anfrage(&self.0, versuch)
+                .and_then(|mut a| a.body_mut().with_config().limit(250 << 20).read_json::<T>());
             match antwort {
                 Ok(wert) => return Ok(wert),
                 Err(e) if versuch == 4 => return Err(format!("{was}: {e}").into()),
@@ -88,25 +107,19 @@ impl Netz {
 
     /// Alle Elemente und der Stand der Daten (`JJJJ-MM-TT`).
     pub fn osm(&self) -> Ergebnis<(Vec<Element>, String)> {
-        #[derive(Deserialize)]
-        struct Antwort {
-            osm3s: Info,
-            elements: Vec<Element>,
-            /// Bricht die Abfrage ab, steht hier der Grund, und die Liste ist unvollständig.
-            remark: Option<String>,
-        }
-        #[derive(Deserialize)]
-        struct Info {
-            timestamp_osm_base: String,
-        }
-        let a: Antwort = self.hole("OpenStreetMap", |a, versuch| {
-            a.post(OVERPASS[versuch % OVERPASS.len()])
-                .send_form([("data", ABFRAGE_ORTE)])
-        })?;
-        if let Some(grund) = a.remark {
-            return Err(format!("OpenStreetMap unvollständig: {grund}").into());
-        }
+        let a: Antwort<Element> = self.overpass(ABFRAGE_ORTE)?;
         Ok((a.elements, a.osm3s.timestamp_osm_base.chars().take(10).collect()))
+    }
+
+    pub fn overpass<T: DeserializeOwned>(&self, abfrage: &str) -> Ergebnis<Antwort<T>> {
+        let a: Antwort<T> = self.hole("OpenStreetMap", |a, versuch| {
+            a.post(OVERPASS[versuch % OVERPASS.len()])
+                .send_form([("data", abfrage)])
+        })?;
+        match a.remark {
+            Some(grund) => Err(format!("OpenStreetMap unvollständig: {grund}").into()),
+            None => Ok(a),
+        }
     }
 
     /// Wikipedia-Artikel und Bekanntheit zu Wikidata-Nummern, Deutsch vor Französisch, Italienisch und Englisch.

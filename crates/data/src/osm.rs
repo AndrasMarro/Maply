@@ -32,7 +32,12 @@ pub enum Art {
     Aussicht,
     Huette,
     Museum,
+    Erlebnis,
+    Natur,
+    Ski,
     Wasser,
+    Wirtschaft,
+    Unterkunft,
     Bunker,
     Sperre,
     Kriegsdenkmal,
@@ -51,6 +56,12 @@ pub struct Ort {
     pub typ: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Kürzel wie «FR»
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kanton: Option<String>,
+    /// Von Hand gewählter Höhepunkt des Kantons
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub tipp: bool,
     /// Artikel als `sprache:Titel`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wiki: Option<String>,
@@ -89,6 +100,8 @@ impl Ort {
             lat: runden(lat),
             typ: typ.to_owned(),
             name: None,
+            kanton: None,
+            tipp: false,
             wiki: None,
             rang: None,
             wikidata: None,
@@ -203,7 +216,49 @@ fn bestimme(t: &Tags) -> Option<(Art, &'static str)> {
         "alpine_hut" => return Some((Art::Huette, "Berghütte")),
         "wilderness_hut" => return Some((Art::Huette, "Unbewartete Hütte")),
         "museum" => return Some((Art::Museum, "Museum")),
+        "theme_park" => return Some((Art::Erlebnis, "Freizeitpark")),
+        "zoo" => return Some((Art::Erlebnis, "Zoo oder Tierpark")),
+        "aquarium" => return Some((Art::Erlebnis, "Aquarium")),
+        "attraction" => match tag("attraction") {
+            "summer_toboggan" | "alpine_coaster" => return Some((Art::Erlebnis, "Rodelbahn")),
+            "maze" => return Some((Art::Erlebnis, "Labyrinth")),
+            // Einzelne Gehege im Zoo
+            "animal" => {}
+            // Ohne Artikel und Website sind es meist Kleinigkeiten wie «Blumendeko».
+            _ if ["wikidata", "wikipedia", "website", "contact:website"]
+                .iter()
+                .any(|k| t.contains_key(*k)) =>
+            {
+                return Some((Art::Erlebnis, "Sehenswürdigkeit"));
+            }
+            _ => {}
+        },
+        "hotel" => return Some((Art::Unterkunft, "Hotel")),
+        "guest_house" => return Some((Art::Unterkunft, "Pension")),
+        "hostel" => return Some((Art::Unterkunft, "Hostel")),
+        "motel" => return Some((Art::Unterkunft, "Motel")),
+        "camp_site" => return Some((Art::Unterkunft, "Campingplatz")),
         _ => {}
+    }
+    match tag("amenity") {
+        "restaurant" => return Some((Art::Wirtschaft, "Restaurant")),
+        "cafe" => return Some((Art::Wirtschaft, "Café")),
+        "biergarten" => return Some((Art::Wirtschaft, "Gartenwirtschaft")),
+        _ => {}
+    }
+    if tag("waterway") == "waterfall" {
+        return Some((Art::Natur, "Wasserfall"));
+    }
+    if tag("natural") == "water" {
+        return match tag("water") {
+            "" | "lake" => Some((Art::Natur, "See")),
+            "reservoir" => Some((Art::Natur, "Stausee")),
+            "pond" => Some((Art::Natur, "Weiher")),
+            _ => None,
+        };
+    }
+    if tag("landuse") == "winter_sports" {
+        return Some((Art::Ski, "Skigebiet"));
     }
     if tag("natural") == "spring" {
         return Some((Art::Wasser, "Quelle mit Trinkwasser"));
@@ -242,6 +297,10 @@ pub fn ort(e: &Element) -> Option<Ort> {
         .and_then(|w| w.split(';').next().map(|q| q.trim().to_owned()))
         .filter(|q| q.len() > 1 && q.starts_with('Q') && q[1..].bytes().all(|b| b.is_ascii_digit()));
 
+    let nur_mit_name = [Art::Erlebnis, Art::Natur, Art::Ski, Art::Wirtschaft, Art::Unterkunft];
+    if nur_mit_name.contains(&art) && (o.name.is_none() || t.get("access").is_some_and(|a| a == "private")) {
+        return None;
+    }
     if art == Art::Ruine
         && t.get("historic").is_some_and(|h| h == "ruins")
         && o.name.is_none()
@@ -354,6 +413,37 @@ mod tests {
         );
         assert_eq!(artikel("Capanna Alpe di Prou"), None);
         assert_eq!(artikel("https://de.wikipedia.org/wiki/Burg"), None);
+    }
+
+    #[test]
+    fn ausflugsziele() {
+        let art = |tags: &[(&str, &str)]| aus(tags).map(|o| (o.art, o.typ));
+        let n = ("name", "X");
+        assert_eq!(
+            art(&[("tourism", "attraction"), ("wikidata", "Q27479921"), n]),
+            Some((Art::Erlebnis, "Sehenswürdigkeit".into()))
+        );
+        assert_eq!(art(&[("tourism", "attraction"), n]), None);
+        let gehege = [
+            ("tourism", "attraction"),
+            ("attraction", "animal"),
+            ("website", "https://a.ch"),
+            n,
+        ];
+        assert_eq!(art(&gehege), None);
+        // Eine Burg bleibt eine Burg, ein Hotel mit Restaurant ein Hotel.
+        assert_eq!(
+            art(&[("historic", "castle"), ("tourism", "attraction"), n]).unwrap().0,
+            Art::Burg
+        );
+        assert_eq!(
+            art(&[("tourism", "hotel"), ("amenity", "restaurant"), n]).unwrap().0,
+            Art::Unterkunft
+        );
+        assert_eq!(art(&[("amenity", "cafe")]), None);
+        assert_eq!(art(&[("natural", "water"), ("water", "river"), n]), None);
+        assert_eq!(art(&[("natural", "water"), n]), Some((Art::Natur, "See".into())));
+        assert_eq!(art(&[("landuse", "winter_sports"), n]).unwrap().0, Art::Ski);
     }
 
     #[test]

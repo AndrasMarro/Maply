@@ -2,17 +2,18 @@
 
 Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 1.** Rund 32 000 Orte sind auf der Karte, filterbar nach Art und Umkreis, viele mit Text zum Lesen. Dazu kommen Ausflugsideen zum Aufdecken und deine besuchten Orte. Richtige Wanderrouten und das Planen folgen. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 2.** Maply schlägt 978 Wanderungen vor, mit Höhenprofil, Kanton, bester Jahreszeit und Anreise per Zug oder Bus. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Wirtschaften, Skigebiete, Ausflugsideen und eine Merkliste. Eigene Routen planen folgt in Phase 3. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle für die Spiel-Ebene](blender/vorschau.png)
 
 ## Was Maply können soll
 
-- **Entdecken:** Burgen, Aussichtspunkte, Hütten, Denkmäler und Brunnen auf einer Karte, nach Wunsch gefiltert
+- **Entdecken:** Burgen, Seen, Museen, Skigebiete, Wirtschaften und Brunnen auf einer Karte, nach Art, Umkreis oder Kanton gefiltert
 - **Aufdecken:** jeden Tag drei neue Ideen für die Umgebung, einen Tag oder ein Wochenende
 - **Sammeln:** festhalten, wo du schon warst
-- **Vorschlagen:** Wanderungen in der Nähe und bekannte Strecken wie der Murtenlauf, mit Schwierigkeit und Dauer
-- **Planen:** eigene Routen mit Höhenprofil, Anreise per Bahn und GPX-Export
+- **Vorschlagen:** Wanderungen in der Nähe und bekannte Strecken wie der Murtenlauf, mit Schwierigkeit, Dauer, Jahreszeit und Anreise
+- **Vormerken:** eine Merkliste, sortiert nach der Jahreszeit, in der es passt
+- **Planen:** eigene Routen mit Höhenprofil und GPX-Export
 - **Vorbereiten:** Temperatur, UV, Wind und Wassermenge im Verlauf der Tour
 - **Aufnehmen:** Strecke, Steigung und Sehenswürdigkeiten im Rückblick
 - **Spielen:** 3D-Karte, die sich aufdeckt, wo du schon warst
@@ -41,15 +42,15 @@ npm install
 npm run dev
 ```
 
-Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. Die Rust-Tests laufen im Hauptordner mit `cargo test`.
+Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. `npm run wanderungen` erneuert die Wanderrouten, einmal im Jahr genügt. Die Rust-Tests laufen im Hauptordner mit `cargo test`.
 
-Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Montags holt GitHub die Orte neu. Fällt eine Quelle aus, bleiben die bisherigen online.
+Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Montags holt GitHub die Orte neu, die Wanderrouten nicht. Fällt eine Quelle aus, bleiben die bisherigen online.
 
 ## Aufbau
 
 ```text
 web/       Oberfläche und Karte
-crates/    Rust: core rechnet im Browser, data bereitet die Orte auf
+crates/    Rust: core rechnet im Browser, data bereitet Orte und Wanderungen auf
 blender/   Bau-Skript für die 3D-Modelle und Vorschaubild
 models/    fertige Modelle als .glb
 docs/      Umsetzungsphasen und Pläne
@@ -65,12 +66,14 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 
 | Daten | Quelle |
 |---|---|
-| Karten, Wanderwege, Höhen | [swisstopo / geo.admin.ch](https://www.geo.admin.ch/) |
+| Karten, Wanderwege, Höhen, Kantonsgrenzen | [swisstopo / geo.admin.ch](https://www.geo.admin.ch/) |
+| Wanderrouten und Sperrungen | Bundesamt für Strassen ASTRA, [SchweizMobil](https://schweizmobil.ch/) |
+| Murtenlauf | [Murtenlauf](https://www.morat-fribourg.ch/), Linie aus OpenStreetMap |
 | Orte und Wege | [OpenStreetMap](https://www.openstreetmap.org/copyright) |
 | Texte und Bilder | Wikipedia, Wikidata, Wikimedia Commons |
-| Routen | [BRouter](https://brouter.de/), Valhalla als Reserve |
+| Fusswege der Ausflugsideen | [OSRM](https://routing.openstreetmap.de/), betrieben vom FOSSGIS e.V. |
 | Fahrplan | [transport.opendata.ch](https://transport.opendata.ch/) |
-| Wetter | [Open-Meteo](https://open-meteo.com/) |
+| Wetter (ab Phase 3) | [Open-Meteo](https://open-meteo.com/) |
 | Schlachtorte | [Wikidata](https://www.wikidata.org/) |
 | Symbole | [Maki](https://github.com/mapbox/maki) und [Temaki](https://github.com/rapideditor/temaki), gemeinfrei (CC0) |
 | Kriegsdenkmäler | [Inventar der Schweizer Armee](https://www.vtg.admin.ch/de/inventario) |

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import type { Mitte } from "./auswahl";
-import { type Besuche, heute } from "./besucht";
+import type { Besuche } from "./besucht";
 import { draw_trip } from "./core/core";
+import { type Fussweg, fusswegDurch } from "./fussweg";
+import { type Saison, saisonReiz } from "./jahreszeit";
 import { ALLE_ARTEN, hatText, type Ort, ortMitKennung } from "./orte";
+import { heute } from "./speicher";
 
 export const REISEN = {
   nah: "In der Nähe",
@@ -40,20 +43,22 @@ function lies(): Stand {
 }
 
 /** Bekannte Orte kommen öfter, unbekannte bleiben möglich. */
-const reiz = (o: Ort) => (o.wiki ? 3 + Math.min(o.rang ?? 1, 25) : hatText(o) || o.web ? 1 : 0.2);
+export const reiz = (o: Ort) =>
+  (o.wiki ? 3 + Math.min(o.rang ?? 1, 25) : hatText(o) || o.web ? 1 : 0.2) + (o.tipp ? 5 : 0);
 
-/** Hochalpines gehört nicht in einen zufälligen Vorschlag, im Winter auch die mittleren Lagen nicht. */
-function zuHoch(o: Ort, monat = new Date().getMonth()) {
-  const winter = monat >= 10 || monat <= 3;
-  return (o.hoehe ?? (o.art === "huette" ? 1800 : 0)) > (winter ? 1200 : 2000);
-}
-
-export function zieheIdee(reise: Reise, alle: Ort[], besuche: Besuche, gesehen: string[], mitte?: Mitte): Idee {
-  const orte = alle.filter((o) => o.name && !besuche[o.id] && !zuHoch(o));
+export function zieheIdee(
+  reise: Reise,
+  alle: Ort[],
+  besuche: Besuche,
+  gesehen: string[],
+  saison: Saison,
+  mitte?: Mitte,
+): Idee {
+  const orte = alle.filter((o) => o.name && !besuche[o.id] && saisonReiz(o, saison) > 0);
   const alt = new Set(gesehen);
   const lonlat = new Float64Array(orte.length * 2);
   orte.forEach((o, i) => lonlat.set([o.lon, o.lat], i * 2));
-  const gewicht = Float64Array.from(orte, (o) => reiz(o) * (alt.has(o.id) ? 0.02 : 1));
+  const gewicht = Float64Array.from(orte, (o) => reiz(o) * saisonReiz(o, saison) * (alt.has(o.id) ? 0.02 : 1));
   const arten = Uint8Array.from(orte, (o) => ALLE_ARTEN.indexOf(o.art));
   const zug = (anzahl: number, radius: number, gebiet: number[] = []): Ort[] => {
     const zufall = Float64Array.from({ length: anzahl }, Math.random);
@@ -95,7 +100,30 @@ export function zieheIdee(reise: Reise, alle: Ort[], besuche: Besuche, gesehen: 
 /** Der bekannteste Ort gibt dem Ausflug Namen und Bild. */
 export const hoehepunkt = (idee: Idee) => idee.flat().reduce((a, b) => (reiz(b) > reiz(a) ? b : a));
 
-export const seltenheit = ({ rang = 0 }: Ort) => (rang >= 7 ? "Berühmt" : rang >= 4 ? "Sehenswert" : "Geheimtipp");
+export const seltenheit = ({ rang = 0, tipp }: Ort) =>
+  rang >= 7 ? "Berühmt" : rang >= 4 || tipp ? "Sehenswert" : "Geheimtipp";
+
+/** Der Fussweg für jeden Tag der Idee. `undefined`, solange er gesucht wird. */
+export function useFusswege(idee?: Idee) {
+  const [wege, setWege] = useState<(Fussweg | "fehler" | undefined)[]>([]);
+  useEffect(() => {
+    let gilt = true;
+    setWege([]);
+    idee?.forEach((tag, t) => {
+      if (tag.length < 2) return;
+      fusswegDurch(tag)
+        .catch((e): "fehler" => {
+          console.error("Fussweg", e);
+          return "fehler";
+        })
+        .then((weg) => gilt && setWege((alt) => Object.assign([...alt], { [t]: weg })));
+    });
+    return () => {
+      gilt = false;
+    };
+  }, [idee?.map((tag) => tag.map((o) => o.id).join()).join("|")]);
+  return wege;
+}
 
 export function useAusflug(bereit: boolean) {
   const [stand, setStand] = useState(lies);

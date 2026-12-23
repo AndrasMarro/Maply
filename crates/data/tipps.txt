@@ -1,0 +1,126 @@
+# Höhepunkte pro Kanton, von Hand gewählt. Pro Zeile die Kennung aus orte.json und der Name,
+# nach dem Strich ein Wikipedia-Artikel, falls OpenStreetMap keinen kennt.
+# Dazu kommen in der App bekannte Orte, gemessen an der Zahl der Wikipedia-Sprachen.
+
+# Zürich
+r1169711 Schloss Kyburg
+w37077203 Technorama
+w715436712 Lindt Home of Chocolate
+w334161815 Uetliberg
+r9344765 Zoo Zürich
+# Bern
+n260938019 Trümmelbachfälle
+n403263015 Freilichtmuseum Ballenberg
+w51360419 Schloss Thun
+n1392261445 Emmentaler Schaukäserei
+n670437327 Einsteinhaus
+# Luzern
+w396669328 Kapellbrücke
+n1485039642 Löwendenkmal
+w135207248 Verkehrshaus der Schweiz
+w104278766 Gletschergarten Luzern
+# Uri
+w39604821 Teufelsbrücke
+n842190646 Suworowdenkmal
+n24977811 Telldenkmal
+n4286677190 Tell-Museum
+# Schwyz
+w154342086 Bundesbriefmuseum
+r2648960 Tierpark Goldau
+# Obwalden
+w289885554 Kloster Engelberg
+n4600870435 Museum Bruder Klaus
+n11936724169 Titlis-Gletscherhöhle | de:Titlis
+r14778582 Melchsee
+# Nidwalden
+n427744305 Stanserhorn | de:Stanserhorn
+n3165579613 Winkelrieddenkmal
+# Glarus
+w4900844 Klöntalersee
+n445678026 Martinsloch
+n2987383981 Landesplattenberg
+n5339108517 Anna Göldi-Museum | de:Anna Göldi Museum
+# Zug
+w152540507 Höllgrotten | de:Höllgrotten
+n273507321 Morgartendenkmal | de:Schlacht am Morgarten
+w112732399 Zytturm
+# Freiburg
+n451967752 Maison Cailler | de:Cailler
+n451967746 HR-Giger-Museum
+r2132952 Schwarzsee
+n10097247136 La Maison du Gruyère | de:Greyerzer
+w203326958 Papiliorama
+# Solothurn
+r9603251 Schloss Waldegg
+n3294226712 Kosciuszko-Museum
+n4266908754 Altes Zeughaus
+n11074214871 Enter Technikwelt
+# Basel-Stadt
+w317500933 Museum Tinguely
+r3531078 Spalentor
+w27117447 Basler Papiermühle | de:Basler Papiermühle
+# Basel-Landschaft
+n3798792797 Augusta Raurica
+w596079024 Burg Reichenstein
+w240604939 Ruine Farnsburg
+# Schaffhausen
+n13078248019 Rheinfall
+w4812268 Munot
+w22941538 Burg Hohenklingen
+# Appenzell Ausserrhoden
+n1436691275 Appenzeller Schaukäserei
+n299122250 Appenzeller Brauchtumsmuseum
+w199522073 Henry-Dunant-Museum
+# Appenzell Innerrhoden
+n2349506772 Berggasthaus Aescher-Wildkirchli
+w28829836 Seealpsee
+w210985225 Berggasthaus Ebenalp | de:Ebenalp
+# St. Gallen
+w131605934 Stiftsbibliothek
+r17175264 Schloss Rapperswil
+w46332024 Schloss Werdenberg
+n1329924540 Seerenbachfälle
+# Graubünden
+n7620617906 Landwasserviadukt
+n482085729 Viamalaschlucht
+r3904879 Schloss Tarasp
+r5826007 Caumasee
+w96897213 Nationalparkzentrum
+# Aargau
+r8463676 Habsburg
+n846857999 Schloss Hallwyl
+w24156980 Schloss Lenzburg
+n489410961 Legionärspfad Vindonissa | de:Legionärspfad Vindonissa
+# Thurgau
+w174451593 Napoleonmuseum, Schloss Arenenberg
+w31920467 Conny-Land
+w209965084 Schloss Arbon
+# Tessin
+n3256406527 Castelgrande
+r4872552 Swissminiatur
+n4578043191 Verzasca-Staumauer | de:Lago di Vogorno
+n485198834 Cascata di Foroglio
+# Waadt
+r6501627 Schloss Chillon
+n4171388059 Chaplin's World
+n4498853903 Salzbergwerk Bex | de:Salzbergwerk Bex
+n6005394385 Lavaux Vinorama | de:Lavaux
+# Wallis
+n434306780 Gornergrat
+n6622272385 Hängebrücke Charles Kuonen
+n1398711776 Lac Souterrain
+n14026592246 Barryland
+# Neuenburg
+n1478273051 Creux du Van
+w45183192 Laténium
+w71444579 Asphaltminen
+w45277045 Moulins souterrains du Col-des-Roches | fr:Moulins souterrains du Col-des-Roches
+# Genf
+n60018172 Jet d'eau
+w189088527 Rotkreuzmuseum
+n11745555850 CERN Science Gateway | de:CERN
+n3436729151 Patek Philippe Museum
+# Jura
+w37348098 Étang de la Gruère
+w452495197 Château de Porrentruy
+n6269471585 Jurassica Museum
