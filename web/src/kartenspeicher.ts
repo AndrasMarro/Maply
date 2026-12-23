@@ -11,7 +11,7 @@ const HOECHSTENS = 1000;
 const RAND_M = 500;
 const INFO = "info";
 
-/** Jede Tour hat ihren eigenen Speicher, der Service Worker (public/sw.js) sucht in allen. */
+/** Jede Tour hat ihren eigenen Speicher. Im Browser sucht der Service Worker (public/sw.js) in allen, in der App `kachel`. */
 const name = (tour: string) => `maply-karte-${tour}`;
 
 export type Gespeichert = { karte: Grundkarte; stand: string; bytes: number };
@@ -82,4 +82,17 @@ export async function speichereKarte(
     if (!vorher) await vergissKarte(tour);
     throw e;
   }
+}
+
+const KARTEN = "https://wmts.geo.admin.ch/";
+/** In der App läuft kein Service Worker. MapLibre fragt darum über diese Adresse bei `kachel` nach. */
+export const APPKARTEN = "maply-kachel://";
+export const ueberDenSpeicher = (url: string) => ({ url: url.startsWith(KARTEN) ? url.replace("https://", APPKARTEN) : url });
+
+/** Eine Kachel aus einer der gespeicherten Karten, sonst aus dem Netz. Wie in public/sw.js, nur ohne Erneuern. */
+export async function kachel({ url }: { url: string }, halt: AbortController) {
+  const adresse = url.replace(APPKARTEN, "https://");
+  const antwort = (await caches.match(adresse, { ignoreVary: true })) ?? (await fetch(adresse, { signal: halt.signal }));
+  if (!antwort.ok) throw Object.assign(new Error(`Kachel: HTTP ${antwort.status}`), { status: antwort.status });
+  return { data: await antwort.arrayBuffer() };
 }

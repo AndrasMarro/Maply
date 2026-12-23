@@ -5,8 +5,13 @@
 # Build und Abhaengigkeiten
 node_modules/
 dist/
+dist-app/
 target/
 web/src/core/
+web/src-tauri/gen/schemas/
+.kotlin/
+web/bilder/
+*.apk
 
 # Geheimnisse
 .env

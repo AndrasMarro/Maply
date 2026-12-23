@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Maply</string>
+    <string name="main_activity_title">Maply</string>
+    <string name="aufnahme_kanal">Laufende Aufnahme</string>
+    <string name="aufnahme_titel">Maply nimmt deine Tour auf</string>
+    <string name="aufnahme_text">Tippe hier, um sie anzusehen oder zu beenden.</string>
+</resources>

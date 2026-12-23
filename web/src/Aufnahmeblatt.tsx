@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { Aufzeichnung } from "./aufnahme";
+import { APP } from "./geraet";
 import { distanz } from "./Ortskarte";
 import { Lesefehler } from "./touren";
 import { kilometer, titel, type Wanderung } from "./wanderungen";
@@ -80,10 +81,17 @@ function Bereit({ a, tour, bereit }: Pick<Props, "a" | "tour" | "bereit">) {
           Auf der Karte bleibt <strong>{titel(tour)}</strong> eingezeichnet.
         </p>
       )}
-      <p className="warnung">
-        <strong>Lass Maply offen und drück die Sperrtaste nicht.</strong> Sonst bekommt der Browser kein GPS. Für die
-        Hosentasche gibt es nach dem Start den Taschenmodus.
-      </p>
+      {APP ? (
+        <p>
+          <strong>Du kannst den Bildschirm sperren.</strong> Die Aufnahme läuft weiter, bis du sie hier beendest. Eine
+          Mitteilung zeigt dir, dass sie läuft.
+        </p>
+      ) : (
+        <p className="warnung">
+          <strong>Lass Maply offen und drück die Sperrtaste nicht.</strong> Sonst bekommt der Browser kein GPS. Für die
+          Hosentasche gibt es nach dem Start den Taschenmodus.
+        </p>
+      )}
       {a.meldung && (
         <p role="alert" className="warnung">
           {a.meldung}
@@ -133,11 +141,16 @@ function Laufend({ a, tour, onTasche, onVerwerfe }: Pick<Props, "a" | "tour" | "
         </p>
       ))}
       {live && live.luecke > 0 && (
-        <p className="warnung">Auf {distanz(live.luecke)} fehlte das Signal. Dort zeigt die Linie den direkten Weg.</p>
+        <p className="warnung">
+          Auf {distanz(live.luecke)} fehlte das Signal. Dort zeigt die Linie den direkten Weg.
+          {APP && " Passiert das oft, erlaube Maply in den Akku-Einstellungen des Handys die uneingeschränkte Nutzung."}
+        </p>
       )}
-      <button type="button" className="knopf" onClick={onTasche}>
-        Taschenmodus
-      </button>
+      {!APP && (
+        <button type="button" className="knopf" onClick={onTasche}>
+          Taschenmodus
+        </button>
+      )}
       <div className="knoepfe">
         <button type="button" onClick={a.beende}>
           Aufnahme beenden
@@ -147,7 +160,9 @@ function Laufend({ a, tour, onTasche, onVerwerfe }: Pick<Props, "a" | "tour" | "
         </button>
       </div>
       <p className="leise">
-        Im Taschenmodus ist der Bildschirm schwarz und reagiert nicht auf Berührung, die Aufnahme läuft weiter.
+        {APP
+          ? "Du kannst den Bildschirm sperren oder andere Apps öffnen, die Aufnahme läuft weiter."
+          : "Im Taschenmodus ist der Bildschirm schwarz und reagiert nicht auf Berührung, die Aufnahme läuft weiter."}
       </p>
     </>
   );

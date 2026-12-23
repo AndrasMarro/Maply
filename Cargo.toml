@@ -1,6 +1,8 @@
 [workspace]
 members = ["crates/core", "crates/data"]
 resolver = "3"
+# Die Handy-App braucht das Android-SDK und hat darum ein eigenes Cargo.lock.
+exclude = ["web/src-tauri"]
 
 [profile.release]
 opt-level = "s"

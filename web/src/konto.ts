@@ -1,12 +1,14 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { gleicheAb, istFremd, loescheKonto, verbinde } from "./abgleich";
+import { APP } from "./geraet";
 import { GEAENDERT } from "./speicher";
 
 const ADRESSE: string = import.meta.env.VITE_SUPABASE_URL ?? "";
 const SCHLUESSEL: string = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
 /** Ohne Supabase-Projekt gibt es kein Konto, alles andere läuft gleich. Einrichten: docs/SUPABASE.md */
-export const EINGERICHTET = Boolean(ADRESSE && SCHLUESSEL);
+/** In der App noch nicht: Google verbietet die Anmeldung in eingebetteten Ansichten. */
+export const EINGERICHTET = !APP && Boolean(ADRESSE && SCHLUESSEL);
 
 export const ANBIETER = { google: "Google", github: "GitHub" } as const;
 export type Anbieter = keyof typeof ANBIETER;

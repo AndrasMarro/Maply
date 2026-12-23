@@ -1,4 +1,5 @@
 import {
+  addProtocol,
   type ExpressionSpecification,
   GeolocateControl,
   type GeoJSONSource,
@@ -18,7 +19,9 @@ import type { Mitte } from "./auswahl";
 import type { Idee, useFusswege } from "./ausflug";
 import type { Besuche } from "./besucht";
 import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN, RASTER_EBENEN, RASTER_QUELLEN } from "./ebenen";
+import { APP } from "./geraet";
 import type { KantonFlaeche } from "./kantone";
+import { APPKARTEN, kachel, ueberDenSpeicher } from "./kartenspeicher";
 import type { Punkt } from "./laden";
 import { type Ort, ortMitKennung, SYMBOL } from "./orte";
 import umriss from "./schweiz.json";
@@ -28,6 +31,7 @@ import { linieVon, type Wanderung } from "./wanderungen";
 
 // MapLibre sucht den Worker sonst neben der gebündelten Datei, wo er nicht liegt.
 setWorkerUrl(workerUrl);
+if (APP) addProtocol(APPKARTEN.split(":")[0], kachel);
 
 export const SCHWEIZ: [number, number, number, number] = [5.9, 45.8, 10.55, 47.85];
 
@@ -492,6 +496,7 @@ export function Karte(p: Props) {
         maxBounds: [1, 43, 15.5, 50.5],
         maxZoom: 19,
         locale: DEUTSCH,
+        transformRequest: APP ? ueberDenSpeicher : undefined,
       });
       // Weiter weg als die ganze Schweiz gibt es nichts zu sehen.
       const grenzeZoom = () => {

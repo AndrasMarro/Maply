@@ -3,6 +3,7 @@ import { Anreise } from "./Anreise";
 import { type Sperrung, sperrungenAn } from "./bund";
 import { along, performance_km } from "./core/core";
 import type { Grundkarte } from "./ebenen";
+import { APP } from "./geraet";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { besteZeit, jetzt, SAISONS, schneefrei } from "./jahreszeit";
 import { kantonName } from "./kantone";
@@ -397,7 +398,7 @@ export function Tourenseite(p: Props) {
           </button>
         )}
         <button type="button" disabled={!kernBereit} onClick={() => speichereGpx(w, aufnahme)}>
-          Als GPX herunterladen
+          Als GPX {APP ? "teilen" : "herunterladen"}
         </button>
         {onLoeschen && (
           <button type="button" onClick={onLoeschen}>
@@ -420,7 +421,7 @@ export function Tourenseite(p: Props) {
       </section>
 
       {!aufnahme && <Anreise ziel={start} ende={ende} gehzeit={w.minuten} />}
-      {kernBereit && !aufnahme && "caches" in window && navigator.serviceWorker?.controller && (
+      {kernBereit && !aufnahme && "caches" in window && (APP || navigator.serviceWorker?.controller) && (
         <Unterwegskarte key={`${w.id}${p.grundkarte}`} w={w} karte={p.grundkarte} />
       )}
 
