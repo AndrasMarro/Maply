@@ -11,11 +11,16 @@
     "marengo": { "name": "Wikipedia (englisch): Marengo campaign", "url": "https://en.wikipedia.org/wiki/Marengo_campaign" },
     "bard": { "name": "Wikipedia (französisch): Fort de Bard", "url": "https://fr.wikipedia.org/wiki/Fort_de_Bard" }
   },
+  "heere": {
+    "mann": [400, 40000],
+    "text": "Nur die Besatzung der Festung Bard. Die Hauptmacht der Österreicher stand weiter südlich in Italien.",
+    "quellen": ["marengo", "bard"]
+  },
   "einheiten": {
-    "bonaparte": { "name": "Bonaparte", "seite": 1, "staerke": "mit seinem Stab", "reiter": true },
-    "heer": { "name": "Reservearmee", "seite": 1, "staerke": "rund 40’000 Mann, in Divisionen gestaffelt" },
+    "bonaparte": { "name": "Bonaparte", "seite": 1, "staerke": "mit seinem Stab", "zeichen": "stab" },
+    "heer": { "name": "Reservearmee", "seite": 1, "mann": 40000, "staerke": "in Divisionen gestaffelt" },
     "lannes": { "name": "Lannes", "seite": 1, "staerke": "Vorhut" },
-    "bard": { "name": "Festung Bard", "seite": 0, "staerke": "400 Mann mit 26 Geschützen", "zeichen": "festung" }
+    "bard": { "name": "Festung Bard", "seite": 0, "mann": 400, "staerke": "mit 26 Geschützen", "zeichen": "festung" }
   },
   "schritte": [
     {

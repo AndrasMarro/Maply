@@ -11,17 +11,23 @@
     "teufel": { "name": "Wikipedia (englisch): Battle of the Devil’s Bridge", "url": "https://en.wikipedia.org/wiki/Battle_of_Devil%27s_Bridge" },
     "suworow": { "name": "Wikipedia: Alexander Suworow", "url": "https://de.wikipedia.org/wiki/Alexander_Wassiljewitsch_Suworow" },
     "naefels": { "name": "Wikipedia: Schlacht bei Näfels (1799)", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_N%C3%A4fels_(1799)" },
-    "muotatal": { "name": "Wikipedia: Schlacht im Muotatal", "url": "https://de.wikipedia.org/wiki/Schlacht_im_Muotatal" }
+    "muotatal": { "name": "Wikipedia: Schlacht im Muotatal", "url": "https://de.wikipedia.org/wiki/Schlacht_im_Muotatal" },
+    "feldzug": { "name": "Wikipedia (englisch): Suvorov’s Swiss campaign", "url": "https://en.wikipedia.org/wiki/Suvorov%27s_Swiss_campaign" }
+  },
+  "heere": {
+    "mann": [21000, 77000],
+    "text": "Die Franzosen waren über die ganze Schweiz verteilt, am Gotthard standen nur wenige Tausend. Suworow kam mit rund 14’000 Mann in Graubünden an.",
+    "quellen": ["gotthard", "feldzug"]
   },
   "einheiten": {
-    "suworow": { "name": "Suworow", "seite": 0, "staerke": "Hauptmacht, zusammen mit Rosenberg rund 21’000 Mann" },
-    "rosenberg": { "name": "Rosenberg", "seite": 0, "staerke": "rund 6000 Mann" },
-    "auffenberg": { "name": "Auffenberg", "seite": 0, "staerke": "rund 2000 Österreicher" },
+    "suworow": { "name": "Suworow", "seite": 0, "mann": 15000, "staerke": "Hauptmacht" },
+    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 6000, "staerke": "rund 6000 Mann" },
+    "auffenberg": { "name": "Auffenberg", "seite": 0, "mann": 2000, "staerke": "Österreicher" },
     "bagration": { "name": "Bagration", "seite": 0, "staerke": "Vorhut, später Nachhut" },
-    "gudin": { "name": "Gudin", "seite": 1, "staerke": "rund 3800 Mann" },
+    "gudin": { "name": "Gudin", "seite": 1, "mann": 3800, "staerke": "rund 3800 Mann" },
     "lecourbe": { "name": "Lecourbe", "seite": 1, "staerke": "Reserve aus Altdorf und die Brigade Loison", "reiter": true },
-    "molitor": { "name": "Molitor", "seite": 1, "staerke": "eine Brigade, später verstärkt" },
-    "massena": { "name": "Masséna", "seite": 1, "staerke": "Oberbefehl, hier mit der Division Mortier" }
+    "molitor": { "name": "Molitor", "seite": 1, "zahl": "eine Brigade", "bloecke": 2, "staerke": "später verstärkt" },
+    "massena": { "name": "Masséna", "seite": 1, "mann": 9000, "staerke": "Oberbefehl, hier mit der Division Mortier" }
   },
   "schritte": [
     {
@@ -98,6 +104,7 @@
       "von": "1799-09-25T11:00",
       "bis": "1799-09-25T21:00",
       "titel": "Lecourbe kehrt um",
+      "mann": { "lecourbe": 1600 },
       "text": "Lecourbe erfährt, dass Auffenberg in seinem Rücken Amsteg besetzt hat. Mit 1600 Mann eilt er zurück und wirft die Österreicher aus dem Dorf. Die Russen flicken unterdessen die Brücke mit Balken und den Schärpen der Offiziere. Gegen 17 Uhr rückt die Kolonne darüber und lagert nachts vor Amsteg. Lecourbe brennt dort die Brücke nieder. Am selben Tag greift Masséna Zürich an, wovon Suworow noch nichts weiss.",
       "ungefaehr": "Auffenbergs Stellung am Hang oberhalb von Amsteg ist geschätzt.",
       "quellen": ["gotthard", "teufel"],
@@ -198,6 +205,7 @@
       "von": "1799-10-01T08:00",
       "bis": "1799-10-01T18:00",
       "titel": "Rosenberg schlägt Masséna",
+      "mann": { "rosenberg": 11000 },
       "text": "Masséna greift die Nachhut nun ernsthaft an, unterschätzt sie aber und lässt die Hänge unbesetzt. Rosenberg wirft ihn bis Schwyz zurück. An der Steinernen Brücke im Schlattli bricht unter den Franzosen eine Panik aus. Sie verlieren fünf Geschütze und rund 1000 Gefangene. Der Rückzug der Russen ist gesichert.",
       "ungefaehr": "Die Wege im Tal sind geschätzt.",
       "quellen": ["muotatal"],
@@ -229,6 +237,7 @@
       "von": "1799-10-04T22:00",
       "bis": "1799-10-05T19:00",
       "titel": "Im Schnee nach Elm",
+      "mann": { "bagration": 1800 },
       "text": "In der Nacht bricht das Heer nach Süden auf, durch das Sernftal hinauf nach Elm. Bagration deckt den Rückzug. Wer verwundet ist und nicht gehen kann, bleibt in Glarus und den Dörfern zurück.",
       "ungefaehr": "Der französische Bericht legt den Aufbruch eine Nacht später. Wie weit die Verfolger kamen, ist geschätzt.",
       "quellen": ["via", "naefels", "suworow"],
@@ -257,6 +266,7 @@
       "von": "1799-10-07T12:00",
       "bis": "1799-10-07T20:00",
       "titel": "Ankunft in Ilanz",
+      "mann": { "suworow": 14000 },
       "text": "In Ilanz am Vorderrhein ist das Heer den Franzosen entkommen. Vom 8. bis 10. Oktober rastet es in Chur.",
       "quellen": ["via", "hls"],
       "wanderung": "55.11",

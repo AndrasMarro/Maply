@@ -12,12 +12,17 @@
     "fraubrunnen": { "name": "Wikipedia (französisch): Bataille de Fraubrunnen", "url": "https://fr.wikipedia.org/wiki/Bataille_de_Fraubrunnen" },
     "erlach": { "name": "Wikipedia: Karl Ludwig von Erlach", "url": "https://de.wikipedia.org/wiki/Karl_Ludwig_von_Erlach" }
   },
+  "heere": {
+    "mann": [8700, 28000],
+    "text": "Die Berner Zahl gilt für Grauholz und Neuenegg zusammen, ohne den Landsturm, den niemand gezählt hat.",
+    "quellen": ["grauholz", "neuenegg", "erlach"]
+  },
   "einheiten": {
-    "erlach": { "name": "Erlach", "seite": 0, "staerke": "rund 6400 Mann, dazu der Landsturm" },
-    "weber": { "name": "Weber", "seite": 0, "staerke": "2300 Mann" },
-    "tscharner": { "name": "Scharfschützen", "seite": 0, "staerke": "Kompanie Tscharner" },
-    "schauenburg": { "name": "Schauenburg", "seite": 1, "staerke": "rund 18’000 Mann" },
-    "pijon": { "name": "Pijon", "seite": 1, "staerke": "Teil der Armee von General Brune, laut Wikipedia rund 10’000 Mann" }
+    "erlach": { "name": "Erlach", "seite": 0, "mann": 6400, "staerke": "dazu der Landsturm" },
+    "weber": { "name": "Weber", "seite": 0, "mann": 2300, "staerke": "2300 Mann" },
+    "tscharner": { "name": "Scharfschützen", "seite": 0, "zahl": "eine Kompanie", "bloecke": 1, "staerke": "unter Hauptmann Tscharner" },
+    "schauenburg": { "name": "Schauenburg", "seite": 1, "mann": 18000, "staerke": "rund 18’000 Mann" },
+    "pijon": { "name": "Pijon", "seite": 1, "mann": 10000, "staerke": "Teil der Armee von General Brune" }
   },
   "schritte": [
     {
@@ -56,6 +61,7 @@
       "von": "1798-03-05T06:00",
       "bis": "1798-03-05T10:00",
       "titel": "Fraubrunnen",
+      "mann": { "erlach": 4000 },
       "text": "Schauenburg greift das Dorf an, das 3000 bis 4000 Berner halten. Seine Truppen umgehen die Stellung auf beiden Seiten, dann reiten 2000 Reiter an, denen die Berner nichts entgegensetzen können. Sie weichen nach Urtenen zurück.",
       "ungefaehr": "Uhrzeiten und Wege sind geschätzt.",
       "quellen": ["fraubrunnen", "grauholzen"],

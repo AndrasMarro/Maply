@@ -7,20 +7,26 @@
   "quellen": {
     "bergisel": { "name": "Wikipedia: Schlacht am Bergisel", "url": "https://de.wikipedia.org/wiki/Schlacht_am_Bergisel" },
     "aufstand": { "name": "Wikipedia: Tiroler Volksaufstand", "url": "https://de.wikipedia.org/wiki/Tiroler_Volksaufstand" },
-    "hofer": { "name": "Wikipedia: Andreas Hofer", "url": "https://de.wikipedia.org/wiki/Andreas_Hofer" }
+    "hofer": { "name": "Wikipedia: Andreas Hofer", "url": "https://de.wikipedia.org/wiki/Andreas_Hofer" },
+    "englisch": { "name": "Wikipedia (englisch): Battles of Bergisel", "url": "https://en.wikipedia.org/wiki/Battles_of_Bergisel" }
+  },
+  "heere": {
+    "mann": [15000, 15000],
+    "text": "Zahlen für den 13. August. In der letzten Schlacht am 1. November standen noch rund 8500 Tiroler gegen 6000 Bayern.",
+    "quellen": ["bergisel", "englisch"]
   },
   "einheiten": {
     "teimer": { "name": "Teimer", "seite": 0, "staerke": "Tiroler Schützen" },
-    "hofer": { "name": "Andreas Hofer", "seite": 0, "staerke": "im August rund 15’000 Tiroler" },
-    "speckbacher": { "name": "Speckbacher", "seite": 0, "staerke": "im Mai rund 1000 Schützen aus dem Unterinntal" },
+    "hofer": { "name": "Andreas Hofer", "seite": 0, "mann": 15000, "staerke": "Zahlen für die ganze Tiroler Seite" },
+    "speckbacher": { "name": "Speckbacher", "seite": 0, "mann": 1000, "staerke": "Schützen aus dem Unterinntal" },
     "haspinger": { "name": "Haspinger", "seite": 0, "staerke": "Kapuzinerpater, führt Schützen im Westen" },
-    "infanterie": { "name": "Österreicher", "seite": 0, "staerke": "1200 Mann Infanterie und fünf Geschütze", "zeichen": "geschuetz" },
-    "aufgebot": { "name": "Letztes Aufgebot", "seite": 0 },
-    "kinkel": { "name": "Kinkel", "seite": 1, "staerke": "bayerische Besatzung von Innsbruck" },
-    "bisson": { "name": "Bisson", "seite": 1, "staerke": "Bayern und Franzosen, je nach Quelle 4600 oder 8000 Mann" },
-    "deroy": { "name": "Deroy", "seite": 1, "staerke": "knapp 5000 Bayern" },
-    "lefebvre": { "name": "Lefebvre", "seite": 1, "staerke": "15’000 Bayern, Sachsen und Franzosen" },
-    "drouet": { "name": "Drouet d’Erlon", "seite": 1, "staerke": "bayerische Divisionen" }
+    "infanterie": { "name": "Österreicher", "seite": 0, "mann": 1200, "staerke": "mit fünf oder sechs Geschützen", "zeichen": "geschuetz" },
+    "aufgebot": { "name": "Letztes Aufgebot", "seite": 0, "mann": 8500 },
+    "kinkel": { "name": "Kinkel", "seite": 1, "mann": 3900, "staerke": "bayerische Besatzung von Innsbruck" },
+    "bisson": { "name": "Bisson", "seite": 1, "mann": 4600, "staerke": "Bayern und Franzosen, andere Quellen nennen 2000 oder 8000 Mann" },
+    "deroy": { "name": "Deroy", "seite": 1, "mann": 5200, "staerke": "Bayern" },
+    "lefebvre": { "name": "Lefebvre", "seite": 1, "mann": 15000, "staerke": "Bayern, Sachsen und Franzosen" },
+    "drouet": { "name": "Drouet d’Erlon", "seite": 1, "mann": 6000, "staerke": "Bayern mit 12 Geschützen" }
   },
   "schritte": [
     {
@@ -58,6 +64,7 @@
       "von": "1809-05-25T05:00",
       "bis": "1809-05-25T21:00",
       "titel": "Unentschieden im Gewitter",
+      "mann": { "hofer": 5000, "deroy": 4000 },
       "text": "Die Bayern haben Innsbruck zurückerobert. Hofer kommt mit rund 5000 Mann aus Matrei und besetzt die Hänge südlich der Stadt, Speckbacher stösst aus dem Unterinntal dazu. Einen Schlachtplan gibt es nicht. Am Abend beendet ein Gewitter den Kampf: Die Bayern halten das Tal, die Tiroler die Höhen.",
       "ungefaehr": "Die Anmärsche sind geschätzt. Speckbachers Weg folgt zum Teil dem heutigen Speckbacherweg.",
       "quellen": ["bergisel", "aufstand"],
@@ -77,6 +84,7 @@
       "von": "1809-05-29T05:00",
       "bis": "1809-05-30T12:00",
       "titel": "Der zweite Anlauf",
+      "mann": { "hofer": 13600 },
       "text": "Viele Bauern wollen heim auf ihre Felder. Da kommt die Nachricht, dass Napoleon bei Aspern verloren hat. Voller Zuversicht greifen die Tiroler am Morgen noch einmal an. Die Bayern haben grosse Verluste und ziehen sich ins Unterinntal zurück. Am nächsten Tag zieht Hofer in Innsbruck ein.",
       "ungefaehr": "Die Wege sind geschätzt.",
       "quellen": ["bergisel", "hofer"],
@@ -97,6 +105,7 @@
       "von": "1809-07-20T06:00",
       "bis": "1809-08-12T20:00",
       "titel": "Lefebvre kommt mit 20’000 Mann",
+      "mann": { "lefebvre": 20000 },
       "text": "Nach der Schlacht bei Wagram schliesst der Kaiser einen Waffenstillstand, Tirol steht allein da. Marschall Lefebvre besetzt Innsbruck und will über den Brenner nach Süden. In den engen Tälern lassen die Tiroler seine Truppen nicht durch. Kurz hinter dem Pass muss er umkehren.",
       "ungefaehr": "Der Weg folgt ungefähr der Strasse durch das Wipptal.",
       "quellen": ["aufstand", "bergisel"],

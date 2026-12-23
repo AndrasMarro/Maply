@@ -5,21 +5,31 @@
   "ergebnis": { "text": "Napoleon muss zurück in die Lobau", "seite": 0 },
   "seiten": ["Österreicher", "Franzosen"],
   "quellen": {
-    "wiki": { "name": "Wikipedia: Schlacht bei Aspern", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Aspern" }
+    "wiki": { "name": "Wikipedia: Schlacht bei Aspern", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Aspern" },
+    "aufstellung": { "name": "Wikipedia (englisch): Battle of Aspern-Essling order of battle", "url": "https://en.wikipedia.org/wiki/Battle_of_Aspern-Essling_order_of_battle" }
   },
+  "heere": {
+    "mann": [88000, 79700],
+    "text": "Zahlen vom zweiten Tag. Am ersten standen fast 99’000 Österreichern erst 36’300 Franzosen gegenüber, weil die Brücken nicht mehr durchliessen.",
+    "quellen": ["wiki", "aufstellung"]
+  },
+  "anlagen": [
+    { "art": "bruecke", "name": "Donaubrücken", "punkte": [[16.4505, 48.1505], [16.475, 48.168]] },
+    { "art": "bruecke", "punkte": [[16.496, 48.185], [16.503, 48.2]] }
+  ],
   "einheiten": {
-    "hiller": { "name": "Hiller", "seite": 0, "staerke": "6. Korps" },
-    "bellegarde": { "name": "Bellegarde", "seite": 0, "staerke": "1. Korps" },
-    "hohenzollern": { "name": "Hohenzollern", "seite": 0, "staerke": "2. Korps" },
-    "rosenberg": { "name": "Rosenberg", "seite": 0, "staerke": "4. Korps" },
-    "liechtenstein": { "name": "Liechtenstein", "seite": 0, "staerke": "5500 Reiter", "reiter": true },
-    "grenadiere": { "name": "Karl mit den Grenadieren", "seite": 0, "staerke": "Reserve, 8000 Mann" },
-    "flosse": { "name": "Pioniere", "seite": 0, "staerke": "unter Hauptmann Magdeburg", "zeichen": "schiff" },
-    "massena": { "name": "Masséna", "seite": 1, "staerke": "4. Korps" },
-    "boudet": { "name": "Boudet", "seite": 1, "staerke": "Division in Essling" },
-    "lannes": { "name": "Lannes", "seite": 1, "staerke": "2. Korps" },
-    "bessieres": { "name": "Bessières", "seite": 1, "staerke": "Reiterei", "reiter": true },
-    "davout": { "name": "Davout", "seite": 1, "staerke": "3. Korps, wartet am anderen Ufer" }
+    "hiller": { "name": "Hiller", "seite": 0, "mann": 12900, "staerke": "6. Korps" },
+    "bellegarde": { "name": "Bellegarde", "seite": 0, "mann": 24600, "staerke": "1. Korps" },
+    "hohenzollern": { "name": "Hohenzollern", "seite": 0, "mann": 21600, "staerke": "2. Korps" },
+    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 21700, "staerke": "4. Korps" },
+    "liechtenstein": { "name": "Liechtenstein", "seite": 0, "mann": 5500, "staerke": "5500 Reiter", "reiter": true },
+    "grenadiere": { "name": "Karl mit den Grenadieren", "seite": 0, "mann": 8000, "staerke": "Reserve" },
+    "flosse": { "name": "Pioniere", "seite": 0, "zahl": "Schiffe und Flosse", "bloecke": 1, "staerke": "unter Hauptmann Magdeburg", "zeichen": "schiff" },
+    "massena": { "name": "Masséna", "seite": 1, "mann": 24000, "staerke": "4. Korps mit Boudet, am zweiten Tag 32’000 Mann" },
+    "boudet": { "name": "Boudet", "seite": 1, "zahl": "Teil von Massénas Korps", "bloecke": 3, "staerke": "Division in Essling" },
+    "lannes": { "name": "Lannes", "seite": 1, "mann": 22800, "staerke": "2. Korps" },
+    "bessieres": { "name": "Bessières", "seite": 1, "mann": 9100, "staerke": "Reiterei", "reiter": true },
+    "davout": { "name": "Davout", "seite": 1, "zahl": "3. Korps", "bloecke": 3, "staerke": "wartet am anderen Ufer" }
   },
   "schritte": [
     {
@@ -88,6 +98,7 @@
       "von": "1809-05-22T04:00",
       "bis": "1809-05-22T11:00",
       "titel": "Beide Dörfer unter Feuer",
+      "mann": { "massena": 32000 },
       "text": "In der Nacht hat Napoleon die beschädigte Hauptbrücke flicken lassen und Zehntausende nachgezogen. Masséna dringt wieder in Aspern ein. Auf der anderen Seite rennt Rosenbergs Korps gegen Essling an. Dort steht der Schüttkasten, ein dreistöckiger gemauerter Getreidespeicher, den die Franzosen wie eine Festung halten.",
       "ungefaehr": "Die Stellungen sind nach den Beschreibungen geschätzt.",
       "quellen": ["wiki"],
@@ -112,6 +123,7 @@
       "von": "1809-05-22T11:00",
       "bis": "1809-05-22T14:00",
       "titel": "Karl greift zur Fahne",
+      "mann": { "massena": 32000 },
       "text": "Napoleon setzt auf den Durchbruch in der Mitte. Lannes drängt die Österreicher zurück, das Bataillon Zach weicht. Da nimmt Erzherzog Karl selbst dessen Fahne und stellt sich an die Spitze. Von Breitenlee eilen die Grenadiere heran und schliessen die Lücke. Zugleich ist die Brücke wieder unterbrochen: Davout kommt mit seinem Korps nicht mehr über den Fluss.",
       "ungefaehr": "Der Weg der Pioniere zur Brücke ist geschätzt.",
       "quellen": ["wiki"],
@@ -137,6 +149,7 @@
       "von": "1809-05-22T14:00",
       "bis": "1809-05-22T23:59",
       "titel": "Zurück auf die Insel",
+      "mann": { "massena": 32000 },
       "text": "Hiller nimmt Aspern endgültig ein. Eine Kanonenkugel trifft Marschall Lannes, Napoleons Freund, an beiden Beinen. Ohne Nachschub kann Napoleon das Ufer nicht halten und befiehlt den Rückzug. Masséna deckt ihn bis Mitternacht, dann baut er die Brücke zur Lobau hinter sich ab.",
       "ungefaehr": "Die Wege zurück zur Brücke sind geschätzt.",
       "quellen": ["wiki"],

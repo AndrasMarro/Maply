@@ -2170,213 +2170,385 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   isolation: isolate;
 }
 
-/* Marken auf der Karte, im hellen und im dunklen Design gleich */
-.einheit,
-.kampf,
-.tafel {
+/* Truppen, Pfeile und Gefechte liegen als eine Zeichnung über der Karte. */
+.schlachtfeld {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.einheit {
-  width: 28px;
-  height: 28px;
-}
-
-/* Die Karte verschiebt die Marke selbst, darum bewegt sich nur, was darin liegt. */
-.einheit i {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  border: 2.5px solid #fff;
-  border-radius: 50%;
-  background: var(--seite);
-  box-shadow: 0 2px 5px rgb(0 0 0 / 0.5);
-  transition: filter 0.4s, scale 0.4s;
-}
-
-.einheit svg {
-  width: 18px;
-  height: 18px;
-  fill: #fff;
-}
-
-.einheit span,
-.einheit::before {
-  position: absolute;
-  bottom: 50%;
-  left: 50%;
-  transform: translate(-50%, 50%) translateY(calc(-1 * var(--abstand)));
-}
-
-.einheit.geschlagen i {
-  filter: grayscale(0.75) brightness(1.25);
-  scale: 0.82;
-}
-
-.einheit.geschlagen span {
-  filter: grayscale(0.75);
-}
-
-/* Strich vom Zeichen zum Schild */
-.einheit::before {
-  width: 2px;
-  height: calc(var(--abstand) - 14px);
-  background: var(--seite);
-  box-shadow: 0 0 0 1px #fff;
-  content: "";
-  transform: translate(-50%, -14px);
-}
-
-.einheit.unten span {
-  transform: translate(-50%, 50%) translateY(var(--abstand));
-}
-
-.einheit.unten::before {
-  top: 50%;
-  bottom: auto;
-  transform: translate(-50%, 14px);
-}
-
-.kampf {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-}
-
-.kampf > * {
-  grid-area: 1 / 1;
-  transition: opacity 0.3s, scale 0.3s;
-}
-
-.kampf.vorher > * {
-  opacity: 0;
-  scale: 0.4;
-}
-
-/* Zackiger Stern hinter den Schwertern, solange gekämpft wird */
-.kampf i {
-  width: 74px;
-  height: 74px;
-  background: radial-gradient(circle, #fff 18%, #ffd23f 42%, #ff7a1a 72%);
-  clip-path: polygon(50% 0, 59% 27%, 80% 9%, 74% 36%, 100% 36%, 79% 53%, 97% 74%, 70% 70%, 68% 98%, 50% 77%, 32% 98%, 30% 70%, 3% 74%, 21% 53%, 0 36%, 26% 36%, 20% 9%, 41% 27%);
-  opacity: 0;
-}
-
-.kampf.tobt i {
-  opacity: 0.92;
-}
-
-.kampf svg {
-  position: relative;
-  box-sizing: border-box;
-  width: 30px;
-  height: 30px;
-  padding: 3px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #17171a;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-/* Datum und Ergebnis oben auf der Karte */
-.tafel {
-  position: absolute;
-  bottom: 52px;
-  left: 14px;
-  z-index: 3;
-  max-width: calc(100% - 130px);
-  padding: 5px 16px;
-  background: #17171a;
-  box-shadow: 3px 3px 0 rgb(0 0 0 / 0.35);
-  color: #fff;
-  font-size: 0.9375rem;
-  font-style: italic;
-  font-weight: 700;
-  text-align: center;
-  transform: skewX(-10deg);
-}
-
-.tafel.ergebnis {
-  padding: 10px 24px;
-  background: var(--seite);
-  font-size: 1.375rem;
-  font-weight: 900;
-}
-
-@media (min-width: 720px) {
-  .tafel {
-    top: 16px;
-    bottom: auto;
-    left: calc(50% + 186px);
-    max-width: calc(100% - 780px);
-    transform: translateX(-50%) skewX(-10deg);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .spielt .einheit.zieht i {
-    animation: marsch 0.55s ease-in-out infinite;
-  }
-
-  .spielt .kampf.tobt i {
-    animation: stern 0.42s ease-in-out infinite alternate;
-  }
-
-  .spielt .kampf.tobt svg {
-    animation: hieb 0.3s ease-in-out infinite alternate;
-  }
-
-  .tafel.ergebnis,
   .siegel {
     animation: stempel 0.45s cubic-bezier(0.3, 0, 0.3, 1.4) both;
   }
 }
 
-@keyframes marsch {
-  25% {
-    transform: translateY(-3px) rotate(-7deg);
-  }
-
-  75% {
-    transform: translateY(-3px) rotate(7deg);
-  }
+.filmknoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
-@keyframes stern {
-  from {
-    transform: scale(0.72) rotate(-14deg);
-  }
-
-  to {
-    transform: scale(1.12) rotate(12deg);
-  }
+.filmknoepfe .knopf {
+  flex: 1 1 120px;
+  width: auto;
 }
 
-@keyframes hieb {
-  from {
-    transform: rotate(-12deg);
-  }
-
-  to {
-    transform: rotate(12deg) scale(1.12);
-  }
+.filmknoepfe .chip {
+  padding-inline: 13px;
 }
 
-.einheit span {
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: var(--seite);
-  color: #fff;
-  font-weight: 600;
+/* Kräfteverhältnis und Legende, neben dem Text und im Film */
+.heere {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+
+.heere div {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  height: 12px;
+}
+
+.heere i {
+  flex: 1 1 0;
+  min-width: 4px;
+}
+
+.heere p {
+  margin: 0;
   font-size: 0.8125rem;
-  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.heere p:last-child {
+  text-align: right;
+}
+
+.heere strong {
+  display: block;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.legende ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ead9b0;
+  color: #2d2113;
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.legende li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.legende svg {
+  flex: none;
+  width: 40px;
+  height: 24px;
+}
+
+.legende p {
+  margin: 8px 0 0;
+  color: var(--leise);
+  font-size: 0.8125rem;
+}
+
+/* Film: Die Karte füllt den Bildschirm, darüber liegen nur Titel, Text und ein schmales Pult. */
+.kino-an :is(.leiste, .kartenknoepfe, .kartenecke, .ebenen, .maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left) {
+  display: none;
+}
+
+.kino-an {
+  --satz: clamp(1.0625rem, 1.9vw, 1.5rem);
+  --zeilen: 3;
+  --pult: calc(var(--satz) * var(--zeilen) * 1.3 + 88px);
+}
+
+/* Massstab und Quellen rücken über das Pult. */
+.kino-an .karte :is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left) {
+  bottom: var(--pult);
+}
+
+.kino {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template: "titel seite" auto "feld seite" 1fr "text text" auto / minmax(0, 1fr) auto;
+  color: #fbf4e2;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  pointer-events: none;
+}
+
+/* Dunkler Rand wie bei einer alten Kopie, und beim Start blendet das Bild auf. */
+.kino::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(13 10 6 / 0.92), rgb(13 10 6 / 0.7) 74px, transparent 124px),
+    radial-gradient(ellipse at center, transparent 58%, rgb(45 27 8 / 0.5));
+  content: "";
+}
+
+.kino :is(button, input, a, .legende) {
+  pointer-events: auto;
+}
+
+.kino header {
+  grid-area: titel;
+  padding: 14px 20px 0 max(24px, env(safe-area-inset-left));
+}
+
+.kino header p {
+  margin: 0;
+  color: #e9c46a;
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.kino h2 {
+  margin: 0;
+  font-size: clamp(1.375rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kino aside {
+  grid-area: seite;
+  align-self: start;
+  width: 290px;
+  margin: 14px 16px 0 0;
+  padding: 10px 14px;
+  background: rgb(13 10 6 / 0.82);
+}
+
+.kino aside > button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e9c46a;
+  font-size: 0.875rem;
+}
+
+.kino aside > [aria-expanded="true"] .zeichen {
+  rotate: 180deg;
+}
+
+.kino .legende {
+  max-height: calc(100dvh - var(--pult) - 180px);
+  overflow: auto;
+  scrollbar-color: #8a7a55 transparent;
+  scrollbar-width: thin;
+}
+
+.kino .legende ul {
+  grid-template-columns: 1fr;
+}
+
+.kino .legende p {
+  color: #d9ccae;
+}
+
+.kino a {
+  color: #e9c46a;
+}
+
+.kino footer {
+  display: grid;
+  grid-area: text;
+  align-content: end;
+  height: var(--pult);
+  padding: 0 max(20px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
+  background: #0d0a06;
+}
+
+.untertitel {
+  display: grid;
+  align-content: center;
+  height: calc(var(--zeilen) * 1.3em);
+  max-width: 62ch;
+  margin: 0 auto 10px;
+  font-size: var(--satz);
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pult {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: min(900px, 100%);
+  margin-inline: auto;
+}
+
+.pult button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fbf4e2;
+}
+
+.pult button:hover {
+  background: rgb(251 244 226 / 0.16);
+}
+
+.pult button:disabled {
+  opacity: 0.35;
+}
+
+.pult .haupt {
+  background: #e9c46a;
+  color: #17120a;
+}
+
+.pult .haupt:hover {
+  background: #f4d58a;
+}
+
+.pult input {
+  flex: 1;
+  min-width: 40px;
+  accent-color: #e9c46a;
+}
+
+.kino :focus-visible {
+  outline-color: #fff;
+}
+
+.abspann {
+  grid-area: feld;
+  align-self: center;
+  justify-self: center;
+  max-width: min(60ch, 100% - 32px);
+  padding: 20px 26px;
+  background: rgb(13 10 6 / 0.86);
+  text-align: center;
+}
+
+.abspann .siegel {
+  display: inline-block;
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.abspann p:last-child {
+  margin: 14px 0 0;
+  line-height: 1.45;
+}
+
+@media (max-width: 719.98px) {
+  .kino-an {
+    --zeilen: 4;
+  }
+
+  .kino {
+    grid-template: "titel" auto "seite" auto "feld" 1fr "text" auto / minmax(0, 1fr);
+  }
+
+  .kino header {
+    padding: 10px 16px 0;
+  }
+
+  .kino aside {
+    justify-self: stretch;
+    width: auto;
+    margin: 8px 10px 0;
+    padding: 6px 12px;
+  }
+
+  .kino .heere p span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kino .legende {
+    max-height: 32dvh;
+  }
+
+  .pult {
+    gap: 2px;
+  }
+}
+
+/* Handy quer: wenig Höhe, also alles schmal */
+@media (max-height: 480px) {
+  .kino-an {
+    --satz: 1rem;
+    --zeilen: 2;
+    --pult: calc(var(--satz) * var(--zeilen) * 1.3 + 58px);
+  }
+
+  .untertitel {
+    max-width: none;
+    margin-bottom: 0;
+  }
+
+  .kino footer {
+    padding-bottom: 4px;
+  }
+
+  .kino .legende {
+    max-height: 24dvh;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kino header > * {
+    animation: hervor 0.7s ease-out both;
+  }
+
+  .untertitel span {
+    animation: hervor 0.45s ease-out both;
+  }
+
+  .kino::after {
+    position: absolute;
+    inset: 0;
+    background: #0d0a06;
+    animation: blende 1.5s ease-in both;
+    content: "";
+  }
+}
+
+@keyframes hervor {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes blende {
+  to {
+    opacity: 0;
+  }
 }
 
 /* Auswahl der Kantone und Bundesländer */
@@ -2957,11 +3129,34 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   max-width: 72ch;
 }
 
-/* Am Handy ist die Karte klein: Während einer Schlacht geht weg, was gerade niemand braucht. */
-@media (max-width: 719px) {
-  body:has(.tafel) :is(.kartenecke, .aufnahmeknopf:not(.laeuft)) {
-    display: none;
-  }
+.starten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.starten .los {
+  padding-inline: 32px;
+}
+
+.los.leiser {
+  border: 2px solid #fff;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+}
+
+.gegner small {
+  display: block;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.gegner h3 small {
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 600;
 }
 
 @media (min-width: 900px) {
@@ -3003,8 +3198,11 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   }
 
   .duell .los {
-    justify-self: start;
     width: auto;
+    margin: 0;
+  }
+
+  .starten {
     margin-inline: max(0px, (100% - 1080px) / 2) auto;
   }
 

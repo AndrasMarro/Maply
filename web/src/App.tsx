@@ -82,6 +82,7 @@ type Reiter = keyof typeof REITER;
 const PRO_SEITE = 40;
 const KEINE: Ort[] = [];
 const KEINE_ROUTEN: Wanderung[] = [];
+const KEINE_EBENEN: never[] = [];
 const KEINE_KANTONE: KantonFlaeche[] = [];
 /** Kein Ziel für einen Ausflug */
 const NEBENBEI: Art[] = ["wasser", "wirtschaft", "unterkunft"];
@@ -287,11 +288,8 @@ export function App() {
 
   /** Der Verlauf hat die Karte für sich, solange nichts über ihm liegt. */
   const zeigtVerlauf = Boolean(verlauf && !ort && !halt && !wanderung && !aufnahmeOffen && !standOffen);
-  // 1683 fuhr noch keine U-Bahn.
-  const kartenebenen = useMemo(
-    () => (zeigtVerlauf ? ebenen.filter((e) => e !== "ubahn" && e !== "bahnen") : ebenen),
-    [zeigtVerlauf, ebenen],
-  );
+  // 1683 fuhr noch keine U-Bahn, und Wanderwege und Sperrungen von heute stören die Schlachtkarte.
+  const kartenebenen = zeigtVerlauf ? KEINE_EBENEN : ebenen;
   /** Etwas liegt über der Übersicht */
   const detail = Boolean(ort || halt || wanderung || aufnahmeOffen || standOffen || verlauf);
   useEffect(() => setAnzahl(PRO_SEITE), [treffer]);
@@ -596,7 +594,7 @@ export function App() {
           ausflug={zeigtVerlauf ? undefined : gezeigteIdee}
           fusswege={fusswege}
           besuche={besuche}
-          spiel={spielzug}
+          spiel={zeigtVerlauf ? undefined : spielzug}
           onSpielFehler={() => {
             setImSpiel(false);
             setSpielFehler(true);

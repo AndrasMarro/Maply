@@ -8,7 +8,7 @@ import {
 } from "maplibre-gl";
 import { Fog } from "./core/core";
 import { UNTERSTE_EBENE } from "./ebenen";
-import { BEIDE } from "./land";
+import { BODENKACHELN, GELAENDE } from "./gelaende";
 import { type Figur, hatModell, Modelle } from "./modelle";
 import type { Ort } from "./orte";
 
@@ -17,21 +17,6 @@ export type Spielzug = { orte: Ort[]; gesammelt: ReadonlySet<string>; wege: Wege
 
 const SCHRIFT = ["Segoe UI Semibold", "Roboto Medium", "Helvetica Neue", "Arial", "sans-serif"];
 const LEER = { type: "FeatureCollection" as const, features: [] };
-
-const [west, sued, ost, nord] = BEIDE;
-const GELAENDE = {
-  type: "raster-dem" as const,
-  tiles: ["https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"],
-  encoding: "terrarium" as const,
-  tileSize: 512,
-  // 13 m pro Pixel. Feiner sieht man auf dem Handy nicht, lädt aber viermal so viel.
-  maxzoom: 12,
-  bounds: [west - 0.76, sued - 0.4, ost + 0.93, nord + 0.38] as [number, number, number, number],
-  attribution: 'Gelände: © <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn</a>',
-};
-
-/** Für beide Länder dieselben, damit an der Grenze nichts aufhört */
-const BODENKACHELN = { type: "vector" as const, url: "https://tiles.openfreemap.org/planet" };
 
 const breite = (duenn: number, dick: number) =>
   ["interpolate", ["exponential", 1.6], ["zoom"], 7, duenn, 11, duenn * 2.5, 16, dick] as never;

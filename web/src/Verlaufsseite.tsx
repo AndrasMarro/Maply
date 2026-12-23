@@ -1,9 +1,18 @@
 import type { Map as MapLibre } from "maplibre-gl";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { Duell, Truppe } from "./Duell";
+import { filmrand, Kino } from "./Kino";
+import { gefecht, schalteTon, signal, tonAn, trommel } from "./klang";
+import { Kraefte, Legende } from "./Legende";
+import { legeAlteKarte } from "./schlachtkarte";
+import { staerkeText } from "./schlachtfeld";
+import { lies, schreibe } from "./speicher";
 import { type Eintrag, ladeVerlauf, SEITENFARBEN, starteVerlauf, type Verlauf } from "./verlauf";
 import { titel, type Wanderung } from "./wanderungen";
+import { Zeichen } from "./Zeichen";
 import { Zurueck } from "./Zurueck";
+
+const SCHLUESSEL = "maply-schlachtkarte";
 
 /** So lange braucht man ungefähr, um den Text zu lesen. */
 const sekunden = (text: string) => 2 + text.split(" ").length / 3.3;
@@ -26,7 +35,11 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
   const [begonnen, setBegonnen] = useState(false);
   const [laeuft, setLaeuft] = useState(false);
   const [duell, setDuell] = useState(true);
+  const [kino, setKino] = useState(false);
+  const [alt, setAlt] = useState(() => lies(SCHLUESSEL).alt !== false);
+  const [ton, setTon] = useState(tonAn);
   const film = useRef<ReturnType<typeof starteVerlauf>>(undefined);
+  const lage = useRef({ zieht: false, tobt: false });
 
   const lade = () => {
     setVerlauf(undefined);
@@ -41,15 +54,30 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
   const v = typeof verlauf === "object" && Array.isArray(routen) ? verlauf : undefined;
   useEffect(() => {
     if (!v || !karte || !aktiv) return;
-    const neu = starteVerlauf(karte, v, routen as Wanderung[]);
+    const neu = starteVerlauf(karte, v, routen as Wanderung[], kino ? filmrand : undefined);
     neu.zeige(stand, laeuft);
     film.current = neu;
     return () => {
       film.current = undefined;
       neu.beende();
     };
-  }, [v, karte, aktiv]);
-  useEffect(() => film.current?.zeige(stand, laeuft), [stand, laeuft]);
+  }, [v, karte, aktiv, kino]);
+  useEffect(() => {
+    if (film.current) lage.current = film.current.zeige(stand, laeuft);
+  }, [stand, laeuft]);
+  useEffect(() => {
+    if (v && karte && aktiv && alt) return legeAlteKarte(karte);
+  }, [v, karte, aktiv, alt]);
+
+  // Jede Sekunde ein Takt: Trommeln auf dem Marsch, Geschütze im Gefecht
+  useEffect(() => {
+    if (!laeuft || !ton || !aktiv) return;
+    const uhr = setInterval(() => {
+      if (lage.current.tobt) gefecht();
+      else if (lage.current.zieht) trommel();
+    }, 1000);
+    return () => clearInterval(uhr);
+  }, [laeuft, ton, aktiv]);
 
   useEffect(() => {
     if (!laeuft || !v || !aktiv) return;
@@ -74,6 +102,17 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
   }, [amEnde]);
 
   const nummer = Math.min(Math.floor(stand), zahl - 1);
+  useEffect(() => {
+    if (laeuft) signal();
+  }, [nummer, laeuft]);
+  useEffect(() => {
+    if (amEnde) signal(true);
+  }, [amEnde]);
+  const schliesseKino = useCallback(() => setKino(false), []);
+  const wechsleTon = () => {
+    schalteTon(!ton);
+    setTon(!ton);
+  };
   const schritt = v?.schritte[nummer];
   const springe = (zu: number) => {
     setBegonnen(true);
@@ -102,7 +141,32 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
         <p role="status">Verlauf wird geladen …</p>
       ) : (
         <>
-          {duell && aktiv && <Duell eintrag={eintrag} v={v} onLos={spiele} onZu={() => setDuell(false)} />}
+          {duell && aktiv && (
+            <Duell
+              eintrag={eintrag}
+              v={v}
+              onFilm={() => {
+                setKino(true);
+                spiele();
+              }}
+              onLos={spiele}
+              onZu={() => setDuell(false)}
+            />
+          )}
+          {kino && aktiv && (
+            <Kino
+              eintrag={eintrag}
+              v={v}
+              stand={stand}
+              laeuft={laeuft}
+              alt={alt}
+              ton={ton}
+              onSpiele={spiele}
+              onSpringe={springe}
+              onTon={wechsleTon}
+              onZu={schliesseKino}
+            />
+          )}
           <div className="steuerung">
             <button type="button" aria-label="Vorheriger Schritt" disabled={nummer === 0} onClick={() => springe(nummer - 1)}>
               ‹
@@ -123,6 +187,27 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
               aria-valuetext={`${schritt.zeit}: ${schritt.titel}`}
               onChange={(e) => springe(e.target.valueAsNumber)}
             />
+          </div>
+          <div className="filmknoepfe">
+            <button type="button" className="knopf" onClick={() => setKino(true)}>
+              <Zeichen name="gross" gross={18} />
+              Vollbild
+            </button>
+            <label className="chip">
+              <input
+                type="checkbox"
+                checked={alt}
+                onChange={() => {
+                  schreibe(SCHLUESSEL, { alt: !alt });
+                  setAlt(!alt);
+                }}
+              />
+              Alte Karte
+            </label>
+            <label className="chip">
+              <input type="checkbox" checked={ton} onChange={wechsleTon} />
+              Ton
+            </label>
           </div>
           {!begonnen && <p>{v.einleitung}</p>}
           {begonnen && (
@@ -165,7 +250,7 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
                     <span>
                       {e.name}
                       {schritt.geschlagen?.includes(e.id) && <em>unterliegt</em>}
-                      <small>{[v.seiten[e.seite], e.staerke].filter(Boolean).join(", ")}</small>
+                      <small>{[staerkeText(e, schritt.mann?.[e.id] ?? e.mann), e.staerke].filter(Boolean).join(", ")}</small>
                     </span>
                   </li>
                 ))}
@@ -180,10 +265,13 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
                     </a>
                   </span>
                 ))}
-                . Gestrichelte Wege sind geschätzt, durchgezogene folgen der heutigen Wanderroute.
+                . Pfeile mit gestricheltem Rand sind geschätzt, die anderen folgen der heutigen Wanderroute.
               </p>
             </>
           )}
+          <h3>Kräfte und Legende</h3>
+          <Kraefte v={v} />
+          <Legende v={v} alt={alt} />
           <h3>Alle Schritte</h3>
           <ol className="liste schritte">
             {v.schritte.map((s, i) => (

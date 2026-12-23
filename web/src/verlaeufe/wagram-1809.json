@@ -5,24 +5,30 @@
   "ergebnis": { "text": "Napoleon gewinnt die Schlacht und den Krieg", "seite": 1 },
   "seiten": ["Österreicher", "Franzosen, Sachsen und Bayern"],
   "quellen": {
-    "wiki": { "name": "Wikipedia: Schlacht bei Wagram", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Wagram" }
+    "wiki": { "name": "Wikipedia: Schlacht bei Wagram", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Wagram" },
+    "aufstellung": { "name": "Wikipedia (englisch): Battle of Wagram order of battle", "url": "https://en.wikipedia.org/wiki/Battle_of_Wagram_order_of_battle" }
+  },
+  "heere": {
+    "mann": [136200, 157500],
+    "text": "Zahlen vom ersten Tag, dazu auf jeder Seite über 400 Geschütze. Am zweiten Tag standen 128’100 Österreicher gegen 159’500 Mann auf Napoleons Seite.",
+    "quellen": ["wiki", "aufstellung"]
   },
   "einheiten": {
-    "vorhut": { "name": "Nordmann", "seite": 0, "staerke": "Vorhut" },
-    "klenau": { "name": "Klenau", "seite": 0, "staerke": "6. Korps" },
-    "kolowrat": { "name": "Kolowrat", "seite": 0, "staerke": "3. Korps" },
-    "bellegarde": { "name": "Bellegarde", "seite": 0, "staerke": "1. Korps" },
-    "hohenzollern": { "name": "Hohenzollern", "seite": 0, "staerke": "2. Korps" },
-    "rosenberg": { "name": "Rosenberg", "seite": 0, "staerke": "4. Korps" },
-    "liechtenstein": { "name": "Liechtenstein", "seite": 0, "staerke": "Grenadiere der Reserve" },
-    "johann": { "name": "Erzherzog Johann", "seite": 0, "staerke": "11’200 Mann aus Pressburg" },
-    "massena": { "name": "Masséna", "seite": 1, "staerke": "4. Korps" },
-    "boudet": { "name": "Boudet", "seite": 1, "staerke": "Division am linken Flügel" },
-    "bernadotte": { "name": "Bernadotte", "seite": 1, "staerke": "9. Korps, Sachsen" },
-    "macdonald": { "name": "Macdonald", "seite": 1, "staerke": "italienische Armee" },
-    "oudinot": { "name": "Oudinot", "seite": 1, "staerke": "2. Korps" },
-    "davout": { "name": "Davout", "seite": 1, "staerke": "3. Korps" },
-    "batterie": { "name": "Grosse Batterie", "seite": 1, "staerke": "112 Geschütze", "zeichen": "geschuetz" }
+    "vorhut": { "name": "Nordmann", "seite": 0, "mann": 14000, "staerke": "Vorhut" },
+    "klenau": { "name": "Klenau", "seite": 0, "mann": 18000, "staerke": "6. Korps" },
+    "kolowrat": { "name": "Kolowrat", "seite": 0, "mann": 18000, "staerke": "3. Korps" },
+    "bellegarde": { "name": "Bellegarde", "seite": 0, "mann": 23000, "staerke": "1. Korps" },
+    "hohenzollern": { "name": "Hohenzollern", "seite": 0, "mann": 27000, "staerke": "2. Korps" },
+    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 19000, "staerke": "4. Korps" },
+    "liechtenstein": { "name": "Liechtenstein", "seite": 0, "mann": 18000, "staerke": "Reserve, Grenadiere und Reiter" },
+    "johann": { "name": "Erzherzog Johann", "seite": 0, "mann": 11200, "staerke": "kommt aus Pressburg, aber zu spät" },
+    "massena": { "name": "Masséna", "seite": 1, "mann": 28000, "staerke": "4. Korps mit Boudet" },
+    "boudet": { "name": "Boudet", "seite": 1, "zahl": "Teil von Massénas Korps", "bloecke": 3, "staerke": "Division am linken Flügel" },
+    "bernadotte": { "name": "Bernadotte", "seite": 1, "mann": 17000, "staerke": "9. Korps, Sachsen" },
+    "macdonald": { "name": "Macdonald", "seite": 1, "mann": 19000, "staerke": "italienische Armee" },
+    "oudinot": { "name": "Oudinot", "seite": 1, "mann": 27000, "staerke": "2. Korps" },
+    "davout": { "name": "Davout", "seite": 1, "mann": 38000, "staerke": "3. Korps" },
+    "batterie": { "name": "Grosse Batterie", "seite": 1, "zahl": "112 Geschütze", "bloecke": 8, "staerke": "quer durch die Mitte aufgefahren", "zeichen": "geschuetz" }
   },
   "schritte": [
     {
@@ -152,6 +158,7 @@
       "von": "1809-07-06T13:30",
       "bis": "1809-07-06T20:00",
       "titel": "Macdonald stösst in die Mitte",
+      "mann": { "macdonald": 8000 },
       "text": "In dichten Blöcken zu 8000 Mann rückt Macdonald vor, links und rechts von Reitern gedeckt. Die österreichische Mitte reisst. Gegen drei Uhr befiehlt Karl den Rückzug, der geordnet gelingt. Als Erzherzog Johann um sechs Uhr abends bei Leopoldsdorf eintrifft, ist die Schlacht vorbei.",
       "ungefaehr": "Die Rückzugswege sind geschätzt.",
       "quellen": ["wiki"],

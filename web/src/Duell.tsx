@@ -1,4 +1,6 @@
 import { type CSSProperties, useEffect, useRef } from "react";
+import { auftrittsklang } from "./klang";
+import { staerkeText, zahlText } from "./schlachtfeld";
 import { useEbene } from "./stapel";
 import { type Eintrag, SEITENFARBEN, truppenPfad, type Einheit, type Verlauf } from "./verlauf";
 import { Zeichen } from "./Zeichen";
@@ -11,15 +13,16 @@ export const Truppe = ({ einheit }: { einheit: Einheit }) => (
   </i>
 );
 
-type Props = { eintrag: Eintrag; v: Verlauf; onLos: () => void; onZu: () => void };
+type Props = { eintrag: Eintrag; v: Verlauf; onFilm: () => void; onLos: () => void; onZu: () => void };
 
 /** Die beiden Seiten stellen sich vor der Schlacht vor wie in einem Kampfspiel. */
-export function Duell({ eintrag, v, onLos, onZu }: Props) {
+export function Duell({ eintrag, v, onFilm, onLos, onZu }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const los = useRef<HTMLButtonElement>(null);
   useEbene(true, () => dialog.current?.close());
   useEffect(() => {
     dialog.current?.showModal();
+    auftrittsklang();
     los.current?.focus({ preventScroll: true });
     dialog.current?.scrollTo(0, 0);
   }, []);
@@ -36,14 +39,20 @@ export function Duell({ eintrag, v, onLos, onZu }: Props) {
         <div className="gegner">
           {v.seiten.map((name, seite) => (
             <section key={name} style={{ "--seite": SEITENFARBEN[seite] } as CSSProperties}>
-              <h3>{name}</h3>
+              <h3>
+                {name}
+                <small>≈ {zahlText(v.heere.mann[seite])} Mann</small>
+              </h3>
               <ul>
                 {Object.entries(v.einheiten)
                   .filter(([, e]) => e.seite === seite)
                   .map(([id, e]) => (
                     <li key={id}>
                       <Truppe einheit={e} />
-                      {e.name}
+                      <span>
+                        {e.name}
+                        {(e.mann || e.zahl) && <small>{staerkeText(e)}</small>}
+                      </span>
                     </li>
                   ))}
               </ul>
@@ -54,17 +63,29 @@ export function Duell({ eintrag, v, onLos, onZu }: Props) {
           </strong>
         </div>
         <p className="lage">{v.einleitung}</p>
-        <button
-          type="button"
-          className="los"
-          ref={los}
-          onClick={() => {
-            onLos();
-            dialog.current?.close();
-          }}
-        >
-          Schlacht abspielen
-        </button>
+        <div className="starten">
+          <button
+            type="button"
+            className="los"
+            ref={los}
+            onClick={() => {
+              dialog.current?.close();
+              onFilm();
+            }}
+          >
+            Als Film ansehen
+          </button>
+          <button
+            type="button"
+            className="los leiser"
+            onClick={() => {
+              onLos();
+              dialog.current?.close();
+            }}
+          >
+            Neben dem Text abspielen
+          </button>
+        </div>
         <button type="button" className="rund zu" aria-label="Auftritt schliessen" onClick={() => dialog.current?.close()}>
           <Zeichen name="zu" />
         </button>

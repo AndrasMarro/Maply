@@ -5,17 +5,24 @@
   "ergebnis": { "text": "Die Verbündeten behaupten das Feld", "seite": 0 },
   "seiten": ["Russen und Österreicher", "Franzosen"],
   "quellen": {
-    "wiki": { "name": "Wikipedia: Schlacht bei Dürnstein", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_D%C3%BCrnstein" }
+    "wiki": { "name": "Wikipedia: Schlacht bei Dürnstein", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_D%C3%BCrnstein" },
+    "aufstellung": { "name": "Wikipedia (englisch): Battle of Dürenstein order of battle", "url": "https://en.wikipedia.org/wiki/Battle_of_D%C3%BCrenstein_order_of_battle" }
+  },
+  "heere": {
+    "mann": [24000, 10000],
+    "block": 500,
+    "text": "Von den Verbündeten kämpften wohl nur 10’500 bis 12’000 mit. Auf der französischen Seite zählen Gazan und Dupont, Dupont kam erst gegen Abend dazu.",
+    "quellen": ["wiki", "aufstellung"]
   },
   "einheiten": {
-    "miloradowitsch": { "name": "Miloradowitsch", "seite": 0, "staerke": "6 Bataillone, greift im Tal an" },
-    "dochturow": { "name": "Dochturow", "seite": 0, "staerke": "16 Bataillone, umgeht den Gegner über die Berge" },
-    "stryk": { "name": "Stryk", "seite": 0, "staerke": "5 Bataillone" },
+    "miloradowitsch": { "name": "Miloradowitsch", "seite": 0, "zahl": "6 Bataillone", "bloecke": 6, "staerke": "greift im Tal an" },
+    "dochturow": { "name": "Dochturow", "seite": 0, "zahl": "16 Bataillone", "bloecke": 16, "staerke": "16 Bataillone, umgeht den Gegner über die Berge" },
+    "stryk": { "name": "Stryk", "seite": 0, "zahl": "5 Bataillone", "bloecke": 5, "staerke": "5 Bataillone" },
     "gerhardt": { "name": "Gerhardt", "seite": 0, "staerke": "fällt den Franzosen in die Flanke" },
     "schmitt": { "name": "Schmitt", "seite": 0, "staerke": "österreichischer General, plante die Umgehung" },
-    "mortier": { "name": "Mortier und Gazan", "seite": 1, "staerke": "Division Gazan, rund 6000 Mann" },
-    "dupont": { "name": "Dupont", "seite": 1, "staerke": "zweite Division, einen Tag dahinter" },
-    "flotte": { "name": "Donauflottille", "seite": 1, "staerke": "14 Schiffe", "zeichen": "schiff" }
+    "mortier": { "name": "Mortier und Gazan", "seite": 1, "mann": 6000, "staerke": "Division Gazan" },
+    "dupont": { "name": "Dupont", "seite": 1, "mann": 4000, "staerke": "zweite Division, einen Tag dahinter" },
+    "flotte": { "name": "Donauflottille", "seite": 1, "zahl": "14 Schiffe", "bloecke": 1, "staerke": "bringt am Schluss die Letzten über die Donau", "zeichen": "schiff" }
   },
   "schritte": [
     {

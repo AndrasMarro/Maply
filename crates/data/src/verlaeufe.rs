@@ -18,6 +18,9 @@ struct Verlauf {
     ausgang: String,
     seiten: [String; 2],
     quellen: HashMap<String, Quelle>,
+    heere: Heere,
+    #[serde(default)]
+    anlagen: Vec<Anlage>,
     einheiten: HashMap<String, Einheit>,
     schritte: Vec<Schritt>,
 }
@@ -27,6 +30,28 @@ struct Verlauf {
 struct Ergebnis {
     text: String,
     seite: Option<usize>,
+}
+
+/// Wie viele Menschen auf beiden Seiten standen
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Heere {
+    mann: [u32; 2],
+    /// So viele Menschen steht ein gezeichneter Block, sonst rechnet es die Webseite aus
+    block: Option<u32>,
+    text: String,
+    quellen: Vec<String>,
+}
+
+/// Stadtmauer, Laufgraben, Palisade oder Brücke, sichtbar ab dem Schritt `ab`
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Anlage {
+    art: String,
+    name: Option<String>,
+    punkte: Vec<Punkt>,
+    #[serde(default)]
+    ab: usize,
 }
 
 /// Ein Eintrag in `web/src/verlaeufe.json`
@@ -54,6 +79,10 @@ struct Quelle {
 struct Einheit {
     name: String,
     seite: usize,
+    mann: Option<u32>,
+    /// Statt der Mannschaft, etwa «112 Geschütze», gezeichnet mit so vielen `bloecke`
+    zahl: Option<String>,
+    bloecke: Option<u32>,
     staerke: Option<String>,
     #[serde(default)]
     reiter: bool,
@@ -71,6 +100,9 @@ struct Schritt {
     ungefaehr: Option<String>,
     quellen: Vec<String>,
     wanderung: Option<String>,
+    /// Stärken, die nur in diesem Schritt gelten
+    #[serde(default)]
+    mann: BTreeMap<String, u32>,
     wege: BTreeMap<String, Vec<Stueck>>,
     #[serde(default)]
     kaempfe: Vec<Kampf>,
@@ -194,8 +226,37 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
     for e in v.einheiten.values() {
         assert!(e.seite < 2 && !e.name.is_empty(), "{wo}: {}", e.name);
         let zeichen = e.zeichen.as_deref().unwrap_or("schiff");
-        assert!(["festung", "geschuetz", "schiff"].contains(&zeichen), "{wo}: {zeichen}");
+        assert!(
+            ["festung", "geschuetz", "schiff", "stab"].contains(&zeichen),
+            "{wo}: {zeichen}"
+        );
         assert!(e.staerke.as_ref().is_none_or(|s| !s.is_empty()), "{wo}: {}", e.name);
+        assert!(e.zahl.is_some() == e.bloecke.is_some(), "{wo}: {}", e.name);
+        assert!(e.mann.is_none() || e.zahl.is_none(), "{wo}: {}", e.name);
+    }
+    let heere = &v.heere;
+    assert!(heere.mann.iter().chain(&heere.block).all(|&m| m > 0) && !heere.text.is_empty(), "{wo}");
+    assert!(!heere.quellen.is_empty(), "{wo}");
+    assert!(
+        heere.quellen.iter().all(|q| v.quellen.contains_key(q)),
+        "{wo}: Quelle der Heere"
+    );
+    for a in &v.anlagen {
+        assert!(
+            ["mauer", "graben", "hag", "bruecke"].contains(&a.art.as_str()),
+            "{wo}: {}",
+            a.art
+        );
+        assert!(
+            a.name.as_ref().is_none_or(|n| !n.is_empty()) && a.ab < v.schritte.len(),
+            "{wo}"
+        );
+        assert!(a.punkte.len() > 1, "{wo}: {}", a.art);
+        assert!(
+            a.punkte.windows(2).all(|p| meter(p[0], p[1]) < 4000.0),
+            "{wo}: {} springt",
+            a.art
+        );
     }
     assert!(
         v.schritte.iter().any(|s| s.wanderung.is_some()),
@@ -230,7 +291,7 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
             _ => panic!("{wo}: Land {land}"),
         };
         let in_der_naehe = |p: Punkt| lon.contains(&p.0) && lat.contains(&p.1);
-        for wer in s.takt.keys().chain(&s.geschlagen) {
+        for wer in s.takt.keys().chain(&s.geschlagen).chain(s.mann.keys()) {
             assert!(s.wege.contains_key(wer), "{wo}: {wer} ist nicht dabei");
         }
         for (a, b) in s.takt.values() {
