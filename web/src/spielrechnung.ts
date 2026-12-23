@@ -2,6 +2,7 @@ import { along, Fog } from "./core/core";
 import type { Besuche } from "./besucht";
 import { KANTONE } from "./kantone";
 import type { Punkt } from "./laden";
+import { HIER } from "./land";
 import { type Art, MILITAER, type Ort } from "./orte";
 import type { Wege } from "./spiel";
 import { linieVon, type Wanderung } from "./wanderungen";
@@ -13,10 +14,10 @@ export type Abzeichen = { name: string; wert: number; einheit: string; stufen: [
 export type Stand = {
   gesammelt: ReadonlySet<string>;
   wege: Wege;
-  /** Kilometerquadrate der Landeskarte */
+  /** Felder von einem Quadratkilometer */
   aufgedeckt: number;
   abzeichen: Abzeichen[];
-  /** Gesammelte Orte pro Kanton. 0 heisst durchgewandert, ohne etwas zu sammeln. */
+  /** Gesammelte Orte pro Kanton oder Bundesland im gewählten Land. 0 heisst durchgewandert, ohne etwas zu sammeln. */
   kantone: Map<string, number>;
 };
 
@@ -58,17 +59,18 @@ export function berechne(touren: Wanderung[], besuche: Besuche, orte: Ort[], mil
   nebel.free();
 
   const habe = erlaubt.filter((o) => gesammelt.has(o.id));
-  const kantone = new Map(touren.flatMap((w) => w.kantone.map((k): [string, number] => [k, 0])));
-  for (const { kanton } of habe) if (kanton) kantone.set(kanton, (kantone.get(kanton) ?? 0) + 1);
+  const kantone = new Map(touren.flatMap((w) => w.kantone.filter((k) => k in KANTONE).map((k): [string, number] => [k, 0])));
+  for (const { kanton } of habe) if (kanton && kanton in KANTONE) kantone.set(kanton, (kantone.get(kanton) ?? 0) + 1);
   const zahl = (arten: Art[]) => habe.filter((o) => arten.includes(o.art)).length;
   const summe = (was: "meter" | "auf") => touren.reduce((s, w) => s + w[was], 0);
 
+  const anzahl = Object.keys(KANTONE).length;
   const abzeichen: Abzeichen[] = [
     { name: "Entdecken", wert: aufgedeckt, einheit: "km²", stufen: [10, 100, 1000] },
     { name: "Strecke", wert: Math.floor(summe("meter") / 1000), einheit: "km", stufen: [10, 100, 500] },
     // Pilatus, Dufourspitze, Mount Everest
     { name: "Aufstieg", wert: summe("auf"), einheit: "m", stufen: [2128, 4634, 8849] },
-    { name: "Kantone", wert: kantone.size, einheit: "", stufen: [3, 13, Object.keys(KANTONE).length] },
+    { name: HIER.regionen, wert: kantone.size, einheit: "", stufen: [3, Math.ceil(anzahl / 2), anzahl] },
     ...THEMEN.map(({ name, arten, stufen }): Abzeichen => ({ name, wert: zahl(arten), einheit: "", stufen })),
     ...(militaer ? [{ name: "Geschichte und Militär", wert: zahl(MILITAER), einheit: "", stufen: [1, 10, 50] } as Abzeichen] : []),
   ];

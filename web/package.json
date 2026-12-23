@@ -6,7 +6,9 @@
   "scripts": {
     "wasm": "wasm-pack build ../crates/core --release --target web --out-dir ../../web/src/core --out-name core",
     "daten": "cargo run --locked -p maply-data -- public/daten",
+    "daten:at": "cargo run --locked -p maply-data -- public/daten at",
     "wanderungen": "cargo run --release --locked -p maply-data -- public/daten wanderungen",
+    "wanderungen:at": "cargo run --release --locked -p maply-data -- public/daten at wanderungen",
     "dev": "npm run wasm && vite",
     "build": "npm run wasm && tsc && vite build",
     "preview": "vite preview",

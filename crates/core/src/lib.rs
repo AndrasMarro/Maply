@@ -4,6 +4,7 @@ pub mod fog;
 pub mod gpx;
 pub mod line;
 pub mod paths;
+pub mod terrain;
 pub mod tiles;
 pub mod tips;
 pub mod track;

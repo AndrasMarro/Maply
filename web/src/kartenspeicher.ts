@@ -6,7 +6,7 @@ import { heute } from "./speicher";
 /** Von der Übersicht bis zu der Stufe, auf der man Wege und Häuser erkennt */
 const VON = 10;
 const BIS = 17;
-/** Der Bund nennt keine Zahl, verlangt aber faire Nutzung. So viele lädt auch, wer die Karte eine Weile verschiebt. */
+/** Der Bund nennt keine Zahl, verlangt aber faire Nutzung. basemap.at setzt keine Grenze. So viele lädt auch, wer die Karte eine Weile verschiebt. */
 const HOECHSTENS = 1000;
 const RAND_M = 500;
 const INFO = "info";
@@ -58,7 +58,7 @@ export async function speichereKarte(
         cache: vorher ? "reload" : "default",
         signal: AbortSignal.any([signal, halt.signal]),
       });
-      // Ausserhalb der Schweiz gibt es nicht überall Kacheln.
+      // Jenseits der Grenze gibt es nicht überall Kacheln.
       if (!antwort.ok && ![400, 404].includes(antwort.status)) throw new Error(`Kachel: HTTP ${antwort.status}`);
       if (antwort.ok) {
         const bild = await antwort.blob();
@@ -84,10 +84,10 @@ export async function speichereKarte(
   }
 }
 
-const KARTEN = "https://wmts.geo.admin.ch/";
+const KARTEN = ["https://wmts.geo.admin.ch/", "https://mapsneu.wien.gv.at/"];
 /** In der App läuft kein Service Worker. MapLibre fragt darum über diese Adresse bei `kachel` nach. */
 export const APPKARTEN = "maply-kachel://";
-export const ueberDenSpeicher = (url: string) => ({ url: url.startsWith(KARTEN) ? url.replace("https://", APPKARTEN) : url });
+export const ueberDenSpeicher = (url: string) => ({ url: KARTEN.some((k) => url.startsWith(k)) ? url.replace("https://", APPKARTEN) : url });
 
 /** Eine Kachel aus einer der gespeicherten Karten, sonst aus dem Netz. Wie in public/sw.js, nur ohne Erneuern. */
 export async function kachel({ url }: { url: string }, halt: AbortController) {

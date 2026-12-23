@@ -20,7 +20,7 @@ const ETAPPEN: &str = "https://api3.geo.admin.ch/rest/services/api/MapServer/ide
 const PROFIL: &str = "https://api3.geo.admin.ch/rest/services/profile.json";
 const WEGKARTE: &str = "https://wms.geo.admin.ch/?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap\
     &LAYERS=ch.swisstopo.swisstlm3d-wanderwege&STYLES=&CRS=EPSG:2056&FORMAT=image/png&TRANSPARENT=true";
-const LAND: &str = r#"[out:json][timeout:120];area["ISO3166-1"~"^(CH|LI)$"][admin_level=2]->.ch;"#;
+const LAND: &str = r#"[out:json][timeout:120];area["ISO3166-1"~"^(CH|LI)$"][admin_level=2]->.land;"#;
 
 /// Strecken, die es im Wanderland nicht gibt
 const FEST: [&str; 2] = [
@@ -47,7 +47,7 @@ struct Strecke {
 
 /// Eine Wanderung, wie sie die Web-App liest (`web/src/wanderungen.ts`).
 #[derive(Serialize)]
-struct Wanderung {
+pub struct Wanderung {
     id: String,
     /// Nummer auf den grünen Wegweisern
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -95,7 +95,7 @@ pub fn schreibe(netz: &Netz, kantone: &Kantone) -> Ergebnis<Vec<u8>> {
         let etappen = s.spawn(|| netz.etappen());
         // Nacheinander, OpenStreetMap erlaubt nur wenige Abfragen gleichzeitig.
         let wege = netz.schwierige_wege();
-        let halte = netz.haltestellen();
+        let halte = netz.haltestellen(LAND);
         (etappen.join().unwrap(), wege, halte)
     });
     let (mut strecken, wege, halte) = (etappen?, wege?, halte?);
@@ -126,6 +126,12 @@ pub fn schreibe(netz: &Netz, kantone: &Kantone) -> Ergebnis<Vec<u8>> {
     for teil in teile {
         alle.extend(teil?);
     }
+    datei(&alle)
+}
+
+/// Der Inhalt der Datei, dazu ein Überblick zum Prüfen
+pub fn datei(alle: &[Wanderung]) -> Ergebnis<Vec<u8>> {
+    println!("{} Wanderungen", alle.len());
     for t in 1..=6 {
         println!("T{t}: {}", alle.iter().filter(|w| w.schwer == Some(t)).count());
     }
@@ -136,57 +142,98 @@ pub fn schreibe(netz: &Netz, kantone: &Kantone) -> Ergebnis<Vec<u8>> {
         ohne(|w| w.start.is_none()),
         ohne(|w| w.kantone.is_empty())
     );
-    Ok(serde_json::to_vec(&alle)?)
+    Ok(serde_json::to_vec(alle)?)
 }
 
 fn wanderung(netz: &Netz, s: &Strecke, kantone: &Kantone, wege: &Wege, halte: &[Haltestelle]) -> Ergebnis<Wanderung> {
-    let (Some(&anfang), Some(&ende)) = (s.linie.first(), s.linie.last()) else {
-        return Err(format!("{}: leere Linie", s.id).into());
-    };
     let (mut distanz, hoehe) = netz.profil(&simplify(&s.linie, 4.0))?;
     if let (Some(offiziell), Some(&gezeichnet)) = (s.laenge_m, distanz.last()) {
         distanz.iter_mut().for_each(|d| *d *= offiziell / gezeichnet);
     }
-    let werte = stats(&distanz, &hoehe).map_err(|e| format!("{}: {e}", s.id))?;
-
     let osm = wege.schwierigkeit(&s.linie);
     let amtlich = match s.schwer {
         Some(_) => None,
         None => netz.wegkategorie(&s.linie)?,
     };
-
-    // Alle 100 m nachsehen, durch welche Kantone es geht. Reihenfolge wie unterwegs.
-    let mut durch: Vec<String> = Vec::new();
-    for p in sample(&s.linie, 100.0) {
-        if let Some(k) = kantone.bei(p[0], p[1]).filter(|k| !durch.iter().any(|d| d == k)) {
-            durch.push(k.to_owned());
-        }
-    }
-    let ganz = |h: f64| h.round() as i32;
     let zahl: Vec<u32> = s.id.split('.').filter_map(|z| z.parse().ok()).collect();
-    Ok(Wanderung {
+    Rohling {
         id: s.id.clone(),
         nr: zahl.first().copied(),
         etappe: zahl.get(1).copied().filter(|e| *e > 0),
         route: s.route.clone(),
         von: s.von.clone(),
         nach: s.nach.clone(),
-        meter: werte.distance_m.round() as u32,
-        auf: werte.ascent_m.round() as u32,
-        ab: werte.descent_m.round() as u32,
-        minuten: werte.minutes,
-        tief: ganz(hoehe.iter().copied().fold(f64::MAX, f64::min)),
-        hoch: ganz(hoehe.iter().copied().fold(f64::MIN, f64::max)),
         schwer: s.schwer.or(eingestuft(osm, amtlich)),
         amtlich: amtlich.is_some(),
         osm,
-        kantone: durch,
-        start: haltestelle(halte, anfang),
-        ziel: haltestelle(halte, ende),
         web: s.web.clone(),
-        linie: encode(&simplify(&s.linie, 12.0)),
-        profil: evenly(&distanz, &hoehe, HOEHEN).into_iter().map(ganz).collect(),
-    })
+        linie: &s.linie,
+        distanz,
+        hoehe,
+    }
+    .fertig(kantone, halte)
+}
+
+/// Eine Strecke mit ihren Höhen, aus der sich alles Weitere berechnen lässt
+pub struct Rohling<'a> {
+    pub id: String,
+    pub nr: Option<u32>,
+    pub etappe: Option<u32>,
+    pub route: String,
+    pub von: String,
+    pub nach: String,
+    pub schwer: Option<u8>,
+    pub amtlich: bool,
+    pub osm: Option<u8>,
+    pub web: Option<String>,
+    pub linie: &'a [Punkt],
+    /// Meter ab Start und Höhe an denselben Stellen
+    pub distanz: Vec<f64>,
+    pub hoehe: Vec<f64>,
+}
+
+impl Rohling<'_> {
+    pub fn fertig(self, kantone: &Kantone, halte: &[Haltestelle]) -> Ergebnis<Wanderung> {
+        let (Some(&anfang), Some(&ende)) = (self.linie.first(), self.linie.last()) else {
+            return Err(format!("{}: leere Linie", self.id).into());
+        };
+        let werte = stats(&self.distanz, &self.hoehe).map_err(|e| format!("{}: {e}", self.id))?;
+        // Alle 100 m nachsehen, durch welche Kantone es geht. Reihenfolge wie unterwegs.
+        let mut durch: Vec<String> = Vec::new();
+        for p in sample(self.linie, 100.0) {
+            if let Some(k) = kantone.bei(p[0], p[1]).filter(|k| !durch.iter().any(|d| d == k)) {
+                durch.push(k.to_owned());
+            }
+        }
+        let ganz = |h: f64| h.round() as i32;
+        let hoehen = || self.hoehe.iter().copied();
+        Ok(Wanderung {
+            meter: werte.distance_m.round() as u32,
+            auf: werte.ascent_m.round() as u32,
+            ab: werte.descent_m.round() as u32,
+            minuten: werte.minutes,
+            tief: ganz(hoehen().fold(f64::MAX, f64::min)),
+            hoch: ganz(hoehen().fold(f64::MIN, f64::max)),
+            kantone: durch,
+            start: haltestelle(halte, anfang),
+            ziel: haltestelle(halte, ende),
+            linie: encode(&simplify(self.linie, 12.0)),
+            profil: evenly(&self.distanz, &self.hoehe, HOEHEN)
+                .into_iter()
+                .map(ganz)
+                .collect(),
+            id: self.id,
+            nr: self.nr,
+            etappe: self.etappe,
+            route: self.route,
+            von: self.von,
+            nach: self.nach,
+            schwer: self.schwer,
+            amtlich: self.amtlich,
+            osm: self.osm,
+            web: self.web,
+        })
+    }
 }
 
 /// «ViaSuworow (Andermatt - Wassen)» wird zu Route, Start und Ziel.
@@ -199,7 +246,7 @@ fn titel(text: &str) -> Option<(String, String, String)> {
     Some((route.into(), von.trim().into(), nach.trim().into()))
 }
 
-struct Haltestelle {
+pub struct Haltestelle {
     art: &'static str,
     name: String,
     punkt: Punkt,
@@ -228,7 +275,7 @@ fn haltestelle(halte: &[Haltestelle], p: Punkt) -> Option<Halt> {
 
 /// Wegstücke mit ihrer Schwierigkeit, nach kleinen Kartenfeldern sortiert.
 #[derive(Default)]
-struct Wege(HashMap<(i32, i32), Vec<Wegstueck>>);
+pub struct Wege(HashMap<(i32, i32), Vec<Wegstueck>>);
 
 /// Anfang, Ende und Stufe
 type Wegstueck = (Punkt, Punkt, u8);
@@ -239,7 +286,7 @@ impl Wege {
         ((p[0] / 0.003).floor() as i32, (p[1] / 0.002).floor() as i32)
     }
 
-    fn dazu(&mut self, linie: &[Punkt], t: u8) {
+    pub fn dazu(&mut self, linie: &[Punkt], t: u8) {
         for w in linie.windows(2) {
             let (a, b) = (Self::feld(w[0]), Self::feld(w[1]));
             for x in a.0.min(b.0) - 1..=a.0.max(b.0) + 1 {
@@ -251,7 +298,7 @@ impl Wege {
     }
 
     /// Die schwierigste Stelle von mindestens 100 m Länge
-    fn schwierigkeit(&self, linie: &[Punkt]) -> Option<u8> {
+    pub fn schwierigkeit(&self, linie: &[Punkt]) -> Option<u8> {
         let stufen: Vec<u8> = sample(linie, 25.0)
             .into_iter()
             .map(|p| {
@@ -279,7 +326,7 @@ fn eingestuft(osm: Option<u8>, amtlich: Option<u8>) -> Option<u8> {
     }
 }
 
-fn stufe(sac_scale: &str) -> Option<u8> {
+pub fn stufe(sac_scale: &str) -> Option<u8> {
     let stufen = [
         "hiking",
         "mountain_hiking",
@@ -398,7 +445,7 @@ impl Netz {
         }
         let mut wege = Wege::default();
         for filter in [r#"["sac_scale"="hiking"]"#, r#"["sac_scale"]["sac_scale"!="hiking"]"#] {
-            let abfrage = format!("{LAND}way{filter}(area.ch);out tags geom;");
+            let abfrage = format!("{LAND}way{filter}(area.land);out tags geom;");
             for w in self.overpass::<Weg>(&abfrage)?.elements {
                 if let Some(t) = w.tags.get("sac_scale").and_then(|s| stufe(s)) {
                     let linie: Vec<Punkt> = w.geometry.iter().map(|s| [s.lon, s.lat]).collect();
@@ -409,7 +456,8 @@ impl Netz {
         Ok(wege)
     }
 
-    fn haltestellen(&self) -> Ergebnis<Vec<Haltestelle>> {
+    /// `gebiet` legt die Fläche `.land` fest.
+    pub fn haltestellen(&self, gebiet: &str) -> Ergebnis<Vec<Haltestelle>> {
         #[derive(Deserialize)]
         struct Knoten {
             lon: f64,
@@ -417,7 +465,7 @@ impl Netz {
             tags: HashMap<String, String>,
         }
         let abfrage = format!(
-            r#"{LAND}(node["railway"~"^(station|halt|tram_stop)$"]["name"](area.ch);node["highway"="bus_stop"]["name"](area.ch);node["aerialway"="station"]["name"](area.ch);node["amenity"="ferry_terminal"]["name"](area.ch););out;"#
+            r#"{gebiet}(node["railway"~"^(station|halt|tram_stop)$"]["name"](area.land);node["highway"="bus_stop"]["name"](area.land);node["aerialway"="station"]["name"](area.land);node["amenity"="ferry_terminal"]["name"](area.land););out;"#
         );
         Ok(self
             .overpass::<Knoten>(&abfrage)?

@@ -1,4 +1,5 @@
-import { bridge, encode_line, even_heights, to_lv95, tour_stats } from "./core/core";
+import { OSTGRENZE } from "./bund";
+import { bridge, encode_line, even_heights, Terrain, tiles_along, to_lv95, tour_stats } from "./core/core";
 import { dekodiere, type Punkt } from "./laden";
 
 export type Stelle = { lon: number; lat: number };
@@ -15,7 +16,7 @@ export const STELLEN = 90;
 
 const geholt = new Map<string, Promise<Fussweg>>();
 
-/** Der Weg von Stelle zu Stelle, aus OpenStreetMap, mit Höhen von swisstopo */
+/** Der Weg von Stelle zu Stelle, aus OpenStreetMap, mit Höhen von swisstopo oder Mapterhorn */
 export function fusswegDurch(stellen: Stelle[]): Promise<Fussweg> {
   const schluessel = stellen.map((s) => `${s.lon},${s.lat}`).join(";");
   let weg = geholt.get(schluessel);
@@ -79,14 +80,19 @@ async function valhalla(stellen: Stelle[]): Promise<Route> {
 type Profil = { dist: Float64Array; hoehen: Float64Array };
 
 /**
- * Misst eine Linie. `ersatz` gilt, wenn swisstopo dort keine Höhen kennt. `luecken` sind Anfang und Ende der
+ * Misst eine Linie. `ersatz` gilt, wenn es dort keine Höhen gibt. `luecken` sind Anfang und Ende der
  * Stücke in Metern, auf denen die Linie nicht dem Weg folgt.
  */
 export async function vermesse(linie: Punkt[], meter: number, ersatz?: Profil, luecken: Float64Array = new Float64Array()): Promise<Masse> {
-  const profil = await hoehenprofil(linie).catch((e) => {
-    console.error("Höhenprofil", e);
-    return ersatz;
-  });
+  const profil = await hoehenprofil(linie)
+    .catch((e) => {
+      console.warn("Höhenprofil, es übernimmt Mapterhorn", e);
+      return gelaendeprofil(linie);
+    })
+    .catch((e) => {
+      console.error("Höhenprofil", e);
+      return ersatz;
+    });
   if (!profil) {
     const s = tour_stats(Float64Array.of(0, meter), Float64Array.of(0, 0));
     const flach = { meter, minuten: s.minutes };
@@ -112,7 +118,39 @@ export async function vermesse(linie: Punkt[], meter: number, ersatz?: Profil, l
   return masse;
 }
 
+/** Bei dieser Stufe misst ein Pixel rund 13 m. Das Datenprogramm rechnet gleich (crates/data/src/oesterreich.rs). */
+const STUFE = 12;
+const PIXEL = 512;
+/** Reicht für gut 300 km am Stück. */
+const HOECHSTENS = 80;
+
+/** Höhen aus den Geländekacheln von Mapterhorn, für alles ausserhalb der Schweiz */
+async function gelaendeprofil(linie: Punkt[]): Promise<Profil> {
+  const lonlat = Float64Array.from(linie.flat());
+  const zahlen = tiles_along(lonlat, STUFE, STUFE, 30);
+  if (zahlen.length > 3 * HOECHSTENS) throw new Error("Zu lang für ein Höhenprofil");
+  const kacheln = await Promise.all(
+    Array.from({ length: zahlen.length / 3 }, async (_, i) => {
+      const [x, y] = [zahlen[3 * i + 1], zahlen[3 * i + 2]];
+      const antwort = await fetch(`https://tiles.mapterhorn.com/${STUFE}/${x}/${y}.webp`, { signal: AbortSignal.timeout(15_000) });
+      if (!antwort.ok) throw new Error(`Gelände: HTTP ${antwort.status}`);
+      // Die Farben sind Zahlen, der Browser darf sie nicht anpassen.
+      const bild = await createImageBitmap(await antwort.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+      const flaeche = new OffscreenCanvas(PIXEL, PIXEL).getContext("2d", { willReadFrequently: true })!;
+      flaeche.drawImage(bild, 0, 0);
+      return { x, y, rgba: new Uint8Array(flaeche.getImageData(0, 0, PIXEL, PIXEL).data.buffer) };
+    }),
+  );
+  const gelaende = new Terrain(STUFE, PIXEL);
+  for (const { x, y, rgba } of kacheln) gelaende.add(x, y, rgba);
+  const p = gelaende.profile(lonlat, 300);
+  gelaende.free();
+  if (!p.length) throw new Error("Keine Höhen für diese Gegend");
+  return { dist: p.filter((_, i) => i % 2 === 0), hoehen: p.filter((_, i) => i % 2 === 1) };
+}
+
 async function hoehenprofil(linie: Punkt[]): Promise<Profil> {
+  if (linie.some(([lon]) => lon > OSTGRENZE)) return gelaendeprofil(linie);
   const schlank = dekodiere(encode_line(Float64Array.from(linie.flat()), 4));
   const lv95 = to_lv95(Float64Array.from(schlank.flat()));
   const geom = {

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { type Schiessplatz, schiessplaetzeAn } from "./bund";
 import { minutes_along, sun_times, water_l, weather_tips } from "./core/core";
-import { morgen, spaeter } from "./fahrplan";
+import { morgen, ortszeit, spaeter } from "./fahrplan";
+import { landVon } from "./kantone";
 import { alsDatum, heute } from "./speicher";
 import { stelleAuf } from "./linie";
 import { dauer, linieVon, type Wanderung } from "./wanderungen";
@@ -76,9 +77,6 @@ async function vorhersage(stunden: Stunde[], signal: AbortSignal): Promise<Werte
   }));
 }
 
-/** Millisekunden als Schweizer Zeit in der Form JJJJ-MM-TTThh:mm */
-const inSchweizerZeit = (ms: number) =>
-  new Date(ms).toLocaleString("sv", { timeZone: "Europe/Zurich" }).slice(0, 16).replace(" ", "T");
 const uhr = (wann: string) => wann.slice(11, 16);
 const rund = (n: number) => (Number.isFinite(n) ? String(Math.round(n)).replace("-", "−") : "–");
 const komma = (n: number) => String(n).replace(".", ",");
@@ -114,6 +112,8 @@ export function Wetter({ w }: { w: Wanderung }) {
   }, [stunden, vorhersagbar]);
 
   useEffect(() => {
+    // Diese Auskunft gibt es nur für die Schweiz.
+    if (landVon(w.kantone[0]) === "at") return;
     const abbruch = new AbortController();
     schiessplaetzeAn(linieVon(w), AbortSignal.any([abbruch.signal, AbortSignal.timeout(12_000)])).then(setPlaetze, (e) => {
       if (abbruch.signal.aborted) return;
@@ -142,7 +142,7 @@ export function Wetter({ w }: { w: Wanderung }) {
 
   // Es zählt das Licht am Ziel, am Tag des Starts.
   const [lon, lat] = linieVon(w).at(-1)!;
-  const [auf, unter] = gueltig ? Array.from(sun_times(lon, lat, Date.parse(tag) / TAG), inSchweizerZeit) : [];
+  const [auf, unter] = gueltig ? Array.from(sun_times(lon, lat, Date.parse(tag) / TAG), ortszeit) : [];
   const zuSpaet = unter !== undefined && ankunft > unter;
   const letzter = zuSpaet && spaeter(unter, -(w.minuten + pause));
 

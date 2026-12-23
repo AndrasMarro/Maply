@@ -1,4 +1,5 @@
 import { KANTONE, kantonName } from "./kantone";
+import { HIER } from "./land";
 import { type Abzeichen, type Stand, stufe } from "./spielrechnung";
 
 const MEDAILLE = ["noch keine Medaille", "Bronze", "Silber", "Gold"];
@@ -47,7 +48,7 @@ export function Spielstand({ stand, imSpiel, onSpiel, onKanton, onZurueck }: Pro
         <>
           <dl className="werte">
             <div>
-              <dt title="Kilometerquadrate der Landeskarte">Aufgedeckt</dt>
+              <dt title="Felder von einem Quadratkilometer">Aufgedeckt</dt>
               <dd>{zahl(stand.aufgedeckt)} km²</dd>
             </div>
             <div>
@@ -77,7 +78,7 @@ export function Spielstand({ stand, imSpiel, onSpiel, onKanton, onZurueck }: Pro
             ))}
           </ul>
           <h3>
-            Kantone: {stand.kantone.size} von {Object.keys(KANTONE).length}
+            {HIER.regionen}: {stand.kantone.size} von {Object.keys(KANTONE).length}
           </h3>
           <ul className="kantone">
             {Object.keys(KANTONE).map((k) => {

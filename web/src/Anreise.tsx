@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   besteHaltestelle,
+  FAHRPLAN,
   type Haltestelle,
   haltestellenBei,
   morgen,
@@ -28,6 +29,7 @@ const MIT: Record<string, string> = {
   Zug: "Mit dem Zug",
   Bus: "Nur mit dem Bus",
   Tram: "Mit dem Tram",
+  "U-Bahn": "Mit der U-Bahn",
   Seilbahn: "Mit der Seilbahn",
   Schiff: "Mit dem Schiff",
 };
@@ -141,7 +143,7 @@ export function Anreise({ ziel, ende, gehzeit, ohneRueckreise }: Props) {
               <input
                 type="text"
                 required
-                placeholder="Bahnhof, zum Beispiel Bern"
+                placeholder={`Bahnhof, zum Beispiel ${FAHRPLAN.beispiel}`}
                 value={von}
                 onChange={(e) => setVon(e.target.value)}
               />
@@ -171,8 +173,8 @@ export function Anreise({ ziel, ende, gehzeit, ohneRueckreise }: Props) {
           )}
           <p className="leise">
             Fahrplan:{" "}
-            <a href="https://transport.opendata.ch/" target="_blank" rel="noopener">
-              transport.opendata.ch
+            <a href={FAHRPLAN.adresse} target="_blank" rel="noopener">
+              {FAHRPLAN.name}
             </a>
             . Entfernungen sind Luftlinien.
           </p>

@@ -17,7 +17,7 @@ export type Vorhaben = {
   /** Beim Merken war der Ort schon besucht. Dann zählt nur das Häkchen in der Liste. */
   wieder?: boolean;
   /** Kennung der Wanderung, dazu die Werte für die Übersicht */
-  wanderung?: { id: string; meter: number; auf: number };
+  wanderung?: { id: string; meter: number; auf: number; kantone?: string[] };
   idee?: { reise: Reise; tage: Idee };
 };
 
@@ -44,5 +44,5 @@ export const vorhabenWanderung = (w: Wanderung, name: string): Vorhaben => ({
   name,
   detail: `${w.route}, beste Zeit: ${besteZeit(w.hoch)}`,
   saison: schneefrei(w.hoch, "winter") ? "immer" : schneefrei(w.hoch, "fruehling") ? "fruehling" : "sommer",
-  wanderung: { id: w.id, meter: w.meter, auf: w.auf },
+  wanderung: { id: w.id, meter: w.meter, auf: w.auf, kantone: w.kantone },
 });

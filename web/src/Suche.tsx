@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { HIER, LAND } from "./land";
 import { type Ort, SYMBOL } from "./orte";
 
-/** Ein Ort oder eine Adresse von swisstopo */
+/** Ein Ort oder eine Adresse von swisstopo oder aus OpenStreetMap */
 export type Stelle = {
   name: string;
   typ: string;
@@ -32,7 +33,63 @@ const alsAscii = (s: string) =>
     .normalize("NFD")
     .replace(/\p{M}/gu, "");
 
-async function sucheStellen(text: string, signal: AbortSignal): Promise<Stelle[]> {
+const sucheStellen = (text: string, signal: AbortSignal) =>
+  (LAND === "at" ? sucheInOesterreich : sucheInDerSchweiz)(text, signal);
+
+/** Was Photon findet, in unseren Worten */
+const ARTEN: Record<string, string> = {
+  house: "Adresse",
+  street: "Strasse",
+  locality: "Flurname",
+  district: "Ortsteil",
+  city: "Ort",
+  county: "Bezirk",
+  state: "Bundesland",
+  peak: "Gipfel",
+  station: "Bahnhof",
+  halt: "Bahnhof",
+  bus_stop: "Haltestelle",
+  water: "Gewässer",
+};
+
+async function sucheInOesterreich(text: string, signal: AbortSignal): Promise<Stelle[]> {
+  // Der Rahmen reicht weit nach Bayern, darum mehr Treffer holen als zeigen.
+  const frage = new URLSearchParams({ q: text, lang: "de", limit: "40", bbox: HIER.rahmen.join() });
+  for (const ohne of ["office", "shop", "building", "landuse", "amenity:townhall"]) frage.append("osm_tag", `!${ohne}`);
+  const antwort = await fetch(`https://photon.komoot.io/api/?${frage}`, { signal });
+  if (!antwort.ok) throw new Error(`Suche: HTTP ${antwort.status}`);
+  const { features } = (await antwort.json()) as {
+    features: { geometry: { coordinates: [number, number] }; properties: Record<string, string | undefined> & { extent?: number[] } }[];
+  };
+  const hier = features.filter(({ properties: p }) => p.countrycode === "AT");
+  const istDorf = (p: (typeof hier)[number]["properties"]) => p.osm_key === "place" && p.osm_value !== "state";
+  const stellen = hier
+    // Eine Gemeinde steht dort, wo ihr Dorf ist. Ihre Mitte liegt oft auf einem Berg.
+    .map((f) => {
+      const dorf = f.properties.osm_key === "boundary" && hier.find(({ properties: p }) => istDorf(p) && p.name === f.properties.name);
+      return dorf ? { ...f, geometry: dorf.geometry } : f;
+    })
+    .filter(({ properties: p }, _, alle) => !istDorf(p) || !alle.some((f) => f.properties.osm_key === "boundary" && f.properties.name === p.name))
+    .map(({ geometry, properties: p }): Stelle => {
+      const [lon, lat] = geometry.coordinates;
+      // Photon nennt West, Nord, Ost, Süd.
+      const [w, n, o, s] = p.extent ?? [lon, lat, lon, lat];
+      const adresse = [p.street, p.housenumber].filter(Boolean).join(" ");
+      const art = p.name && p.type === "house" && !ARTEN[p.osm_value ?? ""] ? "" : (ARTEN[p.osm_value ?? ""] ?? ARTEN[p.type ?? ""]);
+      return {
+        name: p.name ?? adresse,
+        typ: [art, p.city !== p.name && p.city, p.state !== p.name && p.state].filter(Boolean).join(", "),
+        lon,
+        lat,
+        rahmen: [w, s, o, n],
+        gemeinde: p.type === "city",
+      };
+    })
+    .filter((s) => s.name);
+  return stellen.filter((s, i) => stellen.findIndex((t) => t.name === s.name && t.typ === s.typ) === i).slice(0, 8);
+}
+
+async function sucheInDerSchweiz(text: string, signal: AbortSignal): Promise<Stelle[]> {
   const frage = new URLSearchParams({
     type: "locations",
     origins: "gg25,zipcode,gazetteer,address",
@@ -74,7 +131,7 @@ async function sucheStellen(text: string, signal: AbortSignal): Promise<Stelle[]
 }
 
 /** Eine Wanderroute mit allen Etappen */
-export type Route = { route: string; etappen: number };
+export type Route = { route: string; anzahl: number; etappen: boolean };
 
 type Props = {
   orte: Ort[];
@@ -172,7 +229,7 @@ export function Suche({ orte, routen, onOrt, onStelle, onRoute }: Props) {
   const nimm = (v: Ort | Stelle | Route) =>
     "route" in v ? nimmRoute(v) : "rahmen" in v ? nimmStelle(v) : nimmOrt(v);
 
-  // Enter wartet auf swisstopo, damit schnelles Tippen nicht beim falschen Ort landet.
+  // Enter wartet auf die Ortssuche, damit schnelles Tippen nicht beim falschen Ort landet.
   useEffect(() => {
     if (!enter || zustand === "sucht") return;
     setEnter(false);
@@ -212,7 +269,7 @@ export function Suche({ orte, routen, onOrt, onStelle, onRoute }: Props) {
                   {"route" in v ? (
                     <span>
                       {v.route}
-                      <small>{v.etappen > 1 ? `Wanderroute, ${v.etappen} Etappen` : "Wanderung"}</small>
+                      <small>{v.anzahl > 1 ? `${v.anzahl} ${v.etappen ? "Etappen" : "Wanderungen"}` : "Wanderung"}</small>
                     </span>
                   ) : (
                     <span>
@@ -226,7 +283,7 @@ export function Suche({ orte, routen, onOrt, onStelle, onRoute }: Props) {
           </ul>
           <p role="status">
             {zustand === "sucht" && "Suche läuft …"}
-            {zustand === "fehler" && "Die Ortssuche von swisstopo antwortet nicht. Versuch es später noch einmal."}
+            {zustand === "fehler" && "Die Ortssuche antwortet nicht. Versuch es später noch einmal."}
             {zustand === "ruht" && !vorschlaege.length && "Nichts gefunden. Versuch es mit dem Ortsnamen."}
           </p>
         </div>

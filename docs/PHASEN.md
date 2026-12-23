@@ -1,6 +1,6 @@
 # Maply: Umsetzungsphasen
 
-Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind ein zuschaltbares Extra, nicht das Thema der App.
+Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte und Militär sind ein zuschaltbares Extra, nicht das Thema der App.
 
 | Phase | Ergebnis | Umfang | Stand |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | online, am Handy zu prüfen |
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | online, am Handy zu prüfen |
 | [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | gebaut, echte Wanderung fehlt noch |
-| [9 Österreich](#phase-9-österreich) | Karte und Orte auch für Österreich | mittel | offen |
+| [9 Österreich](#phase-9-österreich) | Karte, Orte und Wanderungen auch für Österreich | mittel | gebaut, noch nicht online |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -212,16 +212,23 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Maply funktioniert in Österreich so wie in der Schweiz.
 
-- [ ] Grundkarte von [basemap.at](https://basemap.at/), im Test ohne Schlüssel erreichbar
-- [ ] Orte aus OpenStreetMap und Wikidata, pro Land eine eigene Datei, damit die Schweiz nicht langsamer lädt
-- [ ] Umschalter für das Land, Umriss von Österreich für die Übersicht
-- [ ] Orts- und Adresssuche für Österreich, die von swisstopo kennt nur die Schweiz
-- [ ] Ausflugsideen und «Hier war ich» in beiden Ländern
-- [ ] Anreise mit Bahn und Bus in Österreich
+**Detailplan:** [Phase 9](superpowers/plans/2026-12-23-phase-9-oesterreich.md)
+
+- [x] Umschalter für das Land. Öffnet man Gespeichertes aus dem anderen Land, wechselt Maply von selbst
+- [x] Karte, Luftbild und Relief von [basemap.at](https://basemap.at/), auch ohne Empfang
+- [x] Orte aus OpenStreetMap und Wikidata, rund 71'000 in eigenen Dateien, dazu Höhepunkte für jedes Bundesland
+- [x] 1430 Wanderungen aus OpenStreetMap mit Höhenprofil, Gehzeit und Haltestelle am Start
+- [x] Orts- und Adresssuche, Anreise mit Bahn und Bus
+- [x] Eigene Routen, Aufnahmen und GPX mit Höhen und Bundesland
+- [x] Ausflugsideen, «Hier war ich», Spielstand und Spiel-Karte in beiden Ländern
 
 **Fertig, wenn:** du alle Burgen im Umkreis von 20 km um Salzburg siehst, die Suche österreichische Orte findet und die Schweizer Ansicht gleich schnell lädt wie vorher.
 
-**Zu klären:** Höhenprofile, Wanderwege und Denkmal-Verzeichnisse für Österreich. swisstopo und das Inventar der Schweizer Armee enden an der Grenze.
+**Grenzen:** Für Österreich gibt es kein offenes Verzeichnis der gesperrten Wege, Maply sagt das bei jeder Tour. Bei 117 Wanderungen ist die Schwierigkeit unbekannt. Ein Inventar der Kriegsdenkmäler wie jenes der Schweizer Armee fehlt, sie kommen aus OpenStreetMap. Verläufe zum Abspielen gibt es nur für die Schweiz.
+
+**Später:**
+
+- Verläufe für Österreich, zum Beispiel Aspern und Wagram 1809 oder die Türkenbelagerung von Wien
 
 ---
 
@@ -238,4 +245,5 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 |---|---|
 | Dürfen wir Texte aus dem armasuisse-Inventar übernehmen? | Phase 1, Phase 7 |
 | Verträgt [Mapterhorn](https://mapterhorn.com/data-access) viele Besucher? Die Seite nennt keine Grenzen und keine Garantie. Fällt das Gelände aus, bleibt die Spiel-Karte flach. | sobald viele Leute Maply nutzen |
+| [Transitous](https://transitous.org/api/) bittet ab 720 Verbindungsanfragen pro Tag um Rücksprache und will wissen, welche App fragt. Im Browser genügt dafür die Adresse der Seite, in der Android-App fehlt die Angabe noch. | sobald viele Leute Maply in Österreich nutzen |
 | Reichen höchstens 1000 Kacheln pro Tour als faire Nutzung? Der Bund nennt [keine Zahl](https://www.geo.admin.ch/en/general-terms-of-use-fsdi). | sobald viele Leute Maply nutzen |

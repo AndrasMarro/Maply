@@ -39,13 +39,13 @@ export function Unterwegskarte({ w, karte }: { w: Wanderung; karte: Grundkarte }
       setAnteil(undefined);
     }
   };
-  const { name } = GRUNDKARTEN[karte];
+  const { name } = GRUNDKARTEN[karte]!;
   return (
     <section aria-labelledby="unterwegskarte">
       <h3 id="unterwegskarte">Karte ohne Empfang</h3>
       {da ? (
         <p>
-          {GRUNDKARTEN[da.karte].name} vom {alsDatum(da.stand)} ist auf diesem Gerät ({megabyte(da.bytes)}).
+          {GRUNDKARTEN[da.karte]?.name ?? "Eine Karte"} vom {alsDatum(da.stand)} ist auf diesem Gerät ({megabyte(da.bytes)}).
         </p>
       ) : (
         <p>Speichert die {name} rund um diese Tour auf dem Gerät, ungefähr {megabyte(adressen.length * KACHEL)}.</p>

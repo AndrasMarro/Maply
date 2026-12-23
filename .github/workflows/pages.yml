@@ -53,7 +53,7 @@ jobs:
       - id: orte
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          if npm run daten; then
+          if npm run daten && npm run daten:at; then
             echo "neu=ja" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Eine Quelle antwortet nicht, die bisherigen Orte bleiben."

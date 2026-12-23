@@ -1,10 +1,12 @@
+import { HIER } from "./land";
+
 const geladen = new Map<string, Promise<unknown>>();
 
-/** Eine der erzeugten Dateien, jede nur einmal. Nach einem Fehler ist ein neuer Versuch möglich. */
+/** Eine der erzeugten Dateien für das gewählte Land, jede nur einmal. Nach einem Fehler ist ein neuer Versuch möglich. */
 export function ladeDatei<T>(name: string, danach: (daten: T) => T = (d) => d): Promise<T> {
   let laden = geladen.get(name) as Promise<T> | undefined;
   if (!laden) {
-    laden = fetch(`${import.meta.env.BASE_URL}daten/${name}.json`)
+    laden = fetch(`${import.meta.env.BASE_URL}daten/${HIER.ordner}${name}.json`)
       .then((r): Promise<T> => {
         if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
         return r.json();

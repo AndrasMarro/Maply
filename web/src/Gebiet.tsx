@@ -1,5 +1,6 @@
 import { type Auswahl, UMKREISE } from "./auswahl";
 import { KANTONE } from "./kantone";
+import { HIER } from "./land";
 
 type Props = {
   auswahl: Auswahl;
@@ -10,14 +11,14 @@ type Props = {
   onKartenmitte: () => void;
 };
 
-/** Wo gesucht wird: ein Kanton oder ein Umkreis, sonst die ganze Schweiz */
+/** Wo gesucht wird: ein Kanton, ein Bundesland oder ein Umkreis, sonst das ganze Land */
 export function Gebiet({ auswahl: { kanton, km, mitte }, meldung, onKanton, onUmkreis, onStandort, onKartenmitte }: Props) {
   return (
     <section aria-label="Gebiet" className="gebiet">
       <label>
-        Kanton
+        {HIER.region}
         <select value={kanton ?? ""} onChange={(e) => onKanton(e.target.value || undefined)}>
-          <option value="">Ganze Schweiz</option>
+          <option value="">{HIER.ganz}</option>
           {Object.entries(KANTONE)
             .sort((a, b) => a[1].localeCompare(b[1], "de"))
             .map(([kurz, name]) => (

@@ -11,7 +11,7 @@ import { EBENEN, type Ebene, GRUNDKARTEN, type Grundkarte, GRUPPEN } from "./ebe
 import { Gebiet } from "./Gebiet";
 import { Hoehepunkte } from "./Hoehepunkte";
 import { jetzt } from "./jahreszeit";
-import { type KantonFlaeche, ladeKantone } from "./kantone";
+import { type KantonFlaeche, ladeKantone, landVon } from "./kantone";
 import {
   folge,
   istBreit,
@@ -19,7 +19,6 @@ import {
   rahmenKanton,
   rahmenLinie,
   rahmenUm,
-  SCHWEIZ,
   setzeZeiger,
   umkreisRahmen,
   zeigePunkt,
@@ -30,10 +29,11 @@ import { kern } from "./kern";
 import { useKonto, ZURUECK } from "./konto";
 import { Kontobereich } from "./Kontobereich";
 import type { Punkt } from "./laden";
+import { gepaeck, HIER, LAENDER, LAND, type Land, liegtIn, wechsle } from "./land";
 import { stelleAuf } from "./linie";
 import { MeineOrte } from "./MeineOrte";
 import { Vorhabenliste } from "./Vorhabenliste";
-import { useMerkliste, type Vorhaben, vorhabenWanderung } from "./merkliste";
+import { useMerkliste, type Vorhaben, vorhabenOrt, vorhabenWanderung } from "./merkliste";
 import {
   ALLTAG,
   type Art,
@@ -174,9 +174,13 @@ export function App() {
     [reiter, funde, routen],
   );
   const verzeichnis = useMemo(() => {
-    const etappen = new Map<string, number>();
-    for (const { route } of routen ?? []) etappen.set(route, (etappen.get(route) ?? 0) + 1);
-    return [...etappen].map(([route, etappen]) => ({ route, etappen }));
+    const alle = new Map<string, { route: string; anzahl: number; etappen: boolean }>();
+    for (const { route, etappe } of routen ?? []) {
+      const bisher = alle.get(route);
+      // «Panoramaweg» heissen in Österreich viele Wege, die nichts miteinander zu tun haben.
+      alle.set(route, { route, anzahl: (bisher?.anzahl ?? 0) + 1, etappen: Boolean(etappe || bisher?.etappen) });
+    }
+    return [...alle.values()];
   }, [routen]);
 
   const bereit = kernStand === "bereit" && Boolean(daten.orte) && daten.orte !== "fehler";
@@ -209,6 +213,10 @@ export function App() {
     ];
     return [...new Map(alle.map((w) => [w.id, w])).values()];
   }, [liste.werte, touren.werte, routen]);
+  /** Abgehakte Wanderungen im anderen Land, hier kennt Maply nur ihre Eckdaten. */
+  const fremde = Object.values(liste.werte).flatMap(({ wanderung: w, erledigt }) =>
+    w && erledigt && routen && !findeTour(w.id) ? { kantone: [], ...w } : [],
+  );
   const militaerAn = arten.some((a) => MILITAER.includes(a));
   const spielstand = useMemo(
     () =>
@@ -275,7 +283,7 @@ export function App() {
     aendere({ kanton: kurz, km: 0 });
     setMeldung("");
     if (kurz) zeigeKanton(kurz);
-    else zeigeRahmen(karte.current, SCHWEIZ);
+    else zeigeRahmen(karte.current, HIER.rahmen);
   };
   /** Kanton und Umkreis schliessen sich aus, sonst weiss niemand mehr, warum die Liste leer ist. */
   const setzeUmkreis = (neuKm: number, neuMitte: Mitte | undefined) => {
@@ -299,7 +307,9 @@ export function App() {
   const zuMir = async () => {
     setMeldung("Standort wird gesucht …");
     const hier = await standort();
-    if (hier) setzeUmkreis(km || 10, hier);
+    if (hier && !liegtIn(HIER.rahmen, hier))
+      setMeldung("Dein Standort liegt ausserhalb dieser Karte. Wechsle oben das Land oder nimm die Kartenmitte.");
+    else if (hier) setzeUmkreis(km || 10, hier);
     else setMeldung("Dein Standort ist nicht verfügbar. Nimm die Kartenmitte oder such oben einen Ort.");
   };
   const ziehe = async (reise: Reise) => {
@@ -314,7 +324,14 @@ export function App() {
     );
     return zieheIdee(reise, auswahl, besuche, ausflug.stand.gesehen, saison, rundUm);
   };
-  /** Führt etwas aus dem gewählten Kanton hinaus, gilt wieder die ganze Schweiz. Sonst bliebe es blass. */
+  /** Liegt etwas ganz im anderen Land, lädt Maply dort neu und öffnet es. */
+  const anderswo = (kantone: (string | undefined)[], v: Vorhaben) => {
+    const laender = kantone.flatMap((k) => landVon(k) ?? []);
+    if (!laender.length || laender.includes(LAND)) return false;
+    wechsle(laender[0], v);
+    return true;
+  };
+  /** Führt etwas aus dem gewählten Kanton hinaus, gilt wieder das ganze Land. Sonst bliebe es blass. */
   const verlasse = (kantone: (string | undefined)[]) => {
     if (kanton && kantone.some((k) => k !== kanton)) aendere({ kanton: undefined });
   };
@@ -322,6 +339,7 @@ export function App() {
     if (!detail) rollstand.current = inhalt.current?.scrollTop ?? 0;
   };
   const oeffneWanderung = (w: Wanderung) => {
+    if (anderswo(w.kantone, vorhabenWanderung(w, titel(w)))) return;
     merkeRollstand();
     if (kanton && !w.kantone.includes(kanton)) verlasse(w.kantone);
     setOrt(undefined);
@@ -409,9 +427,12 @@ export function App() {
     if (v.ort) return oeffne(v.ort);
     if (v.wanderung) {
       const w = findeTour(v.wanderung.id);
+      const land = v.wanderung.id.startsWith("osm") ? "at" : "ch";
       if (w) oeffneWanderung(w);
+      else if (routen && land !== LAND) wechsle(land, v);
     } else if (v.idee) {
       const { reise, tage } = v.idee;
+      if (anderswo(tage.flat().map((o) => o.kanton), v)) return;
       macheBekannt(tage.flat());
       verlasse(tage.flat().map((o) => o.kanton));
       ausflug.merke(reise, tage);
@@ -420,7 +441,14 @@ export function App() {
       zeigeRahmen(karte.current, rahmenUm(tage.flat()), 15);
     }
   };
+  // Nach dem Wechsel des Landes
+  const angekommen = Boolean(bereiteKarte && bereit && wanderungen);
+  useEffect(() => {
+    const v = angekommen && gepaeck<Vorhaben>();
+    if (v) oeffneVorhaben(v);
+  }, [angekommen]);
   const oeffne = (o: Ort, hinfliegen = true) => {
+    if (anderswo([o.kanton], vorhabenOrt(o, false))) return;
     merkeRollstand();
     verlasse([o.kanton]);
     setOrt(o);
@@ -551,11 +579,11 @@ export function App() {
                   aendere({ grundkarte: id });
                 }}
               />
-              {GRUNDKARTEN[id].name}
+              {GRUNDKARTEN[id]!.name}
             </label>
           ))}
         </fieldset>
-        {Object.entries(GRUPPEN).map(([gruppe, ids]) => (
+        {GRUPPEN.map(({ gruppe, ebenen: ids }) => (
           <fieldset key={gruppe}>
             <legend>{gruppe}</legend>
             {ids.map((id: Ebene) => (
@@ -568,8 +596,8 @@ export function App() {
                   }
                 />
                 <span>
-                  {EBENEN[id].name}
-                  {EBENEN[id].hinweis && <small>{EBENEN[id].hinweis}</small>}
+                  {EBENEN[id]!.name}
+                  {EBENEN[id]!.hinweis && <small>{EBENEN[id]!.hinweis}</small>}
                 </span>
               </label>
             ))}
@@ -580,6 +608,13 @@ export function App() {
       <div className={offen ? "leiste" : "leiste zu"}>
         <header className="kopf">
           <h1>Maply</h1>
+          <select className="land" aria-label="Land" value={LAND} onChange={(e) => wechsle(e.target.value as Land)}>
+            {(Object.keys(LAENDER) as Land[]).map((l) => (
+              <option key={l} value={l}>
+                {LAENDER[l].name}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             className="thema"
@@ -596,7 +631,7 @@ export function App() {
             </svg>
           </button>
           <button type="button" className="klappe" aria-expanded={offen} onClick={() => setOffen(!offen)}>
-            {offen ? "Karte gross" : "Filter und Liste"}
+            {offen ? "Karte gross" : "Liste"}
           </button>
           <Suche
             orte={alle}
@@ -718,7 +753,7 @@ export function App() {
                   />
                 )}
                 <p className="leise">
-                  Routen: Wanderland Schweiz (ASTRA). Prüfe vor dem Start Wetter, Schnee und Sperrungen.
+                  Routen: {LAND === "at" ? "OpenStreetMap, Höhen: Mapterhorn" : "Wanderland Schweiz (ASTRA)"}. Prüfe vor dem Start Wetter, Schnee und Sperrungen.
                 </p>
               </>
             )}
@@ -745,7 +780,7 @@ export function App() {
                 </button>
                 <MeineOrte
                   besuche={besuche}
-                  touren={gegangen}
+                  touren={[...gegangen, ...fremde]}
                   onOrt={oeffne}
                   onZeige={(besuchte) => zeigeRahmen(karte.current, rahmenUm(besuchte), 13)}
                 />
@@ -787,22 +822,26 @@ export function App() {
                 <details className="militaer" open={arten.some((a) => MILITAER.includes(a)) || undefined}>
                   <summary>Geschichte und Militär</summary>
                   <div className="arten">{MILITAER.map(artSchalter)}</div>
-                  <h3>Schlachten und Feldzüge zum Abspielen</h3>
-                  <ul className="liste">
-                    {VERLAEUFE.map((v) => (
-                      <li key={v.id}>
-                        <button type="button" onClick={() => oeffneVerlauf(v)}>
-                          <img src={SYMBOL.schlacht} alt="" width="26" height="26" />
-                          <span>
-                            {v.titel}
-                            <small>
-                              {v.jahr}, {v.ort}
-                            </small>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  {LAND === "ch" && (
+                    <>
+                      <h3>Schlachten und Feldzüge zum Abspielen</h3>
+                      <ul className="liste">
+                        {VERLAEUFE.map((v) => (
+                          <li key={v.id}>
+                            <button type="button" onClick={() => oeffneVerlauf(v)}>
+                              <img src={SYMBOL.schlacht} alt="" width="26" height="26" />
+                              <span>
+                                {v.titel}
+                                <small>
+                                  {v.jahr}, {v.ort}
+                                </small>
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </details>
                 <label className="haken">
                   <input type="checkbox" checked={nurText} onChange={() => aendere({ nurText: !nurText })} />

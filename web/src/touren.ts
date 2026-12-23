@@ -1,7 +1,7 @@
 import { gemeindeBei, kantoneAn, wegkategorie } from "./bund";
 import { clean_track, encode_line, even_heights, read_gpx, write_gpx } from "./core/core";
 import { type Hoehen, type Masse, type Stelle, STELLEN, vermesse } from "./fussweg";
-import { KANTONE } from "./kantone";
+import { landVon } from "./kantone";
 import { luftlinie } from "./kern";
 import { dekodiere, type Punkt } from "./laden";
 import { alsDatum, ladeHerunter, useSpeicher } from "./speicher";
@@ -75,11 +75,13 @@ export async function baueTour({ id = neueKennung(), name, route, linie, masse, 
       console.error(was, e);
       return undefined;
     });
-  const [start, ziel, kantone, kategorie] = await Promise.all([
-    versuche("Gemeinde", gemeindeBei(anfang, signal)),
+  const start = await versuche("Gemeinde", gemeindeBei(anfang, signal));
+  // Für Österreich gibt es keine amtliche Wegkarte.
+  const schweiz = landVon(start?.kanton) !== "at";
+  const [ziel, kantone, kategorie] = await Promise.all([
     versuche("Gemeinde", gemeindeBei(ende, signal)),
-    versuche("Kantone", kantoneAn(linie, signal)),
-    versuche("Wegkategorie", wegkategorie(linie, signal)),
+    versuche("Kantone", schweiz ? kantoneAn(linie, signal) : Promise.resolve([])),
+    schweiz ? versuche("Wegkategorie", wegkategorie(linie, signal)) : undefined,
   ]);
   const von = punkte?.[0].name ?? start?.name ?? "Start";
   const nach = punkte?.at(-1)!.name ?? ziel?.name ?? "Ziel";
@@ -101,7 +103,8 @@ export async function baueTour({ id = neueKennung(), name, route, linie, masse, 
       amtlich: Boolean(kategorie?.stufe),
       markiert: kategorie?.anteil,
       // Wie unterwegs: zuerst der Kanton, in dem es losgeht
-      kantone: [...new Set([start?.kanton, ...(kantone ?? [])])].filter((k): k is string => k !== undefined && k in KANTONE),
+      // ponytail: Ein Bundesland, das man nur zwischendurch streift, fehlt.
+      kantone: [...new Set([start?.kanton, ...(kantone ?? []), ziel?.kanton])].filter((k): k is string => landVon(k) !== undefined),
       linie: encode_line(Float64Array.from(linie.flat()), 4),
     },
   };
@@ -137,7 +140,7 @@ export async function liesGpx(datei: File): Promise<Tour> {
   const linie = dekodiere(encode_line(lonlat, 4));
   const ersatz = hoehen.length ? { dist: hoehen.map((_, i) => (i / 199) * meter), hoehen } : undefined;
   const { hoehen: gemessen, ...rest } = await vermesse(linie, meter, ersatz);
-  if (!gemessen) throw new Lesefehler("Für diese Strecke liessen sich keine Höhen laden. Ausserhalb der Schweiz müssen sie in der Datei stehen.");
+  if (!gemessen) throw new Lesefehler("Für diese Strecke liessen sich keine Höhen laden. Versuch es später noch einmal.");
   return baueTour({ name, route, linie, masse: { ...rest, hoehen: gemessen } });
 }
 

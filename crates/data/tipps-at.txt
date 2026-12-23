@@ -1,0 +1,68 @@
+# Höhepunkte pro Bundesland, von Hand gewählt. Aufbau wie in tipps.txt.
+
+# Burgenland
+w69810081 Burg Forchtenstein
+r225040 Schloss Esterházy
+r28066 Neusiedler See
+w339559100 Burg Güssing
+w366174726 Burg Lockenhaus
+w30344611 Familypark
+# Kärnten
+w122050909 Burg Hochosterwitz
+w1195098065 Minimundus
+w244329356 Aussichtsturm Pyramidenkogel
+w81396787 Affenberg Landskron
+r301560 Wörthersee
+# Niederösterreich
+w41656763 Stift Melk
+w109313697 Burgruine Aggstein
+w25730418 Burgruine Dürnstein
+w62019490 Archäologischer Park Carnuntum
+w1020587803 Burg Liechtenstein
+w291812066 Myrafälle
+n963592527 Semmeringbahn
+# Oberösterreich
+w153220400 Salzwelten Hallstatt
+n2104789608 Rieseneishöhle (Eingang)
+w102442540 Vorderer Gosausee
+n4158830159 Kaiservilla
+w31340724 Ars Electronica Center
+w81178354 KZ-Gedenkstätte Mauthausen
+# Salzburg
+w58379993 Festung Hohensalzburg
+r1324604 Festung Hohenwerfen
+n297820337 Eisriesenwelt
+n88863133 Krimmler Wasserfälle
+n469959241 Liechtensteinklamm
+r4205967 Großglockner Hochalpenstraße
+w64132876 Mozarts Geburtshaus
+# Steiermark
+w190122615 Uhrturm
+r1706992 Riegersburg
+w115798606 Zotter Schokoladen Manufaktur
+n296452808 Stiftsbibliothek Admont
+w24752055 Grüner See
+n701236713 Abenteuer Erzberg
+r1226855 Schloss Eggenberg
+# Tirol
+r4845290 Swarovski Kristallwelten | de:Swarovski Kristallwelten
+w377700239 Goldenes Dachl
+r1432849 Schloss Ambras
+w145107933 Alpenzoo
+r1837410 Festung Kufstein
+n274911988 Burgruine Ehrenberg
+r2393482 Achensee
+n597823680 Stuibenfall
+# Vorarlberg
+w25210902 Schattenburg
+w840121580 Rappenlochschlucht
+w39473328 Lünersee
+w156354626 inatura-ErlebnisNaturschau Dornbirn
+w8597039 Silvretta-Stausee
+w218444202 Alpenwildpark Pfänder
+# Wien
+w8756754 Schloss Schönbrunn
+w8079437 Tiergarten Schönbrunn
+w212496461 Stephansdom
+w97979331 Riesenrad
+w134545546 Hundertwasserhaus

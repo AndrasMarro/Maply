@@ -1,4 +1,5 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre } from "maplibre-gl";
+import { LAND } from "./land";
 import type { Art, Ort } from "./orte";
 
 /** Ausserhalb von `web`, weil Blender dorthin baut (blender/build_models.py) */
@@ -68,6 +69,18 @@ export function liesGlb(datei: ArrayBuffer): Float32Array {
     }
   }
   return Float32Array.from(ecken);
+}
+
+/** An der Hütte weht ein Schweizerkreuz. In Österreich wird aus seinen beiden Balken ein Streifen über die ganze Breite. */
+function hisseOesterreich(ecken: Float32Array) {
+  const [mitteX, mitteY, mitteZ] = [-2.72, 1.7, 3.85];
+  for (let i = 0; i < ecken.length; i += 9) {
+    const [x, y, z] = [ecken[i] - mitteX, ecken[i + 1] - mitteY, ecken[i + 2] - mitteZ];
+    const weiss = ecken[i + 7] > 0.5;
+    if (!weiss || Math.abs(x) > 0.5 || Math.abs(y) > 0.06 || Math.abs(z) > 0.5) continue;
+    ecken[i] = mitteX + Math.sign(x) * 0.65;
+    ecken[i + 2] = mitteZ + Math.sign(z) * 0.217;
+  }
 }
 
 const ECKEN = `#version 300 es
@@ -224,6 +237,7 @@ export class Modelle implements CustomLayerInterface {
         if (this.netze.get(name) !== "laedt") return;
         const { gl } = this;
         const ecken = liesGlb(datei);
+        if (LAND === "at" && name === "berghuette") hisseOesterreich(ecken);
         const feld = gl.createVertexArray();
         gl.bindVertexArray(feld);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
