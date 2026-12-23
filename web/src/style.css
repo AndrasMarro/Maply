@@ -1351,3 +1351,17 @@ h4 {
     display: none;
   }
 }
+
+.konto {
+  display: grid;
+  gap: 10px;
+}
+
+.konto p {
+  margin: 0;
+}
+
+.konto .warnung {
+  display: grid;
+  gap: 10px;
+}

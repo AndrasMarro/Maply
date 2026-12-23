@@ -2,7 +2,7 @@
 
 Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 3.** Maply schlägt 978 Wanderungen vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern und als GPX austauschen. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Das Login folgt in Phase 4. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 4.** Maply schlägt 978 Wanderungen vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern und als GPX austauschen. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle für die Spiel-Ebene](blender/vorschau.png)
 
@@ -15,6 +15,7 @@ Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehm
 - **Vormerken:** eine Merkliste, sortiert nach der Jahreszeit, in der es passt
 - **Planen:** eigene Routen mit Höhenprofil, dazu GPX importieren und exportieren
 - **Vorbereiten:** Temperatur, UV, Wind und Wassermenge im Verlauf der Tour
+- **Abgleichen:** mit einem freiwilligen Konto dieselben Touren und Listen auf PC und Handy
 - **Aufnehmen:** Strecke, Steigung und Sehenswürdigkeiten im Rückblick
 - **Spielen:** 3D-Karte, die sich aufdeckt, wo du schon warst
 - **Extra Geschichte und Militär** (zuschaltbar): Bunker, Sperrstellen, Kriegsdenkmäler und animierte Schlachten
@@ -42,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. `npm run wanderungen` erneuert die Wanderrouten, einmal im Jahr genügt. Die Rust-Tests laufen im Hauptordner mit `cargo test`.
+Danach läuft Maply unter <http://localhost:5173/Maply/>. Nach Änderungen am Rust-Code `npm run wasm` ausführen. Die Orte liegen fertig in `web/public/daten/`, `npm run daten` holt sie frisch aus den offenen Quellen. `npm run wanderungen` erneuert die Wanderrouten, einmal im Jahr genügt. Die Rust-Tests laufen im Hauptordner mit `cargo test`, die Tests für den Abgleich in `web/` mit `npm test`.
 
 Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Montags holt GitHub die Orte neu, die Wanderrouten nicht. Fällt eine Quelle aus, bleiben die bisherigen online.
 
@@ -53,6 +54,7 @@ web/       Oberfläche und Karte
 crates/    Rust: core rechnet im Browser, data bereitet Orte und Wanderungen auf
 blender/   Bau-Skript für die 3D-Modelle und Vorschaubild
 models/    fertige Modelle als .glb
+supabase/  Tabelle und Zugriffsregeln für das Konto, mit Test
 docs/      Umsetzungsphasen und Pläne
 ```
 

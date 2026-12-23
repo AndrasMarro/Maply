@@ -9,9 +9,11 @@
     "wanderungen": "cargo run --release --locked -p maply-data -- public/daten wanderungen",
     "dev": "npm run wasm && vite",
     "build": "npm run wasm && tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\""
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "maplibre-gl": "^6.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

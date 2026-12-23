@@ -7,8 +7,8 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | online, am Handy zu prüfen |
 | [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | online, am Handy zu prüfen |
 | [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | online, am Handy zu prüfen |
-| [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | gebaut, noch nicht online |
-| [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | offen |
+| [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | online, am Handy zu prüfen |
+| [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | gebaut, Supabase fehlt noch |
 | [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | offen |
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | offen |
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | offen |
@@ -126,14 +126,17 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Deine Touren sind auf PC und Handy gleich.
 
-- [ ] Supabase-Projekt mit Login per E-Mail-Link
-- [ ] Tabelle für Touren; jede Zeile ist nur für ihre Besitzerin oder ihren Besitzer lesbar (Row Level Security)
-- [ ] Abgleich von Touren und besuchten Orten zwischen Gerät und Konto, auch nach Änderungen ohne Empfang
-- [ ] Alle Daten exportieren, Konto samt Daten löschen
+- [x] SQL für die Einträge; jede Zeile ist nur für ihre Besitzerin oder ihren Besitzer lesbar (Row Level Security), mit Test für zwei Konten
+- [x] Login mit Google und GitHub, ohne eigenes Passwort
+- [x] Abgleich von Touren, Merkliste und besuchten Orten zwischen Gerät und Konto, auch nach Änderungen ohne Empfang
+- [x] Alle Daten exportieren, Konto samt Daten löschen
+- [x] Datenschutzseite
+- [ ] Supabase-Projekt einrichten nach [Anleitung](SUPABASE.md)
+- [ ] Mit echtem Login auf PC und Handy prüfen
 
 **Fertig, wenn:** eine am PC geplante Tour am Handy erscheint und ein Test mit zwei Konten zeigt, dass keines die Touren des anderen lesen kann.
 
-**Brauche ich von dir:** Supabase-Projekt anlegen oder freigeben. Der Gratis-Plan pausiert nach einer Woche ohne Nutzung.
+**Zu beachten:** Bis das Supabase-Projekt steht, bleibt die Anmeldung in der App unsichtbar. E-Mail und Passwort fehlen bewusst: Supabase verschickt ohne eigenen Mailserver [nur an Teammitglieder](https://supabase.com/docs/guides/auth/auth-smtp). Der Gratis-Plan [pausiert](https://supabase.com/docs/guides/platform/free-project-pausing) nach einer Woche mit wenig Nutzung.
 
 ## Phase 5: Aufnehmen
 
