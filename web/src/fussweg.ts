@@ -1,4 +1,4 @@
-import { encode_line, even_heights, to_lv95, tour_stats } from "./core/core";
+import { bridge, encode_line, even_heights, to_lv95, tour_stats } from "./core/core";
 import { dekodiere, type Punkt } from "./laden";
 
 export type Stelle = { lon: number; lat: number };
@@ -9,6 +9,9 @@ export type Fussweg = Masse & {
   /** Meter ab Start bei jeder Stelle, durch die der Weg führt */
   abschnitte: number[];
 };
+
+/** So viele Höhen hat ein Profil, gleich viele wie bei den Vorschlägen (`HOEHEN` in crates/data). */
+export const STELLEN = 90;
 
 const geholt = new Map<string, Promise<Fussweg>>();
 
@@ -75,8 +78,11 @@ async function valhalla(stellen: Stelle[]): Promise<Route> {
 
 type Profil = { dist: Float64Array; hoehen: Float64Array };
 
-/** Misst eine Linie. `ersatz` gilt, wenn swisstopo dort keine Höhen kennt. */
-export async function vermesse(linie: Punkt[], meter: number, ersatz?: Profil): Promise<Masse> {
+/**
+ * Misst eine Linie. `ersatz` gilt, wenn swisstopo dort keine Höhen kennt. `luecken` sind Anfang und Ende der
+ * Stücke in Metern, auf denen die Linie nicht dem Weg folgt.
+ */
+export async function vermesse(linie: Punkt[], meter: number, ersatz?: Profil, luecken: Float64Array = new Float64Array()): Promise<Masse> {
   const profil = await hoehenprofil(linie).catch((e) => {
     console.error("Höhenprofil", e);
     return ersatz;
@@ -87,7 +93,9 @@ export async function vermesse(linie: Punkt[], meter: number, ersatz?: Profil): 
     s.free();
     return flach;
   }
-  const { dist, hoehen } = profil;
+  const { dist } = profil;
+  // Die vereinfachte Linie ist etwas kürzer als die gemessene Strecke.
+  const hoehen = bridge(dist, profil.hoehen, luecken.map((m) => (m / meter) * dist.at(-1)!));
   const s = tour_stats(dist, hoehen);
   const masse = {
     meter: s.distance_m,
@@ -97,8 +105,7 @@ export async function vermesse(linie: Punkt[], meter: number, ersatz?: Profil): 
       ab: Math.round(s.descent_m),
       tief: Math.round(hoehen.reduce((a, b) => Math.min(a, b))),
       hoch: Math.round(hoehen.reduce((a, b) => Math.max(a, b))),
-      // Gleich viele Stellen wie bei den Vorschlägen, siehe `HOEHEN` in crates/data
-      profil: Array.from(even_heights(dist, hoehen, 90), Math.round),
+      profil: Array.from(even_heights(dist, hoehen, STELLEN), Math.round),
     },
   };
   s.free();

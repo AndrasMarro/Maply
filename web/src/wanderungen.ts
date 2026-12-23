@@ -59,6 +59,8 @@ export const kilometer = (meter: number) => `${(meter / 1000).toFixed(1).replace
 export const dauer = (minuten: number) =>
   minuten < 60 ? `${minuten} min` : `${Math.floor(minuten / 60)} h ${String(minuten % 60).padStart(2, "0")} min`;
 
+export const uhrzeit = (ms: number) => new Date(ms).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" });
+
 /** Die Farben der Wegweiser: gelb, weiss-rot-weiss und weiss-blau-weiss */
 export const wegart = (schwer?: number) =>
   !schwer ? undefined : schwer === 1 ? "Wanderweg" : schwer <= 3 ? "Bergwanderweg" : "Alpinwanderweg";

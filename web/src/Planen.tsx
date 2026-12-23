@@ -3,7 +3,8 @@ import { along } from "./core/core";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { distanz } from "./Ortskarte";
 import { HOECHSTENS, type Planung } from "./planung";
-import { baueTour, Lesefehler, liesGpx, type Tour, type Touren } from "./touren";
+import { vergissKarte } from "./kartenspeicher";
+import { baueTour, Lesefehler, liesGpx, type Tour, type Touren, unterwegs } from "./touren";
 import { dauer, kilometer, titel } from "./wanderungen";
 
 type Props = {
@@ -40,6 +41,8 @@ export function Planen({ planung: p, touren, bereit, onTour, onZeiger }: Props) 
     try {
       const tour = await arbeit();
       touren.setze(tour.w.id, tour);
+      // Die gespeicherte Karte passt nicht mehr zur neuen Linie.
+      if (alt && alt.w.id === tour.w.id && alt.w.linie !== tour.w.linie) await vergissKarte(tour.w.id);
       onTour(tour);
       return true;
     } catch (e) {
@@ -193,7 +196,7 @@ export function Planen({ planung: p, touren, bereit, onTour, onZeiger }: Props) 
                 <small>{t.w.route}</small>
                 <strong>{titel(t.w)}</strong>
                 <span>
-                  {dauer(t.w.minuten)}, {kilometer(t.w.meter)}, {t.w.auf} m Aufstieg
+                  {dauer(t.aufnahme ? unterwegs(t.aufnahme) : t.w.minuten)}, {kilometer(t.w.meter)}, {t.w.auf} m Aufstieg
                 </span>
               </button>
             </li>
@@ -218,6 +221,7 @@ export function Planen({ planung: p, touren, bereit, onTour, onZeiger }: Props) 
             }}
           />
         </label>
+        <p className="leise">Bei Aufnahmen von der Uhr siehst du auch Zeiten, Pausen und Tempo.</p>
         <p className="leise">Touren liegen nur auf diesem Gerät. Der Abgleich zwischen Geräten kommt mit dem Login.</p>
       </section>
     </>

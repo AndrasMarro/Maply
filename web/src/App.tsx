@@ -2,6 +2,8 @@ import type { Map as MapLibre } from "maplibre-gl";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { type Reise, useAusflug, useFusswege, zieheIdee } from "./ausflug";
 import { Ausflugsideen } from "./Ausflugsideen";
+import { Aufnahmeblatt, Aufnahmeknopf, Taschenmodus } from "./Aufnahmeblatt";
+import { useAufnahme } from "./aufnahme";
 import { type Mitte, useAuswahl } from "./auswahl";
 import { useBesucht } from "./besucht";
 import { distances } from "./core/core";
@@ -11,6 +13,7 @@ import { Hoehepunkte } from "./Hoehepunkte";
 import { jetzt } from "./jahreszeit";
 import { type KantonFlaeche, ladeKantone } from "./kantone";
 import {
+  folge,
   istBreit,
   Karte,
   rahmenKanton,
@@ -22,13 +25,14 @@ import {
   zeigePunkt,
   zeigeRahmen,
 } from "./Karte";
+import { vergissKarte } from "./kartenspeicher";
 import { kern } from "./kern";
 import { useKonto, ZURUECK } from "./konto";
 import { Kontobereich } from "./Kontobereich";
 import type { Punkt } from "./laden";
 import { MeineOrte } from "./MeineOrte";
 import { Vorhabenliste } from "./Vorhabenliste";
-import { useMerkliste, type Vorhaben } from "./merkliste";
+import { useMerkliste, type Vorhaben, vorhabenWanderung } from "./merkliste";
 import {
   ALLTAG,
   type Art,
@@ -45,12 +49,12 @@ import {
 import { distanz, Ortskarte } from "./Ortskarte";
 import { Planen } from "./Planen";
 import { usePlanung } from "./planung";
-import { alsDatum } from "./speicher";
+import { alsDatum, lies } from "./speicher";
 import { type Stelle, Suche } from "./Suche";
 import { useThema } from "./thema";
 import { Tourenseite } from "./Tourenseite";
 import { Tourenliste } from "./Tourenliste";
-import { type Tour, useTouren, type Wegpunkt } from "./touren";
+import { Lesefehler, type Tour, useTouren, type Wegpunkt, werteAus } from "./touren";
 import { ladeWanderungen, linieVon, OHNE_FILTER, stelleAuf, suche, titel, type Wanderung } from "./wanderungen";
 
 type Treffer = { ort: Ort; meter?: number };
@@ -87,7 +91,10 @@ export function App() {
   const [anzahl, setAnzahl] = useState(PRO_SEITE);
   const [meldung, setMeldung] = useState("");
   const [bereiteKarte, setBereiteKarte] = useState<MapLibre>();
+  const [aufnahmeOffen, setAufnahmeOffen] = useState(false);
+  const [tasche, setTasche] = useState(false);
   const planung = usePlanung(kernStand === "bereit");
+  const aufnahme = useAufnahme(kernStand === "bereit");
   const karte = useRef<MapLibre>(undefined);
   const inhalt = useRef<HTMLDivElement>(null);
   /** So weit war die Übersicht gescrollt, bevor sich ein Ort oder eine Wanderung öffnete */
@@ -170,23 +177,38 @@ export function App() {
   const fusswege = useFusswege(idee);
   const gezeigteIdee = reiter === "entdecken" && !wanderung ? idee : undefined;
   const plant = reiter === "planen" && !wanderung;
+  const findeTour = (id?: string) => (id ? (touren.werte[id]?.w ?? routen?.find((w) => w.id === id)) : undefined);
+  /** Die Tour, der man bei der Aufnahme folgt */
+  const begleiter = aufnahme.lauf ? findeTour(aufnahme.lauf.tour) : wanderung;
   const tourlinie = useMemo(() => {
     if (wanderung) return { linie: linieVon(wanderung), weg: true };
+    if (begleiter && !(plant && planung.punkte.length > 1)) return { linie: linieVon(begleiter), weg: true };
     if (!plant || planung.punkte.length < 2) return undefined;
     return planung.weg
       ? { linie: planung.weg.linie, weg: true }
       : { linie: planung.punkte.map((p): Punkt => [p.lon, p.lat]), weg: false };
-  }, [wanderung, plant, planung.weg, planung.punkte]);
+  }, [wanderung, begleiter, plant, planung.weg, planung.punkte]);
 
+  // Im Taschenmodus sieht niemand die Karte, dann braucht sie auch keinen Strom.
+  const hier = aufnahme.live?.linie.at(-1);
+  const spur = useRef<{ linie?: Punkt[]; hier?: Punkt }>({});
+  if (!tasche) spur.current.linie = aufnahme.live?.linie;
+  useEffect(() => {
+    if (!aufnahme.laeuft) spur.current.hier = undefined;
+    if (!bereiteKarte || tasche || !aufnahme.laeuft || !hier) return;
+    folge(bereiteKarte, spur.current.hier, hier);
+    spur.current.hier = hier;
+  }, [bereiteKarte, tasche, aufnahme.laeuft, aufnahme.live]);
+
+  /** Etwas liegt über der Übersicht */
+  const detail = Boolean(ort || wanderung || aufnahmeOffen);
   useEffect(() => setAnzahl(PRO_SEITE), [treffer]);
   useEffect(() => {
     // Klammern sind nötig: `scrollTo` gibt in neueren Browsern ein Promise zurück, das React aufrufen würde.
-    inhalt.current?.scrollTo(0, ort || wanderung ? 0 : rollstand.current);
+    inhalt.current?.scrollTo(0, detail ? 0 : rollstand.current);
     // Schliesst am Handy die Tastatur und führt Screenreader zum Ort.
-    if (ort || wanderung) {
-      inhalt.current?.querySelector<HTMLElement>("article:not([hidden] *)")?.focus({ preventScroll: true });
-    }
-  }, [ort, wanderung]);
+    if (detail) inhalt.current?.querySelector<HTMLElement>("article:not([hidden] *)")?.focus({ preventScroll: true });
+  }, [ort, wanderung, aufnahmeOffen]);
 
   const zeigeKanton = (kurz?: string) => {
     const flaeche = kantone.find((k) => k.properties.kurz === kurz);
@@ -200,10 +222,11 @@ export function App() {
   const schliesse = () => {
     setOrt(undefined);
     setWanderung(undefined);
+    setAufnahmeOffen(false);
   };
   const waehleReiter = (r: Reiter) => {
     rollstand.current = 0;
-    if (!ort && !wanderung) inhalt.current?.scrollTo(0, 0);
+    if (!detail) inhalt.current?.scrollTo(0, 0);
     schliesse();
     setReiter(r);
     setOffen(true);
@@ -256,13 +279,14 @@ export function App() {
     if (kanton && kantone.some((k) => k !== kanton)) aendere({ kanton: undefined });
   };
   const merkeRollstand = () => {
-    if (!ort && !wanderung) rollstand.current = inhalt.current?.scrollTop ?? 0;
+    if (!detail) rollstand.current = inhalt.current?.scrollTop ?? 0;
   };
   const oeffneWanderung = (w: Wanderung) => {
     merkeRollstand();
     if (kanton && !w.kantone.includes(kanton)) verlasse(w.kantone);
     setOrt(undefined);
     setStelle(undefined);
+    setAufnahmeOffen(false);
     setWanderung(w);
     setOffen(true);
     zeigeRahmen(karte.current, rahmenLinie(linieVon(w)));
@@ -278,8 +302,33 @@ export function App() {
   const loescheTour = ({ w }: Tour) => {
     if (!confirm(`«${titel(w)}» löschen? Die Tour verschwindet auch von der Merkliste.`)) return;
     touren.setze(w.id);
+    vergissKarte(w.id).catch((e) => console.error("Kartenspeicher", e));
     if (liste.werte[`tour:${w.id}`]) liste.setze(`tour:${w.id}`);
     setWanderung(undefined);
+  };
+  const oeffneAufnahme = () => {
+    merkeRollstand();
+    setOrt(undefined);
+    setAufnahmeOffen(true);
+    setOffen(true);
+  };
+  const speichereAufnahme = async (name: string) => {
+    const { akku, akkuEnde } = aufnahme.lauf ?? {};
+    const verbrauch = akku && akkuEnde && akku > akkuEnde ? akku - akkuEnde : undefined;
+    const tour = await werteAus(aufnahme.punkte(), { name, akku: verbrauch });
+    const { w } = tour;
+    touren.setze(w.id, tour);
+    // Erst wenn die Tour sicher liegt, dürfen die rohen Punkte weg.
+    if (!lies("maply.touren")[w.id]) throw new Lesefehler("Der Speicher dieses Browsers ist voll. Lösche Touren, die du nicht mehr brauchst.");
+    const erledigt = new Date(tour.aufnahme.beginn).toLocaleDateString("sv");
+    liste.setze(`tour:${w.id}`, { ...vorhabenWanderung(w, titel(w)), erledigt });
+    await aufnahme.verwerfe();
+    oeffneWanderung(w);
+  };
+  const oeffneTasche = async () => {
+    // Zuerst das Vollbild, sonst legt es sich über den schwarzen Bildschirm.
+    await document.documentElement.requestFullscreen?.().catch(() => {});
+    setTasche(true);
   };
   const plane = (p: Wegpunkt) => {
     waehleReiter("planen");
@@ -299,8 +348,7 @@ export function App() {
   const oeffneVorhaben = (v: Vorhaben) => {
     if (v.ort) return oeffne(v.ort);
     if (v.wanderung) {
-      const { id } = v.wanderung;
-      const w = touren.werte[id]?.w ?? routen?.find((w) => w.id === id);
+      const w = findeTour(v.wanderung.id);
       if (w) oeffneWanderung(w);
     } else if (v.idee) {
       const { reise, tage } = v.idee;
@@ -373,6 +421,7 @@ export function App() {
         routen={aufKarte}
         routenUeberall={reiter === "wandern"}
         tour={tourlinie}
+        spur={spur.current.linie}
         plan={
           plant
             ? {
@@ -406,6 +455,9 @@ export function App() {
           if (umkreis) zeigeRahmen(k, umkreisRahmen(umkreis.mitte, umkreis.km));
         }}
       />
+
+      <Aufnahmeknopf a={aufnahme} onClick={oeffneAufnahme} />
+      {tasche && aufnahme.laeuft && <Taschenmodus a={aufnahme} onZu={() => setTasche(false)} />}
 
       <details className="ebenen">
         <summary>Ebenen</summary>
@@ -495,13 +547,28 @@ export function App() {
               onRoute={() => plane({ name: ort.name ?? ort.typ, lon: ort.lon, lat: ort.lat })}
             />
           )}
-          {wanderung && (
+          {aufnahmeOffen && (
             <div hidden={Boolean(ort)}>
+              <Aufnahmeblatt
+                a={aufnahme}
+                tour={begleiter}
+                bereit={kernStand === "bereit"}
+                onZurueck={() => setAufnahmeOffen(false)}
+                onTasche={oeffneTasche}
+                onSpeichere={speichereAufnahme}
+              />
+            </div>
+          )}
+          {wanderung && (
+            <div hidden={Boolean(ort) || aufnahmeOffen}>
               <Tourenseite
                 key={wanderung.id}
                 onAendern={eigene?.punkte && (() => aendereTour(eigene))}
                 onLoeschen={eigene && (() => loescheTour(eigene))}
                 w={wanderung}
+                aufnahme={eigene?.aufnahme}
+                grundkarte={grundkarte}
+                onAufnehmen={oeffneAufnahme}
                 alle={routen ?? []}
                 orte={sichtbar}
                 kernBereit={kernStand === "bereit"}
@@ -515,7 +582,7 @@ export function App() {
             </div>
           )}
           {/* Bleibt im Hintergrund bestehen, damit nach «Zurück» alles noch offen und geladen ist. */}
-          <div className="blatt" hidden={Boolean(ort || wanderung)}>
+          <div className="blatt" hidden={detail}>
             {reiter === "wandern" && (
               <>
                 {!tourFilter.route && gebiet}

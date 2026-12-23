@@ -3,7 +3,9 @@
 pub mod gpx;
 pub mod line;
 pub mod paths;
+pub mod tiles;
 pub mod tips;
+pub mod track;
 
 use wasm_bindgen::prelude::*;
 
@@ -47,8 +49,7 @@ pub fn tour_stats(dist_m: &[f64], height_m: &[f64]) -> Result<TourStats, JsError
     stats(dist_m, height_m).map_err(JsError::new)
 }
 
-// ponytail: zählt jeden Höhenmeter. Passt für das swisstopo-Geländemodell,
-// verrauschtes GPS braucht in Phase 5 vorher eine Glättung.
+/// Zählt jeden Höhenmeter. Verrauschtes GPS braucht vorher `clean_track`.
 pub fn stats(dist_m: &[f64], height_m: &[f64]) -> Result<TourStats, &'static str> {
     if dist_m.len() != height_m.len() {
         return Err("Distanzen und Höhen sind unterschiedlich lang");
