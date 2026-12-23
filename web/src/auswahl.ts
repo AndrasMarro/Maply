@@ -23,7 +23,7 @@ export type Auswahl = {
 };
 
 const START: Auswahl = {
-  arten: ALLE_ARTEN.filter((a) => ARTEN[a].datei === "orte"),
+  arten: ALLE_ARTEN.filter((a) => a === "advent" || ARTEN[a].datei === "orte"),
   nurText: false,
   km: 0,
   grundkarte: "landeskarte",
@@ -32,7 +32,7 @@ const START: Auswahl = {
 };
 
 /** Arten, die es in der ersten Version noch nicht gab */
-const SPAETER: Art[] = ["erlebnis", "natur", "ski"];
+const SPAETER: Art[] = ["erlebnis", "natur", "ski", "advent"];
 
 const SCHLUESSEL = "maply.auswahl";
 

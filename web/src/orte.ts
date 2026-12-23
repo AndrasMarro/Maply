@@ -1,7 +1,8 @@
+import { imAdvent } from "./advent";
 import { ladeDatei } from "./laden";
 import type { Land } from "./land";
 
-export type Datei = "orte" | "wasser" | "wirtschaft" | "unterkunft" | "militaer";
+export type Datei = "orte" | "wasser" | "wirtschaft" | "unterkunft" | "militaer" | "advent";
 
 type ArtInfo = { name: string; farbe: string; datei: Datei };
 
@@ -16,6 +17,7 @@ export const ARTEN = {
   erlebnis: { name: "Erlebnisse", farbe: "#b01e6b", datei: "orte" },
   natur: { name: "Seen und Wasserfälle", farbe: "#147a3d", datei: "orte" },
   ski: { name: "Skigebiete", farbe: "#33547d", datei: "orte" },
+  advent: { name: "Christkindl\u00admärkte", farbe: "#c8102e", datei: "advent" },
   wirtschaft: { name: "Wirtschaften und Cafés", farbe: "#9a5b00", datei: "wirtschaft" },
   unterkunft: { name: "Übernachten", farbe: "#4b4fa8", datei: "unterkunft" },
   wasser: { name: "Trinkwasser", farbe: "#0274ab", datei: "wasser" },
@@ -27,7 +29,8 @@ export const ARTEN = {
 
 export type Art = keyof typeof ARTEN;
 
-export const ALLE_ARTEN = Object.keys(ARTEN) as Art[];
+/** Die Christkindlmärkte gehören nur im Advent dazu. */
+export const ALLE_ARTEN = (Object.keys(ARTEN) as Art[]).filter((a) => a !== "advent" || imAdvent());
 export const MILITAER = ALLE_ARTEN.filter((a) => ARTEN[a].datei === "militaer");
 export const ALLTAG = ALLE_ARTEN.filter((a) => ARTEN[a].datei !== "militaer");
 
@@ -55,6 +58,8 @@ export type Ort = {
   offen?: string;
   hoehe?: number;
   jahr?: string;
+  /** Wann ein Christkindlmarkt offen ist, wie «2026-11-13/2026-12-23» */
+  dauer?: string;
   /** Angaben der Stadt Wien stecken mit drin. */
   quelle?: "wien";
 };
@@ -88,7 +93,8 @@ const svg = import.meta.glob<string>("./symbole/*.svg", { query: "?raw", import:
 
 /** Weisses Symbol auf farbigem Kreis, für die Karte und die Liste. */
 export const SYMBOL = Object.fromEntries(
-  ALLE_ARTEN.map((art) => {
+  // Gemerkte Märkte brauchen ihr Zeichen das ganze Jahr.
+  (Object.keys(ARTEN) as Art[]).map((art) => {
     const inhalt = svg[`./symbole/${art}.svg`].replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
     const bild =
       `<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78" viewBox="0 0 26 26">` +

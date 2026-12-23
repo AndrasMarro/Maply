@@ -1,3 +1,4 @@
+import { marktzeit } from "./advent";
 import type { Art, Ort } from "./orte";
 
 export const SAISONS = { winter: "Winter", fruehling: "Frühling", sommer: "Sommer", herbst: "Herbst" } as const;
@@ -26,14 +27,15 @@ export const besteZeit = (hoechster: number) =>
 
 /** Was in welcher Jahreszeit mehr oder weniger reizt. Ohne Eintrag 1, mit 0 kommt es nicht vor. */
 const REIZ: Record<Saison, Partial<Record<Art, number>>> = {
-  winter: { ski: 6, museum: 1.6, burg: 1.2, huette: 0.3, natur: 0.5, aussicht: 0.7, ruine: 0.6 },
-  fruehling: { ski: 0, natur: 1.6, burg: 1.3, huette: 0.4 },
-  sommer: { ski: 0, natur: 2, huette: 2, aussicht: 1.3, museum: 0.7 },
-  herbst: { ski: 0, aussicht: 1.7, burg: 1.3, ruine: 1.3, huette: 1.2 },
+  winter: { advent: 5, ski: 6, museum: 1.6, burg: 1.2, huette: 0.3, natur: 0.5, aussicht: 0.7, ruine: 0.6 },
+  fruehling: { advent: 0, ski: 0, natur: 1.6, burg: 1.3, huette: 0.4 },
+  sommer: { advent: 0, ski: 0, natur: 2, huette: 2, aussicht: 1.3, museum: 0.7 },
+  herbst: { advent: 0, ski: 0, aussicht: 1.7, burg: 1.3, ruine: 1.3, huette: 1.2 },
 };
 
 /** Hochalpines gehört auch im Sommer nicht in einen zufälligen Vorschlag. Skigebiete liegen immer hoch. */
 export function saisonReiz(o: Ort, saison: Saison) {
+  if (o.art === "advent" && marktzeit(o.dauer).vorbei) return 0;
   const hoehe = o.hoehe ?? (o.art === "huette" ? 1800 : 0);
   if (o.art !== "ski" && (hoehe > 2500 || !schneefrei(hoehe, saison))) return 0;
   return REIZ[saison][o.art] ?? 1;

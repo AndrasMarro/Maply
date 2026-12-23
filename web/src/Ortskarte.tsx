@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { marktzeit } from "./advent";
 import { Anreise } from "./Anreise";
 import type { Besuch } from "./besucht";
 import { Infofenster } from "./Infofenster";
@@ -25,6 +26,7 @@ const QUELLE = {
   // Das Inventar der Armee gibt es nur in der Schweiz.
   kriegsdenkmal: "Inventar der Armee- und Kriegsdenkmäler, OpenStreetMap",
   schlacht: "Wikidata, OpenStreetMap",
+  advent: "OpenStreetMap, Daten von den Veranstaltern und den Tourismusseiten",
 };
 
 /** Öffnungszeiten stehen in OpenStreetMap mit englischen Kürzeln. */
@@ -152,6 +154,7 @@ export function Ortskarte(p: Props) {
       )}
       {meter !== undefined && <p>{distanz(meter)} entfernt (Luftlinie)</p>}
       {ort.zugang && <p className={ort.zugang === "öffentlich" ? "zugang offen" : "zugang"}>{ZUGANG[ort.zugang]}</p>}
+      {ort.art === "advent" && <p className="zugang offen">{marktzeit(ort.dauer).text}</p>}
       {ort.info && <p className="angaben">{ort.info}</p>}
       {ort.text && (
         <blockquote>

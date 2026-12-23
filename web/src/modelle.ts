@@ -16,6 +16,7 @@ const MODELL: Partial<Record<Art, string>> = {
   erlebnis: "pavillon",
   natur: "see",
   ski: "skilift",
+  advent: "marktstand",
   unterkunft: "berghuette",
   bunker: "bunker",
   sperre: "bunker",
@@ -34,8 +35,6 @@ const NACH_TYP: Record<string, string> = {
   Oper: "museum",
   "Bekanntes Gebäude": "museum",
   Markt: "marktstand",
-  Christkindlmarkt: "marktstand",
-  Weihnachtsmarkt: "marktstand",
   Gedenktafel: "tafel",
   Stolperstein: "tafel",
 };

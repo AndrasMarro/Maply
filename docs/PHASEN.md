@@ -16,6 +16,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [9 Österreich](#phase-9-österreich) | Karte, Orte und Wanderungen auch für Österreich | mittel | online, am Handy zu prüfen |
 | [10 Auftritt](#phase-10-auftritt) | Neue Oberfläche, Auftritt pro Kanton, mehr Wien | mittel | online, am Handy zu prüfen |
 | [11 Wien und Schlachten](#phase-11-wien-und-schlachten) | Schlachten für Österreich, lebendigere Animation, U-Bahn und Denkmäler in Wien | mittel | gebaut, noch nicht online |
+| [12 Film, Fahnen und Christkindlmärkte](#phase-12-film-fahnen-und-christkindlmärkte) | Schlachten als Film, beide Länder auf einer Karte, Fahnen, Hymnen und Märkte | gross | gebaut, noch nicht online |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -260,6 +261,28 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 **Fertig, wenn:** du am Handy am Stephansplatz auf die U-Bahn-Station tippst, ein Denkmal in der Nähe öffnest und seine Inschrift liest.
 
 **Grenzen:** Genaue Bewegungsdaten der Truppen gibt es nicht. Geschätzte Wege sind gestrichelt. Buslinien stehen bei den Stationen, aber nicht auf der Karte. Die Android-App 0.2.0 kennt diese Phase noch nicht.
+
+---
+
+## Phase 12: Film, Fahnen und Christkindlmärkte
+
+**Ziel:** Eine Schlacht sieht aus wie ein Film auf einer alten Karte, beide Länder hängen zusammen, und der Auftritt hat Klang und Fahnen.
+
+**Detailplan:** [Phase 12](superpowers/plans/2026-12-23-phase-12-film-und-fahnen.md)
+
+- [x] Der Boden der Spiel-Karte ist auch in Firefox zu sehen
+- [x] 3D-Modelle überarbeitet, Wegweiser kleiner
+- [x] Schweiz und Österreich auf einer Karte, das Land wechselt beim Verschieben von selbst
+- [x] Schlachten im Vollbild als Film: alte Karte, Truppen im Massstab, Stellungen, Legende, Untertitel und Klang
+- [x] Truppenstärken mit Quelle, Unbekanntes ist als unbekannt angeschrieben
+- [x] Auftritt mit Fahnen, Klang und dem höchsten Berg, dazu Hymnen, soweit es freie Aufnahmen gibt
+- [x] Alte Karten für Österreich
+- [x] Christkindlmärkte in beiden Ländern, nur in der Adventszeit
+- [x] Kompakte Seitenleiste im Kanton und im Bundesland
+
+**Fertig, wenn:** du «Wien 1683» im Vollbild ansiehst, danach auf der Karte in die Schweiz fährst und Maply das Land selbst wechselt.
+
+**Grenzen:** Die Truppenstärken sind gerundet, die Aufstellungen aus Beschreibungen gezeichnet. Fahnen und Hymnen kommen von Wikimedia Commons und brauchen Internet. Freie Aufnahmen fanden sich nur für einen Teil der Kantone und Bundesländer. Eine alte Karte in guter Auflösung für ganz Österreich gibt es nicht frei. Die Daten der Märkte gelten für die Saison 2026 und müssen jeden Herbst nachgeführt werden (`web/public/daten/advent.json` und `web/public/daten/at/advent.json`). Die Android-App 0.2.0 kennt diese Phase noch nicht.
 
 ---
 

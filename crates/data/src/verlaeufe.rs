@@ -235,7 +235,10 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
         assert!(e.mann.is_none() || e.zahl.is_none(), "{wo}: {}", e.name);
     }
     let heere = &v.heere;
-    assert!(heere.mann.iter().chain(&heere.block).all(|&m| m > 0) && !heere.text.is_empty(), "{wo}");
+    assert!(
+        heere.mann.iter().chain(&heere.block).all(|&m| m > 0) && !heere.text.is_empty(),
+        "{wo}"
+    );
     assert!(!heere.quellen.is_empty(), "{wo}");
     assert!(
         heere.quellen.iter().all(|q| v.quellen.contains_key(q)),

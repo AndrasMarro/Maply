@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { marktzeit } from "./advent";
 import { reiz } from "./ausflug";
 import { useBilder } from "./fotos";
 import { kantonName } from "./kantone";
@@ -40,6 +41,14 @@ export function Hoehepunkte({ kanton, orte, onOrt }: Props) {
   const [seiten, setSeiten] = useState(1);
   const alle = useMemo(() => reihenfolge(orte.filter((o) => o.kanton === kanton)), [orte, kanton]);
   const gezeigt = alle.slice(0, seiten * PRO_SEITE);
+  const maerkte = useMemo(
+    () =>
+      orte.flatMap((o) => {
+        const zeit = o.art === "advent" && o.kanton === kanton && marktzeit(o.dauer);
+        return zeit && !zeit.vorbei ? [{ o, wann: o.dauer ? zeit.text : o.typ }] : [];
+      }),
+    [orte, kanton],
+  );
   const bilder = useBilder(gezeigt.flatMap((o) => o.wiki ?? []));
   return (
     <section aria-label={`Höhepunkte: ${kantonName(kanton)}`}>
@@ -66,6 +75,24 @@ export function Hoehepunkte({ kanton, orte, onOrt }: Props) {
         <button type="button" className="knopf" onClick={() => setSeiten(seiten + 1)}>
           Mehr zeigen
         </button>
+      )}
+      {maerkte.length > 0 && (
+        <details>
+          <summary>{maerkte.length === 1 ? "1 Christkindlmarkt" : `${maerkte.length} Christkindlmärkte`}</summary>
+          <ul className="liste">
+            {maerkte.map(({ o, wann }) => (
+              <li key={o.id}>
+                <button type="button" onClick={() => onOrt(o)}>
+                  <img src={SYMBOL.advent} alt="" width="26" height="26" />
+                  <span>
+                    {o.name}
+                    <small>{wann}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {imFenster && (
         <Infofenster
