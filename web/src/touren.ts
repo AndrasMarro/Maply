@@ -4,7 +4,7 @@ import { type Hoehen, type Masse, type Stelle, vermesse } from "./fussweg";
 import { KANTONE } from "./kantone";
 import { luftlinie } from "./kern";
 import { dekodiere, type Punkt } from "./laden";
-import { useSpeicher } from "./speicher";
+import { ladeHerunter, useSpeicher } from "./speicher";
 import { linieVon, titel, type Wanderung } from "./wanderungen";
 
 export type Wegpunkt = Stelle & { name?: string };
@@ -113,10 +113,5 @@ export async function liesGpx(datei: File): Promise<Tour> {
 /** Lädt die Tour als GPX-Datei herunter, zum Beispiel für die Uhr oder die swisstopo-App. */
 export function speichereGpx(w: Wanderung) {
   const gpx = write_gpx(titel(w), Float64Array.from(linieVon(w).flat()), Float64Array.from(w.profil));
-  const adresse = URL.createObjectURL(new Blob([gpx], { type: "application/gpx+xml" }));
-  const link = document.createElement("a");
-  link.href = adresse;
-  link.download = `${titel(w).replace(/[^\p{L}\p{N}–-]+/gu, " ").trim() || "Tour"}.gpx`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(adresse), 10_000);
+  ladeHerunter(gpx, "application/gpx+xml", `${titel(w).replace(/[^\p{L}\p{N}–-]+/gu, " ").trim() || "Tour"}.gpx`);
 }

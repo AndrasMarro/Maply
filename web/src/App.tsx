@@ -23,6 +23,8 @@ import {
   zeigeRahmen,
 } from "./Karte";
 import { kern } from "./kern";
+import { useKonto, ZURUECK } from "./konto";
+import { Kontobereich } from "./Kontobereich";
 import type { Punkt } from "./laden";
 import { MeineOrte } from "./MeineOrte";
 import { Vorhabenliste } from "./Vorhabenliste";
@@ -68,6 +70,7 @@ export function App() {
   const { besuche, schalte: schalteBesuch, ungesichert } = useBesucht();
   const liste = useMerkliste();
   const touren = useTouren();
+  const konto = useKonto();
   // Haken reagieren sofort, Liste und Karte folgen. Bei 30 000 Orten hängt sonst ein langsames Handy.
   const filter = useDeferredValue(auswahl);
   const [daten, setDaten] = useState<Partial<Record<Datei, Daten | "fehler">>>({});
@@ -76,7 +79,7 @@ export function App() {
   const [wanderungen, setWanderungen] = useState<Wanderung[] | "fehler">();
   const [tourFilter, setTourFilter] = useState(OHNE_FILTER);
   const [saison, setSaison] = useState(() => jetzt());
-  const [reiter, setReiter] = useState<Reiter>("entdecken");
+  const [reiter, setReiter] = useState<Reiter>(ZURUECK ? "meine" : "entdecken");
   const [ort, setOrt] = useState<Ort>();
   const [wanderung, setWanderung] = useState<Wanderung>();
   const [stelle, setStelle] = useState<Stelle>();
@@ -565,9 +568,7 @@ export function App() {
                   onOrt={oeffne}
                   onZeige={(besuchte) => zeigeRahmen(karte.current, rahmenUm(besuchte), 13)}
                 />
-                <p className="leise">
-                  Merkliste und Besuche liegen nur auf diesem Gerät. Der Abgleich zwischen Geräten kommt mit dem Login.
-                </p>
+                <Kontobereich konto={konto} />
               </>
             )}
             {reiter === "entdecken" && (

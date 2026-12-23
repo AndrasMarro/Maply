@@ -63,15 +63,28 @@ jobs:
         with:
           path: web/public/daten
           key: ${{ steps.stand.outputs.schluessel }}${{ github.run_id }}
+      - run: npm test
+      # Beide Werte sind öffentlich. Fehlen sie, baut Maply ohne Konto. Siehe docs/SUPABASE.md
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: web/dist
 
+  # Sieht ein Konto wirklich nur die eigenen Einträge?
+  datenbank:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo systemctl start postgresql
+      - run: cat supabase/tests/umgebung.sql supabase/migrations/*.sql supabase/tests/zugriff.sql | sudo -u postgres psql -X -v ON_ERROR_STOP=1
+
   veroeffentlichen:
     if: github.ref == 'refs/heads/main'
-    needs: [rust, web]
+    needs: [rust, web, datenbank]
     runs-on: ubuntu-latest
     permissions:
       pages: write

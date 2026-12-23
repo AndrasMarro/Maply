@@ -50,7 +50,8 @@ async function ausDemNetz(ereignis) {
   const speicher = await caches.open(SPEICHER);
   const alt = await speicher.match(request, { ...EGAL, ignoreSearch: true });
   const netz = fetch(request).then(async (antwort) => {
-    if (antwort.ok) await speicher.put(request, antwort.clone());
+    // Ohne Zusatz in der Adresse, denn nach der Anmeldung steht dort ein Einmalcode.
+    if (antwort.ok) await speicher.put(request.url.split("?")[0], antwort.clone());
     return antwort.ok ? antwort : (alt ?? antwort);
   });
   if (!alt) return netz;
