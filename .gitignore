@@ -11,6 +11,7 @@ web/src/core/
 web/src-tauri/gen/schemas/
 .kotlin/
 web/bilder/
+*.apk
 
 # Geheimnisse
 .env

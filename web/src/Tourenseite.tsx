@@ -398,7 +398,7 @@ export function Tourenseite(p: Props) {
           </button>
         )}
         <button type="button" disabled={!kernBereit} onClick={() => speichereGpx(w, aufnahme)}>
-          Als GPX herunterladen
+          Als GPX {APP ? "teilen" : "herunterladen"}
         </button>
         {onLoeschen && (
           <button type="button" onClick={onLoeschen}>

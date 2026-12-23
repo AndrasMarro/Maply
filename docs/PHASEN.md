@@ -12,7 +12,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | online, echte Wanderung fehlt noch |
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | online, am Handy zu prüfen |
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | online, am Handy zu prüfen |
-| [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | offen |
+| [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | gebaut, echte Wanderung fehlt noch |
 | [9 Österreich](#phase-9-österreich) | Karte und Orte auch für Österreich | mittel | offen |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
@@ -153,7 +153,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Fertig, wenn:** eine echte Wanderung von mindestens zwei Stunden ohne Lücke aufgezeichnet ist und der Akkuverbrauch notiert wurde.
 
-**Grenze:** Drückst du die Sperrtaste, stoppt die Aufnahme im Browser. Das löst erst Phase 8. Den Akkuverbrauch zeigt der Rückblick nur in Chrome auf Android an, sonst vorher und nachher ablesen.
+**Grenze:** Drückst du die Sperrtaste, stoppt die Aufnahme im Browser. Das löst die Android-App aus Phase 8. Den Akkuverbrauch zeigt der Rückblick nur in Chrome auf Android an, sonst vorher und nachher ablesen.
 
 ## Phase 6: Spiel-Karte
 
@@ -192,12 +192,21 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Die Aufnahme läuft auch bei gesperrtem Bildschirm.
 
-- [ ] Tauri-App mit derselben Oberfläche und demselben Rust-Kern
-- [ ] Eigenes Plugin für GPS im Hintergrund: Kotlin für Android, Swift fürs iPhone
-- [ ] Android-App als Datei zum Installieren, Play Store später
-- [ ] iPhone nur, wenn ein Mac zum Bauen da ist
+- [x] Tauri-App mit derselben Oberfläche und demselben Rust-Kern
+- [x] GPS im Hintergrund für Android: eigener Dienst in Kotlin, der auch das Wegwischen der App überlebt
+- [x] Karten ohne Empfang, Teilen-Menü für GPX und Zurück-Taste
+- [x] Android-App als Datei zum Installieren
+- [x] Test im Emulator auf GitHub: Aufnahme mit gesperrtem Bildschirm, auf Lücken geprüft
+- [ ] Zwei Stunden wandern mit gesperrtem Bildschirm, auf dem echten Handy
 
 **Fertig, wenn:** eine zweistündige Wanderung mit gesperrtem Bildschirm ohne Lücke aufgezeichnet ist.
+
+**Grenzen:** App und Webseite haben getrennte Speicher. Touren gehen bis zum Konto nur als GPX hinüber. In der App gibt es noch keine Anmeldung, weil Google sie in eingebetteten Ansichten verbietet.
+
+**Später:**
+
+- Play Store, dafür braucht es ein Entwicklerkonto und einen eigenen Schlüssel
+- iPhone, sobald ein Mac zum Bauen da ist, mit einem Dienst in Swift
 
 ## Phase 9: Österreich
 
