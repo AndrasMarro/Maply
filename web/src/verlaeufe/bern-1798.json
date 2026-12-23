@@ -1,6 +1,8 @@
 {
+  "spruch": "Die letzten Tage des alten Bern",
   "einleitung": "Frankreich will die alte Eidgenossenschaft umkrempeln und braucht Geld, die Berner Staatskasse ist gut gefüllt. Zwei Armeen rücken von Norden und von Westen gegen Bern vor. In einer Zange von etwa 35’000 Mann stehen rund 20’000 Berner.",
   "ausgang": "Auf der Berner Seite sterben in diesen Tagen etwa 700 Menschen, darunter auch Frauen. Der Staatsschatz geht nach Paris, zusammen mit den Bären aus dem Bärengraben. Wenige Wochen später entsteht die Helvetische Republik. Auf dem Denkmal bei Neuenegg steht: «Den Kampf gewonnen, das Vaterland verloren!»",
+  "ergebnis": { "text": "Bern kapituliert", "seite": 1 },
   "seiten": ["Berner", "Franzosen"],
   "quellen": {
     "einfall": { "name": "Wikipedia: Franzoseneinfall", "url": "https://de.wikipedia.org/wiki/Franzoseneinfall_(Schweiz)" },
@@ -31,6 +33,7 @@
         "pijon": [[7.1576, 46.8055]],
         "erlach": [[7.4371, 46.949], [7.4982, 47.0203], [7.5258, 47.0866]]
       },
+      "geschlagen": ["erlach"],
       "kaempfe": [{ "name": "Lengnau", "punkt": [7.3673, 47.1802] }, { "name": "Grenchen", "punkt": [7.396, 47.192] }]
     },
     {
@@ -62,6 +65,8 @@
         "pijon": [[7.3063, 46.8944], [7.349, 46.8965], [7.3576, 46.9135]],
         "tscharner": [[7.395, 46.93], [7.3625, 46.917]]
       },
+      "takt": { "schauenburg": [0, 0.8], "erlach": [0.4, 1] },
+      "geschlagen": ["erlach"],
       "kaempfe": [{ "name": "Fraubrunnen", "punkt": [7.5258, 47.0866] }]
     },
     {
@@ -79,6 +84,8 @@
         "tscharner": [[7.3625, 46.917]],
         "pijon": [[7.3576, 46.9135]]
       },
+      "takt": { "schauenburg": [0, 0.8], "erlach": [0.45, 1] },
+      "geschlagen": ["erlach"],
       "kaempfe": [{ "name": "Grauholz", "punkt": [7.4956, 47.01] }, { "name": "Oberwangen", "punkt": [7.36, 46.9152] }]
     },
     {
@@ -93,6 +100,7 @@
         "schauenburg": [[7.4945, 47.009], [7.4779, 46.953], [7.4575, 46.9485]],
         "erlach": [[7.488, 46.997], [7.4779, 46.9453], [7.5445, 46.899]]
       },
+      "geschlagen": ["erlach"],
       "kaempfe": [{ "name": "Schosshalde", "punkt": [7.4779, 46.9453] }]
     },
     {
@@ -108,6 +116,8 @@
         "weber": [[7.3625, 46.917], [7.349, 46.8965], [7.3105, 46.8965]],
         "pijon": [[7.3576, 46.9135], [7.345, 46.895], [7.3063, 46.8944], [7.29, 46.885]]
       },
+      "takt": { "weber": [0, 0.8], "pijon": [0.15, 0.9] },
+      "geschlagen": ["pijon"],
       "kaempfe": [{ "name": "Neuenegg", "punkt": [7.3074, 46.8968] }]
     }
   ]

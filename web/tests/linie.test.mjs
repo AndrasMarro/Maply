@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { abschnitt, stelleAuf, wegBis } from "../src/linie.ts";
+import { abschnitt, glaette, stelleAuf, wegBis } from "../src/linie.ts";
 
 // Dem Äquator entlang, damit ein Grad überall gleich lang ist
 const linie = [[0, 0], [1, 0], [1, 0], [3, 0], [4, 0]];
@@ -16,4 +16,15 @@ test("Stellen und Teilwege einer Linie", () => {
   assert.deepEqual(rund(abschnitt(linie, 0.5, 1)), [[2, 0], [3, 0], [4, 0]]);
   assert.deepEqual(rund(abschnitt(linie, 1, 0.5)), [[4, 0], [3, 0], [2, 0]], "rückwärts");
   assert.deepEqual(rund(abschnitt(linie, 0.5, 0.5)), [[2, 0]], "wer steht, hat keinen Weg");
+});
+
+test("Geglättete Wege", () => {
+  const ecke = [[0, 0], [1, 0], [1, 1], [3, 1]];
+  const kurve = glaette(ecke, 4);
+  assert.equal(kurve.length, 13);
+  assert.deepEqual([0, 4, 8, 12].map((i) => kurve[i]), ecke, "die gesetzten Punkte bleiben");
+  assert.ok(kurve.every(([x, y]) => x > -0.3 && x < 3.3 && y > -0.3 && y < 1.3), "keine wilden Ausschläge");
+  assert.deepEqual(glaette([[0, 0], [1, 1]]), [[0, 0], [1, 1]], "zwei Punkte bleiben gerade");
+  const zurueck = glaette([[0, 0], [2, 0], [0, 0]], 4);
+  assert.ok(zurueck.every(([x, y]) => y === 0 && x >= 0 && x <= 2 + 1e-9), "hin und zurück ohne Schlaufe");
 });

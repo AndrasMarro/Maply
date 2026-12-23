@@ -12,8 +12,8 @@ type Punkt = (f64, f64);
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Verlauf {
-    spruch: Option<String>,
-    ergebnis: Option<Ergebnis>,
+    spruch: String,
+    ergebnis: Ergebnis,
     einleitung: String,
     ausgang: String,
     seiten: [String; 2],
@@ -184,10 +184,8 @@ fn nennt_tag(text: &str, zeit: &str) -> bool {
 }
 
 fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>) {
-    assert!(v.spruch.as_ref().is_none_or(|s| !s.is_empty()), "{wo}");
-    if let Some(e) = &v.ergebnis {
-        assert!(!e.text.is_empty() && e.seite.is_none_or(|s| s < 2), "{wo}");
-    }
+    assert!(!v.spruch.is_empty() && !v.ergebnis.text.is_empty(), "{wo}");
+    assert!(v.ergebnis.seite.is_none_or(|s| s < 2), "{wo}");
     assert!(!v.einleitung.is_empty() && !v.ausgang.is_empty(), "{wo}");
     assert!(v.seiten.iter().all(|s| !s.is_empty()), "{wo}");
     for q in v.quellen.values() {

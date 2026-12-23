@@ -1,5 +1,6 @@
 import type { Map as MapLibre } from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { Duell, Truppe } from "./Duell";
 import { type Eintrag, ladeVerlauf, SEITENFARBEN, starteVerlauf, type Verlauf } from "./verlauf";
 import { titel, type Wanderung } from "./wanderungen";
 import { Zurueck } from "./Zurueck";
@@ -24,6 +25,7 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
   const [stand, setStand] = useState(0);
   const [begonnen, setBegonnen] = useState(false);
   const [laeuft, setLaeuft] = useState(false);
+  const [duell, setDuell] = useState(true);
   const film = useRef<ReturnType<typeof starteVerlauf>>(undefined);
 
   const lade = () => {
@@ -40,14 +42,14 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
   useEffect(() => {
     if (!v || !karte || !aktiv) return;
     const neu = starteVerlauf(karte, v, routen as Wanderung[]);
-    neu.zeige(stand);
+    neu.zeige(stand, laeuft);
     film.current = neu;
     return () => {
       film.current = undefined;
       neu.beende();
     };
   }, [v, karte, aktiv]);
-  useEffect(() => film.current?.zeige(stand), [stand]);
+  useEffect(() => film.current?.zeige(stand, laeuft), [stand, laeuft]);
 
   useEffect(() => {
     if (!laeuft || !v || !aktiv) return;
@@ -100,6 +102,7 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
         <p role="status">Verlauf wird geladen …</p>
       ) : (
         <>
+          {duell && aktiv && <Duell eintrag={eintrag} v={v} onLos={spiele} onZu={() => setDuell(false)} />}
           <div className="steuerung">
             <button type="button" aria-label="Vorheriger Schritt" disabled={nummer === 0} onClick={() => springe(nummer - 1)}>
               ‹
@@ -136,6 +139,12 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
               )}
               {amEnde && (
                 <>
+                  <p
+                    className="siegel"
+                    style={{ "--seite": v.ergebnis.seite === undefined ? undefined : SEITENFARBEN[v.ergebnis.seite] } as CSSProperties}
+                  >
+                    {v.ergebnis.text}
+                  </p>
                   <h3>Und danach?</h3>
                   <p>{v.ausgang}</p>
                 </>
@@ -152,9 +161,10 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
               <ul className="dabei" aria-label="Wer dabei ist">
                 {dabei.map((e) => (
                   <li key={e.id}>
-                    <i style={{ background: SEITENFARBEN[e.seite] }} />
+                    <Truppe einheit={e} />
                     <span>
                       {e.name}
+                      {schritt.geschlagen?.includes(e.id) && <em>unterliegt</em>}
                       <small>{[v.seiten[e.seite], e.staerke].filter(Boolean).join(", ")}</small>
                     </span>
                   </li>

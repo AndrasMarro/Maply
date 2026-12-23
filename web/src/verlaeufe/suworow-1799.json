@@ -1,6 +1,8 @@
 {
+  "spruch": "Vier Pässe und kein Weg zurück",
   "einleitung": "Frankreich hält die Schweiz besetzt. Der russische Feldmarschall Alexander Suworow, fast 70 Jahre alt, soll von Italien her über den Gotthard kommen und sich vor Zürich mit zwei verbündeten Armeen vereinigen. Mit rund 21’000 Mann bricht er auf. Es wird ein Zug über vier Pässe, bei dem der eigentliche Auftrag schon nach zwei Tagen verloren ist.",
   "ausgang": "Von rund 21’000 Mann bleiben etwa 15’000. Suworow führt sie über Chur aus dem Land, am 12. Oktober verlässt er Graubünden über die St. Luzisteig. Keine der grossen Schlachten hat er selbst verloren, sein Ziel hat er trotzdem verfehlt: Die Franzosen bleiben in der Schweiz.",
+  "ergebnis": { "text": "Das Heer entkommt, der Feldzug ist verloren" },
   "seiten": ["Russen und Österreicher", "Franzosen"],
   "quellen": {
     "via": { "name": "Wikipedia: Via Suworow", "url": "https://de.wikipedia.org/wiki/Via_Suworow" },
@@ -52,6 +54,7 @@
         "rosenberg": [[8.6716, 46.6599], [8.638, 46.648], [8.59487, 46.63713]],
         "auffenberg": [[8.7481, 46.7227], [8.723, 46.745], [8.7005, 46.7671]]
       },
+      "geschlagen": ["gudin"],
       "kaempfe": [{ "name": "Gotthardpass", "punkt": [8.56691, 46.55548] }, { "name": "Oberalppass", "punkt": [8.6716, 46.6599] }]
     },
     {
@@ -68,6 +71,8 @@
         "gudin": [{ "wanderung": "55.02", "teil": [0.2, 0.703] }, [8.5031, 46.5983], [8.47, 46.588]],
         "rosenberg": [[8.59487, 46.63713]]
       },
+      "takt": { "suworow": [0, 0.6], "gudin": [0.35, 1] },
+      "geschlagen": ["gudin"],
       "kaempfe": [{ "name": "Hospental", "punkt": [8.5692, 46.6201] }]
     },
     {
@@ -85,6 +90,7 @@
         "lecourbe": [{ "wanderung": "55.04", "teil": [1, 0] }, { "wanderung": "55.03", "teil": [1, 0.17] }],
         "auffenberg": [[8.7005, 46.7671], [8.6672, 46.7728]]
       },
+      "geschlagen": ["lecourbe"],
       "kaempfe": [{ "name": "Teufelsbrücke", "punkt": [8.5907, 46.6473] }, { "name": "Amsteg", "punkt": [8.6672, 46.7728] }]
     },
     {
@@ -101,6 +107,8 @@
         "lecourbe": [{ "wanderung": "55.03", "teil": [0.17, 1] }, { "wanderung": "55.04", "teil": [0, 0.412] }],
         "auffenberg": [[8.6672, 46.7728], [8.685, 46.765]]
       },
+      "takt": { "lecourbe": [0, 0.5], "auffenberg": [0.4, 0.8], "suworow": [0.5, 1] },
+      "geschlagen": ["auffenberg"],
       "kaempfe": [{ "name": "Amsteg", "punkt": [8.6672, 46.7728] }]
     },
     {
@@ -117,6 +125,7 @@
         "auffenberg": [[8.685, 46.765], [8.67, 46.7723], { "wanderung": "55.04", "teil": [0.412, 0.95] }],
         "lecourbe": [{ "wanderung": "55.04", "teil": [0.412, 0.874] }, [8.6268, 46.8633], [8.6137, 46.8826]]
       },
+      "geschlagen": ["lecourbe"],
       "kaempfe": [{ "name": "Altdorf", "punkt": [8.64505, 46.88114] }]
     },
     {
@@ -133,6 +142,7 @@
         "rosenberg": [{ "wanderung": "55.05", "teil": [0, 0] }],
         "lecourbe": [[8.6137, 46.8826], [8.638, 46.883], [8.6137, 46.8826]]
       },
+      "geschlagen": ["lecourbe"],
       "kaempfe": [{ "name": "Altdorf", "punkt": [8.64505, 46.88114] }]
     },
     {
@@ -163,6 +173,7 @@
         "molitor": [{ "wanderung": "55.08", "teil": [0.05, 0.5] }],
         "rosenberg": [{ "wanderung": "55.06", "teil": [1, 1] }]
       },
+      "geschlagen": ["molitor"],
       "kaempfe": [{ "name": "Klöntal", "punkt": [8.9779, 47.0223] }]
     },
     {
@@ -179,6 +190,7 @@
         "molitor": [{ "wanderung": "55.08", "teil": [0.5, 0.811] }, [9.0562, 47.0627], [9.0646, 47.0987], [9.068, 47.105]],
         "suworow": [{ "wanderung": "55.07", "teil": [0.55, 1] }, { "wanderung": "55.08", "teil": [0, 0.811] }]
       },
+      "geschlagen": ["bagration"],
       "kaempfe": [{ "name": "Näfels", "punkt": [9.0646, 47.0987] }]
     },
     {
@@ -193,6 +205,7 @@
         "massena": [[8.665, 46.995], [8.71, 46.9845], [8.735, 46.982], [8.71, 46.9845], [8.665, 46.995], [8.6443, 47.0112], [8.6538, 47.0231]],
         "rosenberg": [[8.77206, 46.97249], [8.737, 46.9815], [8.71, 46.9845], [8.665, 46.995]]
       },
+      "geschlagen": ["massena"],
       "kaempfe": [{ "name": "Muotatal", "punkt": [8.735, 46.982] }]
     },
     {

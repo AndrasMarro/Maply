@@ -1,6 +1,8 @@
 {
+  "spruch": "Eine kleine Stadt hält ein Heer auf",
   "einleitung": "Karl der Kühne, Herzog von Burgund, hat im März bei Grandson gegen die Eidgenossen verloren. In Lausanne stellt er ein neues Heer auf und will nach Bern. Vorher muss er an Murten vorbei, wo Adrian von Bubenberg mit einer Berner Besatzung wartet.",
   "ausgang": "Die Eidgenossen verlieren einige Hundert Mann. Auf der Seite Karls sterben je nach Quelle 8000 bis 20’000 Menschen, weil keine Gefangenen gemacht werden. Ein halbes Jahr später fällt Karl vor Nancy. An den Sieg erinnern der Obelisk in Meyriez und der Murtenlauf nach Freiburg.",
+  "ergebnis": { "text": "Karl der Kühne ist geschlagen", "seite": 0 },
   "seiten": ["Eidgenossen und Verbündete", "Burgunder"],
   "quellen": {
     "wiki": { "name": "Wikipedia: Schlacht bei Murten", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Murten" },
@@ -17,7 +19,7 @@
     "karl": { "name": "Karl der Kühne", "seite": 1, "staerke": "20’000 bis 22’500 Mann", "reiter": true },
     "trupp": { "name": "Voraustrupp Laupen", "seite": 1 },
     "trupp2": { "name": "Voraustrupp Gümmenen", "seite": 1 },
-    "hag": { "name": "Grünhag", "seite": 1, "staerke": "rund 2000 Mann und Geschütze" },
+    "hag": { "name": "Grünhag", "seite": 1, "staerke": "rund 2000 Mann und Geschütze", "zeichen": "geschuetz" },
     "lombarden": { "name": "Lombarden", "seite": 1 }
   },
   "schritte": [
@@ -49,6 +51,7 @@
         "trupp": [[7.1247, 46.913], [7.1652, 46.9034], [7.2383, 46.9073], [7.1652, 46.9034], [7.1247, 46.913]],
         "trupp2": [[7.1302, 46.9388], [7.2002, 46.933], [7.2476, 46.9455], [7.2002, 46.933], [7.1302, 46.9388]]
       },
+      "geschlagen": ["trupp", "trupp2"],
       "kaempfe": [{ "name": "Laupen", "punkt": [7.2383, 46.9073] }, { "name": "Gümmenen", "punkt": [7.2476, 46.9455] }]
     },
     {
@@ -64,6 +67,7 @@
         "lombarden": [[7.1145, 46.9215], [7.1165, 46.9265], [7.1145, 46.9215]],
         "besatzung": [[7.117, 46.928]]
       },
+      "geschlagen": ["lombarden"],
       "kaempfe": [{ "name": "Murten", "punkt": [7.117, 46.928] }]
     },
     {
@@ -114,6 +118,7 @@
         "besatzung": [[7.117, 46.928]],
         "lombarden": [[7.1145, 46.9215]]
       },
+      "takt": { "vorhut": [0, 0.7], "haufen": [0.2, 1], "reiter": [0.2, 1] },
       "kaempfe": [{ "name": "Grünhag", "punkt": [7.1518, 46.9162] }]
     },
     {
@@ -134,6 +139,8 @@
         "besatzung": [[7.117, 46.928]],
         "lombarden": [[7.1145, 46.9215]]
       },
+      "takt": { "schwyzer": [0, 0.65], "vorhut": [0.55, 0.85], "haufen": [0.55, 0.9], "reiter": [0.55, 0.9], "hag": [0.7, 1] },
+      "geschlagen": ["hag"],
       "kaempfe": [{ "name": "Grünhag", "punkt": [7.1502, 46.9155] }]
     },
     {
@@ -153,6 +160,8 @@
         "lombarden": [[7.1145, 46.9215], [7.107, 46.9262]],
         "karl": [[7.1194, 46.9166], [7.0897, 46.9144], [7.0738, 46.9067], [7.0431, 46.8866]]
       },
+      "takt": { "vorhut": [0, 0.7], "haufen": [0, 0.85], "reiter": [0, 0.6], "besatzung": [0.45, 0.8], "lombarden": [0.35, 0.75], "karl": [0.35, 1] },
+      "geschlagen": ["lombarden", "karl"],
       "kaempfe": [{ "name": "Murten", "punkt": [7.1127, 46.9238] }, { "name": "Bodemünzi", "punkt": [7.1194, 46.9166] }]
     }
   ]

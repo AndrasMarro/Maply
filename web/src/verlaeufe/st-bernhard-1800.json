@@ -1,6 +1,8 @@
 {
+  "spruch": "40’000 Mann durch den Schnee",
   "einleitung": "Österreich beherrscht Norditalien. Napoleon Bonaparte, seit einem halben Jahr Erster Konsul, will den Gegner von hinten packen. Mit rund 40’000 Mann zieht er im Mai durch die Waadt und das Wallis und steigt über einen Pass, auf dem noch Schnee liegt.",
   "ausgang": "Am 14. Juni gewinnt Bonaparte bei Marengo, Norditalien ist wieder französisch. Weitere Kolonnen waren gleichzeitig über den Gotthard, den Simplon und den Kleinen St. Bernhard gekommen. Das berühmte Bild von Jacques-Louis David zeigt ihn auf einem steigenden Schimmel. In Wirklichkeit ritt er ein Maultier.",
+  "ergebnis": { "text": "Bonaparte steht in Italien", "seite": 1 },
   "seiten": ["Österreicher", "Franzosen"],
   "quellen": {
     "empire": { "name": "napoleon-empire.org (englisch): Zweiter Italienfeldzug", "url": "https://www.napoleon-empire.org/en/battles/second-campaign-italy-military-operations.php" },
@@ -13,7 +15,7 @@
     "bonaparte": { "name": "Bonaparte", "seite": 1, "staerke": "mit seinem Stab", "reiter": true },
     "heer": { "name": "Reservearmee", "seite": 1, "staerke": "rund 40’000 Mann, in Divisionen gestaffelt" },
     "lannes": { "name": "Lannes", "seite": 1, "staerke": "Vorhut" },
-    "bard": { "name": "Festung Bard", "seite": 0, "staerke": "400 Mann mit 26 Geschützen" }
+    "bard": { "name": "Festung Bard", "seite": 0, "staerke": "400 Mann mit 26 Geschützen", "zeichen": "festung" }
   },
   "schritte": [
     {

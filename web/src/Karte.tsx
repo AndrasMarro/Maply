@@ -50,7 +50,7 @@ const DEUTSCH = {
 export const istBreit = () => window.matchMedia("(min-width: 720px)").matches;
 
 /** Rand um einen Ausschnitt. Auf breiten Bildschirmen liegt links die Leiste über der Karte (siehe style.css). */
-function rand(abstand: number) {
+export function rand(abstand: number) {
   return { top: abstand, bottom: abstand, right: abstand, left: abstand + (istBreit() ? 372 : 0) };
 }
 
