@@ -16,38 +16,38 @@
 
 **Dateien:** `web/src/verlaeufe.json`, `web/src/verlaeufe/{wien-1683,aspern-1809,wagram-1809,bergisel-1809,duernstein-1805}.json`, `crates/data/src/verlaeufe.rs`, `web/src/App.tsx`
 
-- [ ] Verzeichnis bekommt `land: "ch" | "at"`, jedes Land zeigt seine eigene Liste.
-- [ ] Der Rust-Test prüft beide Länder: Grenzen, Wanderungen und Schlachtorte aus dem passenden Ordner.
-- [ ] Jeder Verlauf hat mindestens einen Knopf «Hier wandern», ausser es gibt nachweislich keine passende Tour.
-- [ ] `cargo test -p maply-data verlaeufe` ist grün.
+- [x] Verzeichnis bekommt `land: "ch" | "at"`, jedes Land zeigt seine eigene Liste.
+- [x] Der Rust-Test prüft beide Länder: Grenzen, Wanderungen und Schlachtorte aus dem passenden Ordner.
+- [x] Jeder Verlauf hat mindestens einen Knopf «Hier wandern», ausser es gibt nachweislich keine passende Tour.
+- [x] `cargo test -p maply-data verlaeufe` ist grün.
 
 ## Aufgabe 2: Lebendigere Animation für beide Länder
 
 **Dateien:** `web/src/verlauf.ts`, `web/src/linie.ts`, `web/src/Verlaufsseite.tsx`, `web/src/style.css`, `web/tests/linie.test.mjs`
 
-- [ ] Truppen als Zeichen in der Farbe ihrer Seite: Fahne, Reiter, Geschütz, Festung, Schiff.
-- [ ] Von Hand gesetzte Wege werden geglättet (`glaette(punkte)` mit Test: Anfang und Ende bleiben gleich).
-- [ ] Pfeilspitzen zeigen, wohin ein Zug geht.
-- [ ] Gefechte blitzen auf, wenn die Truppen aufeinandertreffen, statt dauernd stillzustehen.
-- [ ] Neue Felder: `takt` (wer wann losgeht) und `geschlagen` (wer weicht).
-- [ ] Auftritt vor dem Start mit beiden Seiten, Ergebnis am Schluss.
-- [ ] Während eines Verlaufs ist auch das Ausland sichtbar (Grosser St. Bernhard).
+- [x] Truppen als Zeichen in der Farbe ihrer Seite: Fahne, Reiter, Geschütz, Festung, Schiff.
+- [x] Von Hand gesetzte Wege werden geglättet (`glaette(punkte)` mit Test: Anfang und Ende bleiben gleich).
+- [x] Pfeilspitzen zeigen, wohin ein Zug geht.
+- [x] Gefechte blitzen auf, wenn die Truppen aufeinandertreffen, statt dauernd stillzustehen.
+- [x] Neue Felder: `takt` (wer wann losgeht) und `geschlagen` (wer weicht).
+- [x] Auftritt vor dem Start mit beiden Seiten, Ergebnis am Schluss.
+- [x] Während eines Verlaufs ist auch das Ausland sichtbar (Grosser St. Bernhard).
 
 ## Aufgabe 3: Wien
 
 **Dateien:** `crates/data/src/wien.rs`, `crates/data/src/main.rs`, `web/public/daten/at/netz.json`, `web/src/{ebenen,Karte,auswahl,orte,Ortskarte,App}.ts(x)`, neue Haltestellenkarte
 
-- [ ] `netz.json`: Linien (vereinfacht) und Haltestellen (je Name einmal) aus `OEFFLINIENOGD` und `OEFFHALTESTOGD`.
-- [ ] Denkmäler, Gedenktafeln, Brunnen und Grabmäler mit Inschrift aus `KUNSTWERKOGD`. Was schon aus OpenStreetMap da ist, wird ergänzt statt verdoppelt.
-- [ ] Ebenen «U-Bahn» (in Österreich von Anfang an sichtbar) und «S-Bahn und Strassenbahn».
-- [ ] Tipp auf eine Station: Linien, Sehenswürdigkeiten in der Nähe, Anreise.
-- [ ] Ein Test in Rust für Vereinfachung, Zusammenführen und Namen, dazu Mindestmengen beim Schreiben.
+- [x] `netz.json`: Linien (vereinfacht) und Haltestellen (je Name einmal) aus `OEFFLINIENOGD` und `OEFFHALTESTOGD`.
+- [x] Denkmäler, Gedenktafeln, Brunnen und Grabmäler mit Inschrift aus `KUNSTWERKOGD`. Was schon aus OpenStreetMap da ist, wird ergänzt statt verdoppelt.
+- [x] Ebenen «U-Bahn» (in Österreich von Anfang an sichtbar) und «S-Bahn und Strassenbahn».
+- [x] Tipp auf eine Station: Linien, Sehenswürdigkeiten in der Nähe, Anreise.
+- [x] Ein Test in Rust für Vereinfachung, Zusammenführen und Namen, dazu Mindestmengen beim Schreiben.
 
 ## Aufgabe 4: Prüfen und nachführen
 
-- [ ] fmt, clippy, alle Tests, Typprüfung, Build.
-- [ ] Alle zehn Verläufe am PC und in Handygrösse abspielen, Wien mit U-Bahn und einer Station öffnen, beides ohne Fehler in der Konsole.
-- [ ] README, `docs/PHASEN.md`, Changelog, lokaler Commit.
+- [x] fmt, clippy, alle Tests, Typprüfung, Build.
+- [x] Alle zehn Verläufe am PC und in Handygrösse abspielen, Wien mit U-Bahn und einer Station öffnen, beides ohne Fehler in der Konsole.
+- [x] README, `docs/PHASEN.md`, Changelog, lokaler Commit.
 
 ## Worauf besonders zu achten ist
 

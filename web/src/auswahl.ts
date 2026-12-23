@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN } from "./ebenen";
+import { BEKANNTE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN } from "./ebenen";
 import { KANTONE } from "./kantone";
 import { HIER, liegtIn } from "./land";
 import { ALLE_ARTEN, type Art, ARTEN } from "./orte";
@@ -7,7 +7,7 @@ import { THEMEN, type Thema } from "./thema";
 
 export type Mitte = { name: string; lon: number; lat: number };
 
-export const UMKREISE = [5, 10, 20, 50];
+export const UMKREISE = [1, 2, 5, 10, 20, 50];
 
 export type Auswahl = {
   arten: Art[];
@@ -27,7 +27,7 @@ const START: Auswahl = {
   nurText: false,
   km: 0,
   grundkarte: "landeskarte",
-  ebenen: ["routen"],
+  ebenen: ["routen", "ubahn"],
   thema: "auto",
 };
 
@@ -55,7 +55,7 @@ function lies(): Auswahl {
       kanton: Object.hasOwn(KANTONE, g.kanton) ? g.kanton : undefined,
       grundkarte: Object.hasOwn(GRUNDKARTEN, g.grundkarte) ? g.grundkarte : START.grundkarte,
       ebenen: Array.isArray(g.ebenen)
-        ? ALLE_EBENEN.filter((e) => g.ebenen.includes(e))
+        ? BEKANNTE_EBENEN.filter((e) => g.ebenen.includes(e) || (e === "ubahn" && !g.kennt?.includes?.("ubahn")))
         : ([...START.ebenen, ...(g.wege === true ? ["wege"] : [])] as Ebene[]),
       thema: THEMEN.includes(g.thema) ? g.thema : START.thema,
     };
@@ -69,7 +69,7 @@ export function useAuswahl() {
   const [auswahl, setAuswahl] = useState(lies);
   useEffect(() => {
     try {
-      localStorage.setItem(SCHLUESSEL, JSON.stringify({ ...auswahl, kennt: ALLE_ARTEN }));
+      localStorage.setItem(SCHLUESSEL, JSON.stringify({ ...auswahl, kennt: [...ALLE_ARTEN, "ubahn"] }));
     } catch {
       // Privater Modus oder Speicher voll: Die Auswahl gilt dann nur für diesen Besuch.
     }

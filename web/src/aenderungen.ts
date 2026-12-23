@@ -1,6 +1,16 @@
 /** Was sich in Maply getan hat, das Neuste zuerst. Ein neuer Eintrag oben setzt den Punkt am Knopf «Neu». */
 export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] = [
   {
+    titel: "Wien und die Schlachten",
+    datum: "2026-12-23",
+    punkte: [
+      "Fünf Schlachten für Österreich: Wien 1683, Dürnstein, Aspern, Wagram und Bergisel.",
+      "Alle Schlachten sind lebendiger: Truppenzeichen, Pfeile, Gefechte, ein Auftritt vor dem Start und das Ergebnis am Schluss.",
+      "Wien zeigt U-Bahn, S-Bahn und Strassenbahn. Tippe auf eine Station, und du siehst, wofür sich das Aussteigen lohnt.",
+      "Denkmäler und Gedenktafeln der Stadt Wien, viele mit Inschrift.",
+    ],
+  },
+  {
     titel: "Neuer Auftritt",
     datum: "2026-12-23",
     punkte: [

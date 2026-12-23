@@ -54,6 +54,8 @@ export type Ort = {
   offen?: string;
   hoehe?: number;
   jahr?: string;
+  /** Angaben der Stadt Wien stecken mit drin. */
+  quelle?: "wien";
 };
 
 export type Daten = { stand: string; orte: Ort[] };
@@ -64,7 +66,7 @@ export const googleMaps = ({ name, lon, lat }: Pick<Ort, "name" | "lon" | "lat">
     ? `https://www.google.com/maps/search/${encodeURIComponent(name)}/@${lat},${lon},17z`
     : `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
 
-export const hatText = (o: Ort) => Boolean(o.wiki || o.text || o.pdf);
+export const hatText = (o: Ort) => Boolean(o.wiki || o.text || o.pdf || (o.info && o.info.length > 80));
 
 const register = new Map<string, Ort>();
 

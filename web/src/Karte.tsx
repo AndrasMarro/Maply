@@ -23,12 +23,13 @@ import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN, OSM, RASTER_EBEN
 import { APP } from "./geraet";
 import { KANTONE, type KantonFlaeche, kantonName } from "./kantone";
 import { APPKARTEN, kachel, ueberDenSpeicher } from "./kartenspeicher";
-import type { Punkt } from "./laden";
+import { dekodiere, type Punkt } from "./laden";
 import { HIER, LAND } from "./land";
 import schweiz from "./schweiz.json";
 import { type Ort, ortMitKennung, SYMBOL } from "./orte";
 import type { Spiel, Spielzug } from "./spiel";
 import type { Wegpunkt } from "./touren";
+import { type Halt, ladeNetz, linienfarbe, type Netz, NETZEBENEN, STADT_WIEN } from "./netz";
 import { linieVon, type Wanderung } from "./wanderungen";
 
 // MapLibre sucht den Worker sonst neben der gebündelten Datei, wo er nicht liegt.
@@ -90,6 +91,10 @@ const WALD = "#245b46";
 const GRENZBREITE = (weit: number, nah: number) =>
   ["interpolate", ["linear"], ["zoom"], 6, weit, 13, nah] as ExpressionSpecification;
 
+const NETZ = LAND === "at" ? NETZEBENEN(SCHRIFT) : { bahnen: [], ubahn: [] };
+/** Aus welchen Ebenen der Karte eine Ebene im Menü besteht */
+const teile = (id: Ebene) => (id === "ubahn" || id === "bahnen" ? NETZ[id].map((e) => e.id) : [id]);
+
 const STIL: StyleSpecification = {
   version: 8,
   sources: {
@@ -126,6 +131,8 @@ const STIL: StyleSpecification = {
       attribution:
         LAND === "at" ? `Routen: ${OSM}` : 'Routen: <a href="https://www.astra.admin.ch/" target="_blank" rel="noopener">ASTRA</a>',
     },
+    "netz-linien": { type: "geojson", data: LEER, ...(LAND === "at" && { attribution: STADT_WIEN }) },
+    "netz-halte": { type: "geojson", data: LEER },
     tour: { type: "geojson", data: LEER },
     spur: { type: "geojson", data: LEER },
     zeiger: { type: "geojson", data: LEER },
@@ -215,6 +222,8 @@ const STIL: StyleSpecification = {
         "line-opacity": 0.85,
       },
     },
+    ...NETZ.bahnen,
+    ...NETZ.ubahn,
     { id: "umkreis-flaeche", type: "fill", source: "umkreis", paint: { "fill-color": "#1769e0", "fill-opacity": 0.07 } },
     { id: "umkreis", type: "line", source: "umkreis", paint: { "line-color": "#1769e0", "line-width": 2 } },
     {
@@ -514,6 +523,7 @@ type Props = {
   onWaehle: (ort: Ort) => void;
   onWanderung: (id: string) => void;
   onKanton: (kurz: string) => void;
+  onHalt: (h: Halt) => void;
   onBereit: (karte: MapLibre) => void;
 };
 
@@ -524,6 +534,7 @@ export function Karte(p: Props) {
   const [spiel, setSpiel] = useState<Spiel>();
   const laufendes = useRef<Spiel>(undefined);
   laufendes.current = spiel;
+  const netz = useRef<Netz>(undefined);
   const aktuell = useRef(p);
   aktuell.current = p;
 
@@ -564,7 +575,7 @@ export function Karte(p: Props) {
       const treffer = ({ x, y }: { x: number; y: number }, r: number) =>
         m.getLayer("orte") &&
         m.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], {
-          layers: ["ausflug", "besucht", "orte", "buendel", "routen"],
+          layers: ["ausflug", "besucht", "orte", "buendel", ...(LAND === "at" ? ["ubahn-halte", "bahnen-halte"] : []), "routen"],
         })[0];
       const kantonBei = (punkt: { x: number; y: number }) =>
         m.getLayer("kantone") && m.queryRenderedFeatures([punkt.x, punkt.y], { layers: ["kantone"] })[0];
@@ -582,6 +593,8 @@ export function Karte(p: Props) {
           if (k) aktuell.current.onKanton(k.properties.kurz);
         } else if (f.layer.id === "routen") {
           aktuell.current.onWanderung(f.properties.id);
+        } else if (f.source === "netz-halte") {
+          aktuell.current.onHalt(netz.current!.haltestellen[f.properties.nummer]);
         } else if (f.properties.cluster && f.geometry.type === "Point") {
           const zoom = await m.getSource<GeoJSONSource>("orte")!.getClusterExpansionZoom(f.properties.cluster_id);
           m.easeTo({ center: f.geometry.coordinates as [number, number], zoom });
@@ -623,9 +636,35 @@ export function Karte(p: Props) {
       karte?.setLayoutProperty(id, "visibility", id === p.grundkarte && !spiel ? "visible" : "none");
     }
     for (const id of ALLE_EBENEN) {
-      karte?.setLayoutProperty(id, "visibility", p.ebenen.includes(id) ? "visible" : "none");
+      for (const teil of teile(id)) karte?.setLayoutProperty(teil, "visibility", p.ebenen.includes(id) ? "visible" : "none");
     }
   }, [karte, p.grundkarte, p.ebenen, spiel]);
+
+  useEffect(() => {
+    if (!karte || LAND !== "at") return;
+    ladeNetz().then(
+      (n) => {
+        netz.current = n;
+        karte.getSource<GeoJSONSource>("netz-linien")?.setData({
+          type: "FeatureCollection",
+          features: n.linien.map(({ name, typ, linie }) => ({
+            type: "Feature",
+            properties: { typ, farbe: linienfarbe(name.split(", ")[0]) },
+            geometry: { type: "LineString", coordinates: dekodiere(linie) },
+          })),
+        });
+        karte.getSource<GeoJSONSource>("netz-halte")?.setData({
+          type: "FeatureCollection",
+          features: n.haltestellen.map(({ name, typ, lon, lat }, nummer) => ({
+            type: "Feature",
+            properties: { nummer, name, typ },
+            geometry: { type: "Point", coordinates: [lon, lat] },
+          })),
+        });
+      },
+      (e) => console.error("Liniennetz", e),
+    );
+  }, [karte]);
 
   // Die Spiel-Karte ist ein eigenes Stück Code und lädt erst hier.
   const imSpiel = Boolean(p.spiel);

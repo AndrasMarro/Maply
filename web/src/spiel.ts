@@ -226,7 +226,8 @@ export function starteSpiel(karte: MapLibre) {
   addProtocol("nebel", async ({ url }) => {
     const [z, x, y] = url.split("/").slice(-3).map(Number);
     const punkte = nebel ? new Uint8ClampedArray(nebel.tile(z, x, y)) : new Uint8ClampedArray(4 * 256 * 256);
-    return { data: await createImageBitmap(new ImageData(punkte, 256, 256)) };
+    // Ohne die Angabe lässt Firefox die Farben, wie sie sind, und der dünne Nebel deckt alles weiss zu.
+    return { data: await createImageBitmap(new ImageData(punkte, 256, 256), { premultiplyAlpha: "premultiply" }) };
   });
   const adresse = () => [`nebel://${fassung}/{z}/{x}/{y}`];
 

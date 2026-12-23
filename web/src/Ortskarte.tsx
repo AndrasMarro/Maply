@@ -6,6 +6,8 @@ import { gebiete } from "./kantone";
 import { LAND } from "./land";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenOrt } from "./merkliste";
+import { type Halt, naechsteUbahn, useNetz } from "./netz";
+import { Linien } from "./Haltestellenkarte";
 import { ARTEN, googleMaps, type Ort, SYMBOL } from "./orte";
 import { alsDatum } from "./speicher";
 import { type Eintrag, VERLAEUFE } from "./verlauf";
@@ -104,13 +106,15 @@ type Props = {
   onUmgebung: () => void;
   onRoute: () => void;
   onVerlauf: (v: Eintrag) => void;
+  onHalt: (h: Halt) => void;
 };
 
 export function Ortskarte(p: Props) {
-  const { ort, meter, besuch, ungesichert, liste, onBesuch, wohin, onZurueck, onUmgebung, onRoute, onVerlauf } = p;
+  const { ort, meter, besuch, ungesichert, liste, onBesuch, wohin, onZurueck, onUmgebung, onRoute, onVerlauf, onHalt } = p;
   const verlauf = VERLAEUFE.find((v) => v.schlachten.includes(ort.id));
   const name = ort.name ?? ort.typ;
   const [fenster, setFenster] = useState(false);
+  const ubahn = naechsteUbahn(useNetz(), ort);
   return (
     <article className="ortskarte" aria-labelledby="ort-name" tabIndex={-1}>
       <Zurueck wohin={wohin} onClick={onZurueck} />
@@ -148,7 +152,7 @@ export function Ortskarte(p: Props) {
       )}
       {meter !== undefined && <p>{distanz(meter)} entfernt (Luftlinie)</p>}
       {ort.zugang && <p className={ort.zugang === "öffentlich" ? "zugang offen" : "zugang"}>{ZUGANG[ort.zugang]}</p>}
-      {ort.info && <p>{ort.info}</p>}
+      {ort.info && <p className="angaben">{ort.info}</p>}
       {ort.text && (
         <blockquote>
           <span className="leise">Inschrift</span>
@@ -181,6 +185,13 @@ export function Ortskarte(p: Props) {
           )}
         </p>
       )}
+      {ubahn && (
+        <button type="button" className="knopf ubahn" onClick={() => onHalt(ubahn.halt)}>
+          <Linien namen={ubahn.halt.linien.filter((l) => l.startsWith("U"))} />
+          {ubahn.halt.name}
+          <span className="meter">{distanz(ubahn.meter)}</span>
+        </button>
+      )}
       <Anreise ziel={ort} />
       <div className="knoepfe">
         <button type="button" onClick={onUmgebung}>
@@ -188,7 +199,12 @@ export function Ortskarte(p: Props) {
           Was gibt es in der Nähe?
         </button>
       </div>
-      <p className="leise">Ort: {QUELLE[ort.art as keyof typeof QUELLE] ?? "OpenStreetMap"}</p>
+      <p className="leise">
+        Ort:{" "}
+        {[!ort.id.startsWith("wien") && (QUELLE[ort.art as keyof typeof QUELLE] ?? "OpenStreetMap"), ort.quelle && "Stadt Wien – data.wien.gv.at, CC BY 4.0"]
+          .filter(Boolean)
+          .join("; ")}
+      </p>
     </article>
   );
 }

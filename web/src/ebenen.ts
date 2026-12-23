@@ -103,15 +103,25 @@ const OESTERREICHER_EBENEN: Partial<Record<keyof typeof SCHWEIZER_EBENEN, Karte>
 
 const DARUEBER: typeof OESTERREICHER_EBENEN = LAND === "at" ? OESTERREICHER_EBENEN : SCHWEIZER_EBENEN;
 
-/** `routen` zeichnet die App selbst, damit man sie antippen kann. */
-export type Ebene = "routen" | keyof typeof SCHWEIZER_EBENEN;
-export const EBENEN: Partial<Record<Ebene, { name: string; hinweis?: string }>> = { routen: { name: "Wanderrouten" }, ...DARUEBER };
+/** `routen` und das Netz in Wien zeichnet die App selbst, damit man sie antippen kann. */
+export type Ebene = "routen" | "ubahn" | "bahnen" | keyof typeof SCHWEIZER_EBENEN;
+export const EBENEN: Partial<Record<Ebene, { name: string; hinweis?: string }>> = {
+  routen: { name: "Wanderrouten" },
+  ...(LAND === "at" && {
+    ubahn: { name: "U-Bahn", hinweis: "Tippe auf eine Station" },
+    bahnen: { name: "S-Bahn und Strassenbahn", hinweis: "Strassenbahnen erst aus der Nähe" },
+  }),
+  ...DARUEBER,
+};
+/** Auch die Ebenen des anderen Landes. Nach einem Abstecher dorthin soll die Auswahl noch stimmen. */
+export const BEKANNTE_EBENEN: Ebene[] = ["routen", "ubahn", "bahnen", ...(Object.keys(SCHWEIZER_EBENEN) as Ebene[])];
 export const ALLE_EBENEN = Object.keys(EBENEN) as Ebene[];
 /** Darunter kommt der Boden der Spiel-Karte. */
 export const UNTERSTE_EBENE = Object.keys(DARUEBER)[0];
 
 /** Reihenfolge im Menü */
 export const GRUPPEN = Object.entries({
+  Wien: ["ubahn", "bahnen"],
   Wege: ["routen", "wege", "haltestellen", "ivs"],
   "Vorsicht und Rücksicht": ["sperrungen", "schiessen", "neigung", "ruhezonen"],
   Winter: ["winterwege", "schneeschuh", "lifte"],

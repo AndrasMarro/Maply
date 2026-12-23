@@ -50,7 +50,7 @@ export function Infofenster({ ort, onZu, onKarte }: { ort: Ort; onZu: () => void
           Google Maps
         </a>
       </div>
-      {ort.info && <p>{ort.info}</p>}
+      {ort.info && <p className="angaben">{ort.info}</p>}
       {ort.text && (
         <blockquote>
           <span className="leise">Inschrift</span>

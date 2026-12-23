@@ -790,6 +790,35 @@ input[role="switch"]:checked::before {
   overflow-wrap: anywhere;
 }
 
+.angaben {
+  white-space: pre-line;
+}
+
+/* Linien der U-Bahn und der anderen Bahnen in Wien */
+.linien {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.linien > span {
+  min-width: 30px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ubahn .linien {
+  flex-wrap: nowrap;
+}
+
+.ubahn .meter {
+  margin-left: auto;
+}
+
 .ortskarte blockquote {
   display: grid;
   gap: 4px;

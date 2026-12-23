@@ -105,7 +105,7 @@ impl Fog {
                 light as u8,
                 (light + 4.0) as u8,
                 (light + 7.0) as u8,
-                (cover * (130.0 + 80.0 * cloud)) as u8,
+                (cover * (60.0 + 90.0 * cloud)) as u8,
             ]);
         }
         pixels
@@ -175,10 +175,10 @@ mod tests {
         for z in [7, 10, 13] {
             assert_eq!(cover(&fog, z, 8.591, 46.651), 0, "auf dem Weg, Stufe {z}");
             assert_eq!(cover(&fog, z, 7.45, 46.95), 0, "am Ort, Stufe {z}");
-            assert!(cover(&fog, z, 8.3, 46.8) > 140, "zwischen den Linien, Stufe {z}");
+            assert!(cover(&fog, z, 8.3, 46.8) > 60, "zwischen den Linien, Stufe {z}");
         }
-        assert!(cover(&fog, 13, 8.591 + 0.03, 46.651) > 140, "2,3 km daneben");
-        assert!(cover(&Fog::new(&[], &[]), 8, 8.0, 47.0) > 140);
+        assert!(cover(&fog, 13, 8.591 + 0.03, 46.651) > 60, "2,3 km daneben");
+        assert!(cover(&Fog::new(&[], &[]), 8, 8.0, 47.0) > 60);
     }
 
     #[test]

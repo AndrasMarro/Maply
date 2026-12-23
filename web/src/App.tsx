@@ -10,6 +10,7 @@ import { useBesucht } from "./besucht";
 import { distances } from "./core/core";
 import { EBENEN, type Ebene, GRUNDKARTEN, type Grundkarte, GRUPPEN } from "./ebenen";
 import { Gebiet } from "./Gebiet";
+import { Haltestellenkarte } from "./Haltestellenkarte";
 import { Hoehepunkte } from "./Hoehepunkte";
 import { jetzt } from "./jahreszeit";
 import { type KantonFlaeche, ladeKantone, landVon } from "./kantone";
@@ -37,6 +38,7 @@ import { stelleAuf } from "./linie";
 import { MeineOrte } from "./MeineOrte";
 import { Vorhabenliste } from "./Vorhabenliste";
 import { useMerkliste, type Vorhaben, vorhabenOrt, vorhabenWanderung } from "./merkliste";
+import type { Halt } from "./netz";
 import {
   ALLTAG,
   type Art,
@@ -99,6 +101,7 @@ export function App() {
   const [saison, setSaison] = useState(() => jetzt());
   const [reiter, setReiter] = useState<Reiter>(ZURUECK ? "meine" : "entdecken");
   const [ort, setOrt] = useState<Ort>();
+  const [halt, setHalt] = useState<Halt>();
   const [wanderung, setWanderung] = useState<Wanderung>();
   const [stelle, setStelle] = useState<Stelle>();
   const [offen, setOffen] = useState(true);
@@ -255,16 +258,21 @@ export function App() {
   }, [bereiteKarte, tasche, aufnahme.laeuft, aufnahme.live]);
 
   /** Der Verlauf hat die Karte für sich, solange nichts über ihm liegt. */
-  const zeigtVerlauf = Boolean(verlauf && !ort && !wanderung && !aufnahmeOffen && !standOffen);
+  const zeigtVerlauf = Boolean(verlauf && !ort && !halt && !wanderung && !aufnahmeOffen && !standOffen);
+  // 1683 fuhr noch keine U-Bahn.
+  const kartenebenen = useMemo(
+    () => (zeigtVerlauf ? ebenen.filter((e) => e !== "ubahn" && e !== "bahnen") : ebenen),
+    [zeigtVerlauf, ebenen],
+  );
   /** Etwas liegt über der Übersicht */
-  const detail = Boolean(ort || wanderung || aufnahmeOffen || standOffen || verlauf);
+  const detail = Boolean(ort || halt || wanderung || aufnahmeOffen || standOffen || verlauf);
   useEffect(() => setAnzahl(PRO_SEITE), [treffer]);
   useEffect(() => {
     // Klammern sind nötig: `scrollTo` gibt in neueren Browsern ein Promise zurück, das React aufrufen würde.
     inhalt.current?.scrollTo(0, detail ? 0 : rollstand.current);
     // Schliesst am Handy die Tastatur und führt Screenreader zum Ort.
     if (detail) inhalt.current?.querySelector<HTMLElement>("article:not([hidden] *)")?.focus({ preventScroll: true });
-  }, [ort, wanderung, aufnahmeOffen, standOffen, verlauf]);
+  }, [ort, halt, wanderung, aufnahmeOffen, standOffen, verlauf]);
 
   const zeigeKanton = (kurz?: string) => {
     const flaeche = kantone.find((k) => k.properties.kurz === kurz);
@@ -279,8 +287,10 @@ export function App() {
   useEbene(Boolean(wanderung), () => setWanderung(undefined));
   useEbene(aufnahmeOffen, () => setAufnahmeOffen(false));
   useEbene(standOffen, () => setStandOffen(false));
+  useEbene(Boolean(halt), () => setHalt(undefined));
   useEbene(Boolean(ort), () => setOrt(undefined));
   const schliesse = () => {
+    setHalt(undefined);
     setOrt(undefined);
     setWanderung(undefined);
     setAufnahmeOffen(false);
@@ -357,6 +367,7 @@ export function App() {
     if (anderswo(w.kantone, vorhabenWanderung(w, titel(w)))) return;
     merkeRollstand();
     if (kanton && !w.kantone.includes(kanton)) verlasse(w.kantone);
+    setHalt(undefined);
     setOrt(undefined);
     setStelle(undefined);
     setAufnahmeOffen(false);
@@ -382,6 +393,7 @@ export function App() {
   };
   const oeffneAufnahme = () => {
     merkeRollstand();
+    setHalt(undefined);
     setOrt(undefined);
     setStandOffen(false);
     setAufnahmeOffen(true);
@@ -389,6 +401,7 @@ export function App() {
   };
   const oeffneStand = () => {
     merkeRollstand();
+    setHalt(undefined);
     setOrt(undefined);
     setAufnahmeOffen(false);
     setStandOffen(true);
@@ -471,6 +484,14 @@ export function App() {
     setOffen(true);
     if (hinfliegen || !istBreit()) zeigePunkt(karte.current, o);
   };
+  const oeffneHalt = (h: Halt, hinfliegen = true) => {
+    merkeRollstand();
+    schliesse();
+    setStelle(undefined);
+    setHalt(h);
+    setOffen(true);
+    if (hinfliegen || !istBreit()) zeigePunkt(karte.current, h);
+  };
   const nimmStelle = (s: Stelle) => {
     if (plant) {
       setOrt(undefined);
@@ -516,10 +537,10 @@ export function App() {
       <div className="kartenfeld">
         <Karte
           orte={zeigtVerlauf ? KEINE : orte}
-          gewaehlt={ort ?? stelle}
+          gewaehlt={ort ?? halt ?? stelle}
           umkreis={zeigtVerlauf ? undefined : umkreis}
           grundkarte={grundkarte}
-          ebenen={ebenen}
+          ebenen={kartenebenen}
           kantone={zeigtVerlauf ? KEINE_KANTONE : kantone}
           kanton={kanton}
           routen={zeigtVerlauf ? KEINE_ROUTEN : aufKarte}
@@ -551,6 +572,7 @@ export function App() {
             const w = routen?.find((w) => w.id === id);
             if (w) oeffneWanderung(w);
           }}
+          onHalt={(h) => oeffneHalt(h, false)}
           onKanton={(kurz) => {
             if (kurz === kanton) return;
             rollstand.current = 0;
@@ -683,15 +705,30 @@ export function App() {
               meter={treffer.find((t) => t.ort === ort)?.meter}
               besuch={besuche[ort.id]}
               ungesichert={ungesichert}
-              wohin={wanderung ? "zur Tour" : verlauf ? "zum Verlauf" : aufnahmeOffen || standOffen ? "" : undefined}
+              wohin={halt ? "zur Station" : wanderung ? "zur Tour" : verlauf ? "zum Verlauf" : aufnahmeOffen || standOffen ? "" : undefined}
               onBesuch={() => schalteBesuch(ort)}
               onZurueck={() => setOrt(undefined)}
               onUmgebung={() => {
                 waehleReiter("entdecken");
-                setzeUmkreis(km || 5, { name: ort.name ?? ort.typ, lon: ort.lon, lat: ort.lat });
+                setzeUmkreis(km || (ort.kanton === "Wien" ? 1 : 5), { name: ort.name ?? ort.typ, lon: ort.lon, lat: ort.lat });
               }}
               onRoute={() => plane({ name: ort.name ?? ort.typ, lon: ort.lon, lat: ort.lat })}
               onVerlauf={oeffneVerlauf}
+              onHalt={oeffneHalt}
+            />
+          )}
+          {halt && !ort && (
+            <Haltestellenkarte
+              key={halt.name}
+              halt={halt}
+              orte={sichtbar.filter((o) => !NEBENBEI.includes(o.art))}
+              onOrt={oeffne}
+              onZurueck={() => setHalt(undefined)}
+              onUmgebung={() => {
+                waehleReiter("entdecken");
+                setzeUmkreis(km || 1, halt);
+              }}
+              onRoute={() => plane(halt)}
             />
           )}
           {aufnahmeOffen && (

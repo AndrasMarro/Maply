@@ -2,7 +2,7 @@
 
 Interaktive Wanderkarte für die Schweiz und Österreich: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 10.** Maply schlägt 978 Wanderungen in der Schweiz und 1424 in Österreich vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. Fünf Schlachten und Feldzüge laufen Schritt für Schritt auf der Karte ab, zum Beispiel Suworows Zug über die Alpen. Jeder Kanton und jedes Bundesland stellt sich mit einem eigenen Auftritt und seinen Höhepunkten vor. Dazu kommen Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Die Android-App nimmt auch bei gesperrtem Bildschirm auf. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 11.** Maply schlägt 978 Wanderungen in der Schweiz und 1424 in Österreich vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. Zehn Schlachten und Feldzüge laufen Schritt für Schritt auf der Karte ab, zum Beispiel Suworows Zug über die Alpen oder die Befreiung von Wien 1683. In Wien zeigt die Karte U-Bahn, S-Bahn und Strassenbahn. Jeder Kanton und jedes Bundesland stellt sich mit einem eigenen Auftritt und seinen Höhepunkten vor. Dazu kommen Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Die Android-App nimmt auch bei gesperrtem Bildschirm auf. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle der Spiel-Karte](blender/vorschau.png)
 
@@ -19,6 +19,7 @@ Interaktive Wanderkarte für die Schweiz und Österreich: Wanderungen entdecken,
 - **Abgleichen:** mit einem freiwilligen Konto dieselben Touren und Listen auf PC und Handy
 - **Aufnehmen:** Strecke, Steigung, Tempo und Sehenswürdigkeiten im Rückblick. Im Browser muss der Bildschirm an bleiben, in der Android-App nicht
 - **Spielen:** 3D-Karte, die sich aufdeckt, wo du schon warst, mit gesammelten Orten und Medaillen
+- **Wien:** U-Bahn, S-Bahn und Strassenbahn auf der Karte, und zu jeder Station, wofür sich das Aussteigen lohnt
 - **Extra Geschichte und Militär** (zuschaltbar): Bunker, Sperrstellen, Kriegsdenkmäler und Schlachten zum Abspielen, mit Text und Quelle zu jedem Schritt
 
 ## Technik
@@ -110,6 +111,7 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 | Wetter | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, kostenlos nur für nicht-kommerzielle Nutzung) |
 | Schlachtorte | [Wikidata](https://www.wikidata.org/) |
 | Verläufe der Schlachten | von Hand aus Wikipedia, dem Historischen Lexikon der Schweiz und weiteren Quellen, die bei jedem Schritt stehen |
+| U-Bahn, S-Bahn, Strassenbahn, Denkmäler und Gedenktafeln in Wien | [Stadt Wien – data.wien.gv.at](https://data.wien.gv.at/) (CC BY 4.0) |
 | Symbole | [Maki](https://github.com/mapbox/maki) und [Temaki](https://github.com/rapideditor/temaki), gemeinfrei (CC0) |
 | Kriegsdenkmäler | [Inventar der Schweizer Armee](https://www.vtg.admin.ch/de/inventario) |
 

@@ -2,7 +2,7 @@ import { type GeoJSONSource, type LayerSpecification, type Map as MapLibre, Mark
 import { rahmenLinie, rand } from "./Karte";
 import type { Punkt } from "./laden";
 import { LAND } from "./land";
-import { abschnitt, glaette, stelleAuf, wegBis } from "./linie";
+import { abschnitt, glaette, meter, stelleAuf, wegBis } from "./linie";
 import { linieVon, type Wanderung } from "./wanderungen";
 import verzeichnis from "./verlaeufe.json";
 
@@ -130,14 +130,12 @@ const fortschritt = ({ takt: [von, bis] }: Zug, t: number) => {
   return x * x * (3 - 2 * x);
 };
 
-const abstand = ([a, b]: Punkt, [c, d]: Punkt) => Math.hypot((a - c) * Math.cos((b * Math.PI) / 180), b - d);
-
 /** Wann das Gefecht losgeht: sobald beide Seiten so nahe dran sind wie sonst nie in diesem Schritt */
 function zeitpunkt(ort: Punkt, seiten: Zug[][]) {
   let [bester, wann] = [Infinity, 0];
   for (let t = 0; t <= 1.001; t += 0.04) {
     const weite = Math.max(
-      ...seiten.filter((s) => s.length).map((s) => Math.min(...s.map((z) => abstand(stelleAuf(z.linie, fortschritt(z, t)), ort)))),
+      ...seiten.filter((s) => s.length).map((s) => Math.min(...s.map((z) => meter(stelleAuf(z.linie, fortschritt(z, t)), ort)))),
     );
     if (weite < bester * 0.98) [bester, wann] = [weite, t];
   }
@@ -254,7 +252,7 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[]) 
       schild.textContent = einheit.name;
       element.append(schild);
       // Wer unterliegt, weicht ab dem Gefecht, dem er am nächsten kommt.
-      const naehe = (g: { punkt: Punkt }) => Math.min(...zug.linie.map((p) => abstand(p, g.punkt)));
+      const naehe = (g: { punkt: Punkt }) => Math.min(...zug.linie.map((p) => meter(p, g.punkt)));
       const [gefecht] = [...gefechte].sort((a, b) => naehe(a) - naehe(b));
       const weicht = geschlagen.includes(zug.id) ? (gefecht?.wann ?? 0.4) + 0.15 : Infinity;
       return { zug, unten, marke: neu, breite: schild.offsetWidth, weicht };

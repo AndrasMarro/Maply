@@ -1,5 +1,9 @@
 import type { Punkt } from "./laden";
 
+/** Abstand in Metern, genau genug für ein paar Dutzend Kilometer */
+export const meter = ([a, b]: Punkt, [c, d]: Punkt) =>
+  Math.hypot((a - c) * Math.cos((b * Math.PI) / 180), b - d) * 111_195;
+
 /** Auf so kurzen Stücken genügt die ebene Rechnung mit verkürzter Länge. */
 const laengen = (linie: Punkt[]) =>
   linie.slice(1).map(([lon, lat], i) => {
