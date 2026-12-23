@@ -1,0 +1,88 @@
+export type Datei = "orte" | "wasser" | "militaer";
+
+type ArtInfo = { name: string; farbe: string; datei: Datei };
+
+// \u00ad ist ein weiches Trennzeichen, damit lange Wörter in zwei Spalten passen.
+export const ARTEN = {
+  burg: { name: "Burgen und Schlösser", farbe: "#8a3b12", datei: "orte" },
+  ruine: { name: "Ruinen und Fundstellen", farbe: "#6d5f4b", datei: "orte" },
+  denkmal: { name: "Denkmäler", farbe: "#6b3fa0", datei: "orte" },
+  aussicht: { name: "Aussichts\u00adpunkte", farbe: "#0f766e", datei: "orte" },
+  huette: { name: "Hütten", farbe: "#a84a06", datei: "orte" },
+  museum: { name: "Museen", farbe: "#1d4ed8", datei: "orte" },
+  wasser: { name: "Trinkwasser", farbe: "#0274ab", datei: "wasser" },
+  bunker: { name: "Bunker", farbe: "#3f4a3c", datei: "militaer" },
+  sperre: { name: "Panzer\u00adsperren", farbe: "#59682f", datei: "militaer" },
+  kriegsdenkmal: { name: "Kriegs\u00addenkmäler", farbe: "#7f1d1d", datei: "militaer" },
+  schlacht: { name: "Schlachtorte", farbe: "#b3123b", datei: "militaer" },
+} as const satisfies Record<string, ArtInfo>;
+
+export type Art = keyof typeof ARTEN;
+
+export const ALLE_ARTEN = Object.keys(ARTEN) as Art[];
+export const MILITAER = ALLE_ARTEN.filter((a) => ARTEN[a].datei === "militaer");
+export const ALLTAG = ALLE_ARTEN.filter((a) => ARTEN[a].datei !== "militaer");
+
+/** Gegenstück zu `Ort` in `crates/data/src/osm.rs` */
+export type Ort = {
+  /** Bleibt gleich, wenn die Orte neu geholt werden */
+  id: string;
+  art: Art;
+  lon: number;
+  lat: number;
+  typ: string;
+  name?: string;
+  wiki?: string;
+  /** In wie vielen Sprachen es einen Artikel gibt */
+  rang?: number;
+  text?: string;
+  info?: string;
+  web?: string;
+  pdf?: string;
+  zugang?: "öffentlich" | "nur von aussen" | "mit Bewilligung" | "unbekannt";
+  offen?: string;
+  hoehe?: number;
+  jahr?: string;
+};
+
+export type Daten = { stand: string; orte: Ort[] };
+
+export const hatText = (o: Ort) => Boolean(o.wiki || o.text || o.pdf);
+
+const geladen = new Map<Datei, Promise<Daten>>();
+const register = new Map<string, Ort>();
+
+export const ortMitKennung = (id: string) => register.get(id);
+
+/** Jede Datei nur einmal laden. Nach einem Fehler ist ein neuer Versuch möglich. */
+export function ladeOrte(datei: Datei): Promise<Daten> {
+  let laden = geladen.get(datei);
+  if (!laden) {
+    laden = fetch(`${import.meta.env.BASE_URL}daten/${datei}.json`)
+      .then((r): Promise<Daten> => {
+        if (!r.ok) throw new Error(`${datei}: HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((daten) => {
+        for (const ort of daten.orte) register.set(ort.id, ort);
+        return daten;
+      });
+    laden.catch(() => geladen.delete(datei));
+    geladen.set(datei, laden);
+  }
+  return laden;
+}
+
+const svg = import.meta.glob<string>("./symbole/*.svg", { query: "?raw", import: "default", eager: true });
+
+/** Weisses Symbol auf farbigem Kreis, für die Karte und die Liste. */
+export const SYMBOL = Object.fromEntries(
+  ALLE_ARTEN.map((art) => {
+    const inhalt = svg[`./symbole/${art}.svg`].replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+    const bild =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78" viewBox="0 0 26 26">` +
+      `<circle cx="13" cy="13" r="12" fill="${ARTEN[art].farbe}" stroke="#fff" stroke-width="1.8"/>` +
+      `<g fill="#fff" transform="translate(5.5 5.5)">${inhalt}</g></svg>`;
+    return [art, `data:image/svg+xml,${encodeURIComponent(bild)}`];
+  }),
+) as Record<Art, string>;

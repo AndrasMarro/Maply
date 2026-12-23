@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Maply – Wanderkarte Schweiz</title>
     <meta name="description" content="Wanderungen in der Schweiz entdecken, planen und aufnehmen." />
+    <!-- Vor dem ersten Bild, sonst blitzt es im dunklen Design weiss auf. -->
+    <script>
+      try {
+        document.documentElement.dataset.thema = JSON.parse(localStorage["maply.auswahl"]).thema;
+      } catch {}
+    </script>
     <meta name="theme-color" content="#245b46" />
     <link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="%BASE_URL%icon-180.png" />

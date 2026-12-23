@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Montag früh die Orte erneuern. GitHub schaltet das nach 60 Tagen ohne Änderung am Repo ab.
+  schedule:
+    - cron: "23 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -38,6 +41,28 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      # Die Orte liegen im Repo, damit kein Push von fremden Servern abhängt. Der Wochenlauf holt
+      # frischere und merkt sie sich, bis sich die Orte im Repo oder das Datenprogramm ändern.
+      - id: stand
+        run: echo "schluessel=orte-${{ hashFiles('crates/data/**', 'web/public/daten/**') }}-" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        with:
+          path: web/public/daten
+          key: ${{ steps.stand.outputs.schluessel }}${{ github.run_id }}
+          restore-keys: ${{ steps.stand.outputs.schluessel }}
+      - id: orte
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          if npm run daten; then
+            echo "neu=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Eine Quelle antwortet nicht, die bisherigen Orte bleiben."
+          fi
+      - if: steps.orte.outputs.neu == 'ja'
+        uses: actions/cache/save@v6
+        with:
+          path: web/public/daten
+          key: ${{ steps.stand.outputs.schluessel }}${{ github.run_id }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'

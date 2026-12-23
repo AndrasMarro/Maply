@@ -1,12 +1,32 @@
 :root {
-  --tinte: #1b241f;
-  --leise: #55615a;
-  --papier: #fffdf7;
-  --wald: #245b46;
+  color-scheme: light dark;
+  --tinte: light-dark(#1b241f, #e9eee8);
+  --leise: light-dark(#55615a, #a5b1a9);
+  --papier: light-dark(#fffdf7, #161d19);
+  --feld: light-dark(#fff, #1f2823);
+  --flaeche: light-dark(#eef0e6, #232d27);
+  --linie: light-dark(#d9ddd3, #344039);
+  --rand: light-dark(#8a948d, #6f7c74);
+  --wald: light-dark(#245b46, #7fc7a5);
+  --knopf: light-dark(#245b46, #2c7357);
+  --knopf-dunkler: light-dark(#1a4534, #245f48);
+  --warnung: light-dark(#fff6dc, #3a3015);
+  --gut: light-dark(#dff0e2, #1d3a26);
+  --fokus: light-dark(#1769e0, #7ab0ff);
   --gelb: #ffd200;
   font-family: Frutiger, "Segoe UI", system-ui, sans-serif;
   color: var(--tinte);
   background: var(--papier);
+  line-height: 1.4;
+}
+
+/* Ohne Angabe gilt die Einstellung des Geräts. */
+:root[data-thema="hell"] {
+  color-scheme: light;
+}
+
+:root[data-thema="dunkel"] {
+  color-scheme: dark;
 }
 
 * {
@@ -17,9 +37,59 @@ body,
 h1,
 h2,
 p,
-dl,
-dd {
+ul,
+figure,
+fieldset,
+blockquote {
   margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+summary,
+label {
+  cursor: pointer;
+}
+
+a {
+  color: var(--wald);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--wald);
+}
+
+:focus-visible {
+  outline: 3px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+.leise,
+small,
+legend {
+  color: var(--leise);
+  font-size: 0.875rem;
 }
 
 .app {
@@ -41,38 +111,302 @@ dd {
   margin: auto;
   padding: 24px;
   text-align: center;
-  line-height: 1.5;
 }
 
-.marke {
-  position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  left: 12px;
-  padding: 6px 14px;
-  border-radius: 6px;
-  background: var(--wald);
-  color: #fff;
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
-}
-
-.tour {
-  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+/* Leiste: am Handy unten, sonst links über der Karte */
+.leiste {
+  display: flex;
+  flex-direction: column;
+  height: 48dvh;
   background: var(--papier);
-  border-top: 1px solid #d9ddd3;
-  line-height: 1.4;
+  border-top: 1px solid var(--linie);
 }
 
-.vorspann,
-.hinweis,
-dt {
-  color: var(--leise);
-  font-size: 0.875rem;
+.leiste.zu {
+  height: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--linie);
+}
+
+h1 {
+  color: var(--wald);
+  font-size: 1.375rem;
+  line-height: 1.2;
 }
 
 h2 {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.inhalt {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+}
+
+.inhalt:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+}
+
+.inhalt section,
+.ortskarte {
+  display: grid;
+  gap: 10px;
+}
+
+/* Suche */
+.suche {
+  position: relative;
+  flex: 1 0 100%;
+}
+
+.suche input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  background: var(--feld);
+  font-size: 1rem;
+}
+
+.vorschlaege {
+  max-height: 34dvh;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+
+.vorschlaege p:not(:empty) {
+  padding: 8px 4px;
+  color: var(--leise);
+}
+
+.vorschlaege button,
+.liste button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--linie);
+  background: none;
+  text-align: left;
+}
+
+.vorschlaege button:hover,
+.liste button:hover {
+  background: var(--flaeche);
+}
+
+.vorschlaege span,
+.liste span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vorschlaege small,
+.liste small {
+  display: block;
+}
+
+.vorschlaege .punkt {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0 6px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1769e0;
+  box-shadow: 0 0 0 1px #1769e0;
+}
+
+.liste .meter {
+  flex: none;
+  margin-left: auto;
+  color: var(--leise);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arten ein- und ausschalten */
+.arten {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+}
+
+.arten .art {
+  gap: 7px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+.art,
+.haken,
+.ebenen label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.art img {
+  flex: none;
+  opacity: 0.45;
+}
+
+.art input:checked + img {
+  opacity: 1;
+}
+
+.militaer summary {
+  font-weight: 600;
+}
+
+/* Umkreis */
+.umkreis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.umkreis select {
+  flex: none;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  background: var(--feld);
+}
+
+.knoepfe {
+  display: flex;
+  gap: 8px;
+}
+
+.knoepfe button,
+.klappe {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--wald);
+  border-radius: 6px;
+  background: none;
+  color: var(--wald);
+  font-weight: 600;
+}
+
+.knoepfe button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.knoepfe button:hover,
+.klappe:hover {
+  background: var(--flaeche);
+}
+
+.knopf {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--knopf);
+  color: #fff;
+  font-weight: 600;
+}
+
+.knopf:hover {
+  background: var(--knopf-dunkler);
+}
+
+.textknopf {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wald);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.warnung {
+  padding: 10px 12px;
+  border: 1px solid #b7791f;
+  border-radius: 6px;
+  background: var(--warnung);
+}
+
+/* Ein Ort im Detail */
+.ortskarte:focus {
+  outline: none;
+}
+
+.ortskarte header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ortskarte h2 {
   font-size: 1.25rem;
-  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ortskarte blockquote {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--flaeche);
+  white-space: pre-line;
+}
+
+.ortskarte figure img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.ortskarte figcaption {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+.zugang {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--warnung);
+}
+
+.zugang.offen {
+  background: var(--gut);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 
 /* Gelber Schweizer Wegweiser: Ziel und Zeit */
@@ -80,7 +414,6 @@ h2 {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin: 12px 0;
   padding: 10px 40px 10px 14px;
   background: var(--gelb);
   color: #111;
@@ -88,36 +421,291 @@ h2 {
   clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%);
 }
 
-dl {
-  display: flex;
-  gap: 24px;
-}
-
-dd {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.tour button {
-  width: 100%;
-  min-height: 44px;
-  margin: 14px 0 10px;
+/* Hell und dunkel, in der Titelzeile rechts */
+.thema {
+  display: grid;
+  place-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
   border: 0;
   border-radius: 6px;
-  background: var(--wald);
-  color: #fff;
-  font: inherit;
+  background: none;
+  color: var(--wald);
+}
+
+.thema:hover {
+  background: var(--flaeche);
+}
+
+.thema svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Ausflugsideen: drei verdeckte Karten zum Umdrehen */
+.spielkarten {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.spielkarten li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.spielkarte {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  perspective: 600px;
+}
+
+.spielkarte > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+/* Höhenlinien */
+.rueckseite {
+  border: 3px solid #fffdf7;
+  background: #245b46
+    repeating-radial-gradient(ellipse 70% 45% at 62% 38%, #245b46 0 7px, #4d8a70 7px 8.5px);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+.vorderseite {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  border: 3px solid var(--gelb);
+  background: var(--feld);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transform: rotateY(180deg);
+}
+
+.spielkarte.offen .rueckseite {
+  transform: rotateY(-180deg);
+}
+
+.spielkarte.offen .vorderseite {
+  transform: none;
+}
+
+.spielkarte:not(:disabled):hover {
+  translate: 0 -2px;
+}
+
+.spielkarte:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.spielkarte[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--fokus);
+}
+
+.vorderseite .foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vorderseite .wert {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 6px 3px;
+  border-bottom-right-radius: 6px;
+  background: var(--gelb);
+  color: #111;
+  font-size: 0.75rem;
   font-weight: 600;
-  cursor: pointer;
 }
 
-.tour button:hover {
-  background: #1a4534;
+.vorderseite strong {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  padding: 4px 5px 5px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
-:focus-visible {
-  outline: 3px solid #1769e0;
-  outline-offset: 2px;
+.plan {
+  display: grid;
+  gap: 14px;
+}
+
+h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+h3 small {
+  font-weight: 400;
+}
+
+ol.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste button > img:last-child {
+  margin-left: auto;
+}
+
+/* Farben wie TAGESFARBEN in Karte.tsx */
+.nummer {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #245b46;
+  color: #fff;
+}
+
+.nummer.zweiter {
+  background: #1d4ed8;
+}
+
+/* Besuchte Orte */
+.besuch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--wald);
+  border-radius: 6px;
+  background: none;
+  color: var(--wald);
+  font-weight: 600;
+}
+
+.besuch::before {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  content: "";
+}
+
+.besuch[aria-pressed="true"]::before {
+  border: 0;
+  background: #15803d
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.5 10.3 3 3 6-6.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.besuch small {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.zaehler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.zaehler li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.inhalt summary {
+  min-height: 40px;
+  align-content: center;
+}
+
+/* Knöpfe und Quellenangabe von MapLibre im dunklen Design */
+.karte .maplibregl-ctrl-group {
+  background: var(--feld);
+}
+
+.karte .maplibregl-ctrl-group button + button {
+  border-color: var(--linie);
+}
+
+.karte .maplibregl-ctrl-scale,
+.karte .maplibregl-ctrl-attrib {
+  border-color: var(--tinte);
+  background-color: color-mix(in srgb, var(--papier) 85%, transparent);
+  color: var(--tinte);
+}
+
+.karte .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.dunkel .maplibregl-ctrl-icon,
+.dunkel .maplibregl-ctrl-attrib-button {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spielkarte > span {
+    transition: none;
+  }
+}
+
+/* Kartenebenen, links neben den Knöpfen zum Zoomen */
+.ebenen {
+  position: absolute;
+  top: 10px;
+  right: 50px;
+  z-index: 1;
+  border-radius: 6px;
+  background: var(--feld);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
+}
+
+.ebenen summary {
+  min-height: 36px;
+  padding: 0 12px;
+  align-content: center;
+  font-weight: 600;
+}
+
+.ebenen[open] {
+  padding-bottom: 8px;
+}
+
+.ebenen > :not(summary) {
+  padding: 0 12px;
+}
+
+.ebenen > label {
+  border-top: 1px solid var(--linie);
 }
 
 @media (min-width: 720px) {
@@ -126,13 +714,19 @@ dd {
     inset: 0;
   }
 
-  .tour {
+  .leiste {
     position: absolute;
+    top: 12px;
     left: 12px;
-    bottom: 12px;
-    width: 340px;
-    border: 1px solid #d9ddd3;
+    width: 360px;
+    height: auto;
+    max-height: calc(100dvh - 24px);
+    border: 1px solid var(--linie);
     border-radius: 8px;
     box-shadow: 0 2px 10px rgb(27 36 31 / 0.18);
+  }
+
+  .klappe {
+    display: none;
   }
 }

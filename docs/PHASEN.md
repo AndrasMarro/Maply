@@ -4,8 +4,8 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 | Phase | Ergebnis | Umfang | Stand |
 |---|---|---|---|
-| [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | gebaut, noch nicht online |
-| [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | offen |
+| [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | online, am Handy zu prüfen |
+| [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | online, am Handy zu prüfen |
 | [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | offen |
 | [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | offen |
 | [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | offen |
@@ -13,8 +13,9 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | offen |
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | offen |
 | [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | offen |
+| [9 Österreich](#phase-9-österreich) | Karte und Orte auch für Österreich | mittel | offen |
 
-**Reihenfolge:** Phase 7 braucht nur Phase 1 und lässt sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
+**Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
 ## So gehen wir vor
 
@@ -41,7 +42,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 - [x] `crates/core/` in Rust, als WebAssembly eingebunden
 - [x] Erste echte Rust-Funktion: Wanderzeit, Auf- und Abstieg aus dem Höhenprofil, mit Tests
 - [x] Landeskarte von swisstopo mit MapLibre, Quellenangabe sichtbar
-- [ ] GitHub Actions: testen, bauen, veröffentlichen (geschrieben, läuft erst nach dem Push)
+- [x] GitHub Actions: testen, bauen, veröffentlichen
 - [ ] Als Web-App auf dem Handy installierbar (vorbereitet, am Handy zu prüfen)
 
 **Fertig, wenn:** `https://andrasmarro.github.io/Maply/` am PC und am Handy die Landeskarte zeigt und die Rust-Tests in GitHub Actions grün sind.
@@ -52,14 +53,23 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Du findest ohne Ortskenntnis, was es in einer Gegend zu sehen gibt.
 
-- [ ] Ebenen: Landeskarte, Luftbild, Wanderwege, Dufourkarte, Siegfriedkarte
-- [ ] `crates/data/`: Rust-Programm, das OpenStreetMap und Wikidata wöchentlich zu Kartendateien aufbereitet
-- [ ] Orte: Burgen und Schlösser, Ruinen, Denkmäler, Aussichtspunkte, Hütten, Museen, Trinkwasser
-- [ ] Extra «Geschichte und Militär»: Bunker, Panzersperren, Sperrstellen, Kriegsdenkmäler, Schlachtorte
-- [ ] Filter nach Art, Umkreis und «hat einen Text»; deine Auswahl bleibt gespeichert
-- [ ] Ortskarte mit Wikipedia-Text, Bild und Quelle
-- [ ] Bunker mit Hinweis «öffentlich», «nur von aussen» oder «unbekannt»
-- [ ] Suche nach Orten und Adressen
+- [x] Ebenen: Landeskarte, Luftbild, Wanderwege, Dufourkarte, Siegfriedkarte
+- [x] `crates/data/`: Rust-Programm, das OpenStreetMap, Wikidata und das Inventar der Armee zu Kartendateien aufbereitet
+- [x] Orte: Burgen und Schlösser, Ruinen, Denkmäler, Aussichtspunkte, Hütten, Museen, Trinkwasser
+- [x] Extra «Geschichte und Militär»: Bunker, Panzersperren, Kriegsdenkmäler, Schlachtorte
+- [ ] Sperrstellen als eigene Ebene: Es fehlt eine offene Quelle mit Koordinaten. Ihre Bunker und Panzersperren sind einzeln auf der Karte.
+- [x] Filter nach Art, Umkreis und «hat einen Text»; deine Auswahl bleibt gespeichert
+- [x] Ortskarte mit Wikipedia-Text, Bild und Quelle
+- [x] Bunker mit Hinweis «öffentlich», «nur von aussen», «mit Bewilligung» oder «unbekannt»
+- [x] Suche nach Orten und Adressen
+- [ ] Orte jeden Montag automatisch erneuern (eingerichtet, der erste Lauf steht aus)
+
+**Danach dazugekommen:**
+
+- [x] Ausflugsideen: drei verdeckte Karten für die Umgebung, einen Tag und ein Wochenende, täglich neu
+- [x] «Hier war ich»: besuchte Orte mit Datum, grünem Haken auf der Karte und Übersicht
+- [x] Helles und dunkles Design, folgt dem Gerät oder deiner Wahl
+- [x] Beim Rauszoomen steht die Schweiz als Insel da, ohne leere Kartenränder
 
 **Fertig, wenn:** du alle Burgen im Umkreis von 20 km anzeigen kannst, das Suworow-Denkmal mit Text aufgeht und beim ersten Besuch keine Militär-Ebene sichtbar ist.
 
@@ -71,6 +81,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 - [ ] Bekannte Strecken: Murtenlauf (17,17 km), Via Suworow, nationale und regionale Wanderland-Routen
 - [ ] Vorschläge in der Nähe, nach Standort oder gewähltem Ort
+- [ ] Ausflugsideen aus Phase 1 mit echten Wegen statt Luftlinien und mit Übernachtung fürs Wochenende
 - [ ] Filter: Länge, Aufstieg, Dauer, Schwierigkeit T1 bis T6
 - [ ] Tourenseite: Höhenprofil, Wanderzeit, Sehenswürdigkeiten am Weg
 - [ ] Anreise und Rückreise mit Bahn und Bus ab deinem Startort
@@ -101,7 +112,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 - [ ] Supabase-Projekt mit Login per E-Mail-Link
 - [ ] Tabelle für Touren; jede Zeile ist nur für ihre Besitzerin oder ihren Besitzer lesbar (Row Level Security)
-- [ ] Abgleich zwischen Gerät und Konto, auch nach Änderungen ohne Empfang
+- [ ] Abgleich von Touren und besuchten Orten zwischen Gerät und Konto, auch nach Änderungen ohne Empfang
 - [ ] Alle Daten exportieren, Konto samt Daten löschen
 
 **Fertig, wenn:** eine am PC geplante Tour am Handy erscheint und ein Test mit zwei Konten zeigt, dass keines die Touren des anderen lesen kann.
@@ -131,7 +142,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 - [ ] 3D-Gelände mit eigenem Kartenstil
 - [ ] Modelle aus `models/` auf der Karte: Wegweiser, Berghütte, Burg, Teufelsbrücke, Bunker
 - [ ] Nebel, der sich dort lichtet, wo du warst
-- [ ] Besuchte Orte sammeln, je Ort ein Steinmännchen
+- [ ] Je besuchten Ort (aus «Hier war ich») ein Steinmännchen
 - [ ] Abzeichen, zum Beispiel pro Kanton oder Thema
 - [ ] Modelle für Denkmal und Schlachtfeld ergänzen
 
@@ -165,6 +176,21 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 - [ ] iPhone nur, wenn ein Mac zum Bauen da ist
 
 **Fertig, wenn:** eine zweistündige Wanderung mit gesperrtem Bildschirm ohne Lücke aufgezeichnet ist.
+
+## Phase 9: Österreich
+
+**Ziel:** Maply funktioniert in Österreich so wie in der Schweiz.
+
+- [ ] Grundkarte von [basemap.at](https://basemap.at/), im Test ohne Schlüssel erreichbar
+- [ ] Orte aus OpenStreetMap und Wikidata, pro Land eine eigene Datei, damit die Schweiz nicht langsamer lädt
+- [ ] Umschalter für das Land, Umriss von Österreich für die Übersicht
+- [ ] Orts- und Adresssuche für Österreich, die von swisstopo kennt nur die Schweiz
+- [ ] Ausflugsideen und «Hier war ich» in beiden Ländern
+- [ ] Anreise mit Bahn und Bus in Österreich
+
+**Fertig, wenn:** du alle Burgen im Umkreis von 20 km um Salzburg siehst, die Suche österreichische Orte findet und die Schweizer Ansicht gleich schnell lädt wie vorher.
+
+**Zu klären:** Höhenprofile, Wanderwege und Denkmal-Verzeichnisse für Österreich. swisstopo und das Inventar der Schweizer Armee enden an der Grenze.
 
 ---
 
