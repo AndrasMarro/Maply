@@ -1,6 +1,7 @@
 import { type GeoJSONSource, type LayerSpecification, type Map as MapLibre, Marker } from "maplibre-gl";
 import { rahmenLinie, zeigeRahmen } from "./Karte";
 import type { Punkt } from "./laden";
+import { LAND } from "./land";
 import { abschnitt, stelleAuf, wegBis } from "./linie";
 import { SYMBOL } from "./orte";
 import { linieVon, type Wanderung } from "./wanderungen";
@@ -32,7 +33,7 @@ export type Verlauf = {
 };
 
 export type Eintrag = (typeof verzeichnis)[number];
-export const VERLAEUFE: Eintrag[] = verzeichnis;
+export const VERLAEUFE: Eintrag[] = verzeichnis.filter((v) => v.land === LAND);
 
 const dateien = import.meta.glob<Verlauf>("./verlaeufe/*.json", { import: "default" });
 export const ladeVerlauf = (id: string) => dateien[`./verlaeufe/${id}.json`]();

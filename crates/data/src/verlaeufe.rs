@@ -12,6 +12,8 @@ type Punkt = (f64, f64);
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Verlauf {
+    spruch: Option<String>,
+    ergebnis: Option<Ergebnis>,
     einleitung: String,
     ausgang: String,
     seiten: [String; 2],
@@ -20,10 +22,18 @@ struct Verlauf {
     schritte: Vec<Schritt>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Ergebnis {
+    text: String,
+    seite: Option<usize>,
+}
+
 /// Ein Eintrag in `web/src/verlaeufe.json`
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Eintrag {
+    land: String,
     id: String,
     titel: String,
     jahr: String,
@@ -47,6 +57,7 @@ struct Einheit {
     staerke: Option<String>,
     #[serde(default)]
     reiter: bool,
+    zeichen: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -63,6 +74,11 @@ struct Schritt {
     wege: BTreeMap<String, Vec<Stueck>>,
     #[serde(default)]
     kaempfe: Vec<Kampf>,
+    /// Von wann bis wann eine Einheit unterwegs ist, als Anteil des Schritts
+    #[serde(default)]
+    takt: BTreeMap<String, (f64, f64)>,
+    #[serde(default)]
+    geschlagen: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -167,7 +183,11 @@ fn nennt_tag(text: &str, zeit: &str) -> bool {
     text.split_whitespace().any(|w| w == format!("{tag}.")) && text.contains(MONATE[monat - 1])
 }
 
-fn pruefe(wo: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>) {
+fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>) {
+    assert!(v.spruch.as_ref().is_none_or(|s| !s.is_empty()), "{wo}");
+    if let Some(e) = &v.ergebnis {
+        assert!(!e.text.is_empty() && e.seite.is_none_or(|s| s < 2), "{wo}");
+    }
     assert!(!v.einleitung.is_empty() && !v.ausgang.is_empty(), "{wo}");
     assert!(v.seiten.iter().all(|s| !s.is_empty()), "{wo}");
     for q in v.quellen.values() {
@@ -175,6 +195,8 @@ fn pruefe(wo: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>) {
     }
     for e in v.einheiten.values() {
         assert!(e.seite < 2 && !e.name.is_empty(), "{wo}: {}", e.name);
+        let zeichen = e.zeichen.as_deref().unwrap_or("schiff");
+        assert!(["festung", "geschuetz", "schiff"].contains(&zeichen), "{wo}: {zeichen}");
         assert!(e.staerke.as_ref().is_none_or(|s| !s.is_empty()), "{wo}: {}", e.name);
     }
     assert!(
@@ -204,7 +226,18 @@ fn pruefe(wo: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>) {
         if let Some(w) = &s.wanderung {
             assert!(linien.contains_key(w), "{wo}: Wanderung {w}");
         }
-        let in_der_naehe = |p: Punkt| (5.7..=10.6).contains(&p.0) && (45.4..=47.9).contains(&p.1);
+        let (lon, lat) = match land {
+            "ch" => (5.7..=10.6, 45.4..=47.9),
+            "at" => (9.5..=17.2, 46.3..=49.1),
+            _ => panic!("{wo}: Land {land}"),
+        };
+        let in_der_naehe = |p: Punkt| lon.contains(&p.0) && lat.contains(&p.1);
+        for wer in s.takt.keys().chain(&s.geschlagen) {
+            assert!(s.wege.contains_key(wer), "{wo}: {wer} ist nicht dabei");
+        }
+        for (a, b) in s.takt.values() {
+            assert!(0.0 <= *a && a < b && *b <= 1.0, "{wo}: Takt {a} bis {b}");
+        }
         for k in &s.kaempfe {
             assert!(in_der_naehe(k.punkt) && !k.name.is_empty(), "{wo}: {}", k.name);
         }
@@ -255,7 +288,8 @@ fn pruefe(wo: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>) {
                     "{wo}: {wer} beginnt {sprung:.0} m neben dem letzten Halt"
                 );
             }
-            let tempo = strecke / 1000.0 / ((bis - von) as f64 / 60.0);
+            let (a, b) = s.takt.get(wer).copied().unwrap_or((0.0, 1.0));
+            let tempo = strecke / 1000.0 / ((bis - von) as f64 / 60.0 * (b - a));
             let hoechstens = if einheit.reiter { 20.0 } else { 8.0 };
             assert!(tempo <= hoechstens, "{wo}: {wer} wäre {tempo:.1} km/h schnell");
             enden.insert(wer.as_str(), punkte[punkte.len() - 1]);
@@ -269,14 +303,19 @@ fn pruefe(wo: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>) {
 fn verlaeufe_stimmen() {
     let web = concat!(env!("CARGO_MANIFEST_DIR"), "/../../web");
     let lies = |datei: &str| fs::read_to_string(format!("{web}/{datei}")).unwrap();
-    let linien = serde_json::from_str::<Vec<Wanderung>>(&lies("public/daten/wanderungen.json"))
-        .unwrap()
-        .into_iter()
-        .map(|w| (w.id, dekodiere(&w.linie)))
-        .collect();
-    let militaer = lies("public/daten/militaer.json");
+    let lade = |ordner: &str| {
+        let linien: HashMap<_, _> =
+            serde_json::from_str::<Vec<Wanderung>>(&lies(&format!("public/daten/{ordner}wanderungen.json")))
+                .unwrap()
+                .into_iter()
+                .map(|w| (w.id, dekodiere(&w.linie)))
+                .collect();
+        (linien, lies(&format!("public/daten/{ordner}militaer.json")))
+    };
+    let laender = HashMap::from([("ch", lade("")), ("at", lade("at/"))]);
     let verzeichnis: Vec<Eintrag> = serde_json::from_str(&lies("src/verlaeufe.json")).unwrap();
     for e in &verzeichnis {
+        let (linien, militaer) = &laender[e.land.as_str()];
         assert!(
             !e.titel.is_empty() && !e.jahr.is_empty() && !e.ort.is_empty(),
             "{}",
@@ -291,7 +330,7 @@ fn verlaeufe_stimmen() {
         }
         let v = serde_json::from_str(&lies(&format!("src/verlaeufe/{}.json", e.id)))
             .unwrap_or_else(|f| panic!("{}: {f}", e.id));
-        pruefe(&e.titel, &v, &linien);
+        pruefe(&e.titel, &e.land, &v, linien);
     }
     let dateien = fs::read_dir(format!("{web}/src/verlaeufe")).unwrap().count();
     assert_eq!(dateien, verzeichnis.len(), "Datei ohne Eintrag im Verzeichnis");

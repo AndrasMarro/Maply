@@ -1,7 +1,12 @@
 [
-  {"id": "suworow-1799", "titel": "Suworows Zug über die Alpen", "jahr": "1799", "ort": "Airolo bis Ilanz", "schlachten": ["Q120269321", "Q55605028", "Q55165167", "Q118670639"]},
-  {"id": "murten-1476", "titel": "Schlacht bei Murten", "jahr": "1476", "ort": "Murten", "schlachten": ["Q688502"]},
-  {"id": "st-bernhard-1800", "titel": "Napoleon über den Grossen St. Bernhard", "jahr": "1800", "ort": "Genfersee bis Aostatal", "schlachten": []},
-  {"id": "zuerich-1799", "titel": "Zweite Schlacht bei Zürich", "jahr": "1799", "ort": "Dietikon bis Winterthur", "schlachten": ["Q233426", "Q1825511", "Q55605034"]},
-  {"id": "bern-1798", "titel": "Grauholz und Neuenegg: das Ende des alten Bern", "jahr": "1798", "ort": "Solothurn bis Bern", "schlachten": ["Q281461", "Q1658967", "Q16964596", "Q16964597"]}
+  {"land": "ch", "id": "suworow-1799", "titel": "Suworows Zug über die Alpen", "jahr": "1799", "ort": "Airolo bis Ilanz", "schlachten": ["Q120269321", "Q55605028", "Q55165167", "Q118670639"]},
+  {"land": "ch", "id": "murten-1476", "titel": "Schlacht bei Murten", "jahr": "1476", "ort": "Murten", "schlachten": ["Q688502"]},
+  {"land": "ch", "id": "st-bernhard-1800", "titel": "Napoleon über den Grossen St. Bernhard", "jahr": "1800", "ort": "Genfersee bis Aostatal", "schlachten": []},
+  {"land": "ch", "id": "zuerich-1799", "titel": "Zweite Schlacht bei Zürich", "jahr": "1799", "ort": "Dietikon bis Winterthur", "schlachten": ["Q233426", "Q1825511", "Q55605034"]},
+  {"land": "ch", "id": "bern-1798", "titel": "Grauholz und Neuenegg: das Ende des alten Bern", "jahr": "1798", "ort": "Solothurn bis Bern", "schlachten": ["Q281461", "Q1658967", "Q16964596", "Q16964597"]},
+  {"land": "at", "id": "wien-1683", "titel": "Belagerung und Befreiung von Wien", "jahr": "1683", "ort": "Petronell bis Kahlenberg", "schlachten": ["Q200855"]},
+  {"land": "at", "id": "aspern-1809", "titel": "Schlacht bei Aspern", "jahr": "1809", "ort": "Lobau, Aspern und Essling", "schlachten": ["Q541626"]},
+  {"land": "at", "id": "wagram-1809", "titel": "Schlacht bei Wagram", "jahr": "1809", "ort": "Lobau bis Deutsch-Wagram", "schlachten": ["Q467777"]},
+  {"land": "at", "id": "bergisel-1809", "titel": "Die vier Schlachten am Bergisel", "jahr": "1809", "ort": "Innsbruck", "schlachten": ["Q695201", "Q15241095", "Q15241097", "Q3540077", "Q3413535", "Q2887986"]},
+  {"land": "at", "id": "duernstein-1805", "titel": "Schlacht bei Dürnstein", "jahr": "1805", "ort": "Wachau", "schlachten": ["Q699665"]}
 ]

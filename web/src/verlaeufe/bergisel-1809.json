@@ -1,0 +1,159 @@
+{
+  "spruch": "Vier Schlachten um einen Hügel",
+  "einleitung": "Seit 1805 gehört Tirol zu Bayern, dem Verbündeten Napoleons. Steuern, Eingriffe ins kirchliche Leben und zuletzt die Aushebung von Rekruten bringen das Land auf. Im April 1809 greifen Bauern und Schützen zu den Waffen. Ihr bekanntester Anführer wird der Wirt Andreas Hofer aus dem Passeier.",
+  "ausgang": "Am 8. November ruft Hofer dazu auf, den Widerstand einzustellen, kämpft dann aber doch weiter. Er wird im Januar 1810 verraten und am 20. Februar in Mantua erschossen. Zu dieser Geschichte gehört auch, dass Aufständische in Innsbruck die jüdische Bevölkerung angriffen. Am Bergisel zeigt das Tirol Panorama ein Rundgemälde der Augustschlacht.",
+  "ergebnis": { "text": "Drei Mal frei, am Ende besiegt", "seite": 1 },
+  "seiten": ["Tiroler und Österreicher", "Bayern, Sachsen und Franzosen"],
+  "quellen": {
+    "bergisel": { "name": "Wikipedia: Schlacht am Bergisel", "url": "https://de.wikipedia.org/wiki/Schlacht_am_Bergisel" },
+    "aufstand": { "name": "Wikipedia: Tiroler Volksaufstand", "url": "https://de.wikipedia.org/wiki/Tiroler_Volksaufstand" },
+    "hofer": { "name": "Wikipedia: Andreas Hofer", "url": "https://de.wikipedia.org/wiki/Andreas_Hofer" }
+  },
+  "einheiten": {
+    "teimer": { "name": "Teimer", "seite": 0, "staerke": "Tiroler Schützen" },
+    "hofer": { "name": "Andreas Hofer", "seite": 0, "staerke": "im August rund 15’000 Tiroler" },
+    "speckbacher": { "name": "Speckbacher", "seite": 0, "staerke": "im Mai rund 1000 Schützen aus dem Unterinntal" },
+    "haspinger": { "name": "Haspinger", "seite": 0, "staerke": "Kapuzinerpater, führt Schützen im Westen" },
+    "infanterie": { "name": "Österreicher", "seite": 0, "staerke": "1200 Mann Infanterie und fünf Geschütze", "zeichen": "geschuetz" },
+    "aufgebot": { "name": "Letztes Aufgebot", "seite": 0 },
+    "kinkel": { "name": "Kinkel", "seite": 1, "staerke": "bayerische Besatzung von Innsbruck" },
+    "bisson": { "name": "Bisson", "seite": 1, "staerke": "Bayern und Franzosen, je nach Quelle 4600 oder 8000 Mann" },
+    "deroy": { "name": "Deroy", "seite": 1, "staerke": "knapp 5000 Bayern" },
+    "lefebvre": { "name": "Lefebvre", "seite": 1, "staerke": "15’000 Bayern, Sachsen und Franzosen" },
+    "drouet": { "name": "Drouet d’Erlon", "seite": 1, "staerke": "bayerische Divisionen" }
+  },
+  "schritte": [
+    {
+      "zeit": "12. April",
+      "von": "1809-04-12T05:00",
+      "bis": "1809-04-12T12:00",
+      "titel": "Innsbruck wird befreit",
+      "text": "Von den Hängen herab dringen die Schützen in die Stadt ein. Am Inn und in den Gassen wird heftig gekämpft. Dann ergeben sich die bayerischen Truppen unter General Kinkel.",
+      "ungefaehr": "Der Weg der Schützen und die Uhrzeit sind geschätzt.",
+      "quellen": ["bergisel", "aufstand"],
+      "wege": {
+        "teimer": [[11.352, 47.256], [11.372, 47.261], [11.3915, 47.2665]],
+        "kinkel": [[11.3935, 47.268]]
+      },
+      "geschlagen": ["kinkel"],
+      "kaempfe": [{ "name": "Innsbruck", "punkt": [11.3928, 47.2672] }]
+    },
+    {
+      "zeit": "13. April",
+      "von": "1809-04-13T04:00",
+      "bis": "1809-04-13T16:00",
+      "titel": "Die List von Wilten",
+      "text": "Vom Brenner her kommt eine zweite Truppe unter General Bisson, um Innsbruck zurückzuholen. Martin Teimer schlüpft in die Uniform eines pensionierten Offiziers und behauptet, die Armee des Kaisers stehe schon vor der Stadt. In Wahrheit ist sie weit weg bei Kufstein. Bisson glaubt ihm und ergibt sich.",
+      "ungefaehr": "Der Weg folgt ungefähr der Brennerstrasse.",
+      "quellen": ["bergisel"],
+      "wege": {
+        "bisson": [[11.4531, 47.1308], [11.4061, 47.1864], [11.392, 47.225], [11.4005, 47.2537]],
+        "teimer": [[11.3915, 47.2665], [11.3995, 47.256]]
+      },
+      "takt": { "bisson": [0, 0.8], "teimer": [0.5, 0.8] },
+      "geschlagen": ["bisson"]
+    },
+    {
+      "zeit": "25. Mai",
+      "von": "1809-05-25T05:00",
+      "bis": "1809-05-25T21:00",
+      "titel": "Unentschieden im Gewitter",
+      "text": "Die Bayern haben Innsbruck zurückerobert. Hofer kommt mit rund 5000 Mann aus Matrei und besetzt die Hänge südlich der Stadt, Speckbacher stösst aus dem Unterinntal dazu. Einen Schlachtplan gibt es nicht. Am Abend beendet ein Gewitter den Kampf: Die Bayern halten das Tal, die Tiroler die Höhen.",
+      "ungefaehr": "Die Anmärsche sind geschätzt. Speckbachers Weg folgt zum Teil dem heutigen Speckbacherweg.",
+      "quellen": ["bergisel", "aufstand"],
+      "wanderung": "osm12254369",
+      "wege": {
+        "hofer": [[11.4531, 47.1308], [11.4061, 47.1864], [11.3873, 47.2146], [11.397, 47.244]],
+        "infanterie": [[11.45, 47.135], [11.41, 47.183], [11.396, 47.22], [11.4055, 47.241]],
+        "speckbacher": [[11.5653, 47.2875], { "wanderung": "osm12254369", "teil": [1, 0.5] }, [11.4314, 47.2383], [11.418, 47.246]],
+        "haspinger": [[11.3873, 47.2146], [11.3736, 47.2339], [11.386, 47.246]],
+        "deroy": [[11.3935, 47.266], [11.4, 47.2525], [11.3995, 47.256]]
+      },
+      "takt": { "hofer": [0, 0.8], "infanterie": [0.1, 0.85], "speckbacher": [0, 0.85], "haspinger": [0.35, 0.85], "deroy": [0.5, 0.95] },
+      "kaempfe": [{ "name": "Bergisel", "punkt": [11.3997, 47.2467] }]
+    },
+    {
+      "zeit": "29. und 30. Mai",
+      "von": "1809-05-29T05:00",
+      "bis": "1809-05-30T12:00",
+      "titel": "Der zweite Anlauf",
+      "text": "Viele Bauern wollen heim auf ihre Felder. Da kommt die Nachricht, dass Napoleon bei Aspern verloren hat. Voller Zuversicht greifen die Tiroler am Morgen noch einmal an. Die Bayern haben grosse Verluste und ziehen sich ins Unterinntal zurück. Am nächsten Tag zieht Hofer in Innsbruck ein.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["bergisel", "hofer"],
+      "wanderung": "osm1619508",
+      "wege": {
+        "hofer": [[11.397, 47.244], [11.4, 47.2537], [11.3943, 47.2685]],
+        "infanterie": [[11.4055, 47.241], [11.4, 47.251]],
+        "speckbacher": [[11.418, 47.246], [11.412, 47.258]],
+        "haspinger": [[11.386, 47.246], [11.388, 47.257]],
+        "deroy": [[11.3995, 47.256], [11.405, 47.27], [11.5, 47.2833], [11.58, 47.3]]
+      },
+      "takt": { "hofer": [0, 0.9], "infanterie": [0, 0.4], "speckbacher": [0, 0.4], "haspinger": [0, 0.4], "deroy": [0.3, 1] },
+      "geschlagen": ["deroy"],
+      "kaempfe": [{ "name": "Bergisel", "punkt": [11.3997, 47.2505] }]
+    },
+    {
+      "zeit": "Zweite Julihälfte bis 12. August",
+      "von": "1809-07-20T06:00",
+      "bis": "1809-08-12T20:00",
+      "titel": "Lefebvre kommt mit 20’000 Mann",
+      "text": "Nach der Schlacht bei Wagram schliesst der Kaiser einen Waffenstillstand, Tirol steht allein da. Marschall Lefebvre besetzt Innsbruck und will über den Brenner nach Süden. In den engen Tälern lassen die Tiroler seine Truppen nicht durch. Kurz hinter dem Pass muss er umkehren.",
+      "ungefaehr": "Der Weg folgt ungefähr der Strasse durch das Wipptal.",
+      "quellen": ["aufstand", "bergisel"],
+      "wege": {
+        "lefebvre": [[11.58, 47.3], [11.5, 47.2833], [11.3943, 47.2665], [11.4061, 47.1864], [11.4531, 47.1308], [11.507, 47.007], [11.4531, 47.1308], [11.4061, 47.1864], [11.396, 47.258]]
+      }
+    },
+    {
+      "zeit": "13. August",
+      "von": "1809-08-13T05:00",
+      "bis": "1809-08-13T21:00",
+      "titel": "Die grosse Schlacht",
+      "text": "Rund 15’000 Mann stehen auf jeder Seite. Die Bayern stürmen den ganzen Tag gegen die bewaldeten Hänge. Speckbacher kämpft an Hofers Seite, in der Mitte stehen die Kompanien von Peter Mayr. Am Abend sind die Höhen immer noch in der Hand der Tiroler.",
+      "ungefaehr": "Die Stellungen sind nach den Beschreibungen geschätzt.",
+      "quellen": ["bergisel", "aufstand"],
+      "wanderung": "osm1619508",
+      "wege": {
+        "hofer": [[11.3873, 47.2146], [11.395, 47.238]],
+        "speckbacher": [[11.4314, 47.2383], [11.415, 47.2475]],
+        "haspinger": [[11.3736, 47.2339], [11.386, 47.2475]],
+        "lefebvre": [[11.396, 47.258], [11.3995, 47.2475], [11.397, 47.2575]]
+      },
+      "takt": { "hofer": [0, 0.35], "speckbacher": [0, 0.4], "haspinger": [0, 0.4], "lefebvre": [0.1, 0.95] },
+      "geschlagen": ["lefebvre"],
+      "kaempfe": [{ "name": "Bergisel", "punkt": [11.3997, 47.2467] }]
+    },
+    {
+      "zeit": "15. August",
+      "von": "1809-08-15T04:00",
+      "bis": "1809-08-15T20:00",
+      "titel": "Ein Wirt regiert Tirol",
+      "text": "Lefebvre zieht durch das Unterinntal ab. Andreas Hofer richtet sich in der Innsbrucker Hofburg ein und regiert das Land als Oberkommandant. Er lässt eigene Münzen prägen und verbietet Bälle und Feste.",
+      "ungefaehr": "Der Rückzugsweg ist geschätzt.",
+      "quellen": ["bergisel", "aufstand"],
+      "wege": {
+        "lefebvre": [[11.397, 47.2575], [11.405, 47.27], [11.5, 47.2833], [11.58, 47.3]],
+        "hofer": [[11.395, 47.238], [11.4, 47.2537], [11.3943, 47.269]]
+      },
+      "takt": { "lefebvre": [0, 0.8], "hofer": [0.4, 1] },
+      "geschlagen": ["lefebvre"]
+    },
+    {
+      "zeit": "1. November, Morgen",
+      "von": "1809-11-01T07:00",
+      "bis": "1809-11-01T11:00",
+      "titel": "Die letzte Schlacht",
+      "text": "Im Oktober verzichtet der Kaiser im Frieden von Schönbrunn auf Tirol. Bayerische Truppen besetzen Innsbruck, viele Anführer geben auf. Der Rest stellt sich noch einmal am Bergisel. Nach knapp zwei Stunden ist es vorbei.",
+      "ungefaehr": "Stellungen und Rückzug sind geschätzt.",
+      "quellen": ["bergisel", "aufstand"],
+      "wanderung": "osm1619508",
+      "wege": {
+        "drouet": [[11.396, 47.26], [11.3995, 47.2475], [11.394, 47.236]],
+        "aufgebot": [[11.3985, 47.2455], [11.3873, 47.2146], [11.398, 47.2]]
+      },
+      "takt": { "drouet": [0, 0.8], "aufgebot": [0.45, 1] },
+      "geschlagen": ["aufgebot"],
+      "kaempfe": [{ "name": "Bergisel", "punkt": [11.3997, 47.2467] }]
+    }
+  ]
+}

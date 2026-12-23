@@ -856,26 +856,22 @@ export function App() {
                 <details className="militaer" open={arten.some((a) => MILITAER.includes(a)) || undefined}>
                   <summary>Geschichte und Militär</summary>
                   <div className="arten">{MILITAER.map(artSchalter)}</div>
-                  {LAND === "ch" && (
-                    <>
-                      <h3>Schlachten und Feldzüge zum Abspielen</h3>
-                      <ul className="liste">
-                        {VERLAEUFE.map((v) => (
-                          <li key={v.id}>
-                            <button type="button" onClick={() => oeffneVerlauf(v)}>
-                              <img src={SYMBOL.schlacht} alt="" width="26" height="26" />
-                              <span>
-                                {v.titel}
-                                <small>
-                                  {v.jahr}, {v.ort}
-                                </small>
-                              </span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
+                  <h3>Schlachten und Feldzüge zum Abspielen</h3>
+                  <ul className="liste">
+                    {VERLAEUFE.map((v) => (
+                      <li key={v.id}>
+                        <button type="button" onClick={() => oeffneVerlauf(v)}>
+                          <img src={SYMBOL.schlacht} alt="" width="26" height="26" />
+                          <span>
+                            {v.titel}
+                            <small>
+                              {v.jahr}, {v.ort}
+                            </small>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </details>
                 <label className="schalter-zeile">
                   <input type="checkbox" role="switch" checked={nurText} onChange={() => aendere({ nurText: !nurText })} />

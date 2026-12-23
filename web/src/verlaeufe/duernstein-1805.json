@@ -1,0 +1,138 @@
+{
+  "spruch": "Eine Falle in den Weingärten",
+  "einleitung": "Napoleon marschiert am rechten Donauufer auf Wien zu. Marschall Mortier soll am linken Ufer die Flanke decken. Der russische General Kutusow ist gerade über die Donau ausgewichen und sieht seine Chance: Mortiers vorderste Division steht allein in der engen Wachau.",
+  "ausgang": "Von den 6000 Mann der Division Gazan entkommen nur rund 1000 über den Fluss. Auch die Russen verlieren etwa 4000 Mann, und die Weindörfer werden geplündert. Drei Wochen später gewinnt Napoleon bei Austerlitz. In Unterloiben stecken noch Kanonenkugeln in den Hausmauern, über dem Tal steht seit 1905 das Franzosendenkmal.",
+  "ergebnis": { "text": "Die Verbündeten behaupten das Feld", "seite": 0 },
+  "seiten": ["Russen und Österreicher", "Franzosen"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht bei Dürnstein", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_D%C3%BCrnstein" }
+  },
+  "einheiten": {
+    "miloradowitsch": { "name": "Miloradowitsch", "seite": 0, "staerke": "6 Bataillone, greift im Tal an" },
+    "dochturow": { "name": "Dochturow", "seite": 0, "staerke": "16 Bataillone, umgeht den Gegner über die Berge" },
+    "stryk": { "name": "Stryk", "seite": 0, "staerke": "5 Bataillone" },
+    "gerhardt": { "name": "Gerhardt", "seite": 0, "staerke": "fällt den Franzosen in die Flanke" },
+    "schmitt": { "name": "Schmitt", "seite": 0, "staerke": "österreichischer General, plante die Umgehung" },
+    "mortier": { "name": "Mortier und Gazan", "seite": 1, "staerke": "Division Gazan, rund 6000 Mann" },
+    "dupont": { "name": "Dupont", "seite": 1, "staerke": "zweite Division, einen Tag dahinter" },
+    "flotte": { "name": "Donauflottille", "seite": 1, "staerke": "14 Schiffe", "zeichen": "schiff" }
+  },
+  "schritte": [
+    {
+      "zeit": "9. und 10. November",
+      "von": "1805-11-09T10:00",
+      "bis": "1805-11-10T20:00",
+      "titel": "Mortier wagt sich vor",
+      "text": "Kutusow geht mit den Russen bei Mautern über die Donau und zerstört die Brücke hinter sich. Mortier hält die Truppen vor sich für eine schwache Nachhut. Ohne auf seine anderen Divisionen zu warten, rückt er durch die Wachau vor. Am Abend lagern die Franzosen in Dürnstein und in der Ebene von Loiben.",
+      "ungefaehr": "Die Wege sind entlang der heutigen Strasse geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "miloradowitsch": [[15.5775, 48.3936], [15.5819, 48.4018]],
+        "mortier": [[15.4139, 48.3658], [15.445, 48.383], [15.47, 48.3978], [15.5, 48.396], [15.5203, 48.3956], [15.5331, 48.3864]],
+        "flotte": [[15.4175, 48.3625], [15.447, 48.379], [15.468, 48.3945], [15.5, 48.393], [15.524, 48.392]]
+      },
+      "takt": { "miloradowitsch": [0, 0.3], "mortier": [0.25, 1], "flotte": [0.3, 0.95] }
+    },
+    {
+      "zeit": "11. November, nach Mitternacht",
+      "von": "1805-11-11T00:30",
+      "bis": "1805-11-11T06:30",
+      "titel": "Nachtmarsch über die Berge",
+      "text": "Der österreichische General Schmitt kennt das Gelände und schlägt eine Umgehung vor. Der Jäger Andreas Bayer führt Dochturows Kolonne auf vereisten Wegen nach Egelsee. Die Pfade sind zu schmal für so viele Leute. Statt in der Nacht kommt die Kolonne erst gegen fünf Uhr früh an.",
+      "ungefaehr": "Der Weg von Krems nach Egelsee ist geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "osm12200928",
+      "wege": {
+        "dochturow": [[15.6, 48.411], [15.585, 48.4145], [15.5621, 48.4178]],
+        "schmitt": [[15.604, 48.412], [15.588, 48.4165], [15.565, 48.42]],
+        "miloradowitsch": [[15.5819, 48.4018]],
+        "mortier": [[15.5331, 48.3864]],
+        "flotte": [[15.524, 48.392]]
+      }
+    },
+    {
+      "zeit": "11. November, 7 bis 11 Uhr",
+      "von": "1805-11-11T07:00",
+      "bis": "1805-11-11T11:00",
+      "titel": "Angriff durch die Weingärten",
+      "text": "Miloradowitsch greift von Stein aus an und soll die Franzosen im Tal festhalten. Rothenhof und Unterloiben fallen rasch, dann auch Oberloiben. Am Loibenberg halten sich die Franzosen hinter den Steinmauern der Weingärten. Oben auf dem Berg ist die Umgehung weit hinter dem Zeitplan.",
+      "ungefaehr": "Die Wege sind zwischen den genannten Orten geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "miloradowitsch": [[15.5819, 48.4018], [15.5572, 48.3925], [15.5411, 48.3872], [15.5345, 48.3872]],
+        "mortier": [[15.5331, 48.3864], [15.5318, 48.3912]],
+        "dochturow": [[15.5621, 48.4178], [15.545, 48.416], [15.5325, 48.4145]],
+        "gerhardt": [[15.5621, 48.4165], [15.5309, 48.4135]],
+        "schmitt": [[15.565, 48.42], [15.54, 48.4195]],
+        "flotte": [[15.524, 48.392]]
+      },
+      "takt": { "miloradowitsch": [0, 0.7], "mortier": [0.45, 0.8], "gerhardt": [0.25, 0.7], "dochturow": [0.7, 1], "schmitt": [0.7, 1] },
+      "kaempfe": [{ "name": "Unterloiben", "punkt": [15.5411, 48.3867] }]
+    },
+    {
+      "zeit": "11. November, 11 bis 13 Uhr",
+      "von": "1805-11-11T11:00",
+      "bis": "1805-11-11T13:00",
+      "titel": "Mortier schlägt zurück",
+      "text": "Mit fast allem, was er hat, geht Mortier zum Gegenangriff über. Beide Loiben sind bald wieder französisch, um zwölf Uhr stehen seine Leute vor den Toren von Stein. Dort kommen endlich Stryks Bataillone aus den Weinbergen herunter und drängen sie zurück.",
+      "ungefaehr": "Die Wege sind zwischen den genannten Orten geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "mortier": [[15.5318, 48.3912], [15.5411, 48.3872], [15.5572, 48.3925], [15.568, 48.3982], [15.5572, 48.3925]],
+        "miloradowitsch": [[15.5345, 48.3872], [15.5411, 48.3867], [15.5572, 48.392], [15.576, 48.4005]],
+        "stryk": [[15.5621, 48.4165], [15.566, 48.406], [15.568, 48.4]],
+        "dochturow": [[15.5325, 48.4145], [15.522, 48.411]],
+        "gerhardt": [[15.5309, 48.4135]],
+        "schmitt": [[15.54, 48.4195], [15.525, 48.4195]],
+        "flotte": [[15.524, 48.392]]
+      },
+      "takt": { "miloradowitsch": [0, 0.6], "mortier": [0.05, 0.95], "stryk": [0.25, 0.75] },
+      "kaempfe": [{ "name": "Förthof", "punkt": [15.568, 48.3985] }]
+    },
+    {
+      "zeit": "11. November, 13 bis 16 Uhr",
+      "von": "1805-11-11T13:00",
+      "bis": "1805-11-11T16:30",
+      "titel": "Die Falle schnappt zu",
+      "text": "Vom Tal her drückt Miloradowitsch wieder nach, aus dem Wald greift Gerhardt an. Dochturow steigt hinter Dürnstein zur Donau hinunter und besetzt um halb vier das Städtchen. Mortier steht mit dem Rest der Division am Höhereck und ist eingekreist.",
+      "ungefaehr": "Dochturows Abstieg ist geschätzt. Gerhardts Weg folgt zum Teil dem heutigen Weg von der Starhembergwarte.",
+      "quellen": ["wiki"],
+      "wanderung": "osm7318325",
+      "wege": {
+        "dochturow": [[15.522, 48.411], [15.512, 48.405], [15.506, 48.3985], [15.5203, 48.3956]],
+        "gerhardt": [[15.5309, 48.4135], { "wanderung": "osm7318325", "teil": [1, 0.3] }],
+        "miloradowitsch": [[15.576, 48.4005], [15.5572, 48.392], [15.5411, 48.388]],
+        "stryk": [[15.568, 48.4], [15.5572, 48.394], [15.545, 48.3925]],
+        "mortier": [[15.5572, 48.3925], [15.5411, 48.3885], [15.5323, 48.3915]],
+        "schmitt": [[15.525, 48.4195], [15.512, 48.418]],
+        "flotte": [[15.524, 48.392]]
+      },
+      "takt": { "dochturow": [0, 0.8], "gerhardt": [0.2, 0.9], "mortier": [0.1, 0.75], "miloradowitsch": [0.05, 0.8], "stryk": [0.05, 0.8] },
+      "geschlagen": ["mortier"],
+      "kaempfe": [{ "name": "Dürnstein", "punkt": [15.5203, 48.3956] }, { "name": "Höhereck", "punkt": [15.5335, 48.3917] }]
+    },
+    {
+      "zeit": "11. November, 17 Uhr bis Nacht",
+      "von": "1805-11-11T17:00",
+      "bis": "1805-11-11T22:00",
+      "titel": "Kampf in der Dunkelheit",
+      "text": "Von Weissenkirchen her versucht Dupont, zu Mortier durchzubrechen. Im Dunkeln weiss niemand mehr, wer Freund und wer Feind ist. General Schmitt gerät zwischen die Linien und fällt. Mortier entkommt mit einem kleinen Teil seiner Leute auf den Schiffen über die Donau, eine grosse Gruppe muss sich ergeben.",
+      "ungefaehr": "Die Wege in der Nacht sind geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "osm7318325",
+      "wege": {
+        "dupont": [[15.47, 48.3978], [15.495, 48.3965], [15.504, 48.3968], [15.48, 48.3985]],
+        "schmitt": [[15.512, 48.418], [15.5, 48.407], [15.4995, 48.3995]],
+        "dochturow": [[15.5203, 48.3956], [15.508, 48.3968]],
+        "mortier": [[15.5323, 48.3915], [15.5285, 48.3895], [15.5215, 48.3885]],
+        "flotte": [[15.524, 48.392], [15.5285, 48.3895], [15.523, 48.39]],
+        "gerhardt": [[15.535, 48.3946], [15.5335, 48.3925]],
+        "miloradowitsch": [[15.5411, 48.388], [15.535, 48.389]],
+        "stryk": [[15.545, 48.3925], [15.537, 48.3925]]
+      },
+      "takt": { "dupont": [0, 0.8], "schmitt": [0, 0.45], "mortier": [0.35, 0.95], "flotte": [0.15, 0.95], "dochturow": [0, 0.4] },
+      "geschlagen": ["mortier", "schmitt", "dupont"],
+      "kaempfe": [{ "name": "Heudürrgraben", "punkt": [15.5, 48.399] }, { "name": "Höhereck", "punkt": [15.5323, 48.3917] }]
+    }
+  ]
+}
