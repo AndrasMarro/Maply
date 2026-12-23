@@ -8,3 +8,14 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>,
 );
+
+// Nur in der veröffentlichten Fassung, beim Entwickeln würde es alte Dateien zeigen.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then(
+    async () => {
+      const { active } = await navigator.serviceWorker.ready;
+      active?.postMessage([location.href.split(/[?#]/)[0], ...performance.getEntriesByType("resource").map((r) => r.name)]);
+    },
+    (e) => console.error("Offline-Speicher", e),
+  );
+}

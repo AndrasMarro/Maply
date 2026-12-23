@@ -1,0 +1,59 @@
+// Hält die App und die geladenen Orte auf dem Gerät, damit Maply auch ohne Empfang aufgeht.
+// Kartenkacheln und fremde Dienste bleiben aussen vor, offline-Karten kommen in Phase 5.
+const SPEICHER = "maply-1";
+/** Länger wartet niemand gern, wenn es schon eine Fassung auf dem Gerät gibt. */
+const GEDULD = 4000;
+/** Manche Server schicken `Vary: Origin`, dann fände man die eigenen Skripte nicht wieder. */
+const EGAL = { ignoreVary: true };
+
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+
+// Beim ersten Besuch lädt die Seite, bevor dieses Programm läuft. Sie meldet nach, was sie schon hat.
+self.addEventListener("message", (e) => {
+  if (!Array.isArray(e.data)) return;
+  const eigene = e.data.filter((adresse) => new URL(adresse).origin === location.origin);
+  e.waitUntil(
+    caches.open(SPEICHER).then((s) =>
+      Promise.all(eigene.map(async (a) => (await s.match(a, EGAL)) || s.add(a).catch(() => {}))),
+    ),
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const { request } = e;
+  const { origin, pathname } = new URL(request.url);
+  if (request.method !== "GET" || origin !== location.origin) return;
+  e.respondWith(pathname.includes("/assets/") ? vomGeraet(request) : ausDemNetz(e));
+});
+
+/** Diese Namen enthalten eine Prüfsumme, gleicher Name heisst gleicher Inhalt. */
+async function vomGeraet(request) {
+  const speicher = await caches.open(SPEICHER);
+  const da = await speicher.match(request, EGAL);
+  if (da) return da;
+  const antwort = await fetch(request);
+  if (antwort.ok) {
+    await speicher.put(request, antwort.clone());
+    // Ältere Fassungen derselben Datei wegräumen
+    const name = (adresse) => adresse.replace(/-[\w-]{8}(\.\w+)$/, "$1");
+    for (const alt of await speicher.keys()) {
+      if (alt.url !== request.url && name(alt.url) === name(request.url)) await speicher.delete(alt, EGAL);
+    }
+  }
+  return antwort;
+}
+
+/** Seite und Orte: das Neuste aus dem Netz, sonst das vom letzten Mal */
+async function ausDemNetz(ereignis) {
+  const { request } = ereignis;
+  const speicher = await caches.open(SPEICHER);
+  const alt = await speicher.match(request, { ...EGAL, ignoreSearch: true });
+  const netz = fetch(request).then(async (antwort) => {
+    if (antwort.ok) await speicher.put(request, antwort.clone());
+    return antwort.ok ? antwort : (alt ?? antwort);
+  });
+  if (!alt) return netz;
+  ereignis.waitUntil(netz.catch(() => {}));
+  return Promise.race([netz, new Promise((fertig) => setTimeout(fertig, GEDULD, alt))]).catch(() => alt);
+}

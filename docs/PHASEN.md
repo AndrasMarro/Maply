@@ -7,7 +7,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [0 Fundament](#phase-0-fundament) | Karte ist online, Rust läuft im Browser | klein | online, am Handy zu prüfen |
 | [1 Karte und Orte](#phase-1-karte-und-orte) | Orte finden, filtern und nachlesen | gross | online, am Handy zu prüfen |
 | [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | online, am Handy zu prüfen |
-| [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | offen |
+| [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | gebaut, noch nicht online |
 | [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | offen |
 | [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | offen |
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | offen |
@@ -94,7 +94,7 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 - [x] Merkliste mit Jahreszeit und eigenen Einträgen, Ideen und Vorschläge passend zur Jahreszeit
 - [x] Neue Orte: Sehenswürdigkeiten, Natur, Skigebiete, Wirtschaften, Unterkünfte
 - [x] Winterkarte, Winterwanderwege, Schneeschuhwege, Skilifte
-- [ ] Schwierigkeit für die 189 Wanderungen, bei denen OpenStreetMap sie nicht kennt
+- [x] Schwierigkeit aus der amtlichen Wegkarte von swisstopo (in Phase 3 ergänzt). Bei 12 von 978 Wanderungen fehlt sie noch.
 
 **Fertig, wenn:** die Tour Göschenen–Andermatt über das Suworow-Denkmal Verbindungen ab Bern, Höhenprofil und die Orte am Weg zeigt.
 
@@ -104,16 +104,23 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Du planst eigene Routen und weisst, was dich unterwegs erwartet.
 
-- [ ] Route per Klick auf die Karte, folgt den Wanderwegen (BRouter, sonst Valhalla)
-- [ ] Höhenprofil, Wanderzeit, Leistungskilometer als Zusatzwert
-- [ ] Wetter zur Uhrzeit, zu der du dort bist: Temperatur, UV, Wind, Regen
-- [ ] Wassermenge nach Dauer und Hitze, dazu Brunnen am Weg. Startwert 0,5 l pro Stunde, in Phase 3 mit Quelle prüfen
-- [ ] Warnungen: gesperrte Wanderwege, Schiessanzeigen, Hitze, Dunkelheit bei Ankunft
-- [ ] Touren auf dem Gerät speichern, GPX importieren und exportieren
+- [x] Route per Klick oder Suche, folgt den Wegen von OpenStreetMap (OSRM, sonst Valhalla)
+- [x] Höhenprofil, Wanderzeit, Leistungskilometer als Zusatzwert
+- [x] Wetter zur Uhrzeit, zu der du dort bist: Temperatur, UV, Wind, Regen
+- [x] Wassermenge nach Dauer und Hitze: 0,5 l pro Stunde, bei Hitze bis 1 l ([Quelle](https://www.bergwelten.com/a/was-tun-bei-hitze-am-berg)), dazu Brunnen am Weg
+- [x] Warnungen: gesperrte Wanderwege, Schiessanzeigen, Hitze, Dunkelheit bei Ankunft
+- [x] Touren auf dem Gerät speichern, GPX importieren und exportieren
+
+**Danach dazugekommen:**
+
+- [x] Mehr von swisstopo: Geländerelief, Haltestellen, historische Wege, Sperrungen, Schiessplätze, steile Hänge und Wildruhezonen als Ebenen
+- [x] Die Karte bleibt im dunklen Design hell
+- [x] Maply öffnet sich nach dem ersten Besuch auch ohne Internet, noch ohne Kartenbild
+- [ ] GPX-Export in der swisstopo-App auf dem Handy öffnen (auf map.geo.admin.ch geprüft)
 
 **Fertig, wenn:** eine geplante Tour nach Neuladen ohne Internet noch da ist, ihr GPX sich in der swisstopo-App öffnen lässt und die Wettertipps sich mit der Startzeit ändern.
 
-**Zu beachten:** Open-Meteo ist nur für nicht-kommerzielle Nutzung kostenlos. BRouter war im Test einmal überlastet, deshalb die Reserve.
+**Zu beachten:** Open-Meteo ist nur für nicht-kommerzielle Nutzung kostenlos. Die Wegsuche läuft über Server des FOSSGIS e.V., die für kleine Projekte gedacht sind. BRouter brach im Test zu oft ab.
 
 ## Phase 4: Konto
 

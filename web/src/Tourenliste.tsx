@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ALLE_SAISONS, jetzt, type Saison, SAISONS } from "./jahreszeit";
 import { distanz } from "./Ortskarte";
-import { dauer, FAHRT, type Filter, type Fund, kilometer, OHNE_FILTER, titel, type Wanderung } from "./wanderungen";
+import { dauer, FAHRT, type Filter, type Fund, kilometer, OHNE_FILTER, stufe, titel, type Wanderung } from "./wanderungen";
 
 const PRO_SEITE = 20;
 
@@ -110,7 +110,7 @@ export function Tourenliste({ funde, filter, onFilter, saison, onSaison, onOeffn
               </small>
               <strong>{titel(w)}</strong>
               <span>
-                {dauer(w.minuten)}, {kilometer(w.meter)}, {w.auf} m Aufstieg{w.schwer ? `, T${w.schwer}` : ""}
+                {dauer(w.minuten)}, {kilometer(w.meter)}, {w.auf} m Aufstieg{w.schwer ? `, ${stufe(w)}` : ""}
               </span>
               <small>
                 {[

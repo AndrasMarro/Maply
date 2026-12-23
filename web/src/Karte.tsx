@@ -5,6 +5,7 @@ import {
   LngLatBounds,
   type LngLatBoundsLike,
   Map as MapLibre,
+  Marker,
   NavigationControl,
   ScaleControl,
   setWorkerUrl,
@@ -21,6 +22,7 @@ import type { KantonFlaeche } from "./kantone";
 import type { Punkt } from "./laden";
 import { type Ort, ortMitKennung, SYMBOL } from "./orte";
 import umriss from "./schweiz.json";
+import type { Wegpunkt } from "./touren";
 import { linieVon, type Wanderung } from "./wanderungen";
 
 // MapLibre sucht den Worker sonst neben der gebündelten Datei, wo er nicht liegt.
@@ -63,6 +65,12 @@ const NUR_UEBERSICHT = ["interpolate", ["linear"], ["zoom"], 9, 1, 10.5, 0] as E
 /** Bis hierher lassen sich Kantone antippen, näher dran zählen Orte und Routen. */
 const KANTONE_BIS = 10;
 
+/** Die Karte sieht im hellen und im dunklen Design gleich aus, nur die Bedienung drumherum wechselt. */
+const FLAECHE = "#e8ecec";
+const PAPIER = "#fffdf7";
+const TINTE = "#1b241f";
+const WALD = "#245b46";
+
 const STIL: StyleSpecification = {
   version: 8,
   sources: {
@@ -104,22 +112,31 @@ const STIL: StyleSpecification = {
     gewaehlt: { type: "geojson", data: LEER },
   },
   layers: [
-    { id: "hintergrund", type: "background" },
+    { id: "hintergrund", type: "background", paint: { "background-color": FLAECHE } },
     ...RASTER_EBENEN,
-    { id: "ausland", type: "fill", source: "ausland", paint: { "fill-opacity": NUR_UEBERSICHT, "fill-antialias": false } },
+    {
+      id: "ausland",
+      type: "fill",
+      source: "ausland",
+      paint: { "fill-color": FLAECHE, "fill-opacity": NUR_UEBERSICHT, "fill-antialias": false },
+    },
     {
       id: "grenze",
       type: "line",
       source: "grenze",
       layout: { "line-join": "round" },
-      paint: { "line-width": 1.5, "line-opacity": NUR_UEBERSICHT },
+      paint: { "line-color": WALD, "line-width": 1.5, "line-opacity": NUR_UEBERSICHT },
     },
     {
       id: "kantone",
       type: "fill",
       source: "kantone",
       maxzoom: KANTONE_BIS,
-      paint: { "fill-opacity": ["case", ["boolean", ["feature-state", "drauf"], false], 0.22, 0], "fill-antialias": false },
+      paint: {
+        "fill-color": WALD,
+        "fill-opacity": ["case", ["boolean", ["feature-state", "drauf"], false], 0.22, 0],
+        "fill-antialias": false,
+      },
     },
     {
       id: "kantone-linie",
@@ -127,7 +144,7 @@ const STIL: StyleSpecification = {
       source: "kantone",
       maxzoom: KANTONE_BIS,
       layout: { "line-join": "round" },
-      paint: { "line-width": 0.8, "line-opacity": 0.55 },
+      paint: { "line-color": WALD, "line-width": 0.8, "line-opacity": 0.55 },
     },
     // Alles ausser dem gewählten Kanton
     {
@@ -135,7 +152,11 @@ const STIL: StyleSpecification = {
       type: "fill",
       source: "kanton",
       filter: ["==", ["geometry-type"], "Polygon"],
-      paint: { "fill-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0.72, 14, 0.35], "fill-antialias": false },
+      paint: {
+        "fill-color": FLAECHE,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0.72, 14, 0.35],
+        "fill-antialias": false,
+      },
     },
     {
       id: "kanton-linie",
@@ -143,14 +164,18 @@ const STIL: StyleSpecification = {
       source: "kanton",
       filter: ["==", ["geometry-type"], "LineString"],
       layout: { "line-join": "round" },
-      paint: { "line-width": 3 },
+      paint: { "line-color": WALD, "line-width": 3 },
     },
     {
       id: "routen",
       type: "line",
       source: "routen",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.2, 10, 2.2, 13, 4], "line-opacity": 0.85 },
+      paint: {
+        "line-color": "#15803d",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.2, 10, 2.2, 13, 4],
+        "line-opacity": 0.85,
+      },
     },
     { id: "umkreis-flaeche", type: "fill", source: "umkreis", paint: { "fill-color": "#1769e0", "fill-opacity": 0.07 } },
     { id: "umkreis", type: "line", source: "umkreis", paint: { "line-color": "#1769e0", "line-width": 2 } },
@@ -169,11 +194,20 @@ const STIL: StyleSpecification = {
       paint: { "line-color": "#c8102e", "line-width": 4.5 },
     },
     {
+      id: "tour-luftlinie",
+      type: "line",
+      source: "tour",
+      filter: ["==", ["get", "weg"], false],
+      paint: { "line-color": "#fff", "line-width": 5, "line-dasharray": [0.6, 1.6] },
+    },
+    {
       id: "buendel",
       type: "circle",
       source: "orte",
       filter: ["has", "point_count"],
       paint: {
+        "circle-color": PAPIER,
+        "circle-stroke-color": WALD,
         "circle-stroke-width": 2.5,
         "circle-radius": ["step", ["get", "point_count"], 14, 25, 17, 200, 21],
       },
@@ -189,6 +223,7 @@ const STIL: StyleSpecification = {
         "text-size": 13,
         "text-allow-overlap": true,
       },
+      paint: { "text-color": TINTE },
     },
     {
       id: "gewaehlt-ring",
@@ -217,7 +252,7 @@ const STIL: StyleSpecification = {
         "text-max-width": 9,
         "text-optional": true,
       },
-      paint: { "text-halo-width": 1.8 },
+      paint: { "text-color": TINTE, "text-halo-color": PAPIER, "text-halo-width": 1.8 },
     },
     {
       id: "besucht",
@@ -302,34 +337,6 @@ const HAKEN =
   'fill="#15803d" stroke="#fff" stroke-width="2"/><path d="m9.5 13.2 2.5 2.5 4.6-5" fill="none" stroke="#fff" ' +
   'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/** Karten in Schwarz auf Weiss lassen sich umkehren, Fotos und alte Karten werden nur etwas dunkler. */
-function faerbe(karte: MapLibre, dunkel: boolean) {
-  const flaeche = dunkel ? "#121815" : "#e8ecec";
-  const papier = dunkel ? "#161d19" : "#fffdf7";
-  const tinte = dunkel ? "#eef2ec" : "#1b241f";
-  const wald = dunkel ? "#7fc7a5" : "#245b46";
-  karte.setPaintProperty("hintergrund", "background-color", flaeche);
-  karte.setPaintProperty("ausland", "fill-color", flaeche);
-  for (const id of ["grenze", "kantone-linie", "kanton-linie"]) karte.setPaintProperty(id, "line-color", wald);
-  karte.setPaintProperty("kantone", "fill-color", wald);
-  karte.setPaintProperty("kanton-maske", "fill-color", flaeche);
-  karte.setPaintProperty("routen", "line-color", dunkel ? "#5fd08f" : "#15803d");
-  for (const id of ["landeskarte", "winterkarte"]) {
-    karte.setPaintProperty(id, "raster-brightness-min", dunkel ? 0.95 : 0);
-    karte.setPaintProperty(id, "raster-brightness-max", dunkel ? 0.1 : 1);
-    karte.setPaintProperty(id, "raster-hue-rotate", dunkel ? 180 : 0);
-    karte.setPaintProperty(id, "raster-saturation", dunkel ? -0.15 : 0);
-  }
-  for (const id of ["luftbild", "dufour", "siegfried"]) {
-    karte.setPaintProperty(id, "raster-brightness-max", dunkel ? 0.75 : 1);
-  }
-  karte.setPaintProperty("buendel", "circle-color", papier);
-  karte.setPaintProperty("buendel", "circle-stroke-color", wald);
-  karte.setPaintProperty("buendel-zahl", "text-color", tinte);
-  karte.setPaintProperty("orte", "text-color", tinte);
-  karte.setPaintProperty("orte", "text-halo-color", papier);
-}
-
 async function ladeSymbole(karte: MapLibre) {
   const haken = `data:image/svg+xml,${encodeURIComponent(HAKEN)}`;
   await Promise.all(
@@ -410,11 +417,17 @@ type Props = {
   /** Wanderungen zum Antippen, auf Wunsch schon auf der Übersicht */
   routen: Wanderung[];
   routenUeberall: boolean;
-  tour?: Wanderung;
+  /** `weg: false` heisst Luftlinie */
+  tour?: { linie: Punkt[]; weg: boolean };
+  /** Beim Planen setzt ein Klick Punkte, sie lassen sich ziehen. */
+  plan?: {
+    punkte: Wegpunkt[];
+    onDazu: (p: Wegpunkt, aufRoute: boolean) => void;
+    onVersetze: (i: number, p: Wegpunkt) => void;
+  };
   ausflug?: Idee;
   fusswege: ReturnType<typeof useFusswege>;
   besuche: Besuche;
-  dunkel: boolean;
   onWaehle: (ort: Ort) => void;
   onWanderung: (id: string) => void;
   onKanton: (kurz: string) => void;
@@ -451,7 +464,6 @@ export function Karte(p: Props) {
       m.addControl(new ScaleControl(), "bottom-right");
 
       m.once("style.load", () => {
-        faerbe(m, aktuell.current.dunkel);
         ladeSymbole(m).then(
           () => {
             setKarte(m);
@@ -471,7 +483,12 @@ export function Karte(p: Props) {
         m.getLayer("kantone") && m.queryRenderedFeatures([punkt.x, punkt.y], { layers: ["kantone"] })[0];
       m.on("click", async (e) => {
         const f = treffer(e.point, 8);
-        if (!f) {
+        const { plan } = aktuell.current;
+        if (plan && (!f || f.layer.id === "routen")) {
+          const { x, y } = e.point;
+          const aufRoute = m.queryRenderedFeatures([[x - 8, y - 8], [x + 8, y + 8]], { layers: ["tour"] }).length > 0;
+          plan.onDazu({ lon: e.lngLat.lng, lat: e.lngLat.lat }, aufRoute);
+        } else if (!f) {
           const k = kantonBei(e.point);
           if (k) aktuell.current.onKanton(k.properties.kurz);
         } else if (f.layer.id === "routen") {
@@ -494,9 +511,10 @@ export function Karte(p: Props) {
       };
       m.on("mousemove", (e) => {
         const f = treffer(e.point, 2);
-        const k = f ? undefined : kantonBei(e.point);
-        beruehre(k?.properties.kurz === aktuell.current.kanton ? undefined : k?.id);
-        m.getCanvas().style.cursor = f || k ? "pointer" : "";
+        const { plan, kanton } = aktuell.current;
+        const k = f || plan ? undefined : kantonBei(e.point);
+        beruehre(k?.properties.kurz === kanton ? undefined : k?.id);
+        m.getCanvas().style.cursor = plan && (!f || f.layer.id === "routen") ? "crosshair" : f || k ? "pointer" : "";
       });
       m.on("mouseout", () => beruehre());
       return () => {
@@ -554,10 +572,6 @@ export function Karte(p: Props) {
   }, [karte, p.orte]);
 
   useEffect(() => {
-    if (karte) faerbe(karte, p.dunkel);
-  }, [karte, p.dunkel]);
-
-  useEffect(() => {
     karte?.getSource<GeoJSONSource>("besucht")?.setData({
       type: "FeatureCollection",
       features: Object.values(p.besuche).map(({ ort: o }) => ({
@@ -598,10 +612,29 @@ export function Karte(p: Props) {
       ?.getSource<GeoJSONSource>("tour")
       ?.setData(
         p.tour
-          ? { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: linieVon(p.tour) } }
+          ? { type: "Feature", properties: { weg: p.tour.weg }, geometry: { type: "LineString", coordinates: p.tour.linie } }
           : LEER,
       );
   }, [karte, p.tour]);
+
+  const wegpunkte = p.plan?.punkte;
+  useEffect(() => {
+    if (!karte || !wegpunkte) return;
+    const marken = wegpunkte.map((q, i) => {
+      const element = document.createElement("div");
+      element.className = "wegpunkt";
+      element.textContent = String(i + 1);
+      // Ein Klick auf den Punkt soll nicht darunter einen zweiten setzen.
+      element.addEventListener("click", (e) => e.stopPropagation());
+      const marke = new Marker({ element, draggable: true }).setLngLat([q.lon, q.lat]).addTo(karte);
+      marke.on("dragend", () => {
+        const { lng, lat } = marke.getLngLat();
+        aktuell.current.plan?.onVersetze(i, { lon: lng, lat });
+      });
+      return marke;
+    });
+    return () => marken.forEach((m) => m.remove());
+  }, [karte, wegpunkte]);
 
   useEffect(() => {
     const u = p.umkreis;

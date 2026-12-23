@@ -376,6 +376,7 @@ h2 {
 
 .knoepfe {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -393,7 +394,7 @@ h2 {
 }
 
 .knoepfe button {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 44px;
 }
 
@@ -1129,6 +1130,170 @@ h4 {
   }
 }
 
+/* Planen */
+.wegpunkte {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wegpunkte li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.wegpunkte li > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wegpunkte small {
+  display: block;
+  color: var(--leise);
+}
+
+.wegpunkte .meter {
+  color: var(--leise);
+  white-space: nowrap;
+}
+
+.weg {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+.weg:hover {
+  background: var(--flaeche);
+}
+
+.weg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.wegpunkt {
+  display: grid;
+  place-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: #c8102e;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: grab;
+}
+
+.wegpunkt:active {
+  cursor: grabbing;
+}
+
+.speichern {
+  display: grid;
+  gap: 10px;
+}
+
+.speichern label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.knopf:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Das Feld selbst ist unsichtbar, bleibt aber mit der Tastatur erreichbar. */
+.datei {
+  position: relative;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+.datei input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.datei:focus-within {
+  outline: 3px solid var(--fokus);
+  outline-offset: 2px;
+}
+
+/* Wetter */
+.wetter > * + * {
+  margin-top: 10px;
+}
+
+.wetter table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.wetter caption {
+  padding-bottom: 4px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.wetter th,
+.wetter td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--linie);
+  text-align: left;
+  vertical-align: top;
+}
+
+.wetter thead th {
+  color: var(--leise);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.wetter td small,
+.wetter th small {
+  display: block;
+  color: var(--leise);
+  font-weight: 400;
+}
+
+.tipps {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--warnung);
+}
+
+.tipps li + li {
+  padding-top: 6px;
+  border-top: 1px solid var(--linie);
+}
+
+.ebenen label small {
+  display: block;
+  color: var(--leise);
+}
+
 /* Kartenebenen, links neben den Knöpfen zum Zoomen */
 .ebenen {
   position: absolute;
@@ -1148,6 +1313,9 @@ h4 {
 }
 
 .ebenen[open] {
+  max-width: 270px;
+  max-height: min(70dvh, 640px);
+  overflow-y: auto;
   padding-bottom: 8px;
 }
 

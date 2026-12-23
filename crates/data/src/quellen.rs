@@ -49,6 +49,8 @@ const ABFRAGE_SCHLACHTEN: &str = r#"SELECT ?b ?bLabel (MIN(?d) AS ?datum) (SAMPL
 
 pub struct Netz(Agent);
 
+type Antwortet = ureq::http::Response<ureq::Body>;
+
 /// Antwort von OpenStreetMap
 #[derive(Deserialize)]
 pub struct Antwort<T> {
@@ -78,17 +80,26 @@ impl Netz {
         Netz(agent.into())
     }
 
-    /// Fünf Versuche mit wachsender Pause, weil die offenen Server zeitweise überlastet sind.
     pub fn hole<T: DeserializeOwned>(
         &self,
         was: &str,
-        anfrage: impl Fn(&Agent, usize) -> Result<ureq::http::Response<ureq::Body>, ureq::Error>,
+        anfrage: impl Fn(&Agent, usize) -> Result<Antwortet, ureq::Error>,
     ) -> Ergebnis<T> {
+        self.versuche(was, |versuch| {
+            let mut a = anfrage(&self.0, versuch)?;
+            a.body_mut().with_config().limit(250 << 20).read_json()
+        })
+    }
+
+    pub fn bytes(&self, was: &str, anfrage: impl Fn(&Agent) -> Result<Antwortet, ureq::Error>) -> Ergebnis<Vec<u8>> {
+        self.versuche(was, |_| anfrage(&self.0)?.body_mut().read_to_vec())
+    }
+
+    /// Fünf Versuche mit wachsender Pause, weil die offenen Server zeitweise überlastet sind.
+    fn versuche<T>(&self, was: &str, frage: impl Fn(usize) -> Result<T, ureq::Error>) -> Ergebnis<T> {
         let mut versuch = 0;
         loop {
-            let antwort = anfrage(&self.0, versuch)
-                .and_then(|mut a| a.body_mut().with_config().limit(250 << 20).read_json::<T>());
-            match antwort {
+            match frage(versuch) {
                 Ok(wert) => return Ok(wert),
                 Err(e) if versuch == 4 => return Err(format!("{was}: {e}").into()),
                 Err(e) => eprintln!("{was}: {e}, neuer Versuch"),

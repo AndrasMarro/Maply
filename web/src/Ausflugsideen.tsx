@@ -224,7 +224,7 @@ function Plan({ reise, idee, saison, wege, liste, rundUm, onOrt, onNeu, onZu }: 
             {typeof weg === "object" && (
               <p className="leise">
                 {kilometer(weg.meter)}
-                {weg.auf === undefined ? ", ohne Aufstieg gerechnet" : `, ${weg.auf} m Aufstieg`}
+                {weg.hoehen ? `, ${weg.hoehen.auf} m Aufstieg` : ", ohne Aufstieg gerechnet"}
               </p>
             )}
             {weg === "fehler" && <p className="leise">Der Fussweg lässt sich gerade nicht berechnen.</p>}

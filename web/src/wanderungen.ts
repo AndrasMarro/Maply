@@ -24,6 +24,14 @@ export type Wanderung = {
   hoch: number;
   /** SAC-Skala 1 bis 6, fehlt ohne Angabe */
   schwer?: number;
+  /** Die Wegkategorie stammt aus der amtlichen Wanderwegkarte. */
+  amtlich?: boolean;
+  /** Stufe laut OpenStreetMap, kann der amtlichen Karte widersprechen */
+  osm?: number;
+  /** Nur bei eigenen Touren */
+  name?: string;
+  /** Nur bei eigenen Touren: Anteil auf amtlichen Wanderwegen, 0 bis 1 */
+  markiert?: number;
   kantone: string[];
   start?: Halt;
   ziel?: Halt;
@@ -35,16 +43,18 @@ export type Wanderung = {
 
 export const ladeWanderungen = () => ladeDatei<Wanderung[]>("wanderungen");
 
-const linien = new Map<string, Punkt[]>();
+// Nach Objekt und nicht nach Kennung: Eine geänderte Tour behält ihre Kennung, aber nicht ihre Linie.
+const linien = new WeakMap<Wanderung, Punkt[]>();
 export function linieVon(w: Wanderung): Punkt[] {
-  let linie = linien.get(w.id);
-  if (!linie) linien.set(w.id, (linie = dekodiere(w.linie)));
+  let linie = linien.get(w);
+  if (!linie) linien.set(w, (linie = dekodiere(w.linie)));
   return linie;
 }
 
 export const FAHRT = { zug: "Zug", bus: "Bus", tram: "Tram", seilbahn: "Seilbahn", schiff: "Schiff" } as const;
 
-export const titel = (w: Wanderung) => (w.von === w.nach ? `Rundweg ab ${w.von}` : `${w.von} – ${w.nach}`);
+export const titel = (w: Wanderung) =>
+  w.name ?? (w.von === w.nach ? `Rundweg ab ${w.von}` : `${w.von} – ${w.nach}`);
 export const kilometer = (meter: number) => `${(meter / 1000).toFixed(1).replace(".", ",")} km`;
 export const dauer = (minuten: number) =>
   minuten < 60 ? `${minuten} min` : `${Math.floor(minuten / 60)} h ${String(minuten % 60).padStart(2, "0")} min`;
@@ -52,6 +62,11 @@ export const dauer = (minuten: number) =>
 /** Die Farben der Wegweiser: gelb, weiss-rot-weiss und weiss-blau-weiss */
 export const wegart = (schwer?: number) =>
   !schwer ? undefined : schwer === 1 ? "Wanderweg" : schwer <= 3 ? "Bergwanderweg" : "Alpinwanderweg";
+
+/** Aus der amtlichen Karte allein kennt man nur die Kategorie und nicht die genaue Stufe. */
+export const nurKategorie = (w: Wanderung) => Boolean(w.amtlich && !w.osm && w.schwer !== 1);
+/** Für Listen: «T2», oder «Bergwanderweg», wenn die Stufe offen ist */
+export const stufe = (w: Wanderung) => (nurKategorie(w) ? wegart(w.schwer) : w.schwer && `T${w.schwer}`);
 
 export type Filter = {
   minuten: number;

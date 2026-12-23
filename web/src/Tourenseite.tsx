@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Anreise } from "./Anreise";
-import { along } from "./core/core";
+import { type Sperrung, sperrungenAn } from "./bund";
+import { along, performance_km } from "./core/core";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { besteZeit, jetzt, SAISONS, schneefrei } from "./jahreszeit";
 import { kantonName } from "./kantone";
@@ -9,8 +10,9 @@ import { vorhabenWanderung } from "./merkliste";
 import { ladeOrte, type Ort, SYMBOL } from "./orte";
 import { distanz } from "./Ortskarte";
 import { alsDatum, heute } from "./speicher";
-import { type Sperrung, sperrungenAn } from "./sperrungen";
-import { dauer, kilometer, linieVon, titel, type Wanderung, wegart } from "./wanderungen";
+import { speichereGpx } from "./touren";
+import { dauer, kilometer, linieVon, nurKategorie, titel, type Wanderung, wegart } from "./wanderungen";
+import { Wetter } from "./Wetter";
 
 const SAC = [
   "Wandern: gut gebahnter Weg, kaum Gefahren",
@@ -20,6 +22,36 @@ const SAC = [
   "Anspruchsvolles Alpinwandern: weglos, leichte Kletterstellen",
   "Schwieriges Alpinwandern: Kletterstellen, sehr ausgesetzt",
 ];
+
+function Schwierigkeit({ w }: { w: Wanderung }) {
+  if (!w.schwer) {
+    return (
+      <p>
+        <strong>Schwierigkeit unbekannt</strong>
+        <br />
+        {w.markiert === undefined
+          ? "Dazu fehlen Angaben. Erkundige dich vor dem Start."
+          : "Der grösste Teil liegt nicht auf amtlichen Wanderwegen. Erkundige dich vor dem Start."}
+      </p>
+    );
+  }
+  const offen = nurKategorie(w);
+  return (
+    <p>
+      <strong>{offen ? wegart(w.schwer) : `T${w.schwer} ${wegart(w.schwer)}`}</strong>
+      <br />
+      {offen
+        ? w.schwer === 2
+          ? "Teilweise steil und schmal, Trittsicherheit nötig. Ob T2 oder T3, ist nicht bekannt."
+          : "Ausgesetzt, manchmal weglos. Nur mit Erfahrung im Gebirge."
+        : SAC[w.schwer - 1]}
+      {w.osm && w.osm > w.schwer && <> OpenStreetMap stuft Stellen als T{w.osm} ein.</>}
+      {w.markiert !== undefined && w.markiert < 0.95 && (
+        <> {Math.round(w.markiert * 100)} % der Strecke liegen auf amtlichen Wanderwegen.</>
+      )}
+    </p>
+  );
+}
 
 type AmWeg = { ort: Ort; ab: number };
 
@@ -60,19 +92,22 @@ function OrteAmWeg({ liste, onOrt }: { liste: AmWeg[]; onOrt: (o: Ort) => void }
 
 /** Wirtschaften und Brunnen sind grosse Dateien und kommen erst auf Wunsch. */
 function Einkehren({ w, onOrt }: { w: Wanderung; onOrt: (o: Ort) => void }) {
-  const [liste, setListe] = useState<{ wirtschaften: AmWeg[]; wasser: number } | "laedt" | "fehler">();
+  const [liste, setListe] = useState<{ wirtschaften: AmWeg[]; wasser: AmWeg[] } | "laedt" | "fehler">();
   const lade = () => {
     if (liste && liste !== "fehler") return;
     setListe("laedt");
     Promise.all([ladeOrte("wirtschaft"), ladeOrte("wasser")]).then(
       ([wirtschaft, wasser]) =>
-        setListe({ wirtschaften: amWeg(w, wirtschaft.orte, 200), wasser: amWeg(w, wasser.orte, 60).length }),
+        setListe({ wirtschaften: amWeg(w, wirtschaft.orte, 200), wasser: amWeg(w, wasser.orte, 60) }),
       (e) => {
         console.error("Einkehren", e);
         setListe("fehler");
       },
     );
   };
+  // Vom Start über alle Brunnen bis zum Ziel: das längste Stück ohne Wasser
+  const stellen = typeof liste === "object" ? [0, ...liste.wasser.map((b) => b.ab), w.meter] : [];
+  const trocken = Math.max(...stellen.slice(1).map((m, i) => m - stellen[i]));
   return (
     <details onToggle={(e) => e.currentTarget.open && lade()}>
       <summary>Einkehren und Trinkwasser am Weg</summary>
@@ -88,10 +123,13 @@ function Einkehren({ w, onOrt }: { w: Wanderung; onOrt: (o: Ort) => void }) {
       {typeof liste === "object" && (
         <>
           <p>
-            {liste.wasser === 0
+            {liste.wasser.length === 0
               ? "Keine bekannte Trinkwasserstelle direkt am Weg. Nimm genug mit."
-              : `${liste.wasser === 1 ? "1 Trinkwasserstelle" : `${liste.wasser} Trinkwasserstellen`} direkt am Weg.`}
+              : `${liste.wasser.length === 1 ? "1 Trinkwasserstelle" : `${liste.wasser.length} Trinkwasserstellen`} direkt am Weg. Das längste Stück ohne misst ${distanz(trocken)}.`}
           </p>
+          {liste.wasser.length > 0 && (
+            <p className="leise">Wasser nach {[...new Set(liste.wasser.map((b) => distanz(b.ab)))].join(", ")}. Im Winter sind Brunnen oft abgestellt.</p>
+          )}
           {liste.wirtschaften.length ? (
             <OrteAmWeg liste={liste.wirtschaften} onOrt={onOrt} />
           ) : (
@@ -116,9 +154,14 @@ type Props = {
   onWanderung: (w: Wanderung) => void;
   onRoute: (route: string) => void;
   onZeiger: (anteil?: number) => void;
+  /** Nur bei geplanten Touren */
+  onAendern?: () => void;
+  /** Nur bei eigenen Touren */
+  onLoeschen?: () => void;
 };
 
-export function Tourenseite({ w, alle, orte, kernBereit, liste, onZurueck, onOrt, onWanderung, onRoute, onZeiger }: Props) {
+export function Tourenseite(p: Props) {
+  const { w, alle, orte, kernBereit, liste, onZurueck, onOrt, onWanderung, onRoute, onZeiger, onAendern, onLoeschen } = p;
   const [sperrungen, setSperrungen] = useState<Sperrung[] | "fehler">();
   useEffect(() => {
     setSperrungen(undefined);
@@ -182,6 +225,12 @@ export function Tourenseite({ w, alle, orte, kernBereit, liste, onZurueck, onOrt
           <dt>Abstieg</dt>
           <dd>{w.ab} m</dd>
         </div>
+        {kernBereit && (
+          <div>
+            <dt title="Länge in km, dazu 1 pro 100 m Aufstieg und 1 pro 150 m steilen Abstieg">Leistungs-km</dt>
+            <dd>{performance_km(Float64Array.from(w.profil), w.meter, w.auf).toFixed(1).replace(".", ",")}</dd>
+          </div>
+        )}
       </dl>
 
       {sperrungen === "fehler" && (
@@ -203,11 +252,7 @@ export function Tourenseite({ w, alle, orte, kernBereit, liste, onZurueck, onOrt
 
       <Hoehenprofil w={w} onZeiger={onZeiger} />
 
-      <p>
-        <strong>{w.schwer ? `T${w.schwer} ${wegart(w.schwer)}` : "Schwierigkeit unbekannt"}</strong>
-        <br />
-        {w.schwer ? SAC[w.schwer - 1] : "Dazu fehlen Angaben. Erkundige dich vor dem Start."}
-      </p>
+      <Schwierigkeit w={w} />
       <p>
         <strong>Beste Zeit: {besteZeit(w.hoch)}</strong>
         <br />
@@ -226,6 +271,23 @@ export function Tourenseite({ w, alle, orte, kernBereit, liste, onZurueck, onOrt
         Habe ich gemacht
         {gemacht && <small>{alsDatum(gemacht)}</small>}
       </button>
+      <div className="knoepfe">
+        {onAendern && (
+          <button type="button" onClick={onAendern}>
+            Route ändern
+          </button>
+        )}
+        <button type="button" disabled={!kernBereit} onClick={() => speichereGpx(w)}>
+          Als GPX herunterladen
+        </button>
+        {onLoeschen && (
+          <button type="button" onClick={onLoeschen}>
+            Tour löschen
+          </button>
+        )}
+      </div>
+
+      {kernBereit && <Wetter w={w} />}
 
       <section aria-labelledby="am-weg">
         <h3 id="am-weg">Das liegt am Weg</h3>
@@ -265,8 +327,11 @@ export function Tourenseite({ w, alle, orte, kernBereit, liste, onZurueck, onOrt
           </>
         )}
         {w.nr
-          ? "Weg: Wanderland Schweiz (ASTRA). Schwierigkeit: OpenStreetMap, sie kann fehlen oder veraltet sein."
-          : "Weg: OpenStreetMap. Höhen: swisstopo."}{" "}
+          ? "Weg: Wanderland Schweiz (ASTRA)."
+          : w.markiert !== undefined || w.name
+            ? `${w.route}.`
+            : "Weg: OpenStreetMap."}{" "}
+        Höhen und Wegkategorie: swisstopo. {w.osm && "Genaue Stufe: OpenStreetMap, sie kann veraltet sein. "}
         Gehzeit ohne Pausen.
       </p>
     </article>

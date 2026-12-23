@@ -90,9 +90,10 @@ type Props = {
   onBesuch: () => void;
   onZurueck: () => void;
   onUmgebung: () => void;
+  onRoute: () => void;
 };
 
-export function Ortskarte({ ort, meter, besuch, ungesichert, liste, onBesuch, onZurueck, onUmgebung }: Props) {
+export function Ortskarte({ ort, meter, besuch, ungesichert, liste, onBesuch, onZurueck, onUmgebung, onRoute }: Props) {
   const name = ort.name ?? ort.typ;
   const [fenster, setFenster] = useState(false);
   return (
@@ -155,6 +156,9 @@ export function Ortskarte({ ort, meter, besuch, ungesichert, liste, onBesuch, on
       <div className="knoepfe">
         <button type="button" onClick={onUmgebung}>
           Was gibt es in der Nähe?
+        </button>
+        <button type="button" onClick={onRoute}>
+          Zu meiner Route hinzufügen
         </button>
       </div>
       <p className="leise">Ort: {QUELLE[ort.art as keyof typeof QUELLE] ?? "OpenStreetMap"}</p>
