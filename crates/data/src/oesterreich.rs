@@ -483,7 +483,13 @@ pub fn wanderungen(netz: &Netz, laender: &Kantone) -> Ergebnis<Vec<Wanderung>> {
     let mut auswahl = Vec::new();
     for (_, mut feld) in felder {
         feld.sort_by_key(|(punkte, r, _)| (std::cmp::Reverse(*punkte), r.id));
-        auswahl.extend(feld.into_iter().take(PRO_FELD));
+        // Wiens Stadtwanderwege liegen dicht beieinander und gehören alle dazu.
+        auswahl.extend(
+            feld.into_iter()
+                .enumerate()
+                .filter(|(i, (_, r, _))| *i < PRO_FELD || r.tags["name"].starts_with("Stadtwanderweg"))
+                .map(|(_, w)| w),
+        );
     }
 
     let gelaende = netz.gelaende(auswahl.iter().map(|(_, _, l)| l.as_slice()))?;

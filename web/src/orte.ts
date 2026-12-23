@@ -58,6 +58,12 @@ export type Ort = {
 
 export type Daten = { stand: string; orte: Ort[] };
 
+/** Sucht den Namen rund um die Stelle, dann zeigt Google auch Fotos und Bewertungen. Ohne Namen gilt die Stelle. */
+export const googleMaps = ({ name, lon, lat }: Pick<Ort, "name" | "lon" | "lat">) =>
+  name
+    ? `https://www.google.com/maps/search/${encodeURIComponent(name)}/@${lat},${lon},17z`
+    : `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+
 export const hatText = (o: Ort) => Boolean(o.wiki || o.text || o.pdf);
 
 const register = new Map<string, Ort>();

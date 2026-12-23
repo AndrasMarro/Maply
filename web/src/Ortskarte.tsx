@@ -6,10 +6,12 @@ import { gebiete } from "./kantone";
 import { LAND } from "./land";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenOrt } from "./merkliste";
-import { ARTEN, type Ort, SYMBOL } from "./orte";
+import { ARTEN, googleMaps, type Ort, SYMBOL } from "./orte";
 import { alsDatum } from "./speicher";
 import { type Eintrag, VERLAEUFE } from "./verlauf";
 import { artikelLink, useArtikel } from "./wikipedia";
+import { Zeichen } from "./Zeichen";
+import { Zurueck } from "./Zurueck";
 
 const ZUGANG = {
   öffentlich: "Öffentlich zugänglich",
@@ -44,7 +46,7 @@ const zeiten = (s: string) =>
 export const distanz = (meter: number) =>
   meter < 950 ? `${Math.round(meter / 10) * 10} m` : `${(meter / 1000).toFixed(1).replace(".", ",")} km`;
 
-function Wikipedia({ wiki }: { wiki: string }) {
+function Wikipedia({ wiki, onBild }: { wiki: string; onBild: () => void }) {
   const artikel = useArtikel(wiki);
   if (!artikel) return <p className="leise" role="status">Text wird geladen …</p>;
   const { basis, titel } = artikelLink(wiki);
@@ -62,7 +64,13 @@ function Wikipedia({ wiki }: { wiki: string }) {
     <>
       {artikel.bild && (
         <figure>
-          <img src={artikel.bild.quelle} alt="" />
+          <button type="button" className="bildknopf" onClick={onBild}>
+            <img src={artikel.bild.quelle} alt="" />
+            <span>
+              <Zeichen name="bilder" gross={18} />
+              Alle Fotos
+            </span>
+          </button>
           <figcaption>
             <a href={artikel.bild.seite} target="_blank" rel="noopener">
               Bild: Urheber und Lizenz
@@ -90,6 +98,8 @@ type Props = {
   ungesichert: boolean;
   liste: Liste;
   onBesuch: () => void;
+  /** Ergänzt «Zurück» */
+  wohin?: string;
   onZurueck: () => void;
   onUmgebung: () => void;
   onRoute: () => void;
@@ -97,15 +107,13 @@ type Props = {
 };
 
 export function Ortskarte(p: Props) {
-  const { ort, meter, besuch, ungesichert, liste, onBesuch, onZurueck, onUmgebung, onRoute, onVerlauf } = p;
+  const { ort, meter, besuch, ungesichert, liste, onBesuch, wohin, onZurueck, onUmgebung, onRoute, onVerlauf } = p;
   const verlauf = VERLAEUFE.find((v) => v.schlachten.includes(ort.id));
   const name = ort.name ?? ort.typ;
   const [fenster, setFenster] = useState(false);
   return (
     <article className="ortskarte" aria-labelledby="ort-name" tabIndex={-1}>
-      <button type="button" className="textknopf" onClick={onZurueck}>
-        ‹ Zurück
-      </button>
+      <Zurueck wohin={wohin} onClick={onZurueck} />
       <header>
         <img src={SYMBOL[ort.art]} alt="" width="34" height="34" />
         <div>
@@ -118,11 +126,21 @@ export function Ortskarte(p: Props) {
           {ort.kanton && <p>{gebiete([ort.kanton])}</p>}
         </div>
       </header>
-      <Merken id={ort.id} vorhaben={vorhabenOrt(ort, Boolean(besuch))} liste={liste} />
-      <button type="button" className="besuch" aria-pressed={Boolean(besuch)} onClick={onBesuch}>
-        Hier war ich
-        {besuch && <small>{alsDatum(besuch.datum)}</small>}
-      </button>
+      <div className="aktionen">
+        <Merken id={ort.id} vorhaben={vorhabenOrt(ort, Boolean(besuch))} liste={liste} />
+        <button type="button" className="besuch" aria-pressed={Boolean(besuch)} onClick={onBesuch}>
+          Hier war ich
+          {besuch && <small>{alsDatum(besuch.datum)}</small>}
+        </button>
+        <button type="button" onClick={onRoute}>
+          <Zeichen name="planen" />
+          Zur Route
+        </button>
+        <a href={googleMaps(ort)} target="_blank" rel="noopener">
+          <Zeichen name="route" />
+          Google Maps
+        </a>
+      </div>
       {ungesichert && (
         <p role="alert" className="warnung">
           Dieser Browser speichert gerade nichts. Dein Besuch ist weg, sobald du die Seite schliesst.
@@ -142,8 +160,9 @@ export function Ortskarte(p: Props) {
           Auf der Karte abspielen: {verlauf.titel}
         </button>
       )}
-      {ort.wiki && <Wikipedia wiki={ort.wiki} />}
+      {ort.wiki && <Wikipedia wiki={ort.wiki} onBild={() => setFenster(true)} />}
       <button type="button" className="knopf" onClick={() => setFenster(true)}>
+        <Zeichen name="bilder" gross={20} />
         {ort.wiki ? "Ganzer Text und Fotos" : "Fotos und mehr"}
       </button>
       {fenster && <Infofenster ort={ort} onZu={() => setFenster(false)} />}
@@ -165,10 +184,8 @@ export function Ortskarte(p: Props) {
       <Anreise ziel={ort} />
       <div className="knoepfe">
         <button type="button" onClick={onUmgebung}>
+          <Zeichen name="karte" gross={20} />
           Was gibt es in der Nähe?
-        </button>
-        <button type="button" onClick={onRoute}>
-          Zu meiner Route hinzufügen
         </button>
       </div>
       <p className="leise">Ort: {QUELLE[ort.art as keyof typeof QUELLE] ?? "OpenStreetMap"}</p>

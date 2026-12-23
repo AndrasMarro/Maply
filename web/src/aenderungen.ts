@@ -1,0 +1,55 @@
+/** Was sich in Maply getan hat, das Neuste zuerst. Ein neuer Eintrag oben setzt den Punkt am Knopf «Neu». */
+export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] = [
+  {
+    titel: "Neuer Auftritt",
+    datum: "2026-12-23",
+    punkte: [
+      "Jeder Kanton und jedes Bundesland stellt sich mit einem eigenen Auftritt vor.",
+      "Tippe auf ein Bild, und du siehst alle Fotos gross. Jeder Ort hat einen Link zu Google Maps.",
+      "Grenzen und Namen der Kantone und Bundesländer stehen auf der Karte.",
+      "Wien hat über 900 neue Orte: Theater, Kirchen, Parks, Märkte, Heurige und alle Stadtwanderwege.",
+      "Neue Knöpfe und Fenster. Die Zurück-Taste schliesst, was gerade offen ist.",
+      "Ein kurzes Video zeigt, wie Maply funktioniert.",
+    ],
+  },
+  {
+    titel: "Österreich",
+    datum: "2026-12-23",
+    punkte: ["Karte, Orte, über 1400 Wanderungen, Fahrplan und Spiel-Karte gibt es jetzt auch für Österreich."],
+  },
+  {
+    titel: "Android-App",
+    datum: "2026-12-23",
+    punkte: ["Die App nimmt deine Tour auch bei gesperrtem Bildschirm auf."],
+  },
+  {
+    titel: "Schlachten und Feldzüge",
+    datum: "2026-12-23",
+    punkte: ["Suworow, Murten, Napoleon, Zürich und Bern laufen als Animation über die Karte."],
+  },
+  {
+    titel: "Spiel-Karte",
+    datum: "2026-12-23",
+    punkte: ["Eine 3D-Karte mit Nebel, der sich lichtet, wo du warst. Dazu gibt es Medaillen."],
+  },
+  {
+    titel: "Aufnehmen",
+    datum: "2026-12-23",
+    punkte: ["Zeichne deine Tour auf und sieh danach Strecke, Höhen und was am Weg lag."],
+  },
+  {
+    titel: "Planen",
+    datum: "2026-12-23",
+    punkte: ["Eigene Routen mit Wetter, Wasserbedarf und Warnungen, als GPX zum Mitnehmen und auch ohne Internet."],
+  },
+  {
+    titel: "Wandern",
+    datum: "2026-12-23",
+    punkte: ["Hunderte Wanderungen mit Höhenprofil und Anreise, dazu Merkliste, Kantone, Skigebiete und Wirtschaften."],
+  },
+  {
+    titel: "Entdecken",
+    datum: "2026-12-23",
+    punkte: ["Burgen, Denkmäler, Hütten und Bunker auf der Karte, dazu Ausflugsideen zum Aufdecken und das dunkle Design."],
+  },
+];

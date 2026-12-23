@@ -66,3 +66,23 @@ w8079437 Tiergarten Schönbrunn
 w212496461 Stephansdom
 w97979331 Riesenrad
 w134545546 Hundertwasserhaus
+r3898175 Hofburg
+w5887599 Oberes Belvedere | de:Schloss Belvedere
+r20165 Kunsthistorisches Museum
+r11187 Naturhistorisches Museum
+w8097595 Wiener Staatsoper
+w8097149 Karlskirche
+r11101 Rathaus
+w29320733 Naschmarkt
+w46965660 Donauturm
+n11509599873 Haus des Meeres
+r1450360 Zentralfriedhof
+w25371168 Secession
+w335982323 MuseumsQuartier
+w22893165 Gloriette
+r14038483 Lainzer Tiergarten
+r64435 Karl-Marx-Hof
+r6689742 Strudlhofstiege
+w151520433 Jubiläumswarte
+w183963191 Donauinsel
+n1334741420 Prunksaal der Österreichischen Nationalbibliothek

@@ -16,6 +16,7 @@ import { type Aufnahme, speichereGpx, unterwegs } from "./touren";
 import { Unterwegskarte } from "./Unterwegskarte";
 import { dauer, kilometer, linieVon, nurKategorie, titel, uhrzeit, type Wanderung, wegart } from "./wanderungen";
 import { Wetter } from "./Wetter";
+import { Zurueck } from "./Zurueck";
 
 const SAC = [
   "Wandern: gut gebahnter Weg, kaum Gefahren",
@@ -243,6 +244,8 @@ type Props = {
   orte: Ort[];
   kernBereit: boolean;
   liste: Liste;
+  /** Ergänzt «Zurück» */
+  wohin?: string;
   onZurueck: () => void;
   onOrt: (o: Ort) => void;
   onWanderung: (w: Wanderung) => void;
@@ -256,7 +259,7 @@ type Props = {
 
 export function Tourenseite(p: Props) {
   const { w, aufnahme, alle, orte, kernBereit, liste } = p;
-  const { onZurueck, onOrt, onWanderung, onRoute, onZeiger, onAendern, onLoeschen } = p;
+  const { wohin, onZurueck, onOrt, onWanderung, onRoute, onZeiger, onAendern, onLoeschen } = p;
   const inOesterreich = landVon(w.kantone[0]) === "at";
   const [sperrungen, setSperrungen] = useState<Sperrung[] | "fehler">();
   useEffect(() => {
@@ -295,9 +298,7 @@ export function Tourenseite(p: Props) {
 
   return (
     <article className="ortskarte" aria-labelledby="tour-name" tabIndex={-1}>
-      <button type="button" className="textknopf" onClick={onZurueck}>
-        ‹ Zurück
-      </button>
+      <Zurueck wohin={wohin} onClick={onZurueck} />
       <div>
         <p className="leise">
           {w.route}

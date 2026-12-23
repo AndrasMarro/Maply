@@ -240,7 +240,11 @@ fn bestimme(t: &Tags) -> Option<(Art, &'static str)> {
         "camp_site" => return Some((Art::Unterkunft, "Campingplatz")),
         _ => {}
     }
+    if ["heurige", "buschenschank"].iter().any(|k| tag("cuisine").contains(k)) {
+        return Some((Art::Wirtschaft, "Heuriger"));
+    }
     match tag("amenity") {
+        "fast_food" if tag("cuisine").contains("sausage") => return Some((Art::Wirtschaft, "Würstelstand")),
         "restaurant" => return Some((Art::Wirtschaft, "Restaurant")),
         "cafe" => return Some((Art::Wirtschaft, "Café")),
         "biergarten" => return Some((Art::Wirtschaft, "Gartenwirtschaft")),
@@ -263,10 +267,52 @@ fn bestimme(t: &Tags) -> Option<(Art, &'static str)> {
     if tag("natural") == "spring" {
         return Some((Art::Wasser, "Quelle mit Trinkwasser"));
     }
-    if tag("amenity") == "drinking_water" || tag("amenity") == "fountain" {
+    if tag("amenity") == "drinking_water" || tag("amenity") == "fountain" && tag("drinking_water") == "yes" {
         return Some((Art::Wasser, "Trinkwasser"));
     }
-    None
+    stadt(t)
+}
+
+/// Was Maply nur in Städten holt, siehe `WIEN` in main.rs
+fn stadt(t: &Tags) -> Option<(Art, &'static str)> {
+    let tag = |k: &str| t.get(k).map(String::as_str).unwrap_or("");
+    match (tag("amenity"), tag("leisure")) {
+        ("theatre", _) if tag("theatre:genre").contains("opera") || tag("name").to_lowercase().contains("oper") => {
+            return Some((Art::Erlebnis, "Oper"));
+        }
+        ("theatre", _) => return Some((Art::Erlebnis, "Theater")),
+        ("marketplace", _) => return Some((Art::Erlebnis, "Markt")),
+        ("planetarium", _) => return Some((Art::Erlebnis, "Planetarium")),
+        (_, "water_park") => return Some((Art::Erlebnis, "Bad")),
+        _ => {}
+    }
+    // Der Rest braucht einen Eintrag in Wikidata, sonst kämen Hunderte Grünflächen und Hauskapellen dazu.
+    if !t.contains_key("wikidata") {
+        return None;
+    }
+    Some(match (tag("amenity"), tag("leisure")) {
+        ("place_of_worship", _) => (
+            Art::Erlebnis,
+            match tag("religion") {
+                "christian" if tag("building") == "chapel" => "Kapelle",
+                "christian" | "" => "Kirche",
+                "muslim" => "Moschee",
+                "jewish" => "Synagoge",
+                "buddhist" | "hindu" | "sikh" => "Tempel",
+                _ => "Gotteshaus",
+            },
+        ),
+        ("fountain", _) => (Art::Denkmal, "Brunnen"),
+        ("public_bath", _) => (Art::Erlebnis, "Bad"),
+        (_, "park" | "garden") => (Art::Natur, "Park"),
+        (_, "nature_reserve") => (Art::Natur, "Naturschutzgebiet"),
+        _ if tag("landuse") == "cemetery" => (Art::Denkmal, "Friedhof"),
+        _ if tag("tourism") == "gallery" => (Art::Museum, "Galerie"),
+        _ if tag("man_made") == "observatory" => (Art::Erlebnis, "Sternwarte"),
+        _ if ["tower", "water_tower"].contains(&tag("man_made")) => (Art::Erlebnis, "Turm"),
+        _ if t.contains_key("building") => (Art::Erlebnis, "Bekanntes Gebäude"),
+        _ => return None,
+    })
 }
 
 fn zugang(t: &Tags) -> &'static str {
@@ -413,6 +459,28 @@ mod tests {
         );
         assert_eq!(artikel("Capanna Alpe di Prou"), None);
         assert_eq!(artikel("https://de.wikipedia.org/wiki/Burg"), None);
+    }
+
+    #[test]
+    fn stadt_wien() {
+        let typ = |tags: &[(&str, &str)]| {
+            aus(&[tags, &[("name", "Wiener Beispiel"), ("wikidata", "Q1")]].concat()).map(|o| (o.art, o.typ))
+        };
+        let ist = |art, typ: &str| Some((art, typ.to_owned()));
+        assert_eq!(
+            typ(&[("amenity", "place_of_worship"), ("religion", "jewish")]),
+            ist(Art::Erlebnis, "Synagoge")
+        );
+        assert_eq!(typ(&[("amenity", "fountain")]), ist(Art::Denkmal, "Brunnen"));
+        assert_eq!(
+            typ(&[("amenity", "fountain"), ("drinking_water", "yes")]),
+            ist(Art::Wasser, "Trinkwasser")
+        );
+        assert_eq!(
+            typ(&[("amenity", "restaurant"), ("cuisine", "heuriger")]),
+            ist(Art::Wirtschaft, "Heuriger")
+        );
+        assert!(aus(&[("leisure", "park"), ("name", "Grünfläche")]).is_none());
     }
 
     #[test]

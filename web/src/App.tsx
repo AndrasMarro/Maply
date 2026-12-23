@@ -2,6 +2,7 @@ import type { Map as MapLibre } from "maplibre-gl";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { type Reise, useAusflug, useFusswege, zieheIdee } from "./ausflug";
 import { Ausflugsideen } from "./Ausflugsideen";
+import { Auftritt, warDa } from "./Auftritt";
 import { Aufnahmeblatt, Aufnahmeknopf, Taschenmodus } from "./Aufnahmeblatt";
 import { useAufnahme } from "./aufnahme";
 import { type Mitte, useAuswahl } from "./auswahl";
@@ -12,6 +13,7 @@ import { Gebiet } from "./Gebiet";
 import { Hoehepunkte } from "./Hoehepunkte";
 import { jetzt } from "./jahreszeit";
 import { type KantonFlaeche, ladeKantone, landVon } from "./kantone";
+import { Kantonswahl } from "./Kantonswahl";
 import {
   folge,
   istBreit,
@@ -24,6 +26,7 @@ import {
   zeigePunkt,
   zeigeRahmen,
 } from "./Karte";
+import { Kartenecke } from "./Kartenecke";
 import { vergissKarte } from "./kartenspeicher";
 import { kern } from "./kern";
 import { useKonto, ZURUECK } from "./konto";
@@ -53,6 +56,7 @@ import { usePlanung } from "./planung";
 import { alsDatum, lies } from "./speicher";
 import { kurzstand, Spielstand } from "./Spielstand";
 import { berechne } from "./spielrechnung";
+import { useEbene } from "./stapel";
 import { type Stelle, Suche } from "./Suche";
 import { useThema } from "./thema";
 import { Tourenseite } from "./Tourenseite";
@@ -61,10 +65,13 @@ import { Lesefehler, type Tour, useTouren, type Wegpunkt, werteAus } from "./tou
 import { Verlaufsseite } from "./Verlaufsseite";
 import { type Eintrag, VERLAEUFE } from "./verlauf";
 import { ladeWanderungen, linieVon, OHNE_FILTER, suche, titel, type Wanderung } from "./wanderungen";
+import { Zeichen, type Zeichenname } from "./Zeichen";
 
 type Treffer = { ort: Ort; meter?: number };
 
-const REITER = { entdecken: "Entdecken", wandern: "Wandern", planen: "Planen", meine: "Meine" } as const;
+const REITER = { entdecken: "Entdecken", wandern: "Wandern", planen: "Planen", meine: "Meine" } as const satisfies Partial<
+  Record<Zeichenname, string>
+>;
 type Reiter = keyof typeof REITER;
 
 const PRO_SEITE = 40;
@@ -104,6 +111,9 @@ export function App() {
   const [standOffen, setStandOffen] = useState(false);
   const [spielFehler, setSpielFehler] = useState(false);
   const [verlauf, setVerlauf] = useState<Eintrag>();
+  const [wahlOffen, setWahlOffen] = useState(false);
+  /** Dieser Kanton stellt sich gerade vor. */
+  const [auftritt, setAuftritt] = useState<string>();
   const planung = usePlanung(kernStand === "bereit");
   const aufnahme = useAufnahme(kernStand === "bereit");
   const karte = useRef<MapLibre>(undefined);
@@ -265,6 +275,11 @@ export function App() {
     if (bereiteKarte && kantone.length) zeigeKanton(kanton);
   }, [bereiteKarte, kantone]);
 
+  useEbene(Boolean(verlauf), () => setVerlauf(undefined));
+  useEbene(Boolean(wanderung), () => setWanderung(undefined));
+  useEbene(aufnahmeOffen, () => setAufnahmeOffen(false));
+  useEbene(standOffen, () => setStandOffen(false));
+  useEbene(Boolean(ort), () => setOrt(undefined));
   const schliesse = () => {
     setOrt(undefined);
     setWanderung(undefined);
@@ -477,9 +492,9 @@ export function App() {
     aendere({ arten: arten.includes(art) ? arten.filter((a) => a !== art) : [...arten, art] });
 
   const artSchalter = (art: Art) => (
-    <label key={art} className="art">
+    <label key={art} className="chip">
       <input type="checkbox" checked={arten.includes(art)} onChange={() => schalte(art)} />
-      <img src={SYMBOL[art]} alt="" width="26" height="26" />
+      <img src={SYMBOL[art]} alt="" width="24" height="24" />
       <span>{ARTEN[art].name}</span>
     </label>
   );
@@ -489,7 +504,7 @@ export function App() {
     <Gebiet
       auswahl={auswahl}
       meldung={meldung}
-      onKanton={setzeKanton}
+      onWahl={() => setWahlOffen(true)}
       onUmkreis={(k) => setzeUmkreis(k, mitte ?? kartenmitte())}
       onStandort={zuMir}
       onKartenmitte={() => setzeUmkreis(km || 10, kartenmitte())}
@@ -498,112 +513,120 @@ export function App() {
 
   return (
     <div className={dunkel ? "app dunkel" : "app"}>
-      <Karte
-        orte={zeigtVerlauf ? KEINE : orte}
-        gewaehlt={ort ?? stelle}
-        umkreis={zeigtVerlauf ? undefined : umkreis}
-        grundkarte={grundkarte}
-        ebenen={ebenen}
-        kantone={zeigtVerlauf ? KEINE_KANTONE : kantone}
-        kanton={kanton}
-        routen={zeigtVerlauf ? KEINE_ROUTEN : aufKarte}
-        routenUeberall={reiter === "wandern"}
-        tour={tourlinie}
-        spur={spur.current.linie}
-        plan={
-          plant
-            ? {
-                punkte: planung.punkte,
-                onDazu: (p, aufRoute) => {
-                  setOrt(undefined);
-                  planung.dazu(p, aufRoute);
-                },
-                onVersetze: planung.versetze,
-              }
-            : undefined
-        }
-        ausflug={zeigtVerlauf ? undefined : gezeigteIdee}
-        fusswege={fusswege}
-        besuche={besuche}
-        spiel={spielzug}
-        onSpielFehler={() => {
-          setImSpiel(false);
-          setSpielFehler(true);
-        }}
-        onWaehle={(o) => oeffne(o, false)}
-        onWanderung={(id) => {
-          const w = routen?.find((w) => w.id === id);
-          if (w) oeffneWanderung(w);
-        }}
-        onKanton={(kurz) => {
-          if (kurz === kanton) return;
-          rollstand.current = 0;
-          schliesse();
-          setOffen(true);
-          setzeKanton(kurz);
-        }}
-        onBereit={(k) => {
-          karte.current = k;
-          setBereiteKarte(k);
-          if (umkreis) zeigeRahmen(k, umkreisRahmen(umkreis.mitte, umkreis.km));
-        }}
-      />
+      <div className="kartenfeld">
+        <Karte
+          orte={zeigtVerlauf ? KEINE : orte}
+          gewaehlt={ort ?? stelle}
+          umkreis={zeigtVerlauf ? undefined : umkreis}
+          grundkarte={grundkarte}
+          ebenen={ebenen}
+          kantone={zeigtVerlauf ? KEINE_KANTONE : kantone}
+          kanton={kanton}
+          routen={zeigtVerlauf ? KEINE_ROUTEN : aufKarte}
+          routenUeberall={reiter === "wandern"}
+          tour={tourlinie}
+          spur={spur.current.linie}
+          plan={
+            plant
+              ? {
+                  punkte: planung.punkte,
+                  onDazu: (p, aufRoute) => {
+                    setOrt(undefined);
+                    planung.dazu(p, aufRoute);
+                  },
+                  onVersetze: planung.versetze,
+                }
+              : undefined
+          }
+          ausflug={zeigtVerlauf ? undefined : gezeigteIdee}
+          fusswege={fusswege}
+          besuche={besuche}
+          spiel={spielzug}
+          onSpielFehler={() => {
+            setImSpiel(false);
+            setSpielFehler(true);
+          }}
+          onWaehle={(o) => oeffne(o, false)}
+          onWanderung={(id) => {
+            const w = routen?.find((w) => w.id === id);
+            if (w) oeffneWanderung(w);
+          }}
+          onKanton={(kurz) => {
+            if (kurz === kanton) return;
+            rollstand.current = 0;
+            schliesse();
+            setOffen(true);
+            setzeKanton(kurz);
+            if (reiter === "entdecken" && !warDa(kurz)) setAuftritt(kurz);
+          }}
+          onBereit={(k) => {
+            karte.current = k;
+            setBereiteKarte(k);
+            if (umkreis) zeigeRahmen(k, umkreisRahmen(umkreis.mitte, umkreis.km));
+          }}
+        />
 
-      <div className="kartenknoepfe">
-        <Aufnahmeknopf a={aufnahme} onClick={oeffneAufnahme} />
-        <button type="button" className="kartenknopf" aria-pressed={imSpiel} disabled={!bereit} onClick={schalteSpiel}>
-          Spiel-Karte
-        </button>
-        {imSpiel && (
-          <button type="button" className="kartenknopf" onClick={oeffneStand}>
-            {spielstand ? kurzstand(spielstand) : "Spielstand"}
+        <div className="kartenknoepfe">
+          <Aufnahmeknopf a={aufnahme} onClick={oeffneAufnahme} />
+          <button type="button" className="kartenknopf" aria-pressed={imSpiel} disabled={!bereit} onClick={schalteSpiel}>
+            <Zeichen name="spiel" gross={18} />
+            Spiel-Karte
           </button>
-        )}
-        {spielFehler && (
-          <p role="alert" className="kartenknopf">
-            Die Spiel-Karte liess sich nicht laden. Prüf deine Verbindung.
-          </p>
-        )}
-      </div>
-      {tasche && aufnahme.laeuft && <Taschenmodus a={aufnahme} onZu={() => setTasche(false)} />}
+          {imSpiel && (
+            <button type="button" className="kartenknopf" onClick={oeffneStand}>
+              {spielstand ? kurzstand(spielstand) : "Spielstand"}
+            </button>
+          )}
+          {spielFehler && (
+            <p role="alert" className="kartenknopf">
+              Die Spiel-Karte liess sich nicht laden. Prüf deine Verbindung.
+            </p>
+          )}
+        </div>
+        <Kartenecke />
 
-      <details className="ebenen">
-        <summary>Ebenen</summary>
-        <fieldset>
-          <legend>Karte</legend>
-          {(Object.keys(GRUNDKARTEN) as Grundkarte[]).map((id) => (
-            <label key={id}>
-              <input type="radio" name="karte" checked={!imSpiel && grundkarte === id}
-                onChange={() => {
-                  setImSpiel(false);
-                  aendere({ grundkarte: id });
-                }}
-              />
-              {GRUNDKARTEN[id]!.name}
-            </label>
-          ))}
-        </fieldset>
-        {GRUPPEN.map(({ gruppe, ebenen: ids }) => (
-          <fieldset key={gruppe}>
-            <legend>{gruppe}</legend>
-            {ids.map((id: Ebene) => (
+        <details className="ebenen">
+          <summary>
+            <Zeichen name="ebenen" gross={18} />
+            Ebenen
+          </summary>
+          <fieldset>
+            <legend>Karte</legend>
+            {(Object.keys(GRUNDKARTEN) as Grundkarte[]).map((id) => (
               <label key={id}>
-                <input
-                  type="checkbox"
-                  checked={ebenen.includes(id)}
-                  onChange={() =>
-                    aendere({ ebenen: ebenen.includes(id) ? ebenen.filter((e) => e !== id) : [...ebenen, id] })
-                  }
+                <input type="radio" name="karte" checked={!imSpiel && grundkarte === id}
+                  onChange={() => {
+                    setImSpiel(false);
+                    aendere({ grundkarte: id });
+                  }}
                 />
-                <span>
-                  {EBENEN[id]!.name}
-                  {EBENEN[id]!.hinweis && <small>{EBENEN[id]!.hinweis}</small>}
-                </span>
+                {GRUNDKARTEN[id]!.name}
               </label>
             ))}
           </fieldset>
-        ))}
-      </details>
+          {GRUPPEN.map(({ gruppe, ebenen: ids }) => (
+            <fieldset key={gruppe}>
+              <legend>{gruppe}</legend>
+              {ids.map((id: Ebene) => (
+                <label key={id}>
+                  <input
+                    type="checkbox"
+                    checked={ebenen.includes(id)}
+                    onChange={() =>
+                      aendere({ ebenen: ebenen.includes(id) ? ebenen.filter((e) => e !== id) : [...ebenen, id] })
+                    }
+                  />
+                  <span>
+                    {EBENEN[id]!.name}
+                    {EBENEN[id]!.hinweis && <small>{EBENEN[id]!.hinweis}</small>}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          ))}
+        </details>
+      </div>
+      {tasche && aufnahme.laeuft && <Taschenmodus a={aufnahme} onZu={() => setTasche(false)} />}
 
       <div className={offen ? "leiste" : "leiste zu"}>
         <header className="kopf">
@@ -617,21 +640,22 @@ export function App() {
           </select>
           <button
             type="button"
-            className="thema"
+            className="rund"
             aria-label={dunkel ? "Helles Design" : "Dunkles Design"}
             title={dunkel ? "Helles Design" : "Dunkles Design"}
             onClick={() => aendere({ thema: naechstes })}
           >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              {dunkel ? (
-                <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5v2.5m0 15V22M2 12h2.5m15 0H22M4.9 4.9l1.8 1.8m10.6 10.6 1.8 1.8m0-14.2-1.8 1.8M6.7 17.3l-1.8 1.8" />
-              ) : (
-                <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
-              )}
-            </svg>
+            <Zeichen name={dunkel ? "sonne" : "mond"} />
           </button>
-          <button type="button" className="klappe" aria-expanded={offen} onClick={() => setOffen(!offen)}>
-            {offen ? "Karte gross" : "Liste"}
+          <button
+            type="button"
+            className="rund klappe"
+            aria-expanded={offen}
+            aria-label={offen ? "Karte gross zeigen" : "Liste zeigen"}
+            title={offen ? "Karte gross zeigen" : "Liste zeigen"}
+            onClick={() => setOffen(!offen)}
+          >
+            <Zeichen name="auf" />
           </button>
           <Suche
             orte={alle}
@@ -644,6 +668,7 @@ export function App() {
         <nav className="reiter" aria-label="Bereiche">
           {(Object.keys(REITER) as Reiter[]).map((r) => (
             <button key={r} type="button" aria-current={reiter === r ? "page" : undefined} onClick={() => waehleReiter(r)}>
+              <Zeichen name={r} />
               {REITER[r]}
             </button>
           ))}
@@ -658,6 +683,7 @@ export function App() {
               meter={treffer.find((t) => t.ort === ort)?.meter}
               besuch={besuche[ort.id]}
               ungesichert={ungesichert}
+              wohin={wanderung ? "zur Tour" : verlauf ? "zum Verlauf" : aufnahmeOffen || standOffen ? "" : undefined}
               onBesuch={() => schalteBesuch(ort)}
               onZurueck={() => setOrt(undefined)}
               onUmgebung={() => {
@@ -705,6 +731,7 @@ export function App() {
                 orte={sichtbar}
                 kernBereit={kernStand === "bereit"}
                 liste={liste}
+                wohin={verlauf ? "zum Verlauf" : undefined}
                 onZurueck={() => setWanderung(undefined)}
                 onOrt={oeffne}
                 onWanderung={oeffneWanderung}
@@ -802,7 +829,14 @@ export function App() {
                 <p role="alert">Dieser Browser kann den Umkreis nicht berechnen. Du siehst alle Orte.</p>
               )}
               {kanton && bereit && (
-                <Hoehepunkte key={kanton} kanton={kanton} orte={alle} onOrt={oeffne} onZu={() => setzeKanton()} />
+                <Hoehepunkte
+                  key={kanton}
+                  kanton={kanton}
+                  orte={alle}
+                  onOrt={oeffne}
+                  onAuftritt={() => setAuftritt(kanton)}
+                  onZu={() => setzeKanton()}
+                />
               )}
               <Ausflugsideen
                 saison={saison}
@@ -843,8 +877,8 @@ export function App() {
                     </>
                   )}
                 </details>
-                <label className="haken">
-                  <input type="checkbox" checked={nurText} onChange={() => aendere({ nurText: !nurText })} />
+                <label className="schalter-zeile">
+                  <input type="checkbox" role="switch" checked={nurText} onChange={() => aendere({ nurText: !nurText })} />
                   Nur Orte mit Text zum Lesen
                 </label>
               </section>
@@ -884,6 +918,32 @@ export function App() {
           </div>
         </div>
       </div>
+      {wahlOffen && (
+        <Kantonswahl
+          flaechen={kantone}
+          gewaehlt={kanton}
+          onZu={() => setWahlOffen(false)}
+          onWaehle={(kurz) => {
+            setWahlOffen(false);
+            setzeKanton(kurz);
+            if (reiter === "entdecken") setAuftritt(kurz);
+          }}
+        />
+      )}
+      {auftritt && (
+        <Auftritt
+          key={auftritt}
+          kanton={auftritt}
+          flaeche={kantone.find((k) => k.properties.kurz === auftritt)}
+          orte={daten.orte && daten.orte !== "fehler" ? daten.orte.orte : KEINE}
+          routen={routen ?? KEINE_ROUTEN}
+          onZu={() => setAuftritt(undefined)}
+          onOrt={(o) => {
+            setAuftritt(undefined);
+            oeffne(o);
+          }}
+        />
+      )}
     </div>
   );
 }

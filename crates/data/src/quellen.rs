@@ -17,7 +17,7 @@ const DENKMAELER: &str = "https://api3.geo.admin.ch/rest/services/api/MapServer/
     &mapExtent=5.9,45.8,10.6,47.9&tolerance=0&layers=all:ch.vbs.armee-kriegsdenkmaeler\
     &geometryFormat=geojson&lang=de&limit=200";
 
-/// `LAND` ist das Länderkürzel.
+/// `LAND` ist das Länderkürzel, `ZUSATZ` holt mehr für einzelne Städte.
 const ABFRAGE_ORTE: &str = r#"[out:json][timeout:140];
 area["ISO3166-1"="LAND"][admin_level=2]->.land;
 (
@@ -34,6 +34,7 @@ area["ISO3166-1"="LAND"][admin_level=2]->.land;
   node["amenity"="drinking_water"](area.land);
   nwr["amenity"="fountain"]["drinking_water"="yes"](area.land);
   nwr["natural"="spring"]["drinking_water"="yes"](area.land);
+  ZUSATZ
 );
 out tags center;"#;
 
@@ -119,8 +120,8 @@ impl Netz {
     }
 
     /// Alle Elemente und der Stand der Daten (`JJJJ-MM-TT`).
-    pub fn osm(&self, land: &str) -> Ergebnis<(Vec<Element>, String)> {
-        let a: Antwort<Element> = self.overpass(&ABFRAGE_ORTE.replace("LAND", land))?;
+    pub fn osm(&self, land: &str, zusatz: &str) -> Ergebnis<(Vec<Element>, String)> {
+        let a: Antwort<Element> = self.overpass(&ABFRAGE_ORTE.replace("LAND", land).replace("ZUSATZ", zusatz))?;
         Ok((a.elements, a.osm3s.timestamp_osm_base.chars().take(10).collect()))
     }
 

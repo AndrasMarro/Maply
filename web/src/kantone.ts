@@ -69,6 +69,21 @@ export const gebiete = (kurze: string[]) =>
 
 export type KantonFlaeche = Feature<MultiPolygon, { kurz: string }>;
 
+/** Der Umriss als Pfad für ein SVG, die längere Seite ist 100 lang. */
+export function umriss({ geometry }: KantonFlaeche) {
+  const ringe = geometry.coordinates.flat();
+  const rand = (i: number, was: (...n: number[]) => number) => ringe.flat().reduce((m, p) => was(m, p[i]), ringe[0][0][i]);
+  const [west, ost, sued, nord] = [rand(0, Math.min), rand(0, Math.max), rand(1, Math.min), rand(1, Math.max)];
+  const stauchung = Math.cos((((sued + nord) / 2) * Math.PI) / 180);
+  const mass = 100 / Math.max((ost - west) * stauchung, nord - sued);
+  const punkt = ([x, y]: number[]) => `${((x - west) * stauchung * mass).toFixed(1)} ${((nord - y) * mass).toFixed(1)}`;
+  return {
+    d: ringe.map((r) => `M${r.map(punkt).join("L")}Z`).join(""),
+    breite: (ost - west) * stauchung * mass,
+    hoehe: (nord - sued) * mass,
+  };
+}
+
 export const ladeKantone = () =>
   ladeDatei<{ kurz: string; teile: string[][] }[]>("kantone").then((kantone) =>
     kantone.map(

@@ -51,16 +51,11 @@ export const leerePunkte = () =>
     gelesen = 0;
   });
 
-/** Schliesst, was zuoberst offen ist. Ist nichts offen, legt sich Maply in den Hintergrund. */
-function zurueck() {
-  const fenster = document.querySelector<HTMLDialogElement>("dialog[open]");
-  const knopf = document.querySelector<HTMLButtonElement>(".ortskarte > .textknopf:first-child");
-  if (fenster) fenster.close();
-  else if (knopf) knopf.click();
-  else rufe("verlasse").catch((e) => console.error("Zurück", e));
-}
-
-export function richteAppEin() {
+/** `schliesse` macht zu, was zuoberst offen ist. Ist nichts offen, legt sich Maply in den Hintergrund. */
+export function richteAppEin(schliesse: () => boolean) {
+  const zurueck = () => {
+    if (!schliesse()) rufe("verlasse").catch((e) => console.error("Zurück", e));
+  };
   onBackButtonPress(zurueck).catch((e) => console.error("Zurück-Taste", e));
   // Ohne das ginge die fremde Seite in der App auf und Maply wäre weg.
   document.addEventListener("click", (e) => {

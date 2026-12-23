@@ -17,6 +17,7 @@ async function frage<T>(basis: string, angaben: Record<string, string>, signal: 
   return query?.pages ?? [];
 }
 
+const bildname = (datei: string) => datei.replace(/\.\w+$/, "").replaceAll("_", " ");
 const alsText = (html = "") => new DOMParser().parseFromString(html, "text/html").body.textContent.trim();
 
 type Bildseite = {
@@ -51,7 +52,7 @@ const alsFotos = (seiten: Bildseite[]) =>
       return [
         {
           quelle: b.thumburl,
-          titel: title.replace(/^[^:]+:/, "").replace(/\.\w+$/, "").replaceAll("_", " "),
+          titel: bildname(title.replace(/^[^:]+:/, "")),
           urheber: alsText(b.extmetadata.Artist?.value) || "Urheber siehe Bildseite",
           lizenz,
           seite: b.descriptionurl,
@@ -68,8 +69,18 @@ function ausArtikel(wiki: string, signal: AbortSignal) {
   return frage<Bildseite>(basis, { ...angaben, titles: decodeURIComponent(titel) }, signal);
 }
 
-/** Zuerst die Bilder aus dem Artikel, dann Aufnahmen aus der Nähe des Orts */
+/** Das Bild, das schon auf der Kachel zu sehen war */
+async function titelbild(wiki: string, signal: AbortSignal) {
+  const { basis, titel } = artikelLink(wiki);
+  const p = { prop: "pageimages", piprop: "name", redirects: "1", titles: decodeURIComponent(titel) };
+  const [seite] = await frage<{ pageimage?: string }>(basis, p, signal);
+  return bildname(seite?.pageimage ?? "");
+}
+
+/** Zuerst das Titelbild und die anderen Bilder aus dem Artikel, dann Aufnahmen aus der Nähe des Orts */
 export async function ladeFotos(ort: Ort, signal: AbortSignal): Promise<Foto[]> {
+  // Fehlt nur das Titelbild, bleibt es bei der Reihenfolge im Artikel.
+  const zuerst = ort.wiki ? titelbild(ort.wiki, signal).catch(() => "") : "";
   const geholt = await Promise.allSettled([
     ort.wiki ? ausArtikel(ort.wiki, signal) : [],
     frage<Bildseite>(
@@ -89,7 +100,11 @@ export async function ladeFotos(ort: Ort, signal: AbortSignal): Promise<Foto[]> 
   const fehler = geholt.find((g) => g.status === "rejected");
   if (fehler && !seiten.flat().length) throw fehler.reason;
   const titel = new Set<string>();
-  return seiten.flat().filter((f) => !titel.has(f.titel) && titel.add(f.titel));
+  const vorn = await zuerst;
+  return seiten
+    .flat()
+    .filter((f) => !titel.has(f.titel) && titel.add(f.titel))
+    .sort((a, b) => Number(b.titel === vorn) - Number(a.titel === vorn));
 }
 
 /** Verzeichnisse am Ende eines Artikels, auf Deutsch, Französisch, Italienisch und Englisch */
@@ -114,8 +129,8 @@ export async function ladeText(wiki: string, signal: AbortSignal): Promise<Absch
   return abschnitte.filter((a, i, l) => a.text || (a.titel && l[i + 1]?.text));
 }
 
-/** Titelbilder zu vielen Artikeln, eine Abfrage pro Sprache */
-export function useBilder(wikis: string[]) {
+/** Titelbilder zu vielen Artikeln, eine Abfrage pro Sprache. Wikimedia kennt nur feste Breiten wie 330 und 960. */
+export function useBilder(wikis: string[], breite = 330) {
   const [bilder, setBilder] = useState<Record<string, string>>({});
   const schluessel = wikis.join("|");
   useEffect(() => {
@@ -129,7 +144,7 @@ export function useBilder(wikis: string[]) {
         `https://${sprache}.wikipedia.org/w/api.php?${new URLSearchParams({
           ...p,
           piprop: "thumbnail",
-          pithumbsize: "330",
+          pithumbsize: String(breite),
           pilimit: "50",
           titles: titel.slice(0, 50).join("|"),
         })}`,
