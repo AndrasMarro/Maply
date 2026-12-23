@@ -70,9 +70,13 @@ async function gehe(sekunden) {
 const laeuftDienst = () => sh(`dumpsys activity services ${APP}`).includes("Aufnahmedienst");
 const spur = () => sh(`cat ${SPUR}`).trim().split("\n").map((z) => z.split(",").map(Number));
 
-adb("root");
-await warte(3000);
-adb("wait-for-device");
+// Gleich nach dem Start bricht die Verbindung zum Emulator manchmal noch einmal ab.
+await bis("Zugriff als root", async () => {
+  adb("root");
+  await warte(3000);
+  adb("wait-for-device");
+  return sh("id -u").trim() === "0";
+});
 adb("install", "-r", process.argv[2]);
 for (const recht of ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]) sh(`pm grant ${APP} android.permission.${recht}`);
 sh("cmd location set-location-enabled true");
@@ -140,7 +144,7 @@ assert.ok(Math.abs(meter - erwartet) < erwartet * 0.05, `${meter} m statt ${erwa
 
 melde("Speichern, teilen, Zurück-Taste, fremder Link");
 await app.klicke("Auswerten und speichern");
-await app.sieht("‹ Zurück", 60);
+await app.sieht("Zurück zur Übersicht", 60);
 await bis("Rückblick", () => app.js(`!document.querySelector("form.speichern") && !!document.querySelector(".ortskarte h2")`), 90);
 await warte(3000);
 bild("5-rueckblick");
