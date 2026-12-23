@@ -15,12 +15,13 @@ import {
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useRef, useState } from "react";
+import { AUFTRITTE } from "./auftritte";
 import type { Mitte } from "./auswahl";
 import type { Idee, useFusswege } from "./ausflug";
 import type { Besuche } from "./besucht";
 import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN, OSM, RASTER_EBENEN, RASTER_QUELLEN } from "./ebenen";
 import { APP } from "./geraet";
-import type { KantonFlaeche } from "./kantone";
+import { KANTONE, type KantonFlaeche, kantonName } from "./kantone";
 import { APPKARTEN, kachel, ueberDenSpeicher } from "./kartenspeicher";
 import type { Punkt } from "./laden";
 import { HIER, LAND } from "./land";
@@ -85,6 +86,10 @@ const PAPIER = "#fffdf7";
 const TINTE = "#1b241f";
 const WALD = "#245b46";
 
+/** Grenzen der Kantone und Bundesländer, aus der Nähe breiter */
+const GRENZBREITE = (weit: number, nah: number) =>
+  ["interpolate", ["linear"], ["zoom"], 6, weit, 13, nah] as ExpressionSpecification;
+
 const STIL: StyleSpecification = {
   version: 8,
   sources: {
@@ -103,6 +108,17 @@ const STIL: StyleSpecification = {
       data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: umriss } },
     },
     kantone: { type: "geojson", data: LEER, tolerance: 0.2 },
+    "kantone-namen": {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: Object.keys(KANTONE).map((kurz) => ({
+          type: "Feature",
+          properties: { kurz, name: kantonName(kurz) },
+          geometry: { type: "Point", coordinates: AUFTRITTE[kurz].mitte },
+        })),
+      },
+    },
     kanton: { type: "geojson", data: LEER },
     routen: {
       type: "geojson",
@@ -155,12 +171,18 @@ const STIL: StyleSpecification = {
       },
     },
     {
+      id: "kantone-rand",
+      type: "line",
+      source: "kantone",
+      layout: { "line-join": "round" },
+      paint: { "line-color": "#fff", "line-width": GRENZBREITE(3.4, 7), "line-opacity": 0.75 },
+    },
+    {
       id: "kantone-linie",
       type: "line",
       source: "kantone",
-      maxzoom: KANTONE_BIS,
       layout: { "line-join": "round" },
-      paint: { "line-color": WALD, "line-width": 0.8, "line-opacity": 0.55 },
+      paint: { "line-color": WALD, "line-width": GRENZBREITE(1.3, 3), "line-opacity": 0.9 },
     },
     // Alles ausser dem gewählten Kanton
     {
@@ -254,6 +276,22 @@ const STIL: StyleSpecification = {
       paint: { "line-color": "#fff", "line-width": 4, "line-dasharray": [0.6, 1.6] },
     },
     {
+      id: "kantone-namen",
+      type: "symbol",
+      source: "kantone-namen",
+      maxzoom: KANTONE_BIS,
+      layout: {
+        // Auf der Übersicht haben die kleinen Kantone nur für ihr Kürzel Platz.
+        "text-field": ["step", ["zoom"], ["get", LAND === "at" ? "name" : "kurz"], 8, ["get", "name"]],
+        "text-font": SCHRIFT,
+        "text-size": ["interpolate", ["linear"], ["zoom"], 6, 13, 9, 18],
+        // Weicht den Zahlen der Bündel aus, wenn die Mitte schon besetzt ist.
+        "text-variable-anchor": ["center", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"],
+        "text-radial-offset": 1.1,
+      },
+      paint: { "text-color": WALD, "text-halo-color": "#fff", "text-halo-width": 2.2 },
+    },
+    {
       id: "buendel",
       type: "circle",
       source: "orte",
@@ -275,6 +313,8 @@ const STIL: StyleSpecification = {
         "text-font": SCHRIFT,
         "text-size": 13,
         "text-allow-overlap": true,
+        // So viel Platz braucht der Kreis darunter.
+        "text-padding": 13,
       },
       paint: { "text-color": TINTE },
     },

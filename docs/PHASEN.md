@@ -13,7 +13,8 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | online, am Handy zu prüfen |
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | online, am Handy zu prüfen |
 | [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | gebaut, echte Wanderung fehlt noch |
-| [9 Österreich](#phase-9-österreich) | Karte, Orte und Wanderungen auch für Österreich | mittel | gebaut, noch nicht online |
+| [9 Österreich](#phase-9-österreich) | Karte, Orte und Wanderungen auch für Österreich | mittel | online, am Handy zu prüfen |
+| [10 Auftritt](#phase-10-auftritt) | Neue Oberfläche, Auftritt pro Kanton, mehr Wien | mittel | gebaut, noch nicht online |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -216,19 +217,35 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 
 - [x] Umschalter für das Land. Öffnet man Gespeichertes aus dem anderen Land, wechselt Maply von selbst
 - [x] Karte, Luftbild und Relief von [basemap.at](https://basemap.at/), auch ohne Empfang
-- [x] Orte aus OpenStreetMap und Wikidata, rund 71'000 in eigenen Dateien, dazu Höhepunkte für jedes Bundesland
-- [x] 1430 Wanderungen aus OpenStreetMap mit Höhenprofil, Gehzeit und Haltestelle am Start
+- [x] Orte aus OpenStreetMap und Wikidata, rund 72'000 in eigenen Dateien, dazu Höhepunkte für jedes Bundesland
+- [x] 1424 Wanderungen aus OpenStreetMap mit Höhenprofil, Gehzeit und Haltestelle am Start
 - [x] Orts- und Adresssuche, Anreise mit Bahn und Bus
 - [x] Eigene Routen, Aufnahmen und GPX mit Höhen und Bundesland
 - [x] Ausflugsideen, «Hier war ich», Spielstand und Spiel-Karte in beiden Ländern
 
 **Fertig, wenn:** du alle Burgen im Umkreis von 20 km um Salzburg siehst, die Suche österreichische Orte findet und die Schweizer Ansicht gleich schnell lädt wie vorher.
 
-**Grenzen:** Für Österreich gibt es kein offenes Verzeichnis der gesperrten Wege, Maply sagt das bei jeder Tour. Bei 117 Wanderungen ist die Schwierigkeit unbekannt. Ein Inventar der Kriegsdenkmäler wie jenes der Schweizer Armee fehlt, sie kommen aus OpenStreetMap. Verläufe zum Abspielen gibt es nur für die Schweiz.
+**Grenzen:** Für Österreich gibt es kein offenes Verzeichnis der gesperrten Wege, Maply sagt das bei jeder Tour. Bei 119 Wanderungen ist die Schwierigkeit unbekannt. Ein Inventar der Kriegsdenkmäler wie jenes der Schweizer Armee fehlt, sie kommen aus OpenStreetMap. Verläufe zum Abspielen gibt es nur für die Schweiz.
 
 **Später:**
 
 - Verläufe für Österreich, zum Beispiel Aspern und Wagram 1809 oder die Türkenbelagerung von Wien
+
+## Phase 10: Auftritt
+
+**Ziel:** Maply bedient sich einfacher und macht mehr Spass.
+
+**Detailplan:** [Phase 10](superpowers/plans/2026-12-23-phase-10-auftritt.md)
+
+- [x] Neue Knöpfe, Reiter und Fenster. «Zurück» bleibt oben stehen, und die Zurück-Taste schliesst, was gerade offen ist
+- [x] Jedes Bild öffnet alle Fotos und den ganzen Text, jeder Ort hat einen Link zu Google Maps
+- [x] Grenzen und Namen der Kantone und Bundesländer auf der Karte
+- [x] Auftritt für alle 26 Kantone und 9 Bundesländer, mit Umriss, Kennzahlen und Höhepunkten
+- [x] Wien mit über 900 zusätzlichen Orten, 20 neuen Höhepunkten und allen Stadtwanderwegen
+- [x] Changelog und Video unten rechts auf der Karte
+- [x] Android-App 0.2.0 mit Österreich und der neuen Oberfläche
+
+**Fertig, wenn:** du am Handy ohne Suchen einen Kanton wählst, seine Fotos durchgehst und mit der Zurück-Taste wieder zur Übersicht kommst.
 
 ---
 

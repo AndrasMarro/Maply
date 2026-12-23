@@ -30,6 +30,8 @@ struct Land {
     rahmen: [f64; 4],
     /// Seen, deren Mitte im Ausland liegt, stehen an einem Ort am eigenen Ufer.
     grenzseen: &'static [(&'static str, f64, f64)],
+    /// Weitere Bedingungen für OpenStreetMap
+    zusatz: &'static str,
     /// So viele Orte müssen es pro Art mindestens sein, rund drei Viertel des Stands vom Dezember 2026.
     /// Liefert eine Quelle plötzlich weniger, stimmt etwas nicht, und die alte Version bleibt online.
     mindestens: [(Art, usize); 16],
@@ -47,6 +49,7 @@ const SCHWEIZ: Land = Land {
         ("r1342576", 8.956, 46.0),
         ("r1156846", 9.386, 47.566),
     ],
+    zusatz: "",
     mindestens: [
         (Art::Burg, 550),
         (Art::Ruine, 700),
@@ -68,12 +71,28 @@ const SCHWEIZ: Land = Land {
     tipps: include_str!("../tipps.txt"),
 };
 
+/// In einer Grossstadt sind auch Kirchen, Theater, Parks und Märkte ein Ausflugsziel.
+/// 3600109166 ist die Fläche von Wien in OpenStreetMap.
+const WIEN: &str = r#"
+  nwr["amenity"~"^(place_of_worship|fountain|public_bath)$"]["name"]["wikidata"](area:3600109166);
+  nwr["amenity"~"^(theatre|marketplace|planetarium)$"]["name"](area:3600109166);
+  nwr["leisure"~"^(park|garden|nature_reserve)$"]["name"]["wikidata"](area:3600109166);
+  nwr["leisure"="water_park"]["name"](area:3600109166);
+  nwr["landuse"="cemetery"]["name"]["wikidata"](area:3600109166);
+  nwr["building"]["historic"]["name"]["wikidata"](area:3600109166);
+  nwr["building"~"^(palace|government|university|civic|public|tower)$"]["name"]["wikidata"](area:3600109166);
+  nwr["tourism"="gallery"]["name"]["wikidata"](area:3600109166);
+  nwr["man_made"~"^(tower|observatory|water_tower)$"]["name"]["wikidata"](area:3600109166);
+  nwr["amenity"~"^(pub|bar|fast_food)$"]["cuisine"~"heurige|buschenschank|sausage"]["name"](area:3600109166);
+"#;
+
 const OESTERREICH: Land = Land {
     iso: "AT",
     wikidata: "Q40",
     rahmen: [9.53, 46.37, 17.17, 49.03],
     // Bregenz
     grenzseen: &[("r1156846", 9.74, 47.507)],
+    zusatz: WIEN,
     mindestens: [
         (Art::Burg, 1050),
         (Art::Ruine, 1200),
@@ -128,7 +147,7 @@ fn main() -> Ergebnis<()> {
     }
 
     let (osm, denkmaeler, schlachten) = thread::scope(|s| {
-        let osm = s.spawn(|| netz.osm(land.iso));
+        let osm = s.spawn(|| netz.osm(land.iso, land.zusatz));
         // Ein Inventar wie das der Schweizer Armee gibt es für Österreich nicht.
         let denkmaeler = s.spawn(|| {
             if oesterreich {

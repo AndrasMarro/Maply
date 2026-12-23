@@ -28,7 +28,8 @@ self.addEventListener("fetch", (e) => {
   const { origin, pathname } = new URL(request.url);
   if (request.method !== "GET") return;
   if (KARTEN.includes(origin) && request.cache !== "reload") return e.respondWith(kachel(request));
-  if (origin !== location.origin) return;
+  // Das Video kommt in Stücken und wäre zu gross für den Speicher.
+  if (origin !== location.origin || pathname.includes("/video/")) return;
   e.respondWith(pathname.includes("/assets/") ? vomGeraet(request) : ausDemNetz(e));
 });
 

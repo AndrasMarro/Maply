@@ -2,6 +2,7 @@ import type { Map as MapLibre } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { type Eintrag, ladeVerlauf, SEITENFARBEN, starteVerlauf, type Verlauf } from "./verlauf";
 import { titel, type Wanderung } from "./wanderungen";
+import { Zurueck } from "./Zurueck";
 
 /** So lange braucht man ungefähr, um den Text zu lesen. */
 const sekunden = (text: string) => 2 + text.split(" ").length / 3.3;
@@ -86,9 +87,7 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
 
   return (
     <article className="ortskarte verlauf" aria-labelledby="verlauf-titel" tabIndex={-1}>
-      <button type="button" className="textknopf" onClick={onZurueck}>
-        ‹ Zurück
-      </button>
+      <Zurueck onClick={onZurueck} />
       <h2 id="verlauf-titel">{eintrag.titel}</h2>
       {verlauf === "fehler" || routen === "fehler" ? (
         <p role="alert" className="warnung">

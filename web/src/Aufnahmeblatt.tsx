@@ -2,8 +2,10 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { Aufzeichnung } from "./aufnahme";
 import { APP } from "./geraet";
 import { distanz } from "./Ortskarte";
+import { useEbene } from "./stapel";
 import { Lesefehler } from "./touren";
 import { kilometer, titel, type Wanderung } from "./wanderungen";
+import { Zurueck } from "./Zurueck";
 
 const zwei = (n: number) => String(n).padStart(2, "0");
 const uhr = (ms: number) => {
@@ -57,9 +59,7 @@ export function Aufnahmeblatt({ a, tour, bereit, onZurueck, onTasche, onSpeicher
   const verwerfe = () => confirm("Diese Aufnahme löschen? Sie lässt sich nicht zurückholen.") && a.verwerfe();
   return (
     <article className="ortskarte" aria-labelledby="aufnahme" tabIndex={-1}>
-      <button type="button" className="textknopf" onClick={onZurueck}>
-        ‹ Zurück
-      </button>
+      <Zurueck wohin="" onClick={onZurueck} />
       <h2 id="aufnahme">{!a.lauf ? "Tour aufnehmen" : a.laeuft ? "Aufnahme läuft" : "Aufnahme speichern"}</h2>
       {!a.lauf ? (
         <Bereit a={a} tour={tour} bereit={bereit} />
@@ -224,6 +224,7 @@ export function Taschenmodus({ a, onZu }: { a: Aufzeichnung; onZu: () => void })
   const warten = useRef<number>(undefined);
   const [haelt, setHaelt] = useState(false);
   const jetzt = useJetzt();
+  useEbene(true, onZu);
   useEffect(() => {
     fenster.current?.showModal();
     return () => {

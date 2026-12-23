@@ -1,33 +1,35 @@
 import { type Auswahl, UMKREISE } from "./auswahl";
-import { KANTONE } from "./kantone";
+import { kantonName } from "./kantone";
 import { HIER } from "./land";
+import { Zeichen } from "./Zeichen";
 
 type Props = {
   auswahl: Auswahl;
   meldung: string;
-  onKanton: (kurz?: string) => void;
+  /** Öffnet die Auswahl der Kantone oder Bundesländer */
+  onWahl: () => void;
   onUmkreis: (km: number) => void;
   onStandort: () => void;
   onKartenmitte: () => void;
 };
 
 /** Wo gesucht wird: ein Kanton, ein Bundesland oder ein Umkreis, sonst das ganze Land */
-export function Gebiet({ auswahl: { kanton, km, mitte }, meldung, onKanton, onUmkreis, onStandort, onKartenmitte }: Props) {
+export function Gebiet({ auswahl: { kanton, km, mitte }, meldung, onWahl, onUmkreis, onStandort, onKartenmitte }: Props) {
   return (
     <section aria-label="Gebiet" className="gebiet">
-      <label>
+      <div className="feld">
         {HIER.region}
-        <select value={kanton ?? ""} onChange={(e) => onKanton(e.target.value || undefined)}>
-          <option value="">{HIER.ganz}</option>
-          {Object.entries(KANTONE)
-            .sort((a, b) => a[1].localeCompare(b[1], "de"))
-            .map(([kurz, name]) => (
-              <option key={kurz} value={kurz}>
-                {name}
-              </option>
-            ))}
-        </select>
-      </label>
+        <button
+          type="button"
+          className="feldknopf"
+          aria-haspopup="dialog"
+          aria-label={`${HIER.region}: ${kanton ? kantonName(kanton) : HIER.ganz}`}
+          onClick={onWahl}
+        >
+          <span>{kanton ? kantonName(kanton) : HIER.ganz}</span>
+          <Zeichen name="auf" gross={18} />
+        </button>
+      </div>
       <label>
         Umkreis
         <select value={km} onChange={(e) => onUmkreis(Number(e.target.value))}>

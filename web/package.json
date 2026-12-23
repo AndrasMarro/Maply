@@ -1,7 +1,7 @@
 {
   "name": "maply-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "wasm": "wasm-pack build ../crates/core --release --target web --out-dir ../../web/src/core --out-name core",
@@ -11,6 +11,7 @@
     "wanderungen:at": "cargo run --release --locked -p maply-data -- public/daten at wanderungen",
     "dev": "npm run wasm && vite",
     "build": "npm run wasm && tsc && vite build",
+    "build:app": "npm run build -- --base / --outDir dist-app && node -e \"fs.rmSync('dist-app/video', { recursive: true, force: true })\"",
     "preview": "vite preview",
     "app": "tauri android build --apk --target aarch64",
     "tauri": "tauri",

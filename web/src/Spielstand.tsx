@@ -1,6 +1,7 @@
 import { KANTONE, kantonName } from "./kantone";
 import { HIER } from "./land";
 import { type Abzeichen, type Stand, stufe } from "./spielrechnung";
+import { Zurueck } from "./Zurueck";
 
 const MEDAILLE = ["noch keine Medaille", "Bronze", "Silber", "Gold"];
 const zahl = (n: number) => n.toLocaleString("de-CH");
@@ -38,9 +39,7 @@ type Props = {
 export function Spielstand({ stand, imSpiel, onSpiel, onKanton, onZurueck }: Props) {
   return (
     <article className="ortskarte" aria-labelledby="spielstand" tabIndex={-1}>
-      <button type="button" className="textknopf" onClick={onZurueck}>
-        ‹ Zurück
-      </button>
+      <Zurueck wohin="" onClick={onZurueck} />
       <h2 id="spielstand">Spielstand</h2>
       {!stand ? (
         <p role="status">Wird berechnet …</p>
