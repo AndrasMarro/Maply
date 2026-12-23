@@ -9,8 +9,8 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 | [2 Wanderungen](#phase-2-wanderungen-vorschlagen) | Vorschläge, bekannte Strecken, Anreise | mittel | online, am Handy zu prüfen |
 | [3 Planen](#phase-3-planen-und-vorbereiten) | Eigene Routen, Wetter, Wasser, GPX | gross | online, am Handy zu prüfen |
 | [4 Konto](#phase-4-konto) | Login, Touren auf allen Geräten | mittel | online, Supabase fehlt noch |
-| [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | gebaut, echte Wanderung fehlt noch |
-| [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | offen |
+| [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | online, echte Wanderung fehlt noch |
+| [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | gebaut, am Handy zu prüfen |
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | offen |
 | [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | offen |
 | [9 Österreich](#phase-9-österreich) | Karte und Orte auch für Österreich | mittel | offen |
@@ -159,12 +159,13 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 
 **Ziel:** Eine eigene Ebene, die Lust aufs Losgehen macht.
 
-- [ ] 3D-Gelände mit eigenem Kartenstil
-- [ ] Modelle aus `models/` auf der Karte: Wegweiser, Berghütte, Burg, Teufelsbrücke, Bunker
-- [ ] Nebel, der sich dort lichtet, wo du warst
-- [ ] Je besuchten Ort (aus «Hier war ich») ein Steinmännchen
-- [ ] Abzeichen, zum Beispiel pro Kanton oder Thema
-- [ ] Modelle für Denkmal und Schlachtfeld ergänzen
+- [x] 3D-Gelände mit eigenem Kartenstil
+- [x] Modelle aus `models/` auf der Karte: Wegweiser, Berghütte, Burg, Teufelsbrücke, Bunker
+- [x] Nebel, der sich dort lichtet, wo du warst: aufgenommene Touren, abgehakte Wanderungen und besuchte Orte
+- [x] Je gesammelten Ort (aus «Hier war ich» oder höchstens 150 m neben deinem Weg) ein Steinmännchen
+- [x] Medaillen nach Thema in drei Stufen, dazu alle 26 Kantone
+- [x] Modelle für Denkmal, Schlachtfeld, Museum, See, Skigebiet und Sehenswürdigkeit ergänzen
+- [ ] Auf dem echten Handy prüfen, ob die Karte flüssig läuft
 
 **Fertig, wenn:** eine Aufnahme den Nebel sichtbar lichtet, die Karte auf deinem Handy flüssig läuft und die normale Karte dadurch nicht langsamer lädt.
 
@@ -228,4 +229,5 @@ Maply ist eine normale Wander-App für die Schweiz. Geschichte und Militär sind
 |---|---|
 | Android oder iPhone? | Phase 5 (Test), Phase 8 |
 | Dürfen wir Texte aus dem armasuisse-Inventar übernehmen? | Phase 1, Phase 7 |
+| Verträgt [Mapterhorn](https://mapterhorn.com/data-access) viele Besucher? Die Seite nennt keine Grenzen und keine Garantie. Fällt das Gelände aus, bleibt die Spiel-Karte flach. | sobald viele Leute Maply nutzen |
 | Reichen höchstens 1000 Kacheln pro Tour als faire Nutzung? Der Bund nennt [keine Zahl](https://www.geo.admin.ch/en/general-terms-of-use-fsdi). | sobald viele Leute Maply nutzen |

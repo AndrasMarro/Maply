@@ -50,6 +50,8 @@ import { distanz, Ortskarte } from "./Ortskarte";
 import { Planen } from "./Planen";
 import { usePlanung } from "./planung";
 import { alsDatum, lies } from "./speicher";
+import { kurzstand, Spielstand } from "./Spielstand";
+import { berechne } from "./spielrechnung";
 import { type Stelle, Suche } from "./Suche";
 import { useThema } from "./thema";
 import { Tourenseite } from "./Tourenseite";
@@ -93,6 +95,9 @@ export function App() {
   const [bereiteKarte, setBereiteKarte] = useState<MapLibre>();
   const [aufnahmeOffen, setAufnahmeOffen] = useState(false);
   const [tasche, setTasche] = useState(false);
+  const [imSpiel, setImSpiel] = useState(false);
+  const [standOffen, setStandOffen] = useState(false);
+  const [spielFehler, setSpielFehler] = useState(false);
   const planung = usePlanung(kernStand === "bereit");
   const aufnahme = useAufnahme(kernStand === "bereit");
   const karte = useRef<MapLibre>(undefined);
@@ -189,6 +194,31 @@ export function App() {
       : { linie: planung.punkte.map((p): Punkt => [p.lon, p.lat]), weg: false };
   }, [wanderung, begleiter, plant, planung.weg, planung.punkte]);
 
+  /** Alles, was man nachweislich gegangen ist: Aufnahmen und abgehakte Wanderungen */
+  const gegangen = useMemo(() => {
+    const abgehakt = Object.values(liste.werte).filter((v) => v.wanderung && v.erledigt);
+    const alle = [
+      ...Object.values(touren.werte).filter((t) => t.aufnahme).map((t) => t.w),
+      ...abgehakt.flatMap((v) => findeTour(v.wanderung!.id) ?? []),
+    ];
+    return [...new Map(alle.map((w) => [w.id, w])).values()];
+  }, [liste.werte, touren.werte, routen]);
+  const militaerAn = arten.some((a) => MILITAER.includes(a));
+  const spielstand = useMemo(
+    () =>
+      (imSpiel || standOffen) && bereit
+        ? berechne(gegangen, besuche, alle.filter((o) => !NEBENBEI.includes(o.art)), militaerAn)
+        : undefined,
+    [imSpiel || standOffen, bereit, gegangen, besuche, alle, militaerAn],
+  );
+  const spielzug = useMemo(() => {
+    if (!imSpiel || !spielstand) return undefined;
+    const { gesammelt, wege } = spielstand;
+    // Wo man war, bleibt sichtbar, egal was gefiltert ist. So hält es auch die normale Karte.
+    const besucht = Object.values(besuche).flatMap(({ ort }) => (gesammelt.has(ort.id) ? ort : []));
+    return { orte: [...besucht, ...orte.filter((o) => !besuche[o.id])], gesammelt, wege };
+  }, [imSpiel, spielstand, orte, besuche]);
+
   // Im Taschenmodus sieht niemand die Karte, dann braucht sie auch keinen Strom.
   const hier = aufnahme.live?.linie.at(-1);
   const spur = useRef<{ linie?: Punkt[]; hier?: Punkt }>({});
@@ -201,14 +231,14 @@ export function App() {
   }, [bereiteKarte, tasche, aufnahme.laeuft, aufnahme.live]);
 
   /** Etwas liegt über der Übersicht */
-  const detail = Boolean(ort || wanderung || aufnahmeOffen);
+  const detail = Boolean(ort || wanderung || aufnahmeOffen || standOffen);
   useEffect(() => setAnzahl(PRO_SEITE), [treffer]);
   useEffect(() => {
     // Klammern sind nötig: `scrollTo` gibt in neueren Browsern ein Promise zurück, das React aufrufen würde.
     inhalt.current?.scrollTo(0, detail ? 0 : rollstand.current);
     // Schliesst am Handy die Tastatur und führt Screenreader zum Ort.
     if (detail) inhalt.current?.querySelector<HTMLElement>("article:not([hidden] *)")?.focus({ preventScroll: true });
-  }, [ort, wanderung, aufnahmeOffen]);
+  }, [ort, wanderung, aufnahmeOffen, standOffen]);
 
   const zeigeKanton = (kurz?: string) => {
     const flaeche = kantone.find((k) => k.properties.kurz === kurz);
@@ -223,6 +253,7 @@ export function App() {
     setOrt(undefined);
     setWanderung(undefined);
     setAufnahmeOffen(false);
+    setStandOffen(false);
   };
   const waehleReiter = (r: Reiter) => {
     rollstand.current = 0;
@@ -287,6 +318,7 @@ export function App() {
     setOrt(undefined);
     setStelle(undefined);
     setAufnahmeOffen(false);
+    setStandOffen(false);
     setWanderung(w);
     setOffen(true);
     zeigeRahmen(karte.current, rahmenLinie(linieVon(w)));
@@ -309,8 +341,20 @@ export function App() {
   const oeffneAufnahme = () => {
     merkeRollstand();
     setOrt(undefined);
+    setStandOffen(false);
     setAufnahmeOffen(true);
     setOffen(true);
+  };
+  const oeffneStand = () => {
+    merkeRollstand();
+    setOrt(undefined);
+    setAufnahmeOffen(false);
+    setStandOffen(true);
+    setOffen(true);
+  };
+  const schalteSpiel = () => {
+    setSpielFehler(false);
+    setImSpiel(!imSpiel);
   };
   const speichereAufnahme = async (name: string) => {
     const { akku, akkuEnde } = aufnahme.lauf ?? {};
@@ -437,6 +481,11 @@ export function App() {
         ausflug={gezeigteIdee}
         fusswege={fusswege}
         besuche={besuche}
+        spiel={spielzug}
+        onSpielFehler={() => {
+          setImSpiel(false);
+          setSpielFehler(true);
+        }}
         onWaehle={(o) => oeffne(o, false)}
         onWanderung={(id) => {
           const w = routen?.find((w) => w.id === id);
@@ -456,7 +505,22 @@ export function App() {
         }}
       />
 
-      <Aufnahmeknopf a={aufnahme} onClick={oeffneAufnahme} />
+      <div className="kartenknoepfe">
+        <Aufnahmeknopf a={aufnahme} onClick={oeffneAufnahme} />
+        <button type="button" className="kartenknopf" aria-pressed={imSpiel} disabled={!bereit} onClick={schalteSpiel}>
+          Spiel-Karte
+        </button>
+        {imSpiel && (
+          <button type="button" className="kartenknopf" onClick={oeffneStand}>
+            {spielstand ? kurzstand(spielstand) : "Spielstand"}
+          </button>
+        )}
+        {spielFehler && (
+          <p role="alert" className="kartenknopf">
+            Die Spiel-Karte liess sich nicht laden. Prüf deine Verbindung.
+          </p>
+        )}
+      </div>
       {tasche && aufnahme.laeuft && <Taschenmodus a={aufnahme} onZu={() => setTasche(false)} />}
 
       <details className="ebenen">
@@ -465,7 +529,12 @@ export function App() {
           <legend>Karte</legend>
           {(Object.keys(GRUNDKARTEN) as Grundkarte[]).map((id) => (
             <label key={id}>
-              <input type="radio" name="karte" checked={grundkarte === id} onChange={() => aendere({ grundkarte: id })} />
+              <input type="radio" name="karte" checked={!imSpiel && grundkarte === id}
+                onChange={() => {
+                  setImSpiel(false);
+                  aendere({ grundkarte: id });
+                }}
+              />
               {GRUNDKARTEN[id].name}
             </label>
           ))}
@@ -559,8 +628,19 @@ export function App() {
               />
             </div>
           )}
+          {standOffen && (
+            <div hidden={Boolean(ort)}>
+              <Spielstand
+                stand={spielstand}
+                imSpiel={imSpiel}
+                onSpiel={schalteSpiel}
+                onKanton={setzeKanton}
+                onZurueck={() => setStandOffen(false)}
+              />
+            </div>
+          )}
           {wanderung && (
-            <div hidden={Boolean(ort) || aufnahmeOffen}>
+            <div hidden={Boolean(ort) || aufnahmeOffen || standOffen}>
               <Tourenseite
                 key={wanderung.id}
                 onAendern={eigene?.punkte && (() => aendereTour(eigene))}
@@ -629,9 +709,12 @@ export function App() {
                   onOeffne={oeffneVorhaben}
                   onBesuch={(v) => v.ort && schalteBesuch(v.ort)}
                 />
+                <button type="button" className="knopf" onClick={oeffneStand}>
+                  Spielstand und Medaillen
+                </button>
                 <MeineOrte
                   besuche={besuche}
-                  touren={Object.values(liste.werte).filter((v) => v.wanderung && v.erledigt)}
+                  touren={gegangen}
                   onOrt={oeffne}
                   onZeige={(besuchte) => zeigeRahmen(karte.current, rahmenUm(besuchte), 13)}
                 />

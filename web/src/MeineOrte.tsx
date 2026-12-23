@@ -1,21 +1,20 @@
 import type { Besuche } from "./besucht";
 import { kantonName, KANTONE } from "./kantone";
-import type { Vorhaben } from "./merkliste";
 import { ALLE_ARTEN, ARTEN, type Ort, SYMBOL } from "./orte";
 import { alsDatum } from "./speicher";
-import { kilometer } from "./wanderungen";
+import { kilometer, type Wanderung } from "./wanderungen";
 
 type Props = {
   besuche: Besuche;
-  /** Abgehakte Wanderungen aus der Merkliste */
-  touren: Vorhaben[];
+  /** Aufgenommene und abgehakte, wie im Spielstand */
+  touren: Wanderung[];
   onOrt: (o: Ort) => void;
   onZeige: (orte: Ort[]) => void;
 };
 
 export function MeineOrte({ besuche, touren, onOrt, onZeige }: Props) {
-  const summe = (was: "meter" | "auf") => touren.reduce((s, t) => s + (t.wanderung?.[was] || 0), 0);
-  const kantone = new Set(Object.values(besuche).flatMap((b) => b.ort.kanton ?? []));
+  const summe = (was: "meter" | "auf") => touren.reduce((s, w) => s + w[was], 0);
+  const kantone = new Set([...touren.flatMap((w) => w.kantone), ...Object.values(besuche).flatMap((b) => b.ort.kanton ?? [])]);
   const liste = Object.values(besuche).sort((a, b) => b.datum.localeCompare(a.datum));
   const arten = ALLE_ARTEN.map((art) => ({ art, n: liste.filter((b) => b.ort.art === art).length })).filter((a) => a.n);
   return (

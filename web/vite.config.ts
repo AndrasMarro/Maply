@@ -8,5 +8,5 @@ export default defineConfig(({ mode }) => {
   if (schluessel && !schluessel.startsWith("sb_publishable_")) {
     throw new Error("VITE_SUPABASE_PUBLISHABLE_KEY muss mit sb_publishable_ beginnen, siehe docs/SUPABASE.md");
   }
-  return { base: "/Maply/", plugins: [react()], worker: { format: "es" } };
+  return { base: "/Maply/", plugins: [react()], worker: { format: "es" }, server: { fs: { allow: [".", "../models"] } } };
 });

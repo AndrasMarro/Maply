@@ -22,6 +22,7 @@ import type { KantonFlaeche } from "./kantone";
 import type { Punkt } from "./laden";
 import { type Ort, ortMitKennung, SYMBOL } from "./orte";
 import umriss from "./schweiz.json";
+import type { Spiel, Spielzug } from "./spiel";
 import type { Wegpunkt } from "./touren";
 import { linieVon, type Wanderung } from "./wanderungen";
 
@@ -461,6 +462,9 @@ type Props = {
   ausflug?: Idee;
   fusswege: ReturnType<typeof useFusswege>;
   besuche: Besuche;
+  /** Nur in der Spiel-Karte */
+  spiel?: Spielzug;
+  onSpielFehler: () => void;
   onWaehle: (ort: Ort) => void;
   onWanderung: (id: string) => void;
   onKanton: (kurz: string) => void;
@@ -471,6 +475,9 @@ export function Karte(p: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [karte, setKarte] = useState<MapLibre>();
   const [fehler, setFehler] = useState(false);
+  const [spiel, setSpiel] = useState<Spiel>();
+  const laufendes = useRef<Spiel>(undefined);
+  laufendes.current = spiel;
   const aktuell = useRef(p);
   aktuell.current = p;
 
@@ -515,6 +522,8 @@ export function Karte(p: Props) {
       const kantonBei = (punkt: { x: number; y: number }) =>
         m.getLayer("kantone") && m.queryRenderedFeatures([punkt.x, punkt.y], { layers: ["kantone"] })[0];
       m.on("click", async (e) => {
+        const figur = laufendes.current?.trifft(e.point);
+        if (figur) return aktuell.current.onWaehle(figur);
         const f = treffer(e.point, 8);
         const { plan } = aktuell.current;
         if (plan && (!f || f.layer.id === "routen")) {
@@ -543,11 +552,13 @@ export function Karte(p: Props) {
         drauf = id;
       };
       m.on("mousemove", (e) => {
-        const f = treffer(e.point, 2);
+        const figur = laufendes.current?.trifft(e.point);
+        const f = figur ? undefined : treffer(e.point, 2);
         const { plan, kanton } = aktuell.current;
-        const k = f || plan ? undefined : kantonBei(e.point);
+        const k = figur || f || plan ? undefined : kantonBei(e.point);
         beruehre(k?.properties.kurz === kanton ? undefined : k?.id);
-        m.getCanvas().style.cursor = plan && (!f || f.layer.id === "routen") ? "crosshair" : f || k ? "pointer" : "";
+        m.getCanvas().style.cursor =
+          plan && !figur && (!f || f.layer.id === "routen") ? "crosshair" : figur || f || k ? "pointer" : "";
       });
       m.on("mouseout", () => beruehre());
       return () => {
@@ -562,12 +573,38 @@ export function Karte(p: Props) {
 
   useEffect(() => {
     for (const id of Object.keys(GRUNDKARTEN)) {
-      karte?.setLayoutProperty(id, "visibility", id === p.grundkarte ? "visible" : "none");
+      karte?.setLayoutProperty(id, "visibility", id === p.grundkarte && !spiel ? "visible" : "none");
     }
     for (const id of ALLE_EBENEN) {
       karte?.setLayoutProperty(id, "visibility", p.ebenen.includes(id) ? "visible" : "none");
     }
-  }, [karte, p.grundkarte, p.ebenen]);
+  }, [karte, p.grundkarte, p.ebenen, spiel]);
+
+  // Die Spiel-Karte ist ein eigenes Stück Code und lädt erst hier.
+  const imSpiel = Boolean(p.spiel);
+  useEffect(() => {
+    if (!karte || !imSpiel) return;
+    let gilt = true;
+    let neu: Spiel | undefined;
+    import("./spiel").then(
+      ({ starteSpiel }) => {
+        if (!gilt) return;
+        neu = starteSpiel(karte);
+        setSpiel(neu);
+      },
+    ).catch((e) => {
+      console.error("Spiel-Karte", e);
+      if (gilt) aktuell.current.onSpielFehler();
+    });
+    return () => {
+      gilt = false;
+      setSpiel(undefined);
+      neu?.beende();
+    };
+  }, [karte, imSpiel]);
+  useEffect(() => {
+    if (p.spiel) spiel?.setze(p.spiel);
+  }, [spiel, p.spiel]);
 
   useEffect(() => {
     karte?.getSource<GeoJSONSource>("kantone")?.setData({ type: "FeatureCollection", features: p.kantone });

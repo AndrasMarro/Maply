@@ -2,9 +2,9 @@
 
 Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 5.** Maply schlägt 978 Wanderungen vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 6.** Maply schlägt 978 Wanderungen vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. Dazu kommen Höhepunkte pro Kanton, Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
-![3D-Modelle für die Spiel-Ebene](blender/vorschau.png)
+![3D-Modelle der Spiel-Karte](blender/vorschau.png)
 
 ## Was Maply können soll
 
@@ -17,7 +17,7 @@ Interaktive Wanderkarte für die Schweiz: Wanderungen entdecken, planen, aufnehm
 - **Vorbereiten:** Temperatur, UV, Wind und Wassermenge im Verlauf der Tour
 - **Abgleichen:** mit einem freiwilligen Konto dieselben Touren und Listen auf PC und Handy
 - **Aufnehmen:** Strecke, Steigung, Tempo und Sehenswürdigkeiten im Rückblick, solange der Bildschirm an ist
-- **Spielen:** 3D-Karte, die sich aufdeckt, wo du schon warst
+- **Spielen:** 3D-Karte, die sich aufdeckt, wo du schon warst, mit gesammelten Orten und Medaillen
 - **Extra Geschichte und Militär** (zuschaltbar): Bunker, Sperrstellen, Kriegsdenkmäler und animierte Schlachten
 
 ## Technik
@@ -69,6 +69,7 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 | Daten | Quelle |
 |---|---|
 | Karten, Wanderwege, Wegkategorien, Höhen, Grenzen | [swisstopo / geo.admin.ch](https://www.geo.admin.ch/) |
+| Gelände der Spiel-Karte | [Mapterhorn](https://mapterhorn.com/attribution), für die Schweiz aus swissALTI3D von swisstopo |
 | Wanderrouten und Sperrungen | Bundesamt für Strassen ASTRA, [SchweizMobil](https://schweizmobil.ch/) |
 | Murtenlauf | [Murtenlauf](https://www.morat-fribourg.ch/), Linie aus OpenStreetMap |
 | Orte und Wege | [OpenStreetMap](https://www.openstreetmap.org/copyright) |

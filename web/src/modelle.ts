@@ -1,0 +1,292 @@
+import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre } from "maplibre-gl";
+import type { Art, Ort } from "./orte";
+
+/** Ausserhalb von `web`, weil Blender dorthin baut (blender/build_models.py) */
+const DATEIEN = import.meta.glob<string>("../../models/*.glb", { query: "?url", import: "default", eager: true });
+
+/** Wirtschaften und Brunnen haben kein Modell, davon gibt es zu viele. */
+const MODELL: Partial<Record<Art, string>> = {
+  burg: "burg",
+  ruine: "burg",
+  denkmal: "denkmal",
+  aussicht: "wegweiser",
+  huette: "berghuette",
+  museum: "museum",
+  erlebnis: "stern",
+  natur: "see",
+  ski: "skilift",
+  unterkunft: "berghuette",
+  bunker: "bunker",
+  sperre: "bunker",
+  kriegsdenkmal: "denkmal",
+  schlacht: "schlachtfeld",
+};
+const modellVon = (o: Ort) => (o.name?.startsWith("Teufelsbrücke") ? "teufelsbruecke" : MODELL[o.art]);
+export const hatModell = (o: Ort) => modellVon(o) !== undefined;
+const STEINMANN = "steinmaennchen";
+
+/** Breite eines Modells in der Kartenmitte: auf der Übersicht klein, von nahe gross */
+const breiteBei = (zoom: number) => 38 + 26 * Math.min(1, Math.max(0, (zoom - 7.5) / 4));
+/** So breit sind alle Modelle in Blender. */
+const EINHEITEN = 10;
+/** Mehr Modelle gleichzeitig machen langsame Handys zäh und die Karte voll. */
+const HOECHSTENS = 40;
+/** So viele Orte prüft eine Auswahl, der Rest erscheint beim Näherkommen. */
+const PRUEFE = 500;
+const WACHSEN_MS = 350;
+
+type Netz = { feld: WebGLVertexArrayObject; ecken: number };
+export type Figur = { ort: Ort; gesammelt: boolean };
+type Gestellt = Figur & { x: number; y: number; hoehe: number; seit: number };
+
+/** Liest eine GLB-Datei mit Punkten, Normalen und einer Farbe pro Teil. Mehr brauchen unsere Modelle nicht. */
+export function liesGlb(datei: ArrayBuffer): Float32Array {
+  const kopf = new DataView(datei);
+  const laenge = kopf.getUint32(12, true);
+  const j = JSON.parse(new TextDecoder().decode(new Uint8Array(datei, 20, laenge)));
+  const start = 20 + laenge + 8;
+  const zahlen = (nummer: number) => {
+    const { bufferView, byteOffset = 0, count, componentType, type } = j.accessors[nummer];
+    const ab = start + (j.bufferViews[bufferView].byteOffset ?? 0) + byteOffset;
+    const n = count * (type === "VEC3" ? 3 : 1);
+    return componentType === 5126
+      ? new Float32Array(datei, ab, n)
+      : componentType === 5125
+        ? new Uint32Array(datei, ab, n)
+        : new Uint16Array(datei, ab, n);
+  };
+  const ecken: number[] = [];
+  for (const { primitives } of j.meshes) {
+    for (const { attributes, indices, material } of primitives) {
+      const [punkte, normalen] = [zahlen(attributes.POSITION), zahlen(attributes.NORMAL)];
+      const farbe = j.materials[material].pbrMetallicRoughness.baseColorFactor.slice(0, 3);
+      for (const i of zahlen(indices)) {
+        // glTF: y zeigt nach oben und z nach Süden. Karte: y nach Süden, z nach oben.
+        for (const v of [punkte, normalen]) ecken.push(v[3 * i], v[3 * i + 2], v[3 * i + 1]);
+        ecken.push(...farbe);
+      }
+    }
+  }
+  return Float32Array.from(ecken);
+}
+
+const ECKEN = `#version 300 es
+layout(location = 0) in vec3 punkt;
+layout(location = 1) in vec3 normale;
+layout(location = 2) in vec3 farbe;
+uniform mat4 lage;
+uniform float blass;
+out vec3 ton;
+void main() {
+  float licht = 0.62 + 0.5 * max(dot(normale, normalize(vec3(-0.45, 0.35, 0.8))), 0.0);
+  vec3 bunt = pow(farbe, vec3(1.0 / 2.2)) * licht;
+  ton = mix(bunt, vec3(0.86, 0.89, 0.91) * licht, blass);
+  gl_Position = lage * vec4(punkt, 1.0);
+}`;
+const PIXELFARBE = `#version 300 es
+precision mediump float;
+in vec3 ton;
+out vec4 farbe;
+void main() { farbe = vec4(min(ton, 1.0), 1.0); }`;
+
+function baueProgramm(gl: WebGL2RenderingContext) {
+  const programm = gl.createProgram();
+  for (const [art, text] of [[gl.VERTEX_SHADER, ECKEN], [gl.FRAGMENT_SHADER, PIXELFARBE]] as const) {
+    const teil = gl.createShader(art)!;
+    gl.shaderSource(teil, text);
+    gl.compileShader(teil);
+    gl.attachShader(programm, teil);
+  }
+  gl.linkProgram(programm);
+  if (!gl.getProgramParameter(programm, gl.LINK_STATUS)) throw new Error(`Modelle: ${gl.getProgramInfoLog(programm)}`);
+  return programm;
+}
+
+const weltX = (lon: number) => (lon + 180) / 360;
+const weltY = (lat: number) => (1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2;
+
+/** Stellt Modelle auf das Gelände, immer gleich gross auf dem Bildschirm und nie übereinander. */
+export class Modelle implements CustomLayerInterface {
+  readonly id = "spiel-modelle";
+  readonly type = "custom" as const;
+  readonly renderingMode = "3d" as const;
+  private karte!: MapLibre;
+  private gl!: WebGL2RenderingContext;
+  private programm!: WebGLProgram;
+  private netze = new Map<string, Netz | "laedt" | "fehler">();
+  private figuren: Figur[] = [];
+  private gestellt: Gestellt[] = [];
+  private takt = 0;
+  private ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /** `onAuswahl` meldet, welche Orte gerade ein Modell haben. */
+  constructor(private onAuswahl: (orte: Figur[]) => void) {}
+
+  onAdd(karte: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
+    this.karte = karte;
+    this.gl = gl as WebGL2RenderingContext;
+    this.programm = baueProgramm(this.gl);
+    karte.on("move", this.bald);
+    karte.on("idle", this.waehle);
+  }
+
+  onRemove() {
+    this.karte.off("move", this.bald);
+    this.karte.off("idle", this.waehle);
+    clearTimeout(this.takt);
+    this.gl.deleteProgram(this.programm);
+    for (const n of this.netze.values()) if (typeof n === "object") this.gl.deleteVertexArray(n.feld);
+    this.netze.clear();
+  }
+
+  /** In der Reihenfolge, in der sie Platz bekommen */
+  setze(figuren: Figur[]) {
+    this.figuren = figuren;
+    if (this.karte) this.waehle();
+  }
+
+  /** Das vorderste Modell unter dem Finger */
+  trifft({ x, y }: { x: number; y: number }): Ort | undefined {
+    const breit = breiteBei(this.karte.getZoom());
+    return this.gestellt
+      .map(({ ort }) => ({ ort, p: this.karte.project([ort.lon, ort.lat]) }))
+      .filter(({ p }) => Math.abs(p.x - x) < breit / 2 && y > p.y - breit * 0.8 && y < p.y + breit * 0.3)
+      .sort((a, b) => b.p.y - a.p.y)[0]?.ort;
+  }
+
+  private bald = () => {
+    this.takt ||= window.setTimeout(() => {
+      this.takt = 0;
+      this.waehle();
+    }, 180);
+  };
+
+  private waehle = () => {
+    const { karte } = this;
+    const { clientWidth: breite, clientHeight: hoch } = karte.getContainer();
+    const breit = breiteBei(karte.getZoom());
+    const grenzen = karte.getBounds();
+    const alt = new Map(this.gestellt.map((g) => [g.ort.id, g]));
+    const jetzt = performance.now();
+    const plaetze: { x: number; y: number }[] = [];
+    const neu: Gestellt[] = [];
+    let geprueft = 0;
+    for (const f of this.figuren) {
+      const { ort } = f;
+      if (!grenzen.contains([ort.lon, ort.lat])) continue;
+      if (neu.length >= HOECHSTENS || ++geprueft > PRUEFE) break;
+      const p = karte.project([ort.lon, ort.lat]);
+      if (p.x < -20 || p.y < -20 || p.x > breite + 20 || p.y > hoch + breit) continue;
+      // Was schon steht, darf etwas enger stehen bleiben. Sonst flackert die Auswahl beim Schieben.
+      const eng = alt.has(ort.id) ? 0.85 : 1;
+      if (plaetze.some((q) => Math.abs(q.x - p.x) < (breit + 26) * eng && Math.abs(q.y - p.y) < (breit + 14) * eng)) continue;
+      if (this.verdeckt(ort, p)) continue;
+      plaetze.push(p);
+      neu.push({
+        ...f,
+        x: weltX(ort.lon),
+        y: weltY(ort.lat),
+        hoehe: karte.queryTerrainElevation([ort.lon, ort.lat]) ?? 0,
+        seit: alt.get(ort.id)?.seit ?? jetzt,
+      });
+    }
+    const gleich =
+      neu.length === alt.size &&
+      neu.every((g) => {
+        const a = alt.get(g.ort.id);
+        return a && a.gesammelt === g.gesammelt && Math.abs(a.hoehe - g.hoehe) < 1;
+      });
+    if (gleich) return;
+    this.gestellt = neu;
+    this.onAuswahl(neu);
+    karte.triggerRepaint();
+  };
+
+  /** Steht ein Berg davor, trifft der Blick auf den Ort eine andere Stelle. */
+  private verdeckt({ lon, lat }: Ort, p: { x: number; y: number }) {
+    if (!this.karte.getTerrain()) return false;
+    const { lng, lat: breite } = this.karte.unproject([p.x, p.y]);
+    const q = this.karte.project([lng, breite]);
+    const gradProPixel = 360 / (512 * 2 ** this.karte.getZoom());
+    return Math.hypot(q.x - p.x, q.y - p.y) > 25 || Math.hypot(lng - lon, breite - lat) > gradProPixel * 60;
+  }
+
+  private netz(name: string): Netz | undefined {
+    const da = this.netze.get(name);
+    if (da) return typeof da === "object" ? da : undefined;
+    this.netze.set(name, "laedt");
+    fetch(DATEIEN[`../../models/${name}.glb`])
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then((datei) => {
+        if (this.netze.get(name) !== "laedt") return;
+        const { gl } = this;
+        const ecken = liesGlb(datei);
+        const feld = gl.createVertexArray();
+        gl.bindVertexArray(feld);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, ecken, gl.STATIC_DRAW);
+        for (const i of [0, 1, 2]) {
+          gl.enableVertexAttribArray(i);
+          gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12);
+        }
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        this.netze.set(name, { feld, ecken: ecken.length / 9 });
+        this.karte.triggerRepaint();
+      })
+      .catch((e) => {
+        console.error("Modell", name, e);
+        this.netze.set(name, "fehler");
+      });
+    return undefined;
+  }
+
+  render(_: WebGLRenderingContext | WebGL2RenderingContext, { defaultProjectionData }: CustomRenderMethodInput) {
+    const { gl, karte, programm } = this;
+    const m = defaultProjectionData.mainMatrix;
+    const einheit = breiteBei(karte.getZoom()) / EINHEITEN / (512 * 2 ** karte.getZoom());
+    // Die Karte rechnet Höhen überall mit dem Massstab der Kartenmitte um.
+    const meter = 1 / (40_075_016.7 * Math.cos((karte.getCenter().lat * Math.PI) / 180));
+    const jetzt = performance.now();
+    let waechst = false;
+
+    gl.useProgram(programm);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.depthFunc(gl.LEQUAL);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    // Ob ein Berg davor steht, ist schon geprüft. So steckt kein Modell halb im Hang.
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    const [lage, blass] = [gl.getUniformLocation(programm, "lage"), gl.getUniformLocation(programm, "blass")];
+
+    const zeichne = (name: string, x: number, y: number, z: number, s: number) => {
+      const netz = this.netz(name);
+      if (!netz) return;
+      const l = new Float32Array(16);
+      for (let i = 0; i < 4; i++) {
+        l[i] = m[i] * s;
+        l[4 + i] = m[4 + i] * s;
+        l[8 + i] = m[8 + i] * s;
+        l[12 + i] = m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i];
+      }
+      gl.uniformMatrix4fv(lage, false, l);
+      gl.bindVertexArray(netz.feld);
+      gl.drawArrays(gl.TRIANGLES, 0, netz.ecken);
+    };
+    for (const { ort, gesammelt, x, y, hoehe, seit } of this.gestellt) {
+      const t = this.ruhig ? 1 : Math.min(1, (jetzt - seit) / WACHSEN_MS);
+      if (t < 1) waechst = true;
+      // Schiesst leicht über das Ziel hinaus und federt zurück
+      const s = einheit * (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
+      gl.uniform1f(blass, gesammelt ? 0 : 0.62);
+      zeichne(modellVon(ort)!, x, y, hoehe * meter, s);
+      if (gesammelt) zeichne(STEINMANN, x + 5.2 * s, y + 4 * s, hoehe * meter, s * 0.5);
+    }
+    gl.bindVertexArray(null);
+    if (waechst) karte.triggerRepaint();
+  }
+}
