@@ -2,7 +2,20 @@ import type { LayerSpecification, SourceSpecification } from "maplibre-gl";
 import { ALLE_LAENDER, LAENDER, type Land } from "./land";
 import { zugeschnitten } from "./zuschnitt";
 
-type Karte = { name: string; hinweis?: string; adresse: string; maxzoom: number; minzoom?: number; attribution: string; fein?: boolean };
+type Rahmen = [west: number, sued: number, ost: number, nord: number];
+type Karte = {
+  name: string;
+  hinweis?: string;
+  adresse: string;
+  maxzoom: number;
+  minzoom?: number;
+  attribution: string;
+  fein?: boolean;
+  /** Alte Karten kommen von kleinen Diensten. Sie lassen sich ansehen, aber nicht für unterwegs speichern. */
+  nurOnline?: boolean;
+  /** Deckt nur diese Gegend ab, darunter bleibt die normale Karte. */
+  nur?: Rahmen;
+};
 
 const link = (name: string, adresse: string) => `<a href="${adresse}" target="_blank" rel="noopener">${name}</a>`;
 export const OSM = `© ${link("OpenStreetMap", "https://www.openstreetmap.org/copyright")}`;
@@ -36,7 +49,17 @@ const SCHWEIZER_KARTEN = {
   siegfried: bund({ name: "Siegfriedkarte (bis 1949)", pfad: "ch.swisstopo.hiks-siegfried/default/1949", maxzoom: 17 }),
 };
 
-export type Grundkarte = keyof typeof SCHWEIZER_KARTEN;
+export type Grundkarte = keyof typeof SCHWEIZER_KARTEN | "kataster" | "wien1938" | "wien1956";
+
+const WIEN: Rahmen = [16.18, 48.11, 16.58, 48.33];
+const wienVonOben = (jahr: number): Karte => ({
+  name: `Wien ${jahr} (Luftbild)`,
+  adresse: `https://mapsneu.wien.gv.at/wmts/lb${jahr}/grau/google3857/{z}/{y}/{x}.jpeg`,
+  maxzoom: 19,
+  attribution: `Luftbild ${jahr}: © ${link("Stadt Wien", "https://data.wien.gv.at/")}, CC BY 4.0`,
+  nurOnline: true,
+  nur: WIEN,
+});
 
 /** Gleiche Kennungen wie in der Schweiz, damit die Wahl auch jenseits der Grenze gilt. */
 const OESTERREICHER_KARTEN: Partial<Record<Grundkarte, Karte>> = {
@@ -44,11 +67,34 @@ const OESTERREICHER_KARTEN: Partial<Record<Grundkarte, Karte>> = {
   landeskarte: basemap("Karte von basemap.at", "bmaphidpi/normal", 19),
   luftbild: { ...basemap("Luftbild", "bmaporthofoto30cm/normal", 19), fein: true },
   relief: { ...basemap("Geländerelief", "bmapgelaende/grau", 17), fein: true },
+  dufour: {
+    name: "Österreich um 1850",
+    hinweis: "Übersicht aus Meyers Atlas, am schönsten von weitem",
+    adresse: "https://warper.wmflabs.org/maps/tile/8062/{z}/{x}/{y}.png",
+    maxzoom: 9,
+    attribution: `Meyers Zeitungsatlas: ${link("Wikimedia Commons", "https://commons.wikimedia.org/wiki/File:Meyer%E2%80%98s_Zeitungsatlas_003_%E2%80%93_Oesterreich.jpg")}`,
+    nurOnline: true,
+  },
+  kataster: {
+    name: "Steiermark um 1825",
+    hinweis: "Franziszeischer Kataster, von Hand gezeichnet",
+    adresse:
+      "https://gis.stmk.gv.at/image/services/OGD_RDATA/FranziszeischerKataster/ImageServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=FranziszeischerKataster&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true",
+    maxzoom: 18,
+    attribution: `Kataster: © ${link("Land Steiermark", "https://data.steiermark.at/")}, CC BY 4.0`,
+    nurOnline: true,
+    nur: [13.54, 46.58, 16.23, 47.82],
+  },
+  wien1938: wienVonOben(1938),
+  wien1956: wienVonOben(1956),
 };
 
 export const GRUNDKARTEN: Record<Land, Partial<Record<Grundkarte, Karte>>> = { ch: SCHWEIZER_KARTEN, at: OESTERREICHER_KARTEN };
 /** Was ein Land nicht hat, ersetzt dort die normale Karte. */
 export const grundkarteIn = (land: Land, karte: Grundkarte): Grundkarte => (GRUNDKARTEN[land][karte] ? karte : "landeskarte");
+/** Welche Karte sich für unterwegs speichern lässt */
+export const speicherbareIn = (land: Land, karte: Grundkarte): Grundkarte =>
+  GRUNDKARTEN[land][karte]?.nurOnline ? "landeskarte" : grundkarteIn(land, karte);
 
 /** Ebenen über der Grundkarte */
 const SCHWEIZER_EBENEN = {
@@ -154,14 +200,15 @@ const RASTER = [GRUNDKARTEN, DARUEBER].flatMap((karten) =>
 export const UNTERSTE_EBENE = raster("ch", Object.keys(SCHWEIZER_EBENEN)[0] as Ebene);
 
 export const RASTER_QUELLEN: Record<string, SourceSpecification> = Object.fromEntries(
-  RASTER.map(({ land, id, karte: { adresse, maxzoom, attribution, fein } }) => [
+  RASTER.map(({ land, id, karte: { adresse, maxzoom, attribution, fein, nur } }) => [
     raster(land, id),
     {
       type: "raster",
-      tiles: [land === "at" ? zugeschnitten(adresse) : adresse],
+      // Kartendienste (WMS) liefern jenseits der Grenze schon Durchsichtiges.
+      tiles: [land === "at" && adresse.includes("{x}") ? zugeschnitten(adresse) : adresse],
       tileSize: fein && window.devicePixelRatio >= 1.5 ? 128 : 256,
       maxzoom,
-      bounds: REICHWEITE[land] as [number, number, number, number],
+      bounds: nur ?? (REICHWEITE[land] as Rahmen),
       attribution,
     },
   ]),
@@ -181,5 +228,6 @@ export const RASTER_EBENEN: LayerSpecification[] = RASTER.map(({ land, id, karte
 export const sichtbareRaster = (karte: Grundkarte | undefined, ebenen: Ebene[]) =>
   new Set([
     ...(karte ? ALLE_LAENDER.map((l) => raster(l, grundkarteIn(l, karte))) : []),
+    ...(karte ? ALLE_LAENDER.filter((l) => GRUNDKARTEN[l][karte]?.nur).map((l) => raster(l, "landeskarte")) : []),
     ...ALLE_LAENDER.flatMap((l) => ebenen.map((e) => raster(l, e))),
   ]);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GRUNDKARTEN, type Grundkarte, grundkarteIn } from "./ebenen";
+import { GRUNDKARTEN, type Grundkarte, speicherbareIn } from "./ebenen";
 import { landVon } from "./kantone";
 import { type Gespeichert, gespeicherteKarte, kachelnUm, speichereKarte, vergissKarte } from "./kartenspeicher";
 import { alsDatum } from "./speicher";
@@ -12,7 +12,7 @@ const KACHEL = 25_000;
 /** Die Karte rund um eine Tour, für unterwegs ohne Empfang */
 export function Unterwegskarte({ w, karte: gewuenscht }: { w: Wanderung; karte: Grundkarte }) {
   const land = landVon(w.kantone[0]) ?? "ch";
-  const karte = grundkarteIn(land, gewuenscht);
+  const karte = speicherbareIn(land, gewuenscht);
   const [da, setDa] = useState<Gespeichert>();
   const [anteil, setAnteil] = useState<number>();
   const [fehler, setFehler] = useState("");

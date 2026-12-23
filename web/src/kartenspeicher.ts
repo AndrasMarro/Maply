@@ -1,5 +1,5 @@
 import { tiles_along } from "./core/core";
-import { type Grundkarte, grundkarteIn, kachelAdresse } from "./ebenen";
+import { type Grundkarte, kachelAdresse, speicherbareIn } from "./ebenen";
 import type { Punkt } from "./laden";
 import { type Land } from "./land";
 import { heute } from "./speicher";
@@ -26,7 +26,7 @@ export function kachelnUm(land: Land, linie: Punkt[], karte: Grundkarte): string
     if (zahlen.length / 3 <= HOECHSTENS) break;
   }
   return Array.from({ length: zahlen.length / 3 }, (_, i) =>
-    kachelAdresse(land, grundkarteIn(land, karte), zahlen[3 * i], zahlen[3 * i + 1], zahlen[3 * i + 2]),
+    kachelAdresse(land, speicherbareIn(land, karte), zahlen[3 * i], zahlen[3 * i + 1], zahlen[3 * i + 2]),
   );
 }
 

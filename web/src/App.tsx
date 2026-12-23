@@ -664,9 +664,15 @@ export function App() {
                   onChange={() => {
                     setImSpiel(false);
                     aendere({ grundkarte: id });
+                    const { nur } = GRUNDKARTEN[land][id]!;
+                    const { lon, lat } = blickpunkt(karte.current!);
+                    if (nur && !(lon > nur[0] && lat > nur[1] && lon < nur[2] && lat < nur[3])) zeigeRahmen(karte.current, nur);
                   }}
                 />
-                {GRUNDKARTEN[land][id]!.name}
+                <span>
+                  {GRUNDKARTEN[land][id]!.name}
+                  {GRUNDKARTEN[land][id]!.hinweis && <small>{GRUNDKARTEN[land][id]!.hinweis}</small>}
+                </span>
               </label>
             ))}
           </fieldset>
