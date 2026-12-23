@@ -178,26 +178,36 @@ export function useAufnahme(kernBereit: boolean) {
   /** In der App schreibt ein Dienst die Punkte auf. Hier wird er gestartet und mitgelesen, solange man hinschaut. */
   const folgeDienst = (beginn: number) => {
     let gilt = true;
+    /** Nach jedem Wegschauen neu fragen: Manche Handys beenden Dienste, und neu starten darf ihn nur die offene App. */
+    let gestartet = false;
     (async () => {
-      try {
-        await starteDienst(beginn);
-      } catch (e) {
-        const grund = (e as { message?: string })?.message ?? String(e);
-        console.warn("Aufnahme", grund);
-        if (!gilt) return;
-        setMeldung(DIENSTFEHLER[grund] ?? "Die Aufnahme lässt sich nicht starten. Öffne Maply neu.");
-        if (!punkte.current.length) verwerfe();
-        return;
-      }
       for (; gilt; await new Promise((weiter) => setTimeout(weiter, 1000))) {
-        if (document.hidden) continue;
+        if (document.hidden) {
+          gestartet = false;
+          continue;
+        }
+        try {
+          if (!gestartet) await starteDienst(beginn);
+          gestartet = true;
+        } catch (e) {
+          const grund = (e as { message?: string })?.message ?? String(e);
+          console.warn("Aufnahme", grund);
+          if (!gilt) return;
+          setMeldung(DIENSTFEHLER[grund] ?? "Die Aufnahme lässt sich nicht starten. Öffne Maply neu.");
+          if (!punkte.current.length) return void verwerfe();
+          // Den Standort schaltet man leicht wieder ein, dann geht es von selbst weiter.
+          if (grund === "aus") continue;
+          return;
+        }
         const neu = await neuePunkte().catch((e) => {
           console.error("Aufnahme", e);
           return [] as Fix[];
         });
-        if (!gilt || !neu.length) continue;
+        // Nicht nach `gilt` fragen: Diese Punkte gelten als gelesen und kämen kein zweites Mal.
+        if (!neu.length || liesLauf()?.beginn !== beginn) continue;
         const erste = !punkte.current.length;
         punkte.current.push(...neu);
+        setMeldung("");
         // Nach dem Entsperren kommen viele auf einmal, dann soll die Anzeige nicht auf den Takt warten.
         if (erste || neu.length > 5) rechner.current();
       }

@@ -20,8 +20,16 @@ export const teile = (name: string, art: string, inhalt: string) => rufe("teile"
 /** Bis hierher ist die Datei des Dienstes gelesen, in Bytes. */
 let gelesen = 0;
 
-/** Was der Dienst seit dem letzten Mal aufgeschrieben hat, eine Zeile pro Punkt */
-export async function neuePunkte(): Promise<Fix[]> {
+/** Immer eins nach dem anderen, sonst käme derselbe Punkt zweimal. */
+let vorher: Promise<unknown> = Promise.resolve();
+function danach<T>(was: () => Promise<T>) {
+  const jetzt = vorher.then(was);
+  vorher = jetzt.catch(() => {});
+  return jetzt;
+}
+
+/** Eine Zeile pro Punkt, siehe Aufnahmedienst.kt */
+async function lies(): Promise<Fix[]> {
   const ab = gelesen;
   const { text } = await rufe<{ text: string }>("punkte", { ab });
   gelesen = ab + text.length;
@@ -30,14 +38,18 @@ export async function neuePunkte(): Promise<Fix[]> {
     .map((zeile) => zeile.split(",").map(Number) as Fix)
     .filter((f) => f.length === 5 && f.slice(0, 4).every(Number.isFinite));
 }
-export function allePunkte() {
-  gelesen = 0;
-  return neuePunkte();
-}
-export async function leerePunkte() {
-  await rufe("leere");
-  gelesen = 0;
-}
+/** Was der Dienst seit dem letzten Mal aufgeschrieben hat */
+export const neuePunkte = () => danach(lies);
+export const allePunkte = () =>
+  danach(() => {
+    gelesen = 0;
+    return lies();
+  });
+export const leerePunkte = () =>
+  danach(async () => {
+    await rufe("leere");
+    gelesen = 0;
+  });
 
 /** Schliesst, was zuoberst offen ist. Ist nichts offen, legt sich Maply in den Hintergrund. */
 function zurueck() {
