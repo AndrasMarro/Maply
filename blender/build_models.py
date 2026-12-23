@@ -33,6 +33,7 @@ PALETTE = {
     "slate": (0.10, 0.11, 0.14), "wood": (0.27, 0.12, 0.045), "yellow": (0.95, 0.52, 0.01),
     "white": (0.85, 0.85, 0.82), "red": (0.65, 0.015, 0.015), "water": (0.05, 0.30, 0.38),
     "path": (0.50, 0.40, 0.24), "steel": (0.12, 0.13, 0.13), "fir": (0.05, 0.17, 0.07),
+    "copper": (0.12, 0.36, 0.27), "bronze": (0.16, 0.09, 0.04),
 }
 
 
@@ -112,22 +113,139 @@ class Model:
         return ob
 
 
-def wegweiser():
-    m = Model("wegweiser")
+def aussicht():
+    """Kleine Terrasse mit Gelaender, Bank und Fernrohr"""
+    m = Model("aussicht")
     m.base(5)
-    m.prism([(-3.9, 0), (3.9, 0), (3.9, 0.05), (-3.9, 0.05)], 1.2, (0, -1.6, 0), "path", 0.12)
-    m.cone(0.16, 0.14, 6.6, (0, 0, 0), "steel", 8)
-    arrow = [(0, 0), (3.0, 0), (3.55, 0.42), (3.0, 0.84), (0, 0.84)]
-    for z, rz in ((5.5, -0.15), (4.45, math.pi + 0.25), (3.4, -0.55)):
-        m.prism(arrow, 0.16, (0, 0, z), "yellow", rz)
-        d = Vector((math.cos(rz), math.sin(rz), 0))
-        for off, mat in ((2.2, "white"), (2.42, "red"), (2.64, "white")):  # Bergwanderweg weiss-rot-weiss
-            m.box((0.22, 0.19, 0.84), Vector((0, 0, z)) + d * off, mat, rz)
-    z = 0.0
-    for i, r in enumerate((0.85, 0.68, 0.52, 0.38, 0.24)):
-        m.stone(r, (-2.7, 1.2, z + r * 0.45), "granite", 0.55, i)
-        z += r * 0.85
-    m.stone(0.6, (2.9, 1.9, 0.1), "rock", 0.7, 9)
+    m.stone(3.6, (0.4, 1.4, 0.0), "rock", 0.5, 12, 2)
+    m.cone(3.5, 3.4, 0.35, (0, 0, 1.2), "granite", 10)
+    m.cone(3.2, 3.2, 0.06, (0, 0, 1.55), "path", 10)
+    for i in range(6):  # Gelaender auf der Talseite
+        a, b = math.pi * (1.02 + i * 0.16), math.pi * (1.02 + (i + 1) * 0.16)
+        p, q = Vector((3.1 * math.cos(a), 3.1 * math.sin(a), 1.6)), Vector((3.1 * math.cos(b), 3.1 * math.sin(b), 1.6))
+        m.box((0.16, 0.16, 1.25), p, "wood", a)
+        for z in (0.55, 1.1):
+            m.box(((q - p).length, 0.1, 0.14), (p + q) / 2 + Vector((0, 0, z)), "wood", math.atan2(q.y - p.y, q.x - p.x))
+    m.cone(0.4, 0.3, 0.2, (0.5, -1.2, 1.6), "steel", 8)
+    m.cone(0.12, 0.12, 1.5, (0.5, -1.2, 1.7), "steel", 6)
+    m.prism([(-0.75, -0.24), (0.8, -0.12), (0.8, 0.36), (-0.75, 0.24)], 0.5, (0.5, -1.2, 3.35), "yellow", -1.1)
+    m.box((2.1, 0.6, 0.14), (-0.9, 1.2, 2.2), "wood", 0.2)
+    m.box((2.1, 0.1, 0.55), (-0.96, 1.5, 2.45), "wood", 0.2)
+    for s in (-1, 1):
+        m.box((0.16, 0.5, 0.6), (-0.9 + s * 0.8, 1.2 + s * 0.16, 1.6), "steel", 0.2)
+    for x, y, h in ((-3.9, 1.5, 2.6), (3.9, 1.7, 3.1)):
+        m.cone(0.15, 0.15, 0.5, (x, y, 0), "wood", 6)
+        for k in range(3):
+            m.cone(0.95 - k * 0.24, 0.0, h * 0.5, (x, y, 0.4 + k * h * 0.24), "fir", 7, k * 0.4)
+    return m
+
+
+def kirche():
+    m = Model("kirche")
+    m.base(5)
+    m.box((7.6, 4.6, 0.2), (0, 0.2, 0), "path")
+    m.box((4.6, 2.9, 2.6), (0.9, 0.3, 0.2), "white")
+    m.prism([(-1.75, 0), (1.75, 0), (0, 1.9)], 5.0, (0.9, 0.3, 2.8), "tile", math.pi / 2)
+    m.cone(1.3, 1.3, 2.2, (3.2, 0.3, 0.2), "white", 8)
+    m.cone(1.5, 0.0, 1.2, (3.2, 0.3, 2.4), "tile", 8)
+    m.box((1.7, 1.7, 5.0), (-2.1, 0.3, 0.2), "white")
+    m.box((1.95, 1.95, 0.22), (-2.1, 0.3, 5.2), "granite")
+    m.cone(1.32, 0.0, 3.0, (-2.1, 0.3, 5.4), "slate", 4, math.pi / 4)
+    m.box((0.08, 0.08, 0.95), (-2.1, 0.3, 8.3), "yellow")
+    m.box((0.5, 0.08, 0.08), (-2.1, 0.3, 8.85), "yellow")
+    m.box((0.75, 0.1, 1.3), (-2.1, -0.58, 0.2), "wood")
+    m.cone(0.42, 0.42, 0.1, (-2.1, -0.52, 4.2), "yellow", 10)
+    m.box((0.62, 0.12, 0.62), (-2.1, -0.56, 3.95), "yellow")
+    for x in (-0.4, 0.8, 2.0):
+        m.box((0.42, 0.1, 1.25), (x, -1.18, 1.0), "dark")
+    m.cone(0.15, 0.15, 0.5, (3.7, -2.4, 0), "wood", 6)
+    m.stone(1.1, (3.7, -2.4, 1.2), "fir", 1.0, 14, 2)
+    return m
+
+
+def riesenrad():
+    m = Model("riesenrad")
+    m.base(5)
+    m.box((6.0, 3.0, 0.3), (0, 0.4, 0), "granite")
+    mitte, r = Vector((0, 0.4, 4.9)), 3.5
+    for s in (-1, 1):  # Stuetzen
+        for x in (-1, 1):
+            m.prism([(x * 2.1 - 0.16, 0), (x * 2.1 + 0.16, 0), (0.13, 4.7), (-0.13, 4.7)], 0.2, (0, 0.4 + s * 0.85, 0.3), "steel")
+    n = 12
+    for i in range(n):
+        a, b = i * math.tau / n, (i + 1) * math.tau / n
+        for s in (-1, 1):  # Kranz und Speichen
+            aussen = [(k * math.cos(w), k * math.sin(w)) for k, w in ((r, a), (r, b), (r - 0.22, b), (r - 0.22, a))]
+            m.prism(aussen, 0.16, mitte + Vector((0, s * 0.5, 0)), "white")
+        if i % 2 == 0:
+            quer = Vector((-math.sin(a), 0, math.cos(a))) * 0.06
+            ende = Vector((math.cos(a), 0, math.sin(a))) * (r - 0.1)
+            m.prism([(quer.x, quer.z), (-quer.x, -quer.z), (ende.x - quer.x, ende.z - quer.z), (ende.x + quer.x, ende.z + quer.z)],
+                    0.12, mitte, "white")
+        m.box((0.72, 0.8, 0.72), mitte + Vector((r * math.cos(a), 0, r * math.sin(a) - 0.4)), ("red", "yellow")[i % 2])
+    m.cone(0.4, 0.4, 0.5, mitte + Vector((0, 0, -0.25)), "red", 10)
+    m.box((1.3, 1.0, 1.1), (-3.2, -1.9, 0), "white")
+    m.cone(1.1, 0.0, 0.8, (-3.2, -1.9, 1.1), "red", 4, math.pi / 4)
+    return m
+
+
+def pavillon():
+    m = Model("pavillon")
+    m.base(5)
+    for i, r in enumerate((3.6, 3.3, 3.0)):
+        m.cone(r, r, 0.22, (0, 0, i * 0.22), "granite", 12)
+    for i in range(8):
+        a = (i + 0.5) * math.tau / 8
+        m.cone(0.26, 0.21, 2.9, (2.45 * math.cos(a), 2.45 * math.sin(a), 0.66), "white", 8)
+    m.cone(2.95, 2.95, 0.4, (0, 0, 3.56), "white", 12)
+    for r1, r2, z, h in ((2.8, 2.35, 3.96, 0.75), (2.35, 1.45, 4.71, 0.7), (1.45, 0.35, 5.41, 0.4)):  # Kuppel
+        m.cone(r1, r2, h, (0, 0, z), "copper", 12)
+    m.cone(0.3, 0.25, 0.5, (0, 0, 5.8), "white", 8)
+    m.cone(0.35, 0.0, 0.6, (0, 0, 6.3), "yellow", 8)
+    m.cone(0.75, 0.6, 1.1, (0, 0, 0.66), "granite", 8)
+    m.stone(0.55, (0, 0, 2.1), "yellow", 1.2, 15)
+    for s in (-1, 1):
+        m.stone(0.75, (s * 4.0, -1.2, 0.45), "fir", 0.9, 16 + s, 2)
+    return m
+
+
+def tafel():
+    m = Model("tafel")
+    m.base(5)
+    m.box((6.2, 1.1, 0.4), (0, 0.4, 0), "granite")
+    m.box((5.2, 0.75, 4.2), (0, 0.4, 0.4), "concrete", 0, 0.96)
+    m.box((5.6, 1.0, 0.35), (0, 0.4, 4.6), "granite")
+    m.box((3.5, 0.14, 2.3), (0, -0.02, 1.6), "bronze")
+    for k in range(4):
+        m.box((2.7 - (k % 2) * 0.6, 0.06, 0.16), (0, -0.1, 3.35 - k * 0.42), "yellow")
+    for x, mat in ((-1.2, "red"), (-0.5, "yellow"), (0.3, "red"), (1.1, "white")):
+        m.stone(0.34, (x, -1.0, 0.45), mat, 0.8, int(x * 10) + 40)
+    m.box((3.4, 0.7, 0.4), (0, -1.0, 0), "wood")
+    return m
+
+
+def marktstand():
+    """Christkindlmarkt und Markt: Stand mit gestreiftem Dach, Tanne mit Lichtern"""
+    m = Model("marktstand")
+    m.base(5, "white")
+    m.box((4.6, 2.6, 1.3), (-0.9, 0.5, 0), "wood")
+    m.box((4.9, 0.7, 0.18), (-0.9, -0.95, 1.3), "path")
+    for x in (-3.0, 1.2):
+        for y in (-0.95, 1.65):
+            m.box((0.2, 0.2, 3.1), (x, y, 0), "wood")
+    m.box((4.3, 0.15, 1.8), (-0.9, 1.65, 1.3), "wood")
+    for k in range(6):  # Dach in Streifen
+        m.prism([(-1.9, 0), (1.9, 0), (0, 1.35)], 0.84, (-3.0 + k * 0.84, 0.35, 3.1), ("red", "white")[k % 2], math.pi / 2)
+    for k, mat in enumerate(("yellow", "red", "yellow", "red", "yellow")):
+        m.stone(0.24, (-2.5 + k * 0.8, -0.95, 1.6), mat, 1, 60 + k)
+        m.stone(0.17, (-2.6 + k * 0.85, -1.6, 2.95), "yellow", 1, 70 + k)
+    m.cone(0.22, 0.22, 0.7, (3.1, 0.6, 0), "wood", 6)
+    for k in range(4):
+        m.cone(1.6 - k * 0.34, 0.0, 1.9, (3.1, 0.6, 0.6 + k * 1.05), "fir", 9, k * 0.4)
+        for i in range(4):
+            a, w = i * math.tau / 4 + k * 0.7, 1.25 - k * 0.28
+            m.stone(0.17, (3.1 + w * math.cos(a), 0.6 + w * math.sin(a), 0.95 + k * 1.05), ("yellow", "red")[i % 2], 1, 80 + k * 4 + i)
+    m.stone(0.35, (3.1, 0.6, 5.75), "yellow", 1.1, 99)
     return m
 
 
@@ -329,24 +447,8 @@ def skilift():
     return m
 
 
-def stern():
-    m = Model("stern")
-    m.base(5)
-    m.cone(3.0, 2.7, 0.5, (0, 0, 0), "granite", 10)
-    m.cone(2.0, 1.8, 0.5, (0, 0, 0.5), "granite", 10)
-    m.cone(0.45, 0.35, 1.9, (0, 0, 1.0), "steel", 8)
-    zacken = []
-    for i in range(10):
-        r, a = (1.25 if i % 2 else 2.9), math.pi / 2 + i * math.pi / 5
-        zacken.append((r * math.cos(a), r * math.sin(a) + 5.2))
-    m.prism(zacken, 0.9, (0, 0, 0), "yellow")
-    for s in (-1, 1):
-        m.stone(0.6, (s * 3.7, -1.0, 0.1), "rock", 0.8, 110 + s)
-    return m
-
-
-MODELS = (wegweiser, berghuette, burg, teufelsbruecke, bunker, denkmal, schlachtfeld, steinmaennchen, museum, see,
-          skilift, stern)
+MODELS = (aussicht, berghuette, burg, teufelsbruecke, bunker, denkmal, schlachtfeld, steinmaennchen, museum, see,
+          skilift, kirche, riesenrad, pavillon, tafel, marktstand)
 
 
 def main():

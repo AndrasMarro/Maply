@@ -10,10 +10,10 @@ const MODELL: Partial<Record<Art, string>> = {
   burg: "burg",
   ruine: "burg",
   denkmal: "denkmal",
-  aussicht: "wegweiser",
+  aussicht: "aussicht",
   huette: "berghuette",
   museum: "museum",
-  erlebnis: "stern",
+  erlebnis: "pavillon",
   natur: "see",
   ski: "skilift",
   unterkunft: "berghuette",
@@ -22,7 +22,26 @@ const MODELL: Partial<Record<Art, string>> = {
   kriegsdenkmal: "denkmal",
   schlacht: "schlachtfeld",
 };
-const modellVon = (o: Ort) => (o.name?.startsWith("Teufelsbrücke") ? "teufelsbruecke" : MODELL[o.art]);
+/** Hinter manchen Arten steckt Verschiedenes, da entscheidet der Typ. */
+const NACH_TYP: Record<string, string> = {
+  Kirche: "kirche",
+  Kapelle: "kirche",
+  Freizeitpark: "riesenrad",
+  "Zoo oder Tierpark": "riesenrad",
+  Rodelbahn: "riesenrad",
+  Labyrinth: "riesenrad",
+  Theater: "museum",
+  Oper: "museum",
+  "Bekanntes Gebäude": "museum",
+  Markt: "marktstand",
+  Christkindlmarkt: "marktstand",
+  Weihnachtsmarkt: "marktstand",
+  Gedenktafel: "tafel",
+  Stolperstein: "tafel",
+};
+/** Kleine Dinge bleiben klein, sonst drängen sie sich vor die Burgen. */
+const GROESSE: Record<string, number> = { aussicht: 0.68, tafel: 0.68, pavillon: 0.88, bunker: 0.85 };
+const modellVon = (o: Ort) => (o.name?.startsWith("Teufelsbrücke") ? "teufelsbruecke" : (NACH_TYP[o.typ] ?? MODELL[o.art]));
 export const hatModell = (o: Ort) => modellVon(o) !== undefined;
 const STEINMANN = "steinmaennchen";
 
@@ -296,8 +315,9 @@ export class Modelle implements CustomLayerInterface {
       if (t < 1) waechst = true;
       // Schiesst leicht über das Ziel hinaus und federt zurück
       const s = einheit * (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
-      gl.uniform1f(blass, gesammelt ? 0 : 0.62);
-      zeichne(modellVon(ort)!, x, y, hoehe * meter, s);
+      gl.uniform1f(blass, gesammelt ? 0 : 0.22);
+      const modell = modellVon(ort)!;
+      zeichne(modell, x, y, hoehe * meter, s * (GROESSE[modell] ?? 1));
       if (gesammelt) zeichne(STEINMANN, x + 5.2 * s, y + 4 * s, hoehe * meter, s * 0.5);
     }
     gl.bindVertexArray(null);
