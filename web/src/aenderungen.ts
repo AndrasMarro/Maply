@@ -1,6 +1,17 @@
 /** Was sich in Maply getan hat, das Neuste zuerst. Ein neuer Eintrag oben setzt den Punkt am Knopf «Neu». */
 export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] = [
   {
+    titel: "Liechtenstein und Lost Places",
+    datum: "2026-12-24",
+    punkte: [
+      "Liechtenstein ist dabei, mit Auftritt, Fahne, Hymne, Höhepunkten und 46 Wanderungen.",
+      "Bilder erscheinen schneller und zuverlässiger. Wo es kein freies Foto gibt, siehst du den Ort von oben.",
+      "Lost Places: verlassene Hotels, Dörfer und Bergbahnen, vom Grand Hôtel Locarno bis zum Südbahnhotel.",
+      "Über 8000 Kirchen und Klöster, dazu Parlamente, Rathäuser, Gerichte und Nationalbanken.",
+      "Bundeshaus, Grossmünster, Parlament in Wien und weitere Orte sind neu bei den Höhepunkten.",
+    ],
+  },
+  {
     titel: "Schlachten als Film",
     datum: "2026-12-23",
     punkte: [

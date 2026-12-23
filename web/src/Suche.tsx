@@ -33,7 +33,7 @@ const alsAscii = (s: string) =>
     .normalize("NFD")
     .replace(/\p{M}/gu, "");
 
-/** Sucht in beiden Ländern. Das, in dem man gerade ist, geht vor, und fällt ein Dienst aus, genügt der andere. */
+/** Sucht in allen Ländern, der Bund kennt auch Liechtenstein. Das, in dem man gerade ist, geht vor, und fällt ein Dienst aus, genügt der andere. */
 async function sucheStellen(text: string, signal: AbortSignal) {
   const beide = [sucheInDerSchweiz(text, signal), sucheInOesterreich(text, signal)];
   const [hier, dort] = await Promise.allSettled(LAND === "at" ? beide.reverse() : beide);
@@ -119,7 +119,8 @@ async function sucheInDerSchweiz(text: string, signal: AbortSignal): Promise<Ste
       doc.querySelector("i")?.remove();
       const zahlen = a.geom_st_box2d.match(/-?[\d.]+/g)?.slice(1).map(Number) ?? [];
       return {
-        name: doc.body.textContent.replace(/\s+/g, " ").trim(),
+        // Orte in Liechtenstein haben keinen Kanton in der Klammer.
+        name: doc.body.textContent.replace("()", "").replace(/\s+/g, " ").trim(),
         typ: typ.replace("Flurname swisstopo", "Flurname"),
         lon: a.lon,
         lat: a.lat,
@@ -145,7 +146,7 @@ type Props = {
   onOrt: (o: Ort) => void;
   onStelle: (s: Stelle) => void;
   onRoute: (route: string) => void;
-  /** Jemand will suchen: Zeit, die Orte beider Länder zu laden */
+  /** Jemand will suchen: Zeit, die Orte aller Länder zu laden */
   onAnfang: () => void;
 };
 

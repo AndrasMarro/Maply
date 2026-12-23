@@ -81,7 +81,7 @@ export function Spielstand({ stand, imSpiel, onSpiel, onKanton, onZurueck }: Pro
             return (
               <div key={l}>
                 <h3>
-                  {LAENDER[l].regionen}: {alle.filter((k) => stand.kantone.has(k)).length} von {alle.length}
+                  {alle.length > 1 ? `${LAENDER[l].regionen}: ${alle.filter((k) => stand.kantone.has(k)).length} von ${alle.length}` : LAENDER[l].name}
                 </h3>
                 <ul className="kantone">
                   {alle.map((k) => {

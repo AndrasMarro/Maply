@@ -31,6 +31,8 @@ const THEMEN: { name: string; arten: Art[]; stufen: [number, number, number] }[]
   { name: "Denkmäler", arten: ["denkmal"], stufen: [1, 10, 40] },
   { name: "Seen und Wasserfälle", arten: ["natur"], stufen: [1, 5, 20] },
   { name: "Museen und Erlebnisse", arten: ["museum", "erlebnis"], stufen: [1, 5, 20] },
+  { name: "Kirchen und Staatsbauten", arten: ["kirche", "staat"], stufen: [1, 10, 40] },
+  { name: "Lost Places", arten: ["lost"], stufen: [1, 3, 10] },
 ];
 
 /**
@@ -69,8 +71,10 @@ export function berechne(touren: Wanderung[], besuche: Besuche, orte: Ort[], mil
     { name: "Strecke", wert: Math.floor(summe("meter") / 1000), einheit: "km", stufen: [10, 100, 500] },
     // Pilatus, Dufourspitze, Mount Everest
     { name: "Aufstieg", wert: summe("auf"), einheit: "m", stufen: [2128, 4634, 8849] },
-    ...ALLE_LAENDER.map((l): Abzeichen => {
+    ...ALLE_LAENDER.flatMap((l): Abzeichen | [] => {
       const alle = Object.keys(ALLE[l]);
+      // Liechtenstein ist eine einzige Region, da gibt es keine drei Stufen.
+      if (alle.length < 3) return [];
       return { name: LAENDER[l].regionen, wert: alle.filter((k) => kantone.has(k)).length, einheit: "", stufen: [3, Math.ceil(alle.length / 2), alle.length] };
     }),
     ...THEMEN.map(({ name, arten, stufen }): Abzeichen => ({ name, wert: zahl(arten), einheit: "", stufen })),

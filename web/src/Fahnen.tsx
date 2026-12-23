@@ -1,17 +1,19 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { kantonName, landVon } from "./kantone";
-import { LAENDER } from "./land";
+import { ALLE, kantonName, landVon } from "./kantone";
+import { LAENDER, type Land } from "./land";
 import { flagge, HYMNEN, klangVon, seiteVon } from "./symbole";
 import { Zeichen } from "./Zeichen";
 
 const STREIFEN = 12;
+/** Schweizer Fahnen sind quadratisch. */
+const SEITEN: Record<Land, string> = { ch: "1", at: "3 / 2", li: "5 / 3" };
 
 /** Eine wehende Fahne aus schmalen Streifen, die nacheinander auf und ab gehen */
 export function Fahne({ von }: { von: string }) {
   return (
     <span
       className="fahne"
-      style={{ "--bild": `url("${flagge(von)}")`, "--n": STREIFEN, aspectRatio: von === "at" || landVon(von) === "at" ? "3 / 2" : "1" } as CSSProperties}
+      style={{ "--bild": `url("${flagge(von)}")`, "--n": STREIFEN, aspectRatio: SEITEN[landVon(von) ?? (von as Land)] } as CSSProperties}
       aria-hidden="true"
     >
       {Array.from({ length: STREIFEN }, (_, i) => (
@@ -54,7 +56,8 @@ export function Fahnen({ kanton }: { kanton: string }) {
 
   return (
     <div className="fahnen">
-      {[kanton, land].map((wo) => {
+      {/* In Liechtenstein ist beides dasselbe. */}
+      {(Object.keys(ALLE[land]).length > 1 ? [kanton, land] : [land]).map((wo) => {
         const name = wo === land ? LAENDER[land].name : kantonName(kanton);
         const h = HYMNEN[wo];
         if (!h) {

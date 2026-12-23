@@ -1,6 +1,6 @@
 import type { Feature, MultiPolygon } from "geojson";
 import { dekodiere, ladeDatei } from "./laden";
-import { LAENDER, type Land } from "./land";
+import { ALLE_LAENDER, LAENDER, type Land } from "./land";
 
 type Regionen = Record<string, string>;
 
@@ -47,13 +47,15 @@ const OESTERREICH: Regionen = {
   Wien: "Wien",
 };
 
-export const ALLE: Record<Land, Regionen> = { ch: SCHWEIZ, at: OESTERREICH };
+const LIECHTENSTEIN: Regionen = { FL: "Liechtenstein" };
+
+export const ALLE: Record<Land, Regionen> = { ch: SCHWEIZ, at: OESTERREICH, li: LIECHTENSTEIN };
 
 export const landVon = (kurz?: string) =>
   kurz === undefined ? undefined : (Object.keys(ALLE) as Land[]).find((l) => Object.hasOwn(ALLE[l], kurz));
 
 /** Ohne den Namen in Klammern, für Sätze */
-export const kantonName = (kurz: string) => ({ ...SCHWEIZ, ...OESTERREICH })[kurz]?.replace(/ \(.*/, "") ?? kurz;
+export const kantonName = (kurz: string) => ({ ...SCHWEIZ, ...OESTERREICH, ...LIECHTENSTEIN })[kurz]?.replace(/ \(.*/, "") ?? kurz;
 
 /** «Kantone Uri, Bern» oder «Bundesland Tirol», bei Touren über die Grenze beides */
 export const gebiete = (kurze: string[]) =>
@@ -86,8 +88,8 @@ export const ladeKantone = (land: Land) =>
     kantone.map(
       ({ kurz, teile }, id): KantonFlaeche => ({
         type: "Feature",
-        // Über beide Länder eindeutig
-        id: land === "at" ? 100 + id : id,
+        // Über alle Länder eindeutig
+        id: 100 * ALLE_LAENDER.indexOf(land) + id,
         properties: { kurz },
         geometry: { type: "MultiPolygon", coordinates: teile.map((ringe) => ringe.map((r) => dekodiere(r))) },
       }),

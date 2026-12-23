@@ -3,14 +3,15 @@ import { Anreise } from "./Anreise";
 import { hoehepunkt, type Idee, type Reise, REISEN, seltenheit, type useAusflug, type useFusswege } from "./ausflug";
 import { distances } from "./core/core";
 import { type Saison, SAISONS } from "./jahreszeit";
+import { useOrtsbild } from "./fotos";
 import { gebiete, landVon } from "./kantone";
 import { luftlinie } from "./kern";
 import { type Liste, Merken } from "./Merken";
 import { ladeOrte, type Ort, SYMBOL } from "./orte";
+import { Ortsbild } from "./Ortsbild";
 import { distanz } from "./Ortskarte";
 import { SaisonWahl } from "./Tourenliste";
 import { dauer, kilometer } from "./wanderungen";
-import { useArtikel } from "./wikipedia";
 
 const ohneBewegung = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -20,8 +21,7 @@ type KartenProps = { reise: Reise; idee?: Idee; aktiv: boolean; gesperrt: boolea
 
 function Spielkarte({ reise, idee, aktiv, gesperrt, onClick }: KartenProps) {
   const ort = idee && hoehepunkt(idee);
-  const artikel = useArtikel(ort?.wiki);
-  const bild = artikel !== "fehler" && artikel?.bild?.quelle;
+  const bild = useOrtsbild(ort);
   const name = schlichterName(reise);
   return (
     <li>
@@ -37,7 +37,9 @@ function Spielkarte({ reise, idee, aktiv, gesperrt, onClick }: KartenProps) {
         <span className="vorderseite">
           {ort && (
             <>
-              {bild ? <img key="foto" className="foto" src={bild} alt="" /> : <img src={SYMBOL[ort.art]} alt="" width="44" />}
+              <span className="foto">
+                <Ortsbild ort={ort} quelle={bild?.quelle} />
+              </span>
               <span className="wert">{seltenheit(ort)}</span>
               <strong>{ort.name}</strong>
             </>
@@ -190,8 +192,7 @@ type PlanProps = {
 };
 
 function Plan({ reise, idee, saison, wege, liste, rundUm, onOrt, onNeu, onZu }: PlanProps) {
-  const artikel = useArtikel(hoehepunkt(idee).wiki);
-  const bild = artikel !== "fehler" && artikel?.bild;
+  const bild = useOrtsbild(hoehepunkt(idee));
   let nummer = 0;
   const alle = idee.flat();
   const kantone = [...new Set(alle.flatMap((o) => o.kanton ?? []))];

@@ -22,11 +22,10 @@ import type { Besuche } from "./besucht";
 import { type Ebene, type Grundkarte, OSM, RASTER_EBENEN, RASTER_QUELLEN, sichtbareRaster } from "./ebenen";
 import { APP } from "./geraet";
 import { APPKARTEN, kachel, ueberDenSpeicher } from "./kachel";
-import { type KantonFlaeche, kantonName, landVon } from "./kantone";
+import { ALLE, type KantonFlaeche, kantonName, landVon } from "./kantone";
 import { dekodiere, type Punkt } from "./laden";
-import { ALLE_LAENDER, BEIDE, HIER, LAENDER, type Land, SPIELRAUM } from "./land";
+import { ALLE_LAENDER, AUSSENGRENZE, GANZE_KARTE, HIER, LAENDER, type Land, SPIELRAUM } from "./land";
 import { type Ort, ortMitKennung, SYMBOL } from "./orte";
-import { vereint } from "./ring";
 import type { Spiel, Spielzug } from "./spiel";
 import type { Wegpunkt } from "./touren";
 import { type Halt, ladeNetz, linienfarbe, type Netz, NETZEBENEN, STADT_WIEN } from "./netz";
@@ -36,7 +35,6 @@ import { schneideZu, ZUSCHNITT } from "./zuschnitt";
 // MapLibre sucht den Worker sonst neben der gebündelten Datei, wo er nicht liegt.
 setWorkerUrl(workerUrl);
 addProtocol(ZUSCHNITT, schneideZu);
-const { aussen, insel } = vereint(LAENDER.ch.umriss, LAENDER.at.umriss);
 if (APP) addProtocol(APPKARTEN.split(":")[0], kachel);
 
 const DEUTSCH = {
@@ -98,18 +96,19 @@ const STIL: StyleSpecification = {
   version: 8,
   sources: {
     ...RASTER_QUELLEN,
-    // Alles ausser den beiden Ländern, damit sie auf der Übersicht als Insel dastehen
+    // Alles ausser den drei Ländern, damit sie auf der Übersicht als Insel dastehen
     ausland: {
       type: "geojson",
       data: {
         type: "Feature",
         properties: {},
-        geometry: { type: "MultiPolygon", coordinates: [[[[-40, 25], [60, 25], [60, 65], [-40, 65], [-40, 25]], aussen], [insel]] },
+        geometry: { type: "Polygon", coordinates: [[[-40, 25], [60, 25], [60, 65], [-40, 65], [-40, 25]], AUSSENGRENZE] },
       },
     },
     grenze: {
       type: "geojson",
-      data: { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: ALLE_LAENDER.map((l) => LAENDER[l].umriss) } },
+      // Die Grenze von Liechtenstein steckt in den beiden anderen.
+      data: { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: [LAENDER.ch.umriss, LAENDER.at.umriss] } },
     },
     kantone: { type: "geojson", data: LEER, tolerance: 0.2 },
     "kantone-namen": {
@@ -542,12 +541,12 @@ export function sichtbareLaender(karte: MapLibre): Land[] {
   const { left } = rand(0);
   const { clientWidth, clientHeight } = karte.getContainer();
   return ALLE_LAENDER.filter((l) => {
-    const da = Object.keys(AUFTRITTE).filter((k) => {
-      if (landVon(k) !== l) return false;
+    const regionen = Object.keys(ALLE[l]);
+    const da = regionen.filter((k) => {
       const { x, y } = karte.project(AUFTRITTE[k].mitte);
       return x > left && x < clientWidth && y > 0 && y < clientHeight;
     });
-    return da.length > 2;
+    return da.length >= Math.min(3, regionen.length);
   });
 }
 
@@ -574,9 +573,9 @@ export function Karte(p: Props) {
         locale: DEUTSCH,
         transformRequest: APP ? ueberDenSpeicher : undefined,
       });
-      // Weiter weg als beide Länder gibt es nichts zu sehen.
+      // Weiter weg als alle Länder gibt es nichts zu sehen.
       const grenzeZoom = () => {
-        const zoom = m.cameraForBounds(BEIDE, { padding: rand(12) })?.zoom;
+        const zoom = m.cameraForBounds(GANZE_KARTE, { padding: rand(12) })?.zoom;
         if (zoom) m.setMinZoom(zoom - 0.5);
       };
       grenzeZoom();

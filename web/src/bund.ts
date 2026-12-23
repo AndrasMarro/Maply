@@ -103,7 +103,7 @@ export async function schiessplaetzeAn(linie: Punkt[], signal: AbortSignal): Pro
 /** Östlich davon liegt nichts mehr von der Schweiz. */
 export const OSTGRENZE = 10.5;
 
-/** Die Gemeinde an einer Stelle in der Schweiz oder in Österreich, anderswo nichts */
+/** Die Gemeinde an einer Stelle in der Schweiz, in Liechtenstein oder in Österreich, anderswo nichts */
 export async function gemeindeBei(punkt: Punkt, signal: AbortSignal) {
   return (punkt[0] < OSTGRENZE && (await schweizerGemeinde(punkt, signal))) || oesterreicherGemeinde(punkt, signal);
 }
@@ -122,13 +122,14 @@ async function schweizerGemeinde(punkt: Punkt, signal: AbortSignal) {
   // Anfang Jahr fehlt der neue Stand noch, dann gilt der alte.
   const jahr = new Date().getFullYear();
   for (const timeInstant of [jahr, jahr - 1]) {
-    const [g] = await an<{ gemname: string; kanton: string }>(
+    const [g] = await an<{ gemname: string; gde_nr: number; kanton: string }>(
       "ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill",
       [punkt],
       signal,
       { timeInstant },
     );
-    if (g) return { name: g.gemname, kanton: g.kanton };
+    // Die elf Gemeinden von Liechtenstein haben hier keinen Kanton, aber eigene Nummern.
+    if (g) return { name: g.gemname, kanton: g.gde_nr > 7000 && g.gde_nr < 7012 ? "FL" : g.kanton };
   }
 }
 

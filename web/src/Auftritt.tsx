@@ -7,6 +7,7 @@ import { ALLE, type KantonFlaeche, kantonName, landVon, umriss } from "./kantone
 import { auftrittsklang, schalteTon, tonAn } from "./klang";
 import { LAENDER } from "./land";
 import type { Art, Ort } from "./orte";
+import { Ortsbild } from "./Ortsbild";
 import { lies, schreibe } from "./speicher";
 import { useEbene } from "./stapel";
 import type { Wanderung } from "./wanderungen";
@@ -70,13 +71,13 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
 
   const { farben, spruch, hauptort, gipfel } = AUFTRITTE[kanton];
   const asse = useMemo(
-    () => reihenfolge(orte.filter((o) => o.kanton === kanton)).filter((o) => o.wiki).slice(0, 3),
+    () => reihenfolge(orte.filter((o) => o.kanton === kanton)).filter((o) => o.bild || o.wiki).slice(0, 3),
     [orte, kanton],
   );
   const werte = useMemo(() => kraefte(kanton, orte, routen), [kanton, orte, routen]);
   const form = useMemo(() => flaeche && umriss(flaeche), [flaeche]);
-  const [titelbild] = Object.values(useBilder(asse.slice(0, 1).flatMap((o) => o.wiki ?? []), 960));
-  const bilder = useBilder(asse.flatMap((o) => o.wiki ?? []));
+  const [titelbild] = Object.values(useBilder(asse.slice(0, 1), 960));
+  const bilder = useBilder(asse);
   const name = kantonName(kanton);
   const laengstes = Math.max(...name.split(/[ -]/).map((w) => w.length), 5);
 
@@ -133,7 +134,7 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
                 </dt>
                 <dd>
                   <strong>{name === "Höchster Punkt" ? `${wert} m` : wert}</strong>
-                  <small>{platz === 1 ? "Nummer 1" : `Platz ${platz} von ${von}`}</small>
+                  {von > 1 && <small>{platz === 1 ? "Nummer 1" : `Platz ${platz} von ${von}`}</small>}
                 </dd>
                 <i aria-hidden="true" />
               </div>
@@ -145,7 +146,7 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
             {asse.map((o) => (
               <li key={o.id}>
                 <button type="button" onClick={() => onOrt(o)}>
-                  {bilder[o.wiki!] && <img src={bilder[o.wiki!]} alt="" />}
+                  <Ortsbild ort={o} quelle={bilder[o.id]} />
                   <strong>{o.name}</strong>
                 </button>
               </li>
