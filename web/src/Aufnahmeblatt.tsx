@@ -23,7 +23,7 @@ function useJetzt() {
 /** Liegt auf der Karte und zeigt, ob eine Aufnahme läuft. */
 export function Aufnahmeknopf({ a, onClick }: { a: Aufzeichnung; onClick: () => void }) {
   return (
-    <button type="button" className={a.laeuft ? "aufnahmeknopf laeuft" : "aufnahmeknopf"} onClick={onClick}>
+    <button type="button" className={a.laeuft ? "kartenknopf aufnahmeknopf laeuft" : "kartenknopf aufnahmeknopf"} onClick={onClick}>
       {!a.lauf ? "Aufnehmen" : a.laeuft ? <Laufzeit beginn={a.lauf.beginn} /> : "Aufnahme speichern"}
     </button>
   );

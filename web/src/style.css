@@ -1286,12 +1286,19 @@ h4 {
   border-top: 1px solid var(--linie);
 }
 
-/* Aufnahme */
-.aufnahmeknopf {
+/* Knöpfe auf der Karte */
+.kartenknoepfe {
   position: absolute;
   top: 10px;
   left: 10px;
   z-index: 1;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 200px;
+}
+
+.kartenknopf {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1305,7 +1312,16 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
-.aufnahmeknopf:hover {
+p.kartenknopf {
+  padding: 8px 12px;
+}
+
+.kartenknopf[aria-pressed="true"] {
+  background: var(--wald);
+  color: var(--feld);
+}
+
+button.kartenknopf:hover:not([aria-pressed="true"]) {
   background: var(--flaeche);
 }
 
@@ -1333,6 +1349,105 @@ h4 {
 .ortskarte progress {
   width: 100%;
   accent-color: var(--wald);
+}
+
+/* Spielstand */
+.medaillen {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.medaillen li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.medaillen li > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+}
+
+.medaillen span {
+  font-variant-numeric: tabular-nums;
+}
+
+.medaillen progress {
+  grid-column: 1 / -1;
+}
+
+.medaille path {
+  fill: #c8102e;
+}
+
+.medaille circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 3 3;
+  opacity: 0.5;
+}
+
+.medaille text {
+  fill: #1b241f;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.medaille.m0 path {
+  fill: currentColor;
+  opacity: 0.25;
+}
+
+.medaille:not(.m0) circle {
+  stroke: none;
+  opacity: 1;
+}
+
+.medaille.m1 circle {
+  fill: #d08a52;
+}
+
+.medaille.m2 circle {
+  fill: #c3cbd1;
+}
+
+.medaille.m3 circle {
+  fill: #f2c230;
+}
+
+.kantone {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.kantone button {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  place-content: center;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-align: center;
+}
+
+.kantone .da {
+  border-color: var(--wald);
+  background: var(--wald);
+  color: var(--feld);
+  font-weight: 700;
+}
+
+.kantone .da small {
+  color: inherit;
 }
 
 .tasche {
@@ -1446,7 +1561,7 @@ h4 {
     box-shadow: 0 2px 10px rgb(27 36 31 / 0.18);
   }
 
-  .aufnahmeknopf {
+  .kartenknoepfe {
     top: 12px;
     left: 384px;
   }

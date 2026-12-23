@@ -1,5 +1,6 @@
 //! Rechenkern von Maply. Läuft als WebAssembly im Browser.
 
+pub mod fog;
 pub mod gpx;
 pub mod line;
 pub mod paths;
@@ -127,11 +128,23 @@ pub fn along(line: &[f64], lonlat: &[f64], max_m: f64) -> Vec<f64> {
             (w[0], w[1], start - length, length)
         })
         .collect();
+    // Die meisten Orte der Schweiz liegen weit weg vom Weg, die muss man nicht mit jedem Stück vergleichen.
+    let range = |axis: usize| {
+        line.iter().fold((f64::MAX, f64::MIN), |(low, high), p| {
+            (low.min(p[axis]), high.max(p[axis]))
+        })
+    };
+    let ((west, east), (south, north)) = (range(0), range(1));
+    let near = |p: &[f64; 2]| {
+        let (dy, dx) = (max_m / DEGREE, max_m / (DEGREE * p[1].to_radians().cos()));
+        (west - dx..=east + dx).contains(&p[0]) && (south - dy..=north + dy).contains(&p[1])
+    };
     let mut hits: Vec<[f64; 3]> = lonlat
         .as_chunks::<2>()
         .0
         .iter()
         .enumerate()
+        .filter(|(_, p)| near(p))
         .filter_map(|(i, &p)| {
             legs.iter()
                 .map(|&(a, b, start, length)| {
@@ -146,10 +159,12 @@ pub fn along(line: &[f64], lonlat: &[f64], max_m: f64) -> Vec<f64> {
     hits.into_flattened()
 }
 
+/// Meter pro Breitengrad
+const DEGREE: f64 = 111_195.0;
+
 /// Lotfusspunkt von `p` auf der Strecke von `a` nach `b`: Anteil von 0 bis 1 und Abstand in Metern.
 /// Rechnet auf der Ebene um `p`, das genügt für ein paar Kilometer.
 pub fn foot(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> (f64, f64) {
-    const DEGREE: f64 = 111_195.0;
     let flat = |q: [f64; 2]| ((q[0] - p[0]) * DEGREE * p[1].to_radians().cos(), (q[1] - p[1]) * DEGREE);
     let ((ax, ay), (bx, by)) = (flat(a), flat(b));
     let (dx, dy) = (bx - ax, by - ay);
@@ -327,6 +342,20 @@ mod tests {
         );
         assert!((hits[1][1] - 2629.0).abs() < 5.0, "{hits:?}");
         assert!(along(&[], &places, 300.0).is_empty());
+    }
+
+    #[test]
+    fn orte_am_weg_fehlen_auch_am_rand_nicht() {
+        // Ein Raster rund um den Weg, verglichen mit jedem Stück einzeln
+        let line = [8.588, 46.666, 8.594, 46.650, 8.590, 46.636];
+        let grid: Vec<f64> = (0..3600)
+            .flat_map(|i| [8.57 + (i % 60) as f64 * 0.0007, 46.625 + (i / 60) as f64 * 0.0009])
+            .collect();
+        let expected = grid.as_chunks::<2>().0.iter().filter(|&&p| {
+            let legs = line.as_chunks::<2>().0.windows(2);
+            legs.map(|w| foot(p, w[0], w[1]).1).fold(f64::MAX, f64::min) <= 400.0
+        });
+        assert_eq!(along(&line, &grid, 400.0).len() / 3, expected.count());
     }
 
     #[test]
