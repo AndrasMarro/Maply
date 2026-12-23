@@ -1,5 +1,5 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre } from "maplibre-gl";
-import { LAND } from "./land";
+import { landVon } from "./kantone";
 import type { Art, Ort } from "./orte";
 
 /** Ausserhalb von `web`, weil Blender dorthin baut (blender/build_models.py) */
@@ -10,19 +10,38 @@ const MODELL: Partial<Record<Art, string>> = {
   burg: "burg",
   ruine: "burg",
   denkmal: "denkmal",
-  aussicht: "wegweiser",
+  aussicht: "aussicht",
   huette: "berghuette",
   museum: "museum",
-  erlebnis: "stern",
+  erlebnis: "pavillon",
   natur: "see",
   ski: "skilift",
+  advent: "marktstand",
   unterkunft: "berghuette",
   bunker: "bunker",
   sperre: "bunker",
   kriegsdenkmal: "denkmal",
   schlacht: "schlachtfeld",
 };
-const modellVon = (o: Ort) => (o.name?.startsWith("Teufelsbrücke") ? "teufelsbruecke" : MODELL[o.art]);
+/** Hinter manchen Arten steckt Verschiedenes, da entscheidet der Typ. */
+const NACH_TYP: Record<string, string> = {
+  Kirche: "kirche",
+  Kapelle: "kirche",
+  Freizeitpark: "riesenrad",
+  "Zoo oder Tierpark": "riesenrad",
+  Rodelbahn: "riesenrad",
+  Labyrinth: "riesenrad",
+  Theater: "museum",
+  Oper: "museum",
+  "Bekanntes Gebäude": "museum",
+  Markt: "marktstand",
+  Gedenktafel: "tafel",
+  Stolperstein: "tafel",
+};
+/** Kleine Dinge bleiben klein, sonst drängen sie sich vor die Burgen. */
+const GROESSE: Record<string, number> = { aussicht: 0.68, tafel: 0.68, pavillon: 0.88, bunker: 0.85 };
+const IN_OESTERREICH = "@at";
+const modellVon = (o: Ort) => (o.name?.startsWith("Teufelsbrücke") ? "teufelsbruecke" : (NACH_TYP[o.typ] ?? MODELL[o.art]));
 export const hatModell = (o: Ort) => modellVon(o) !== undefined;
 const STEINMANN = "steinmaennchen";
 
@@ -228,7 +247,7 @@ export class Modelle implements CustomLayerInterface {
     const da = this.netze.get(name);
     if (da) return typeof da === "object" ? da : undefined;
     this.netze.set(name, "laedt");
-    fetch(DATEIEN[`../../models/${name}.glb`])
+    fetch(DATEIEN[`../../models/${name.replace(IN_OESTERREICH, "")}.glb`])
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.arrayBuffer();
@@ -237,7 +256,7 @@ export class Modelle implements CustomLayerInterface {
         if (this.netze.get(name) !== "laedt") return;
         const { gl } = this;
         const ecken = liesGlb(datei);
-        if (LAND === "at" && name === "berghuette") hisseOesterreich(ecken);
+        if (name.endsWith(IN_OESTERREICH)) hisseOesterreich(ecken);
         const feld = gl.createVertexArray();
         gl.bindVertexArray(feld);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -296,8 +315,10 @@ export class Modelle implements CustomLayerInterface {
       if (t < 1) waechst = true;
       // Schiesst leicht über das Ziel hinaus und federt zurück
       const s = einheit * (1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
-      gl.uniform1f(blass, gesammelt ? 0 : 0.62);
-      zeichne(modellVon(ort)!, x, y, hoehe * meter, s);
+      gl.uniform1f(blass, gesammelt ? 0 : 0.22);
+      const modell = modellVon(ort)!;
+      const fahne = modell === "berghuette" && landVon(ort.kanton) === "at" ? IN_OESTERREICH : "";
+      zeichne(modell + fahne, x, y, hoehe * meter, s * (GROESSE[modell] ?? 1));
       if (gesammelt) zeichne(STEINMANN, x + 5.2 * s, y + 4 * s, hoehe * meter, s * 0.5);
     }
     gl.bindVertexArray(null);

@@ -1,23 +1,31 @@
 {
+  "spruch": "Mit 37 Booten fängt es an",
   "einleitung": "Die Limmat trennt die Heere: links die Franzosen unter André Masséna, rechts die Russen unter Alexander Korsakow, die auch Zürich halten. Suworow ist über den Gotthard unterwegs, um die Russen zu verstärken. Masséna will angreifen, bevor er da ist.",
   "ausgang": "Die Franzosen verlieren rund 6000 Mann, die Verbündeten 3000 und dazu 8000 Gefangene. Suworow kommt zu spät und muss über die Berge ausweichen, Russland verlässt danach das Bündnis. Auf dem Zürichberg erinnert ein Denkmal an die Schlacht, ob dem Kloster Fahr ein Stein an die gefallenen Kosaken.",
+  "ergebnis": { "text": "Zürich gehört den Franzosen", "seite": 1 },
   "seiten": ["Russen und Österreicher", "Franzosen"],
   "quellen": {
     "wiki": { "name": "Wikipedia: Zweite Schlacht um Zürich", "url": "https://de.wikipedia.org/wiki/Zweite_Schlacht_um_Z%C3%BCrich" },
-    "gotthard": { "name": "Wikipedia (englisch): Battle of Gotthard Pass", "url": "https://en.wikipedia.org/wiki/Battle_of_Gotthard_Pass" }
+    "gotthard": { "name": "Wikipedia (englisch): Battle of Gotthard Pass", "url": "https://en.wikipedia.org/wiki/Battle_of_Gotthard_Pass" },
+    "englisch": { "name": "Wikipedia (englisch): Second Battle of Zurich", "url": "https://en.wikipedia.org/wiki/Second_Battle_of_Zurich" }
+  },
+  "heere": {
+    "mann": [27100, 35400],
+    "text": "Zahlen für die Schlacht bei Zürich, ohne die Kämpfe an der Linth. Andere Quellen zählen 19’600 bis 30’000 Russen.",
+    "quellen": ["englisch"]
   },
   "einheiten": {
-    "bruecke": { "name": "Schiffbrücke", "seite": 1, "staerke": "Boote und Balken auf Wagen" },
-    "oudinot": { "name": "Oudinot", "seite": 1, "staerke": "zuerst die Division Lorge mit 8000, dann 15’000 Mann" },
-    "massena": { "name": "Masséna", "seite": 1, "staerke": "mit der Brigade Klein" },
-    "menard": { "name": "Ménard", "seite": 1, "staerke": "Ablenkung an der unteren Limmat" },
-    "mortier": { "name": "Mortier", "seite": 1, "staerke": "Ablenkung bei Wollishofen" },
-    "soult": { "name": "Soult", "seite": 1, "staerke": "eine Division" },
-    "markow": { "name": "Markow", "seite": 0, "staerke": "2600 Russen von Würenlos bis Wipkingen" },
-    "durassow": { "name": "Durassow", "seite": 0, "staerke": "Russen an der unteren Limmat" },
-    "korsakow": { "name": "Korsakow", "seite": 0, "staerke": "insgesamt rund 22’000 Mann" },
-    "ausfall": { "name": "Russen im Sihlfeld", "seite": 0 },
-    "hotze": { "name": "Hotze", "seite": 0, "staerke": "Österreicher an der Linth" }
+    "bruecke": { "name": "Schiffbrücke", "seite": 1, "zahl": "Schiffbrücke", "bloecke": 1, "staerke": "Boote und Balken auf Wagen", "zeichen": "schiff" },
+    "oudinot": { "name": "Oudinot", "seite": 1, "mann": 8000, "staerke": "zuerst die Division Lorge mit 26 Geschützen" },
+    "massena": { "name": "Masséna", "seite": 1, "zahl": "Brigade Klein", "bloecke": 3, "staerke": "mit der Brigade Klein" },
+    "menard": { "name": "Ménard", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "Ablenkung an der unteren Limmat" },
+    "mortier": { "name": "Mortier", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "Ablenkung bei Wollishofen" },
+    "soult": { "name": "Soult", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "eine Division" },
+    "markow": { "name": "Markow", "seite": 0, "mann": 2600, "staerke": "Russen von Würenlos bis Wipkingen" },
+    "durassow": { "name": "Durassow", "seite": 0, "mann": 3500, "staerke": "Russen an der unteren Limmat" },
+    "korsakow": { "name": "Korsakow", "seite": 0, "mann": 22000, "staerke": "Zahl für alle Russen um Zürich" },
+    "ausfall": { "name": "Russen im Sihlfeld", "seite": 0, "mann": 10300, "staerke": "unter Gortschakow" },
+    "hotze": { "name": "Hotze", "seite": 0, "mann": 20000, "staerke": "Österreicher an der Linth" }
   },
   "schritte": [
     {
@@ -52,6 +60,8 @@
         "mortier": [[8.524, 47.337], [8.532, 47.345]],
         "korsakow": [[8.5415, 47.372]]
       },
+      "takt": { "menard": [0, 0.4], "mortier": [0, 0.4], "oudinot": [0.1, 0.7], "markow": [0.35, 0.9] },
+      "geschlagen": ["markow"],
       "kaempfe": [{ "name": "Kloster Fahr", "punkt": [8.4404, 47.4092] }]
     },
     {
@@ -66,6 +76,8 @@
         "soult": [[9.025, 47.15], [9.0469, 47.1588], [9.026, 47.213]],
         "hotze": [[9.0469, 47.1588], [9.026, 47.213], [9.044, 47.262]]
       },
+      "takt": { "soult": [0, 0.7], "hotze": [0.3, 1] },
+      "geschlagen": ["hotze"],
       "kaempfe": [{ "name": "Schänis", "punkt": [9.0469, 47.1588] }]
     },
     {
@@ -73,6 +85,7 @@
       "von": "1799-09-25T09:00",
       "bis": "1799-09-25T20:00",
       "titel": "Vorstoss auf den Zürichberg",
+      "mann": { "oudinot": 15000 },
       "text": "Oudinot rückt mit 15’000 Mann über Höngg gegen die Stadt vor. Am Milchbuck, wo die Strasse nach Winterthur durchführt, wird hart gekämpft. Auf der anderen Seite greifen Russen aus dem Sihlfeld Richtung Waldegg an, Masséna wirft sie zurück.",
       "ungefaehr": "Die Wege sind entlang der genannten Orte geschätzt.",
       "quellen": ["wiki"],
@@ -83,6 +96,7 @@
         "mortier": [[8.532, 47.345]],
         "korsakow": [[8.5415, 47.372]]
       },
+      "geschlagen": ["ausfall"],
       "kaempfe": [{ "name": "Milchbuck", "punkt": [8.5372, 47.3949] }, { "name": "Sihlfeld", "punkt": [8.495, 47.372] }]
     },
     {
@@ -90,6 +104,7 @@
       "von": "1799-09-26T07:00",
       "bis": "1799-09-26T20:00",
       "titel": "Ausbruch aus Zürich",
+      "mann": { "oudinot": 15000 },
       "text": "Korsakow erfährt, dass Hotze tot ist und die Linth verloren. Er droht in der Stadt eingeschlossen zu werden. Mit einem verzweifelten Angriff am Milchbuck kommt ein Teil der Russen Richtung Winterthur durch, Ausrüstung, Vorräte und Tausende Soldaten bleiben zurück. Die Franzosen ziehen in Zürich ein.",
       "ungefaehr": "Der Weg bis Winterthur ist geschätzt.",
       "quellen": ["wiki", "gotthard"],
@@ -99,6 +114,7 @@
         "massena": [[8.504, 47.3747], [8.5395, 47.3735]],
         "mortier": [[8.532, 47.345], [8.539, 47.366]]
       },
+      "geschlagen": ["korsakow"],
       "kaempfe": [{ "name": "Milchbuck", "punkt": [8.5372, 47.3949] }]
     }
   ]

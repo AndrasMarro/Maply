@@ -1,0 +1,195 @@
+{
+  "spruch": "Zwei Monate Belagerung, ein Tag Entscheidung",
+  "einleitung": "Der Grosswesir Kara Mustafa Pascha führt das osmanische Heer gegen Wien, die Hauptstadt des Kaisers. Kaiser Leopold I. verlässt die Stadt und sucht Verbündete. Ernst Rüdiger von Starhemberg soll sie halten, bis Hilfe kommt.",
+  "ausgang": "Auf der Seite der Verbündeten sterben rund 2000 Menschen, auf der osmanischen etwa 10’000. Kara Mustafa sammelt einen Teil des Heers erst jenseits der Schwechat und zieht nach Ungarn ab. An den Tag erinnern das Sobieski-Denkmal auf dem Kahlenberg und viele Namen und Tafeln in den Weindörfern darunter.",
+  "ergebnis": { "text": "Wien ist frei", "seite": 0 },
+  "seiten": ["Kaiser, Polen und Verbündete", "Osmanisches Heer"],
+  "quellen": {
+    "belagerung": { "name": "Wikipedia: Zweite Wiener Türkenbelagerung", "url": "https://de.wikipedia.org/wiki/Zweite_Wiener_T%C3%BCrkenbelagerung" },
+    "kahlenberg": { "name": "Wikipedia: Schlacht am Kahlenberg", "url": "https://de.wikipedia.org/wiki/Schlacht_am_Kahlenberg" },
+    "collector": { "name": "TheCollector: Battle of Vienna (englisch)", "url": "https://www.thecollector.com/battle-vienna-ended-ottoman-expansion-europe/" },
+    "aufstellung": { "name": "Wikipedia (englisch): Battle of Vienna order of battle", "url": "https://en.wikipedia.org/wiki/Battle_of_Vienna_order_of_battle" }
+  },
+  "heere": {
+    "mann": [74000, 100000],
+    "text": "Das Entsatzheer ist recht genau bekannt: 39’600 Mann zu Fuss, 34’400 zu Pferd und 152 Geschütze. Beim osmanischen Heer gehen die Zahlen weit auseinander, von 28’400 bis 100’000 am Tag der Schlacht.",
+    "quellen": ["kahlenberg", "belagerung", "aufstellung"]
+  },
+  "anlagen": [
+    { "art": "mauer", "name": "Stadtmauer", "punkte": [[16.3611, 48.2104], [16.3614, 48.2124], [16.3637, 48.2147], [16.3682, 48.2166], [16.3735, 48.2146], [16.38, 48.2128], [16.3815, 48.2098], [16.3793, 48.2073], [16.3767, 48.205], [16.3733, 48.2035], [16.3683, 48.2043], [16.3635, 48.2068]] },
+    { "art": "graben", "name": "Laufgräben", "punkte": [[16.353, 48.2068], [16.3565, 48.207], [16.3598, 48.2088], [16.3611, 48.2104]], "ab": 2 },
+    { "art": "graben", "punkte": [[16.353, 48.2068], [16.357, 48.2056], [16.3605, 48.2058], [16.3635, 48.2068]], "ab": 2 }
+  ],
+  "einheiten": {
+    "stadt": { "name": "Starhemberg", "seite": 0, "mann": 16000, "staerke": "11’000 Soldaten und 5000 Bürger und Freiwillige", "zeichen": "festung" },
+    "ausfall": { "name": "Ausfall der Wiener", "seite": 0 },
+    "lothringen": { "name": "Karl von Lothringen", "seite": 0, "mann": 21000, "staerke": "kaiserliche Truppen, 12’900 davon zu Pferd", "reiter": true },
+    "reich": { "name": "Bayern, Sachsen, Franken", "seite": 0, "mann": 29000, "staerke": "10’500 Bayern, 9000 Sachsen und 9500 aus Franken und Schwaben" },
+    "sobieski": { "name": "König Sobieski", "seite": 0, "mann": 24000, "staerke": "polnisches Heer mit den Flügelhusaren, 14’000 davon zu Pferd", "reiter": true },
+    "mustafa": { "name": "Kara Mustafa", "seite": 1, "mann": 100000, "staerke": "Hauptlager auf der Schmelz, die Zahl gilt für das ganze Heer" },
+    "graben": { "name": "Janitscharen", "seite": 1, "staerke": "in den Laufgräben vor der Stadtmauer" },
+    "insel": { "name": "Hizir Pascha", "seite": 1, "staerke": "Truppen in der Leopoldstadt" },
+    "rechts": { "name": "Rechter Flügel", "seite": 1 }
+  },
+  "schritte": [
+    {
+      "zeit": "7. bis 14. Juli",
+      "von": "1683-07-07T08:00",
+      "bis": "1683-07-14T18:00",
+      "titel": "Das Heer kommt",
+      "mann": { "lothringen": 11000, "mustafa": 120000 },
+      "text": "Bei Petronell greifen Krimtataren die kaiserlichen Truppen an, Karl von Lothringen kann sich lösen. Danach verlässt die kaiserliche Familie Wien, rund 80’000 Menschen gehen ebenfalls. Am 14. Juli steht das osmanische Heer vor der Stadt. Kara Mustafa lässt auf der Schmelz seine Zelte aufschlagen und fordert die Übergabe. Starhemberg lehnt ab.",
+      "ungefaehr": "Die Wege zwischen Petronell und Wien sind geschätzt.",
+      "quellen": ["belagerung"],
+      "wege": {
+        "mustafa": [[16.8658, 48.1147], [16.66, 48.115], [16.4786, 48.1411], [16.38, 48.158], [16.33, 48.18], [16.3203, 48.2033]],
+        "lothringen": [[16.84, 48.12], [16.64, 48.128], [16.49, 48.153], [16.42, 48.197], [16.39, 48.22]],
+        "stadt": [[16.3725, 48.2088]]
+      },
+      "takt": { "lothringen": [0, 0.7], "mustafa": [0.1, 1] },
+      "kaempfe": [{ "name": "Petronell", "punkt": [16.8658, 48.1147] }]
+    },
+    {
+      "zeit": "16. und 17. Juli",
+      "von": "1683-07-16T06:00",
+      "bis": "1683-07-17T20:00",
+      "titel": "Der Ring schliesst sich",
+      "mann": { "lothringen": 11000, "mustafa": 120000 },
+      "text": "Nur über die Donauinseln ist die Stadt noch erreichbar. Osmanische Truppen gehen durch den seichten Flussarm, Karl von Lothringen zieht sich mit der Reiterei nach Jedlesee ans andere Ufer zurück. Die Leopoldstadt brennt, die Brücken fallen. Jetzt ist Wien von allen Seiten eingeschlossen.",
+      "ungefaehr": "Die Übergänge über die damaligen Donauarme sind geschätzt.",
+      "quellen": ["belagerung"],
+      "wege": {
+        "lothringen": [[16.39, 48.22], [16.382, 48.245], [16.3864, 48.2678]],
+        "insel": [[16.415, 48.19], [16.402, 48.205], [16.385, 48.218]],
+        "mustafa": [[16.3203, 48.2033]],
+        "stadt": [[16.3725, 48.2088]]
+      },
+      "takt": { "lothringen": [0, 0.7], "insel": [0.25, 1] },
+      "kaempfe": [{ "name": "Leopoldstadt", "punkt": [16.387, 48.217] }]
+    },
+    {
+      "zeit": "23. Juli bis 6. September",
+      "von": "1683-07-23T06:00",
+      "bis": "1683-09-06T06:00",
+      "titel": "Krieg unter der Erde",
+      "mann": { "mustafa": 120000 },
+      "text": "Die Belagerer graben sich an die Burgbastei und die Löwelbastei heran und sprengen Mine um Mine. In den Kellern horchen die Wiener, ob unter ihnen gegraben wird. Am 4. September reisst eine Mine ein acht Meter breites Loch in die Burgbastei, der Sturm danach scheitert knapp. Da können in Wien noch rund 5000 Männer kämpfen. Vom Stephansdom steigen nachts Raketen als Hilferuf auf.",
+      "ungefaehr": "Der Verlauf der Laufgräben ist vereinfacht. Von der Stadtmauer steht heute nur noch wenig, die Löwelbastei lag beim heutigen Burgtheater.",
+      "quellen": ["belagerung", "kahlenberg"],
+      "wege": {
+        "graben": [[16.345, 48.2055], [16.352, 48.2085], [16.355, 48.2065], [16.3598, 48.2088]],
+        "mustafa": [[16.3203, 48.2033]],
+        "insel": [[16.385, 48.218]],
+        "stadt": [[16.3725, 48.2088]]
+      },
+      "kaempfe": [{ "name": "Löwelbastei", "punkt": [16.3611, 48.2104] }, { "name": "Burgbastei", "punkt": [16.3635, 48.2068] }]
+    },
+    {
+      "zeit": "6. bis 8. September",
+      "von": "1683-09-06T06:00",
+      "bis": "1683-09-08T20:00",
+      "titel": "Treffpunkt Tulln",
+      "mann": { "stadt": 5000 },
+      "text": "Endlich kommt das Entsatzheer zusammen. Bayern, Sachsen, Franken und Schwaben gehen bei Krems über die Donau, das polnische Heer bei Tulln. Der Kaiser hat König Jan Sobieski den Oberbefehl überlassen. Die Tataren, die den Übergang bewachen sollen, greifen nicht ein.",
+      "ungefaehr": "Eingezeichnet ist nur das letzte Stück der Anmärsche, die Wege sind geschätzt.",
+      "quellen": ["belagerung", "kahlenberg"],
+      "wege": {
+        "sobieski": [[16.02, 48.41], [16.045, 48.37], [16.05, 48.3333]],
+        "reich": [[15.6103, 48.4108], [15.63, 48.385], [15.8, 48.355], [15.95, 48.335], [16.047, 48.328]],
+        "lothringen": [[16.09, 48.375], [16.07, 48.355], [16.058, 48.335]],
+        "graben": [[16.3598, 48.2088]],
+        "mustafa": [[16.3203, 48.2033]],
+        "stadt": [[16.3725, 48.2088]]
+      },
+      "takt": { "lothringen": [0.3, 0.8], "sobieski": [0.4, 1] }
+    },
+    {
+      "zeit": "9. bis 11. September",
+      "von": "1683-09-09T08:00",
+      "bis": "1683-09-11T18:00",
+      "titel": "Quer durch den Wienerwald",
+      "mann": { "stadt": 5000 },
+      "text": "In drei Kolonnen zieht das Heer über schlechte Wege durch den Wald. Der Tross bleibt zurück, zwei Tage lang gibt es nichts zu essen. Kara Mustafa hat die Höhen nicht befestigt. Am 11. September stehen die Verbündeten auf dem Kahlenberg und dem Leopoldsberg und sehen auf die belagerte Stadt hinunter.",
+      "ungefaehr": "Die drei Wege durch den Wienerwald sind geschätzt.",
+      "quellen": ["belagerung", "kahlenberg"],
+      "wanderung": "osm2193036",
+      "wege": {
+        "lothringen": [[16.058, 48.335], [16.2094, 48.3278], [16.3266, 48.3072], [16.336, 48.29], [16.3453, 48.2789]],
+        "reich": [[16.047, 48.328], [16.1453, 48.3008], [16.23, 48.295], [16.3086, 48.2906], [16.3333, 48.2761]],
+        "sobieski": [[16.05, 48.3333], [16.1453, 48.3008], [16.2532, 48.2669], [16.282, 48.2555]],
+        "rechts": [[16.3549, 48.2412], [16.3642, 48.2594]],
+        "graben": [[16.3598, 48.2088]],
+        "mustafa": [[16.3203, 48.2033]],
+        "stadt": [[16.3725, 48.2088]]
+      },
+      "takt": { "lothringen": [0, 0.85], "reich": [0.05, 0.95], "sobieski": [0.1, 1], "rechts": [0.7, 1] }
+    },
+    {
+      "zeit": "12. September, Morgen",
+      "von": "1683-09-12T05:00",
+      "bis": "1683-09-12T13:00",
+      "titel": "Kampf um die Weindörfer",
+      "mann": { "stadt": 5000 },
+      "text": "Schon im Morgengrauen wird unterhalb des Leopoldsbergs gekämpft. Karl von Lothringen geht gegen den schwachen rechten Flügel der Osmanen vor, neben ihm kommt das Fussvolk vom Kahlenberg herunter. Bis Mittag sind Nussdorf und Heiligenstadt genommen. Die Polen haben den weitesten Weg und sind noch im Wald.",
+      "ungefaehr": "Die Aufstellung ist aus Beschreibungen geschätzt. Der durchgezogene Weg folgt dem heutigen Wanderweg vom Kahlenberg nach Heiligenstadt.",
+      "quellen": ["kahlenberg", "collector"],
+      "wanderung": "osm16051091",
+      "wege": {
+        "lothringen": [[16.3453, 48.2789], [16.355, 48.2747], [16.361, 48.266], [16.3642, 48.2594]],
+        "reich": [{ "wanderung": "osm16051091", "teil": [0, 0.3] }],
+        "sobieski": [[16.282, 48.2555], [16.283, 48.245], [16.2919, 48.2355]],
+        "rechts": [[16.3642, 48.2594], [16.3583, 48.255], [16.3549, 48.2412]],
+        "graben": [[16.3598, 48.2088]],
+        "mustafa": [[16.3203, 48.2033]],
+        "stadt": [[16.3725, 48.2088]]
+      },
+      "takt": { "lothringen": [0, 0.75], "reich": [0.15, 0.95], "rechts": [0.55, 1], "sobieski": [0.2, 1] },
+      "kaempfe": [{ "name": "Nussdorf", "punkt": [16.3642, 48.2594] }, { "name": "Heiligenstadt", "punkt": [16.3583, 48.255] }]
+    },
+    {
+      "zeit": "12. September, später Nachmittag",
+      "von": "1683-09-12T16:00",
+      "bis": "1683-09-12T18:30",
+      "titel": "Die Reiter brechen durch",
+      "mann": { "stadt": 5000 },
+      "text": "Nach dem mühsamen Abstieg stehen die polnischen Reiter endlich im offenen Gelände. Sobieski lässt sie angreifen, voran die Husaren. Das ganze Heer geht zum Angriff über. Auch die Wiener wagen einen Ausfall und stürmen die Laufgräben. Die osmanischen Linien brechen.",
+      "ungefaehr": "Die Wege der Reiter sind geschätzt.",
+      "quellen": ["kahlenberg", "belagerung"],
+      "wege": {
+        "sobieski": [[16.2919, 48.2355], [16.3106, 48.2355], [16.3214, 48.2217], [16.3195, 48.2065]],
+        "lothringen": [[16.3642, 48.2594], [16.3549, 48.2412], [16.345, 48.2255]],
+        "reich": [[16.3576, 48.2541], [16.3428, 48.2444], [16.3337, 48.2353], [16.332, 48.222]],
+        "ausfall": [[16.3655, 48.209], [16.3575, 48.2085]],
+        "rechts": [[16.3549, 48.2412], [16.338, 48.217], [16.33, 48.193]],
+        "graben": [[16.3598, 48.2088], [16.345, 48.2], [16.335, 48.19]],
+        "mustafa": [[16.3203, 48.2033]],
+        "stadt": [[16.3725, 48.2088]]
+      },
+      "takt": { "sobieski": [0.1, 0.9], "lothringen": [0, 0.7], "reich": [0, 0.8], "ausfall": [0.6, 0.85], "rechts": [0.15, 0.9], "graben": [0.65, 1] },
+      "geschlagen": ["rechts", "graben"],
+      "kaempfe": [{ "name": "Reiterangriff", "punkt": [16.3214, 48.2217] }, { "name": "Laufgräben", "punkt": [16.3598, 48.2088] }]
+    },
+    {
+      "zeit": "12. September, Abend, bis 13. September",
+      "von": "1683-09-12T18:30",
+      "bis": "1683-09-13T12:00",
+      "titel": "Flucht und Einzug",
+      "mann": { "stadt": 5000 },
+      "text": "Das osmanische Heer lässt Zelte, Geschütze und Vorräte zurück. Erst jenseits der Schwechat kann Kara Mustafa einen Teil seiner Leute sammeln. Sobieski behält das Zelt des Grosswesirs und zieht am nächsten Tag in Wien ein. Unter der Stadtmauer finden die Wiener mehrere fertig geladene Minen.",
+      "ungefaehr": "Der Fluchtweg ist geschätzt.",
+      "quellen": ["belagerung", "kahlenberg"],
+      "wanderung": "osm16051091",
+      "wege": {
+        "mustafa": [[16.3203, 48.2033], [16.33, 48.18], [16.38, 48.158], [16.4786, 48.1411], [16.56, 48.125]],
+        "graben": [[16.335, 48.19], [16.375, 48.163], [16.47, 48.146]],
+        "rechts": [[16.33, 48.193], [16.37, 48.166], [16.45, 48.15]],
+        "sobieski": [[16.3195, 48.2065], [16.345, 48.2035], [16.366, 48.207]],
+        "lothringen": [[16.345, 48.2255]],
+        "reich": [[16.332, 48.222]],
+        "stadt": [[16.3725, 48.2088]]
+      },
+      "takt": { "mustafa": [0, 0.7], "graben": [0.05, 0.7], "rechts": [0, 0.7], "sobieski": [0.75, 1] },
+      "geschlagen": ["mustafa", "graben", "rechts"]
+    }
+  ]
+}

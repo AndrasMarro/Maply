@@ -1,6 +1,7 @@
 import { tiles_along } from "./core/core";
-import { type Grundkarte, kachelAdresse } from "./ebenen";
+import { type Grundkarte, kachelAdresse, speicherbareIn } from "./ebenen";
 import type { Punkt } from "./laden";
+import { type Land } from "./land";
 import { heute } from "./speicher";
 
 /** Von der Übersicht bis zu der Stufe, auf der man Wege und Häuser erkennt */
@@ -11,13 +12,13 @@ const HOECHSTENS = 1000;
 const RAND_M = 500;
 const INFO = "info";
 
-/** Jede Tour hat ihren eigenen Speicher. Im Browser sucht der Service Worker (public/sw.js) in allen, in der App `kachel`. */
+/** Jede Tour hat ihren eigenen Speicher. Im Browser sucht der Service Worker (public/sw.js) in allen, in der App `kachel` (kachel.ts). */
 const name = (tour: string) => `maply-karte-${tour}`;
 
 export type Gespeichert = { karte: Grundkarte; stand: string; bytes: number };
 
 /** Adressen aller Kacheln in einem Streifen um die Linie. Lange Touren bekommen eine Stufe weniger. */
-export function kachelnUm(linie: Punkt[], karte: Grundkarte): string[] {
+export function kachelnUm(land: Land, linie: Punkt[], karte: Grundkarte): string[] {
   const lonlat = Float64Array.from(linie.flat());
   let zahlen = new Uint32Array();
   for (let bis = BIS; bis > VON; bis--) {
@@ -25,7 +26,7 @@ export function kachelnUm(linie: Punkt[], karte: Grundkarte): string[] {
     if (zahlen.length / 3 <= HOECHSTENS) break;
   }
   return Array.from({ length: zahlen.length / 3 }, (_, i) =>
-    kachelAdresse(karte, zahlen[3 * i], zahlen[3 * i + 1], zahlen[3 * i + 2]),
+    kachelAdresse(land, speicherbareIn(land, karte), zahlen[3 * i], zahlen[3 * i + 1], zahlen[3 * i + 2]),
   );
 }
 
@@ -82,17 +83,4 @@ export async function speichereKarte(
     if (!vorher) await vergissKarte(tour);
     throw e;
   }
-}
-
-const KARTEN = ["https://wmts.geo.admin.ch/", "https://mapsneu.wien.gv.at/"];
-/** In der App läuft kein Service Worker. MapLibre fragt darum über diese Adresse bei `kachel` nach. */
-export const APPKARTEN = "maply-kachel://";
-export const ueberDenSpeicher = (url: string) => ({ url: KARTEN.some((k) => url.startsWith(k)) ? url.replace("https://", APPKARTEN) : url });
-
-/** Eine Kachel aus einer der gespeicherten Karten, sonst aus dem Netz. Wie in public/sw.js, nur ohne Erneuern. */
-export async function kachel({ url }: { url: string }, halt: AbortController) {
-  const adresse = url.replace(APPKARTEN, "https://");
-  const antwort = (await caches.match(adresse, { ignoreVary: true })) ?? (await fetch(adresse, { signal: halt.signal }));
-  if (!antwort.ok) throw Object.assign(new Error(`Kachel: HTTP ${antwort.status}`), { status: antwort.status });
-  return { data: await antwort.arrayBuffer() };
 }

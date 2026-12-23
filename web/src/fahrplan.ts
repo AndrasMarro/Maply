@@ -1,13 +1,15 @@
 import { luftlinie } from "./kern";
-import { HIER, LAND } from "./land";
+import { LAENDER, LAND, landBei, type Land } from "./land";
 
 /** Beide Fahrpläne brauchen keinen Schlüssel. Verbindungen fragt Maply nur auf Wunsch ab. */
 const DIENST = "https://transport.opendata.ch/v1";
 const TRANSITOUS = "https://api.transitous.org/api";
-export const FAHRPLAN =
-  LAND === "at"
-    ? { name: "Transitous", adresse: "https://transitous.org/sources/", beispiel: "Salzburg" }
-    : { name: "transport.opendata.ch", adresse: "https://transport.opendata.ch/", beispiel: "Bern" };
+export const FAHRPLAN: Record<Land, { name: string; adresse: string; beispiel: string }> = {
+  ch: { name: "transport.opendata.ch", adresse: "https://transport.opendata.ch/", beispiel: "Bern" },
+  at: { name: "Transitous", adresse: "https://transitous.org/sources/", beispiel: "Salzburg" },
+};
+/** Welcher Fahrplan für ein Ziel gilt. In Liechtenstein ist es der schweizerische. */
+export const fahrplanland = (ziel: Ziel): Land => landBei(ziel) ?? (ziel.lon < 9.7 ? "ch" : LAND);
 
 export type Ziel = { lon: number; lat: number };
 export type Haltestelle = { id: string; name: string; meter: number; mittel: string };
@@ -58,13 +60,13 @@ async function frage<T>(pfad: string, angaben: Record<string, string>, signal: A
 
 /** Von jedem Verkehrsmittel die nächste Haltestelle, nach Entfernung */
 export async function haltestellenBei(ziel: Ziel, signal: AbortSignal): Promise<Haltestelle[]> {
-  const alle = await (LAND === "at" ? halteInOesterreich : halteInDerSchweiz)(ziel, signal);
+  const alle = await (fahrplanland(ziel) === "at" ? halteInOesterreich : halteInDerSchweiz)(ziel, signal);
   const gesehen = new Set<string>();
   return alle.sort((a, b) => a.meter - b.meter).filter((h) => !gesehen.has(h.mittel) && gesehen.add(h.mittel));
 }
 
-export const verbindungen = (von: string, nach: string, wann: string, signal: AbortSignal) =>
-  (LAND === "at" ? inOesterreich : inDerSchweiz)(von, nach, wann, signal);
+export const verbindungen = (land: Land, von: string, nach: string, wann: string, signal: AbortSignal) =>
+  (land === "at" ? inOesterreich : inDerSchweiz)(von, nach, wann, signal);
 
 /** Bezeichnungen bei Transitous. Was hier fehlt, ist ein Zug. */
 const FAHRZEUGE: Record<string, string> = {
@@ -111,8 +113,8 @@ async function inOesterreich(von: string, nach: string, wann: string, signal: Ab
   type Fund = { type: string; id: string; lat: number; lon: number };
   const finde = async (text: string) => {
     if (kennungen.has(text)) return text;
-    // Gleich gute Treffer im gewählten Land gehen vor.
-    const [west, sued, ost, nord] = HIER.rahmen;
+    // Gleich gute Treffer in Österreich gehen vor.
+    const [west, sued, ost, nord] = LAENDER.at.rahmen;
     const funde = await frage<Fund[]>(
       "v1/geocode",
       { text, type: "STOP", language: "de", place: `${(sued + nord) / 2},${(west + ost) / 2}`, placeBias: "1" },

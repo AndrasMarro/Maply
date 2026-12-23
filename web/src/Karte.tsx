@@ -19,23 +19,25 @@ import { AUFTRITTE } from "./auftritte";
 import type { Mitte } from "./auswahl";
 import type { Idee, useFusswege } from "./ausflug";
 import type { Besuche } from "./besucht";
-import { ALLE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN, OSM, RASTER_EBENEN, RASTER_QUELLEN } from "./ebenen";
+import { type Ebene, type Grundkarte, OSM, RASTER_EBENEN, RASTER_QUELLEN, sichtbareRaster } from "./ebenen";
 import { APP } from "./geraet";
-import { KANTONE, type KantonFlaeche, kantonName } from "./kantone";
-import { APPKARTEN, kachel, ueberDenSpeicher } from "./kartenspeicher";
-import type { Punkt } from "./laden";
-import { HIER, LAND } from "./land";
-import schweiz from "./schweiz.json";
+import { APPKARTEN, kachel, ueberDenSpeicher } from "./kachel";
+import { type KantonFlaeche, kantonName, landVon } from "./kantone";
+import { dekodiere, type Punkt } from "./laden";
+import { ALLE_LAENDER, BEIDE, HIER, LAENDER, type Land, SPIELRAUM } from "./land";
 import { type Ort, ortMitKennung, SYMBOL } from "./orte";
+import { vereint } from "./ring";
 import type { Spiel, Spielzug } from "./spiel";
 import type { Wegpunkt } from "./touren";
+import { type Halt, ladeNetz, linienfarbe, type Netz, NETZEBENEN, STADT_WIEN } from "./netz";
 import { linieVon, type Wanderung } from "./wanderungen";
+import { schneideZu, ZUSCHNITT } from "./zuschnitt";
 
 // MapLibre sucht den Worker sonst neben der gebündelten Datei, wo er nicht liegt.
 setWorkerUrl(workerUrl);
+addProtocol(ZUSCHNITT, schneideZu);
+const { aussen, insel } = vereint(LAENDER.ch.umriss, LAENDER.at.umriss);
 if (APP) addProtocol(APPKARTEN.split(":")[0], kachel);
-
-const umriss = LAND === "at" ? (await import("./oesterreich.json")).default : schweiz;
 
 const DEUTSCH = {
   "AttributionControl.ToggleAttribution": "Quellen anzeigen",
@@ -50,7 +52,7 @@ const DEUTSCH = {
 export const istBreit = () => window.matchMedia("(min-width: 720px)").matches;
 
 /** Rand um einen Ausschnitt. Auf breiten Bildschirmen liegt links die Leiste über der Karte (siehe style.css). */
-function rand(abstand: number) {
+export function rand(abstand: number) {
   return { top: abstand, bottom: abstand, right: abstand, left: abstand + (istBreit() ? 372 : 0) };
 }
 
@@ -90,31 +92,34 @@ const WALD = "#245b46";
 const GRENZBREITE = (weit: number, nah: number) =>
   ["interpolate", ["linear"], ["zoom"], 6, weit, 13, nah] as ExpressionSpecification;
 
+const NETZ = NETZEBENEN(SCHRIFT);
+
 const STIL: StyleSpecification = {
   version: 8,
   sources: {
     ...RASTER_QUELLEN,
-    // Alles ausser dem gewählten Land, damit es auf der Übersicht als Insel dasteht
+    // Alles ausser den beiden Ländern, damit sie auf der Übersicht als Insel dastehen
     ausland: {
       type: "geojson",
       data: {
         type: "Feature",
         properties: {},
-        geometry: { type: "Polygon", coordinates: [[[-40, 25], [60, 25], [60, 65], [-40, 65], [-40, 25]], umriss] },
+        geometry: { type: "MultiPolygon", coordinates: [[[[-40, 25], [60, 25], [60, 65], [-40, 65], [-40, 25]], aussen], [insel]] },
       },
     },
     grenze: {
       type: "geojson",
-      data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: umriss } },
+      data: { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: ALLE_LAENDER.map((l) => LAENDER[l].umriss) } },
     },
     kantone: { type: "geojson", data: LEER, tolerance: 0.2 },
     "kantone-namen": {
       type: "geojson",
       data: {
         type: "FeatureCollection",
-        features: Object.keys(KANTONE).map((kurz) => ({
+        features: Object.keys(AUFTRITTE).map((kurz) => ({
           type: "Feature",
-          properties: { kurz, name: kantonName(kurz) },
+          // Auf der Übersicht haben die kleinen Kantone nur für ihr Kürzel Platz.
+          properties: { knapp: landVon(kurz) === "at" ? kantonName(kurz) : kurz, name: kantonName(kurz) },
           geometry: { type: "Point", coordinates: AUFTRITTE[kurz].mitte },
         })),
       },
@@ -123,9 +128,10 @@ const STIL: StyleSpecification = {
     routen: {
       type: "geojson",
       data: LEER,
-      attribution:
-        LAND === "at" ? `Routen: ${OSM}` : 'Routen: <a href="https://www.astra.admin.ch/" target="_blank" rel="noopener">ASTRA</a>',
+      attribution: `Routen: <a href="https://www.astra.admin.ch/" target="_blank" rel="noopener">ASTRA</a>, ${OSM}`,
     },
+    "netz-linien": { type: "geojson", data: LEER, attribution: STADT_WIEN },
+    "netz-halte": { type: "geojson", data: LEER },
     tour: { type: "geojson", data: LEER },
     spur: { type: "geojson", data: LEER },
     zeiger: { type: "geojson", data: LEER },
@@ -139,7 +145,7 @@ const STIL: StyleSpecification = {
       clusterRadius: 46,
       clusterMaxZoom: 15,
       clusterMinPoints: 3,
-      attribution: `Orte: ${OSM}, Wikidata${LAND === "at" ? "" : ", Schweizer Armee"}`,
+      attribution: `Orte: ${OSM}, Wikidata, Schweizer Armee`,
     },
     gewaehlt: { type: "geojson", data: LEER },
   },
@@ -215,6 +221,8 @@ const STIL: StyleSpecification = {
         "line-opacity": 0.85,
       },
     },
+    ...NETZ.bahnen,
+    ...NETZ.ubahn,
     { id: "umkreis-flaeche", type: "fill", source: "umkreis", paint: { "fill-color": "#1769e0", "fill-opacity": 0.07 } },
     { id: "umkreis", type: "line", source: "umkreis", paint: { "line-color": "#1769e0", "line-width": 2 } },
     {
@@ -281,8 +289,7 @@ const STIL: StyleSpecification = {
       source: "kantone-namen",
       maxzoom: KANTONE_BIS,
       layout: {
-        // Auf der Übersicht haben die kleinen Kantone nur für ihr Kürzel Platz.
-        "text-field": ["step", ["zoom"], ["get", LAND === "at" ? "name" : "kurz"], 8, ["get", "name"]],
+        "text-field": ["step", ["zoom"], ["get", "knapp"], 8, ["get", "name"]],
         "text-font": SCHRIFT,
         "text-size": ["interpolate", ["linear"], ["zoom"], 6, 13, 9, 18],
         // Weicht den Zahlen der Bündel aus, wenn die Mitte schon besetzt ist.
@@ -489,6 +496,8 @@ type Props = {
   umkreis?: { mitte: Mitte; km: number };
   grundkarte: Grundkarte;
   ebenen: Ebene[];
+  /** Ob das Netz in Wien schon gebraucht wird */
+  mitNetz: boolean;
   kantone: KantonFlaeche[];
   /** Kürzel des hervorgehobenen Kantons */
   kanton?: string;
@@ -514,8 +523,33 @@ type Props = {
   onWaehle: (ort: Ort) => void;
   onWanderung: (id: string) => void;
   onKanton: (kurz: string) => void;
+  onHalt: (h: Halt) => void;
   onBereit: (karte: MapLibre) => void;
+  /** Die Karte steht nach einer Bewegung wieder still. */
+  onBewegt: (karte: MapLibre) => void;
 };
+
+/** Wo man hinschaut: die Mitte der Karte ohne den Teil unter der Leiste */
+export function blickpunkt(karte: MapLibre) {
+  const { left } = rand(0);
+  const { clientWidth, clientHeight } = karte.getContainer();
+  const { lng, lat } = karte.unproject([(left + clientWidth) / 2, clientHeight / 2]);
+  return { lon: lng, lat };
+}
+
+/** Länder, von denen man mehr als einen Zipfel sieht */
+export function sichtbareLaender(karte: MapLibre): Land[] {
+  const { left } = rand(0);
+  const { clientWidth, clientHeight } = karte.getContainer();
+  return ALLE_LAENDER.filter((l) => {
+    const da = Object.keys(AUFTRITTE).filter((k) => {
+      if (landVon(k) !== l) return false;
+      const { x, y } = karte.project(AUFTRITTE[k].mitte);
+      return x > left && x < clientWidth && y > 0 && y < clientHeight;
+    });
+    return da.length > 2;
+  });
+}
 
 export function Karte(p: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -524,6 +558,7 @@ export function Karte(p: Props) {
   const [spiel, setSpiel] = useState<Spiel>();
   const laufendes = useRef<Spiel>(undefined);
   laufendes.current = spiel;
+  const netz = useRef<Netz>(undefined);
   const aktuell = useRef(p);
   aktuell.current = p;
 
@@ -534,14 +569,14 @@ export function Karte(p: Props) {
         style: STIL,
         bounds: HIER.rahmen,
         fitBoundsOptions: { padding: rand(12) },
-        maxBounds: HIER.spielraum,
+        maxBounds: SPIELRAUM,
         maxZoom: 19,
         locale: DEUTSCH,
         transformRequest: APP ? ueberDenSpeicher : undefined,
       });
-      // Weiter weg als das ganze Land gibt es nichts zu sehen.
+      // Weiter weg als beide Länder gibt es nichts zu sehen.
       const grenzeZoom = () => {
-        const zoom = m.cameraForBounds(HIER.rahmen, { padding: rand(12) })?.zoom;
+        const zoom = m.cameraForBounds(BEIDE, { padding: rand(12) })?.zoom;
         if (zoom) m.setMinZoom(zoom - 0.5);
       };
       grenzeZoom();
@@ -555,6 +590,7 @@ export function Karte(p: Props) {
           () => {
             setKarte(m);
             aktuell.current.onBereit(m);
+            m.on("moveend", () => aktuell.current.onBewegt(m));
           },
           (e) => console.error("Symbole", e),
         );
@@ -564,7 +600,7 @@ export function Karte(p: Props) {
       const treffer = ({ x, y }: { x: number; y: number }, r: number) =>
         m.getLayer("orte") &&
         m.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], {
-          layers: ["ausflug", "besucht", "orte", "buendel", "routen"],
+          layers: ["ausflug", "besucht", "orte", "buendel", "ubahn-halte", "bahnen-halte", "routen"],
         })[0];
       const kantonBei = (punkt: { x: number; y: number }) =>
         m.getLayer("kantone") && m.queryRenderedFeatures([punkt.x, punkt.y], { layers: ["kantone"] })[0];
@@ -582,6 +618,8 @@ export function Karte(p: Props) {
           if (k) aktuell.current.onKanton(k.properties.kurz);
         } else if (f.layer.id === "routen") {
           aktuell.current.onWanderung(f.properties.id);
+        } else if (f.source === "netz-halte") {
+          aktuell.current.onHalt(netz.current!.haltestellen[f.properties.nummer]);
         } else if (f.properties.cluster && f.geometry.type === "Point") {
           const zoom = await m.getSource<GeoJSONSource>("orte")!.getClusterExpansionZoom(f.properties.cluster_id);
           m.easeTo({ center: f.geometry.coordinates as [number, number], zoom });
@@ -619,13 +657,39 @@ export function Karte(p: Props) {
   }, []);
 
   useEffect(() => {
-    for (const id of Object.keys(GRUNDKARTEN)) {
-      karte?.setLayoutProperty(id, "visibility", id === p.grundkarte && !spiel ? "visible" : "none");
-    }
-    for (const id of ALLE_EBENEN) {
-      karte?.setLayoutProperty(id, "visibility", p.ebenen.includes(id) ? "visible" : "none");
-    }
+    if (!karte) return;
+    const zeige = (id: string, an: boolean) => karte.setLayoutProperty(id, "visibility", an ? "visible" : "none");
+    const an = sichtbareRaster(spiel ? undefined : p.grundkarte, p.ebenen);
+    for (const { id } of RASTER_EBENEN) zeige(id, an.has(id));
+    zeige("routen", p.ebenen.includes("routen"));
+    for (const teil of ["ubahn", "bahnen"] as const) for (const { id } of NETZ[teil]) zeige(id, p.ebenen.includes(teil));
   }, [karte, p.grundkarte, p.ebenen, spiel]);
+
+  useEffect(() => {
+    if (!karte || !p.mitNetz) return;
+    ladeNetz().then(
+      (n) => {
+        netz.current = n;
+        karte.getSource<GeoJSONSource>("netz-linien")?.setData({
+          type: "FeatureCollection",
+          features: n.linien.map(({ name, typ, linie }) => ({
+            type: "Feature",
+            properties: { typ, farbe: linienfarbe(name.split(", ")[0]) },
+            geometry: { type: "LineString", coordinates: dekodiere(linie) },
+          })),
+        });
+        karte.getSource<GeoJSONSource>("netz-halte")?.setData({
+          type: "FeatureCollection",
+          features: n.haltestellen.map(({ name, typ, lon, lat }, nummer) => ({
+            type: "Feature",
+            properties: { nummer, name, typ },
+            geometry: { type: "Point", coordinates: [lon, lat] },
+          })),
+        });
+      },
+      (e) => console.error("Liniennetz", e),
+    );
+  }, [karte, p.mitNetz]);
 
   // Die Spiel-Karte ist ein eigenes Stück Code und lädt erst hier.
   const imSpiel = Boolean(p.spiel);

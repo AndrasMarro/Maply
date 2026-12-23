@@ -10,6 +10,7 @@ mod quellen;
 #[cfg(test)]
 mod verlaeufe;
 mod wanderungen;
+mod wien;
 
 use maply_core::distance_m;
 use osm::{Art, Ort};
@@ -96,7 +97,7 @@ const OESTERREICH: Land = Land {
     mindestens: [
         (Art::Burg, 1050),
         (Art::Ruine, 1200),
-        (Art::Denkmal, 5900),
+        (Art::Denkmal, 7200),
         (Art::Aussicht, 4000),
         (Art::Huette, 1150),
         (Art::Museum, 1200),
@@ -160,6 +161,7 @@ fn main() -> Ergebnis<()> {
         (osm.join().unwrap(), denkmaeler.join().unwrap(), schlachten)
     });
     let ((elemente, stand), denkmaeler, schlachten) = (osm?, denkmaeler?, schlachten?);
+    let schienen = oesterreich.then(|| wien::schienen(&netz)).transpose()?;
 
     let mut orte: Vec<Ort> = elemente
         .iter()
@@ -168,6 +170,9 @@ fn main() -> Ergebnis<()> {
         .collect();
     orte.extend(denkmaeler);
     orte.extend(schlachten);
+    if oesterreich {
+        wien::denkmaeler(&netz, &mut orte)?;
+    }
 
     let mut nummern: Vec<String> = orte.iter().filter_map(|o| o.wikidata.clone()).collect();
     nummern.sort();
@@ -211,6 +216,10 @@ fn main() -> Ergebnis<()> {
 
     pruefe(&orte, &land)?;
     fs::write(ziel.join("kantone.json"), kantone.datei()?)?;
+    if let Some(json) = schienen {
+        println!("netz.json: {} KB", json.len() / 1024);
+        fs::write(ziel.join("netz.json"), json)?;
+    }
     for (name, arten) in [
         (
             "orte",

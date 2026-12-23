@@ -1,6 +1,29 @@
 /** Was sich in Maply getan hat, das Neuste zuerst. Ein neuer Eintrag oben setzt den Punkt am Knopf «Neu». */
 export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] = [
   {
+    titel: "Schlachten als Film",
+    datum: "2026-12-23",
+    punkte: [
+      "Schlachten laufen im Vollbild als Film auf einer alten Karte, mit Truppenstärken, Legende, Untertiteln und Klang.",
+      "Schweiz und Österreich stehen auf einer Karte. Das Land wechselt von selbst, wenn du hinüberfährst.",
+      "Der Auftritt hat Fahnen, Klang und den Namen des höchsten Bergs. Dazu gibt es Hymnen zum Abspielen.",
+      "136 Christkindlmärkte in beiden Ländern, mit den Daten dieser Saison.",
+      "Alte Karten für Österreich: das Land um 1850, die Steiermark um 1825 und Wien von oben 1938 und 1956.",
+      "Die Spiel-Karte zeigt auch in Firefox wieder ihren Boden. Die Figuren sind neu, die Wegweiser kleiner.",
+      "Ist ein Kanton gewählt, ist die Seitenleiste kürzer und in vier Teile gegliedert.",
+    ],
+  },
+  {
+    titel: "Wien und die Schlachten",
+    datum: "2026-12-23",
+    punkte: [
+      "Fünf Schlachten für Österreich: Wien 1683, Dürnstein, Aspern, Wagram und Bergisel.",
+      "Alle Schlachten sind lebendiger: Truppenzeichen, Pfeile, Gefechte, ein Auftritt vor dem Start und das Ergebnis am Schluss.",
+      "Wien zeigt U-Bahn, S-Bahn und Strassenbahn. Tippe auf eine Station, und du siehst, wofür sich das Aussteigen lohnt.",
+      "Denkmäler und Gedenktafeln der Stadt Wien, viele mit Inschrift.",
+    ],
+  },
+  {
     titel: "Neuer Auftritt",
     datum: "2026-12-23",
     punkte: [

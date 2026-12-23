@@ -1,8 +1,9 @@
-import { type GeoJSONSource, type LayerSpecification, type Map as MapLibre, Marker } from "maplibre-gl";
-import { rahmenLinie, zeigeRahmen } from "./Karte";
+import type { GeoJSONSource, LayerSpecification, Map as MapLibre, MapLibreEvent } from "maplibre-gl";
+import { GELAENDE } from "./gelaende";
+import { rahmenLinie, rand } from "./Karte";
 import type { Punkt } from "./laden";
-import { abschnitt, stelleAuf, wegBis } from "./linie";
-import { SYMBOL } from "./orte";
+import { abschnitt, glaette, meter, stelleAuf } from "./linie";
+import { legeFeld } from "./schlachtfeld";
 import { linieVon, type Wanderung } from "./wanderungen";
 import verzeichnis from "./verlaeufe.json";
 
@@ -17,17 +18,42 @@ export type Schritt = {
   ungefaehr?: string;
   quellen: string[];
   wanderung?: string;
+  /** Stärken, die nur in diesem Schritt gelten */
+  mann?: Record<string, number>;
   wege: Record<string, Stueck[]>;
   kaempfe?: { name: string; punkt: Punkt }[];
+  /** Von wann bis wann eine Einheit unterwegs ist, als Anteil der Bewegung. Sonst die ganze Zeit. */
+  takt?: Record<string, [von: number, bis: number]>;
+  geschlagen?: string[];
 };
+
+export type Einheit = {
+  name: string;
+  seite: number;
+  mann?: number;
+  /** Statt der Mannschaft, etwa «112 Geschütze», gezeichnet mit so vielen `bloecke` */
+  zahl?: string;
+  bloecke?: number;
+  staerke?: string;
+  reiter?: boolean;
+  zeichen?: string;
+};
+
+/** Stadtmauer, Laufgraben, Palisade oder Brücke, sichtbar ab dem Schritt `ab` */
+export type Anlage = { art: string; name?: string; punkte: Punkt[]; ab?: number };
 
 /** Eine Datei aus `verlaeufe/`. Der Test in `crates/data/src/verlaeufe.rs` prüft sie. */
 export type Verlauf = {
+  spruch: string;
   einleitung: string;
   ausgang: string;
+  ergebnis: { text: string; seite?: number };
   seiten: [string, string];
   quellen: Record<string, { name: string; url: string }>;
-  einheiten: Record<string, { name: string; seite: number; staerke?: string }>;
+  /** So viele standen auf beiden Seiten, `block` legt den Massstab der Zeichnung fest */
+  heere: { mann: number[]; text: string; quellen: string[]; block?: number };
+  anlagen?: Anlage[];
+  einheiten: Record<string, Einheit>;
   schritte: Schritt[];
 };
 
@@ -40,147 +66,182 @@ export const ladeVerlauf = (id: string) => dateien[`./verlaeufe/${id}.json`]();
 /** Rot und Blau bleiben auch bei Farbenblindheit unterscheidbar. */
 export const SEITENFARBEN = ["#c2261a", "#1d4ed8"];
 
-const FARBE = ["get", "farbe"] as never;
-const RUND = { "line-cap": "round" as const, "line-join": "round" as const };
-const ebenen = (source: string, deckkraft: number, dick: number): LayerSpecification[] => [
-  {
-    id: `${source}-rand`,
-    type: "line",
-    source,
-    layout: RUND,
-    paint: { "line-color": "#fff", "line-width": dick + 3, "line-opacity": deckkraft },
-  },
-  {
-    id: `${source}-fest`,
-    type: "line",
-    source,
-    filter: ["get", "fest"],
-    layout: RUND,
-    paint: { "line-color": FARBE, "line-width": dick, "line-opacity": deckkraft },
-  },
-  {
-    id: `${source}-ungefaehr`,
-    type: "line",
-    source,
-    filter: ["!", ["get", "fest"]],
-    paint: { "line-color": FARBE, "line-width": dick, "line-opacity": deckkraft, "line-dasharray": [1.6, 1] },
-  },
-];
-const EBENEN = [...ebenen("verlauf-weg", 0.4, 3), ...ebenen("verlauf-jetzt", 1, 4.5)];
+/** Zeichen der Truppen, 24 auf 24 */
+const TRUPPEN: Record<string, string> = {
+  fahne: "M5.5 3h2v18.5h-2ZM8.5 4c3.4-1.7 5.6 1.5 11 0l-2.2 4.4 2.2 4.4c-5.4 1.5-7.6-1.7-11 0Z",
+  reiter:
+    "M7.5 21.5h11v-2.2c0-1.2-.7-2-1.2-3 1.6-2.5 1.9-5.6.5-8.2-1.3-2.5-3.6-3.9-6.2-4.3L10.8 1.8 9.3 4.1C7.5 5.3 6.3 7.2 5.7 9.2L4 12.5c-.5 1 .1 2.1 1.2 2.3l1.5.2 1.4-1.4c1 .2 1.9 0 2.7-.5.1 1.6-.5 2.8-1.7 4-.9.9-1.6 1.8-1.6 3Z",
+  geschuetz:
+    "M2.5 8.8 18.5 4l1.4 4.6-11.6 4.2c-1.5.4-2.8 1.2-3.7 2.3ZM9 13.8a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2Zm0 2.7a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8ZM14.2 18h7.3v2h-7.6Z",
+  festung: "M5 3.5h3v2h2.5v-2h3v2H16v-2h3v6L17.5 11v10.5h-4V17a1.5 1.5 0 0 0-3 0v4.5h-4V11L5 9.5Z",
+  stab: "M4 4.5h1.8V21H4ZM7 5h13l-3.6 4.2L20 13.4H7Z",
+  schiff: "M2.5 15.5h19L18.8 21H5.2ZM11 2.5V14H4.5C6.5 11 9 7 11 2.5ZM12.8 5c2.7 2.2 4.7 5.2 5.7 9h-5.7Z",
+};
+export const truppenPfad = (e: Einheit) => TRUPPEN[e.zeichen ?? (e.reiter ? "reiter" : "fahne")];
 
-type Zug = { id: string; farbe: string; linie: Punkt[]; fest: boolean[] };
+/** Die Wege der früheren Schritte bleiben als feine Linie stehen. */
+const VORHER: LayerSpecification = {
+  id: "verlauf-vorher",
+  type: "line",
+  source: "verlauf-vorher",
+  layout: { "line-cap": "round", "line-join": "round" },
+  paint: { "line-color": ["get", "farbe"], "line-width": 2.5, "line-opacity": 0.35 },
+};
+/** Die Maske um das Land würde Wege im Ausland verdecken, und die Kantone von heute gab es noch nicht. */
+const MASKE = ["ausland", "grenze", "kantone", "kantone-rand", "kantone-linie", "kanton-maske", "kanton-linie", "kantone-namen"];
 
-/** Zerlegt den Weg in Stücke auf Wanderungen und geschätzte Stücke. */
-function striche({ farbe, fest }: Zug, punkte: Punkt[]) {
-  const stuecke: { fest: boolean; punkte: Punkt[] }[] = [];
-  for (let i = 1; i < punkte.length; i++) {
-    if (stuecke.at(-1)?.fest !== fest[i]) stuecke.push({ fest: fest[i], punkte: [punkte[i - 1]] });
-    stuecke.at(-1)!.punkte.push(punkte[i]);
-  }
-  return stuecke.map(({ fest, punkte }) => ({
-    type: "Feature" as const,
-    properties: { farbe, fest },
-    geometry: { type: "LineString" as const, coordinates: punkte },
-  }));
+/** Mit so vielen Blöcken stehen die Grössten da, alle anderen im gleichen Massstab. */
+export function blockgroesse(v: Verlauf) {
+  if (v.heere.block) return v.heere.block;
+  const groesste = Math.max(...[...Object.values(v.einheiten).map((e) => e.mann), ...v.schritte.flatMap((s) => Object.values(s.mann ?? {}))].map((m) => m ?? 0));
+  return [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000].find((n) => groesste / n <= 24) ?? 10_000;
 }
 
-/** Zeichnet einen Verlauf über die Karte. `beende` räumt alles wieder weg. */
-export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[]) {
+export type Zug = { id: string; farbe: string; linie: Punkt[]; fest: boolean[]; takt: [von: number, bis: number] };
+
+/** Wie weit ein Zug zur Zeit `t` ist: Er fährt an, zieht und bremst. */
+export const fortschritt = ({ takt: [von, bis] }: Zug, t: number) => {
+  const x = Math.min(1, Math.max(0, (t - von) / (bis - von)));
+  return x * x * (3 - 2 * x);
+};
+
+/** Wann das Gefecht losgeht: sobald beide Seiten so nahe dran sind wie sonst nie in diesem Schritt */
+function zeitpunkt(ort: Punkt, seiten: Zug[][]) {
+  let [bester, wann] = [Infinity, 0];
+  for (let t = 0; t <= 1.001; t += 0.04) {
+    const weite = Math.max(
+      ...seiten.filter((s) => s.length).map((s) => Math.min(...s.map((z) => meter(stelleAuf(z.linie, fortschritt(z, t)), ort)))),
+    );
+    if (weite < bester * 0.98) [bester, wann] = [weite, t];
+  }
+  return wann;
+}
+
+type Abstand = Record<"top" | "bottom" | "left" | "right", number>;
+
+/**
+ * Zeichnet einen Verlauf über die Karte. Als Film ist die Karte geneigt, das Gelände plastisch, und die Kamera wandert
+ * langsam mit. `beende` räumt alles wieder weg.
+ */
+export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], film?: () => Abstand) {
   const wanderlinie = (id: string) => linieVon(routen.find((w) => w.id === id)!);
   const zuege = v.schritte.map((s) =>
     Object.entries(s.wege).map(([id, weg]): Zug => {
-      const zug: Zug = { id, farbe: SEITENFARBEN[v.einheiten[id].seite], linie: [], fest: [] };
-      for (const stueck of weg) {
-        const punkte = Array.isArray(stueck)
-          ? [stueck]
-          : abschnitt(wanderlinie(stueck.wanderung), ...(stueck.teil ?? [0, 1]));
+      const zug: Zug = { id, farbe: SEITENFARBEN[v.einheiten[id].seite], linie: [], fest: [], takt: s.takt?.[id] ?? [0, 1] };
+      let vonHand: Punkt[] = [];
+      const lege = (punkte: Punkt[], fest: boolean) =>
         punkte.forEach((p, i) => {
           zug.linie.push(p);
-          zug.fest.push(i > 0);
+          zug.fest.push(fest && i > 0);
         });
+      for (const stueck of weg) {
+        if (Array.isArray(stueck)) {
+          vonHand.push(stueck);
+          continue;
+        }
+        lege(glaette(vonHand), false);
+        vonHand = [];
+        lege(abschnitt(wanderlinie(stueck.wanderung), ...(stueck.teil ?? [0, 1])), true);
       }
+      lege(glaette(vonHand), false);
       return zug;
     }),
   );
-  for (const id of ["verlauf-weg", "verlauf-jetzt"]) {
-    karte.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  const block = blockgroesse(v);
+  karte.addSource(VORHER.id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  karte.addLayer(VORHER, "buendel");
+  for (const id of MASKE) karte.setLayoutProperty(id, "visibility", "none");
+  if (film) {
+    karte.addSource("verlauf-gelaende", GELAENDE);
+    karte.setTerrain({ source: "verlauf-gelaende", exaggeration: 1.3 });
   }
-  for (const e of EBENEN) karte.addLayer(e, "buendel");
-  const setze = (id: string, features: ReturnType<typeof striche>) =>
-    karte.getSource<GeoJSONSource>(id)?.setData({ type: "FeatureCollection", features });
-
+  const feld = legeFeld(karte);
   const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
   let schritt = -1;
-  let marken: { zug: Zug; marke: Marker; unten: boolean; breite: number }[] = [];
-  let kaempfe: Marker[] = [];
+  let truppen: Parameters<typeof feld.zeige>[0]["truppen"] = [];
+  let kaempfe: { name: string; punkt: Punkt; wann: number }[] = [];
+  /** Wer die Karte selbst bewegt, behält sie bis zum nächsten Schritt. */
+  let vonHand = false;
+  let richtung = 0;
+  let verdeckt = 0;
+  const greift = (e: MapLibreEvent) => {
+    if (e.originalEvent) vonHand = true;
+  };
+  karte.on("movestart", greift);
 
-  /** Schilder weichen einander und den Punkten aus: Die eine Seite stapelt nach oben, die andere nach unten. */
-  const ordne = () => {
-    const punkte = marken.map((m) => karte.project(m.marke.getLngLat()));
-    const schilder: { x: number; y: number; breite: number }[] = [];
-    for (const [i, { marke, unten, breite }] of marken.entries()) {
-      const { x, y } = punkte[i];
-      const hoehe = (stufe: number) => y + (unten ? 1 : -1) * (20 + stufe * 24);
-      const besetzt = (h: number) =>
-        schilder.some((s) => Math.abs(s.x - x) < (s.breite + breite) / 2 + 4 && Math.abs(s.y - h) < 23) ||
-        punkte.some((p) => Math.abs(p.x - x) < breite / 2 + 8 && Math.abs(p.y - h) < 19);
-      let stufe = 0;
-      while (besetzt(hoehe(stufe))) stufe++;
-      schilder.push({ x, y: hoehe(stufe), breite });
-      marke.getElement().style.setProperty("--abstand", `${20 + stufe * 24}px`);
-    }
-  };
-  const marke = (element: HTMLElement, punkt: Punkt) => {
-    element.setAttribute("aria-hidden", "true");
-    return new Marker({ element }).setLngLat(punkt).addTo(karte);
-  };
-  const raeume = () => {
-    for (const m of [...marken.map((m) => m.marke), ...kaempfe]) m.remove();
-  };
   const beginne = (nummer: number) => {
     schritt = nummer;
-    raeume();
-    kaempfe = (v.schritte[nummer].kaempfe ?? []).map(({ name, punkt }) => {
-      const bild = new Image(30, 30);
-      bild.src = SYMBOL.schlacht;
-      bild.alt = name;
-      bild.className = "kampf";
-      return marke(bild, punkt);
+    vonHand = false;
+    const { kaempfe: orte = [], geschlagen = [], mann } = v.schritte[nummer];
+    const hier = zuege[nummer];
+    const seiten = [0, 1].map((s) => hier.filter((z) => v.einheiten[z.id].seite === s));
+    kaempfe = orte.map((k) => ({ ...k, wann: zeitpunkt(k.punkt, seiten) }));
+    truppen = hier.map((zug) => {
+      const einheit = v.einheiten[zug.id];
+      // Wer unterliegt, weicht ab dem Gefecht, dem er am nächsten kommt.
+      const naehe = (g: { punkt: Punkt }) => Math.min(...zug.linie.map((p) => meter(p, g.punkt)));
+      const [gefecht] = [...kaempfe].sort((a, b) => naehe(a) - naehe(b));
+      const weicht = geschlagen.includes(zug.id) ? (gefecht?.wann ?? 0.4) + 0.15 : Infinity;
+      return { zug, einheit, mann: mann?.[zug.id] ?? einheit.mann, weicht };
     });
-    marken = zuege[nummer].map((zug, i) => {
-      const { name, seite } = v.einheiten[zug.id];
-      const element = document.createElement("div");
-      const unten = seite === 1;
-      element.className = unten ? "einheit unten" : "einheit";
-      element.style.setProperty("--seite", zug.farbe);
-      // Die Striche weiter entfernter Schilder laufen hinter den näheren durch.
-      element.style.zIndex = String(zuege[nummer].length - i);
-      const schild = document.createElement("span");
-      schild.textContent = name;
-      element.append(schild);
-      return { zug, unten, marke: marke(element, zug.linie[0]), breite: schild.offsetWidth };
+    karte.getSource<GeoJSONSource>(VORHER.id)?.setData({
+      type: "FeatureCollection",
+      features: zuege.slice(0, nummer).flatMap((zs) =>
+        zs.map(({ farbe, linie }) => ({
+          type: "Feature" as const,
+          properties: { farbe },
+          geometry: { type: "LineString" as const, coordinates: linie },
+        })),
+      ),
     });
-    setze("verlauf-weg", zuege.slice(0, nummer + 1).flatMap((zs) => zs.flatMap((z) => striche(z, z.linie))));
-    zeigeRahmen(karte, rahmenLinie(zuege[nummer].flatMap((z) => z.linie)), 14, 80);
+    richtung = film && !ruhig.matches ? (nummer % 2 ? 7 : -7) : 0;
+    const abstand = film?.() ?? { ...rand(70), top: 110, bottom: 120 };
+    verdeckt = film ? abstand.bottom - 60 : 0;
+    karte.fitBounds(rahmenLinie([...hier.flatMap((z) => z.linie), ...orte.map((k) => k.punkt)]), {
+      // Am Rand braucht es Platz für Schilder, im Film auch für Titel und Text.
+      padding: abstand,
+      maxZoom: 14.4,
+      pitch: film ? 42 : 0,
+      bearing: richtung,
+      duration: ruhig.matches ? 0 : 1600,
+    });
   };
-  karte.on("move", ordne);
 
   return {
     /** `stand` zählt die Schritte, 2,5 ist die Mitte des dritten. */
-    zeige(stand: number) {
+    zeige(stand: number, laeuft: boolean) {
       const nummer = Math.min(Math.floor(stand), v.schritte.length - 1);
+      const ende = stand >= v.schritte.length;
       if (nummer !== schritt) beginne(nummer);
-      // Im letzten Viertel steht alles still, damit man das Ergebnis ansehen kann.
-      const anteil = ruhig.matches ? 1 : Math.min(1, (stand - nummer) / 0.75);
-      for (const { zug, marke } of marken) marke.setLngLat(stelleAuf(zug.linie, anteil));
-      setze("verlauf-jetzt", marken.flatMap(({ zug }) => striche(zug, wegBis(zug.linie, anteil))));
-      ordne();
+      // Im letzten Viertel (t über 1) steht alles still, damit man das Ergebnis ansehen kann.
+      const t = ruhig.matches ? 1.33 : (stand - nummer) / 0.75;
+      if (laeuft && richtung && !vonHand && !karte.isMoving()) karte.setBearing(richtung * (1 - 1.5 * (stand - nummer)));
+      feld.zeige({
+        t,
+        uhr: stand * 18,
+        truppen,
+        kaempfe,
+        block,
+        verdeckt,
+        ende,
+        anlagen: (v.anlagen ?? []).filter((a) => (a.ab ?? 0) <= nummer),
+      });
+      return {
+        zieht: truppen.some(({ zug }) => zug.linie.length > 1 && t > zug.takt[0] && t < zug.takt[1]),
+        tobt: !ende && kaempfe.some((k) => t >= k.wann - 0.08 && t < k.wann + 0.35),
+      };
     },
     beende() {
-      karte.off("move", ordne);
-      raeume();
-      for (const { id } of EBENEN) karte.removeLayer(id);
-      for (const id of ["verlauf-weg", "verlauf-jetzt"]) karte.removeSource(id);
+      karte.off("movestart", greift);
+      feld.weg();
+      karte.removeLayer(VORHER.id);
+      karte.removeSource(VORHER.id);
+      if (film) {
+        karte.setTerrain(null);
+        karte.removeSource("verlauf-gelaende");
+        karte.jumpTo({ pitch: 0, bearing: 0 });
+      }
+      for (const id of MASKE) karte.setLayoutProperty(id, "visibility", "visible");
     },
   };
 }

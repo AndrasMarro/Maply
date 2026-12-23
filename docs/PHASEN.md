@@ -14,7 +14,9 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | online, am Handy zu prüfen |
 | [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | gebaut, echte Wanderung fehlt noch |
 | [9 Österreich](#phase-9-österreich) | Karte, Orte und Wanderungen auch für Österreich | mittel | online, am Handy zu prüfen |
-| [10 Auftritt](#phase-10-auftritt) | Neue Oberfläche, Auftritt pro Kanton, mehr Wien | mittel | gebaut, noch nicht online |
+| [10 Auftritt](#phase-10-auftritt) | Neue Oberfläche, Auftritt pro Kanton, mehr Wien | mittel | online, am Handy zu prüfen |
+| [11 Wien und Schlachten](#phase-11-wien-und-schlachten) | Schlachten für Österreich, lebendigere Animation, U-Bahn und Denkmäler in Wien | mittel | online, am Handy zu prüfen |
+| [12 Film, Fahnen und Christkindlmärkte](#phase-12-film-fahnen-und-christkindlmärkte) | Schlachten als Film, beide Länder auf einer Karte, Fahnen, Hymnen und Märkte | gross | online, am Handy zu prüfen |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -225,11 +227,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 
 **Fertig, wenn:** du alle Burgen im Umkreis von 20 km um Salzburg siehst, die Suche österreichische Orte findet und die Schweizer Ansicht gleich schnell lädt wie vorher.
 
-**Grenzen:** Für Österreich gibt es kein offenes Verzeichnis der gesperrten Wege, Maply sagt das bei jeder Tour. Bei 119 Wanderungen ist die Schwierigkeit unbekannt. Ein Inventar der Kriegsdenkmäler wie jenes der Schweizer Armee fehlt, sie kommen aus OpenStreetMap. Verläufe zum Abspielen gibt es nur für die Schweiz.
-
-**Später:**
-
-- Verläufe für Österreich, zum Beispiel Aspern und Wagram 1809 oder die Türkenbelagerung von Wien
+**Grenzen:** Für Österreich gibt es kein offenes Verzeichnis der gesperrten Wege, Maply sagt das bei jeder Tour. Bei 119 Wanderungen ist die Schwierigkeit unbekannt. Ein Inventar der Kriegsdenkmäler wie jenes der Schweizer Armee fehlt, sie kommen aus OpenStreetMap. Verläufe zum Abspielen kamen mit Phase 11 dazu.
 
 ## Phase 10: Auftritt
 
@@ -246,6 +244,45 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Android-App 0.2.0 mit Österreich und der neuen Oberfläche
 
 **Fertig, wenn:** du am Handy ohne Suchen einen Kanton wählst, seine Fotos durchgehst und mit der Zurück-Taste wieder zur Übersicht kommst.
+
+## Phase 11: Wien und Schlachten
+
+**Ziel:** Österreich hat eigene Schlachten zum Abspielen, alle Verläufe wirken lebendiger, und in Wien findest du mit der U-Bahn zu den Denkmälern.
+
+**Detailplan:** [Phase 11](superpowers/plans/2026-12-23-phase-11-wien-und-schlachten.md)
+
+- [x] Wien 1683, Dürnstein 1805, Aspern, Wagram und Bergisel 1809 zum Abspielen, mit Text, Quellen und passender Wanderung
+- [x] Für beide Länder: Truppenzeichen, Pfeile, gestaffelte Züge, aufblitzende Gefechte, ein Auftritt vor dem Start und das Ergebnis am Schluss
+- [x] U-Bahn, S-Bahn, Strassenbahn und Badner Bahn auf der Karte, aus den offenen Daten der Stadt Wien
+- [x] Jede Station zeigt ihre Linien und was es rundherum zu sehen gibt, jeder Ort in Wien die nächste U-Bahn-Station
+- [x] Denkmäler und Gedenktafeln der Stadt Wien, viele mit Inschrift
+- [x] Umkreis auch mit 1 und 2 km, passend für die Stadt
+
+**Fertig, wenn:** du am Handy am Stephansplatz auf die U-Bahn-Station tippst, ein Denkmal in der Nähe öffnest und seine Inschrift liest.
+
+**Grenzen:** Genaue Bewegungsdaten der Truppen gibt es nicht. Geschätzte Wege sind gestrichelt. Buslinien stehen bei den Stationen, aber nicht auf der Karte. Die Android-App 0.2.0 kennt diese Phase noch nicht.
+
+---
+
+## Phase 12: Film, Fahnen und Christkindlmärkte
+
+**Ziel:** Eine Schlacht sieht aus wie ein Film auf einer alten Karte, beide Länder hängen zusammen, und der Auftritt hat Klang und Fahnen.
+
+**Detailplan:** [Phase 12](superpowers/plans/2026-12-23-phase-12-film-und-fahnen.md)
+
+- [x] Der Boden der Spiel-Karte ist auch in Firefox zu sehen
+- [x] 3D-Modelle überarbeitet, Wegweiser kleiner
+- [x] Schweiz und Österreich auf einer Karte, das Land wechselt beim Verschieben von selbst
+- [x] Schlachten im Vollbild als Film: alte Karte, Truppen im Massstab, Stellungen, Legende, Untertitel und Klang
+- [x] Truppenstärken mit Quelle, Unbekanntes ist als unbekannt angeschrieben
+- [x] Auftritt mit Fahnen, Klang und dem höchsten Berg, dazu Hymnen, soweit es freie Aufnahmen gibt
+- [x] Alte Karten für Österreich
+- [x] Christkindlmärkte in beiden Ländern, nur in der Adventszeit
+- [x] Kompakte Seitenleiste im Kanton und im Bundesland
+
+**Fertig, wenn:** du «Wien 1683» im Vollbild ansiehst, danach auf der Karte in die Schweiz fährst und Maply das Land selbst wechselt.
+
+**Grenzen:** Die Truppenstärken sind gerundet, die Aufstellungen aus Beschreibungen gezeichnet. Fahnen und Hymnen kommen von Wikimedia Commons und brauchen Internet. Freie Aufnahmen fanden sich nur für einen Teil der Kantone und Bundesländer. Eine alte Karte in guter Auflösung für ganz Österreich gibt es nicht frei. Die Daten der Märkte gelten für die Saison 2026 und müssen jeden Herbst nachgeführt werden (`web/public/daten/advent.json` und `web/public/daten/at/advent.json`). Die Android-App 0.2.0 kennt diese Phase noch nicht.
 
 ---
 

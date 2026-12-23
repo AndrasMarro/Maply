@@ -1,11 +1,25 @@
 import type { LayerSpecification, SourceSpecification } from "maplibre-gl";
-import { HIER, LAND } from "./land";
+import { ALLE_LAENDER, LAENDER, type Land } from "./land";
+import { zugeschnitten } from "./zuschnitt";
 
-type Karte = { name: string; hinweis?: string; adresse: string; maxzoom: number; minzoom?: number; attribution: string; fein?: boolean };
+type Rahmen = [west: number, sued: number, ost: number, nord: number];
+type Karte = {
+  name: string;
+  hinweis?: string;
+  adresse: string;
+  maxzoom: number;
+  minzoom?: number;
+  attribution: string;
+  fein?: boolean;
+  /** Alte Karten kommen von kleinen Diensten. Sie lassen sich ansehen, aber nicht für unterwegs speichern. */
+  nurOnline?: boolean;
+  /** Deckt nur diese Gegend ab, darunter bleibt die normale Karte. */
+  nur?: Rahmen;
+};
 
 const link = (name: string, adresse: string) => `<a href="${adresse}" target="_blank" rel="noopener">${name}</a>`;
 export const OSM = `© ${link("OpenStreetMap", "https://www.openstreetmap.org/copyright")}`;
-export const SWISSTOPO = `© ${link("swisstopo", "https://www.swisstopo.admin.ch/")}`;
+const SWISSTOPO = `© ${link("swisstopo", "https://www.swisstopo.admin.ch/")}`;
 const BASEMAP = `Datenquelle: ${link("basemap.at", "https://basemap.at/")}`;
 const WAYMARKED = `Wegmarkierungen: © ${link("Waymarked Trails", "https://hiking.waymarkedtrails.org/")}`;
 
@@ -35,17 +49,52 @@ const SCHWEIZER_KARTEN = {
   siegfried: bund({ name: "Siegfriedkarte (bis 1949)", pfad: "ch.swisstopo.hiks-siegfried/default/1949", maxzoom: 17 }),
 };
 
-export type Grundkarte = keyof typeof SCHWEIZER_KARTEN;
+export type Grundkarte = keyof typeof SCHWEIZER_KARTEN | "kataster" | "wien1938" | "wien1956";
 
-/** Gleiche Kennungen wie in der Schweiz, damit die Wahl beim Wechsel des Landes bleibt. */
+const WIEN: Rahmen = [16.18, 48.11, 16.58, 48.33];
+const wienVonOben = (jahr: number): Karte => ({
+  name: `Wien ${jahr} (Luftbild)`,
+  adresse: `https://mapsneu.wien.gv.at/wmts/lb${jahr}/grau/google3857/{z}/{y}/{x}.jpeg`,
+  maxzoom: 19,
+  attribution: `Luftbild ${jahr}: © ${link("Stadt Wien", "https://data.wien.gv.at/")}, CC BY 4.0`,
+  nurOnline: true,
+  nur: WIEN,
+});
+
+/** Gleiche Kennungen wie in der Schweiz, damit die Wahl auch jenseits der Grenze gilt. */
 const OESTERREICHER_KARTEN: Partial<Record<Grundkarte, Karte>> = {
   // Diese Kacheln haben schon die doppelte Auflösung.
   landeskarte: basemap("Karte von basemap.at", "bmaphidpi/normal", 19),
   luftbild: { ...basemap("Luftbild", "bmaporthofoto30cm/normal", 19), fein: true },
   relief: { ...basemap("Geländerelief", "bmapgelaende/grau", 17), fein: true },
+  dufour: {
+    name: "Österreich um 1850",
+    hinweis: "Übersicht aus Meyers Atlas, am schönsten von weitem",
+    adresse: "https://warper.wmflabs.org/maps/tile/8062/{z}/{x}/{y}.png",
+    maxzoom: 9,
+    attribution: `Meyers Zeitungsatlas: ${link("Wikimedia Commons", "https://commons.wikimedia.org/wiki/File:Meyer%E2%80%98s_Zeitungsatlas_003_%E2%80%93_Oesterreich.jpg")}`,
+    nurOnline: true,
+  },
+  kataster: {
+    name: "Steiermark um 1825",
+    hinweis: "Franziszeischer Kataster, von Hand gezeichnet",
+    adresse:
+      "https://gis.stmk.gv.at/image/services/OGD_RDATA/FranziszeischerKataster/ImageServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=FranziszeischerKataster&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true",
+    maxzoom: 18,
+    attribution: `Kataster: © ${link("Land Steiermark", "https://data.steiermark.at/")}, CC BY 4.0`,
+    nurOnline: true,
+    nur: [13.54, 46.58, 16.23, 47.82],
+  },
+  wien1938: wienVonOben(1938),
+  wien1956: wienVonOben(1956),
 };
 
-export const GRUNDKARTEN: Partial<Record<Grundkarte, Karte>> = LAND === "at" ? OESTERREICHER_KARTEN : SCHWEIZER_KARTEN;
+export const GRUNDKARTEN: Record<Land, Partial<Record<Grundkarte, Karte>>> = { ch: SCHWEIZER_KARTEN, at: OESTERREICHER_KARTEN };
+/** Was ein Land nicht hat, ersetzt dort die normale Karte. */
+export const grundkarteIn = (land: Land, karte: Grundkarte): Grundkarte => (GRUNDKARTEN[land][karte] ? karte : "landeskarte");
+/** Welche Karte sich für unterwegs speichern lässt */
+export const speicherbareIn = (land: Land, karte: Grundkarte): Grundkarte =>
+  GRUNDKARTEN[land][karte]?.nurOnline ? "landeskarte" : grundkarteIn(land, karte);
 
 /** Ebenen über der Grundkarte */
 const SCHWEIZER_EBENEN = {
@@ -101,57 +150,84 @@ const OESTERREICHER_EBENEN: Partial<Record<keyof typeof SCHWEIZER_EBENEN, Karte>
   },
 };
 
-const DARUEBER: typeof OESTERREICHER_EBENEN = LAND === "at" ? OESTERREICHER_EBENEN : SCHWEIZER_EBENEN;
+const DARUEBER: Record<Land, typeof OESTERREICHER_EBENEN> = { ch: SCHWEIZER_EBENEN, at: OESTERREICHER_EBENEN };
 
-/** `routen` zeichnet die App selbst, damit man sie antippen kann. */
-export type Ebene = "routen" | keyof typeof SCHWEIZER_EBENEN;
-export const EBENEN: Partial<Record<Ebene, { name: string; hinweis?: string }>> = { routen: { name: "Wanderrouten" }, ...DARUEBER };
-export const ALLE_EBENEN = Object.keys(EBENEN) as Ebene[];
-/** Darunter kommt der Boden der Spiel-Karte. */
-export const UNTERSTE_EBENE = Object.keys(DARUEBER)[0];
+/** `routen` und das Netz in Wien zeichnet die App selbst, damit man sie antippen kann. */
+export type Ebene = "routen" | "ubahn" | "bahnen" | keyof typeof SCHWEIZER_EBENEN;
+export const BEKANNTE_EBENEN: Ebene[] = ["routen", "ubahn", "bahnen", ...(Object.keys(SCHWEIZER_EBENEN) as Ebene[])];
+
+type Angaben = { name: string; hinweis?: string };
+const EBENEN: Record<Land, Partial<Record<Ebene, Angaben>>> = {
+  ch: { routen: { name: "Wanderrouten" }, ...SCHWEIZER_EBENEN },
+  at: {
+    routen: { name: "Wanderrouten" },
+    ubahn: { name: "U-Bahn", hinweis: "Tippe auf eine Station" },
+    bahnen: { name: "S-Bahn und Strassenbahn", hinweis: "Strassenbahnen erst aus der Nähe" },
+    ...OESTERREICHER_EBENEN,
+  },
+};
 
 /** Reihenfolge im Menü */
-export const GRUPPEN = Object.entries({
+const GRUPPEN = {
+  Wien: ["ubahn", "bahnen"],
   Wege: ["routen", "wege", "haltestellen", "ivs"],
   "Vorsicht und Rücksicht": ["sperrungen", "schiessen", "neigung", "ruhezonen"],
   Winter: ["winterwege", "schneeschuh", "lifte"],
-} satisfies Record<string, Ebene[]>)
-  .map(([gruppe, ids]) => ({ gruppe, ebenen: (ids as Ebene[]).filter((id) => EBENEN[id]) }))
-  .filter((g) => g.ebenen.length);
+} satisfies Record<string, Ebene[]>;
+export const gruppenIn = (land: Land) =>
+  Object.entries(GRUPPEN)
+    .map(([gruppe, ids]) => ({ gruppe, ebenen: ids.flatMap((id: Ebene) => (EBENEN[land][id] ? { id, ...EBENEN[land][id] } : [])) }))
+    .filter((g) => g.ebenen.length);
 
 /** Adresse einer einzelnen Kachel einer Grundkarte */
-export const kachelAdresse = (karte: Grundkarte, stufe: number, spalte: number, zeile: number) =>
-  GRUNDKARTEN[karte]!.adresse
+export const kachelAdresse = (land: Land, karte: Grundkarte, stufe: number, spalte: number, zeile: number) =>
+  GRUNDKARTEN[land][karte]!.adresse
     .replace("{z}", String(stufe))
     .replace("{x}", String(spalte))
     .replace("{y}", String(zeile));
 
-const [west, sued, ost, nord] = HIER.rahmen;
-// Die Karten vom Bund reichen über die Grenze hinaus, basemap.at nicht.
-const REICHWEITE: [number, number, number, number] = LAND === "at" ? HIER.rahmen : [west - 0.76, sued - 0.4, ost + 0.93, nord + 0.38];
-const RASTER = Object.entries({ ...GRUNDKARTEN, ...DARUEBER });
+const [west, sued, ost, nord] = LAENDER.ch.rahmen;
+/** Die Karten vom Bund reichen über die Grenze hinaus. */
+const REICHWEITE = { ch: [west - 0.76, sued - 0.4, ost + 0.93, nord + 0.38], at: LAENDER.at.rahmen } satisfies Record<Land, number[]>;
+
+/** Name der Kartenebene für eine Grundkarte oder eine Ebene darüber */
+export const raster = (land: Land, id: Grundkarte | Ebene) => `${land}-${id}`;
+/** Zuunterst die Grundkarten beider Länder, Österreich über der Schweiz */
+const RASTER = [GRUNDKARTEN, DARUEBER].flatMap((karten) =>
+  ALLE_LAENDER.flatMap((land) => (Object.entries(karten[land]) as [Grundkarte | Ebene, Karte][]).map(([id, karte]) => ({ land, id, karte }))),
+);
+/** Darunter kommt der Boden der Spiel-Karte. */
+export const UNTERSTE_EBENE = raster("ch", Object.keys(SCHWEIZER_EBENEN)[0] as Ebene);
 
 export const RASTER_QUELLEN: Record<string, SourceSpecification> = Object.fromEntries(
-  RASTER.map(([id, { adresse, maxzoom, attribution, fein }]) => [
-    id,
+  RASTER.map(({ land, id, karte: { adresse, maxzoom, attribution, fein, nur } }) => [
+    raster(land, id),
     {
       type: "raster",
-      tiles: [adresse],
+      // Kartendienste (WMS) liefern jenseits der Grenze schon Durchsichtiges.
+      tiles: [land === "at" && adresse.includes("{x}") ? zugeschnitten(adresse) : adresse],
       tileSize: fein && window.devicePixelRatio >= 1.5 ? 128 : 256,
       maxzoom,
-      bounds: REICHWEITE,
+      bounds: nur ?? (REICHWEITE[land] as Rahmen),
       attribution,
     },
   ]),
 );
 
 /** Ausgeblendete Ebenen laden keine Kacheln. */
-export const RASTER_EBENEN: LayerSpecification[] = RASTER.map(([id, { minzoom }]) => ({
-  id,
+export const RASTER_EBENEN: LayerSpecification[] = RASTER.map(({ land, id, karte: { minzoom } }) => ({
+  id: raster(land, id),
   type: "raster",
-  source: id,
+  source: raster(land, id),
   layout: { visibility: "none" },
   // Halb durchsichtig, damit die Karte darunter lesbar bleibt
   ...((id === "neigung" || id === "ruhezonen" || id === "schiessen") && { paint: { "raster-opacity": 0.6 } }),
   ...(minzoom && { minzoom }),
 }));
+/** Welche Rasterebenen bei dieser Auswahl zu sehen sind */
+export const sichtbareRaster = (karte: Grundkarte | undefined, ebenen: Ebene[]) =>
+  new Set([
+    ...(karte ? ALLE_LAENDER.map((l) => raster(l, grundkarteIn(l, karte))) : []),
+    ...(karte ? ALLE_LAENDER.filter((l) => GRUNDKARTEN[l][karte]?.nur).map((l) => raster(l, "landeskarte")) : []),
+    ...ALLE_LAENDER.flatMap((l) => ebenen.map((e) => raster(l, e))),
+  ]);

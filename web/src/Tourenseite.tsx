@@ -137,7 +137,8 @@ type AmWegProps = { w: Wanderung; wann?: (ab: number) => string; onOrt: (o: Ort)
 /** Wirtschaften und Brunnen sind grosse Dateien und kommen erst auf Wunsch. */
 function Einkehren({ w, wann, onOrt }: AmWegProps) {
   const lade = async () => {
-    const [wirtschaft, wasser] = await Promise.all([ladeOrte("wirtschaft"), ladeOrte("wasser")]);
+    const land = landVon(w.kantone[0]) ?? "ch";
+    const [wirtschaft, wasser] = await Promise.all([ladeOrte(land, "wirtschaft"), ladeOrte(land, "wasser")]);
     return { wirtschaften: amWeg(w, wirtschaft.orte, 200), wasser: amWeg(w, wasser.orte, 60) };
   };
   return (
@@ -178,7 +179,7 @@ const SCHLACHT_M = 5000;
 /** Zeigt auch, was auf der Karte ausgeschaltet ist, aber nur auf Wunsch. */
 function Geschichte({ w, wann, onOrt }: AmWegProps) {
   const lade = async () => {
-    const { orte } = await ladeOrte("militaer");
+    const { orte } = await ladeOrte(landVon(w.kantone[0]) ?? "ch", "militaer");
     const schlachten = amWeg(w, orte.filter((o) => o.art === "schlacht"), SCHLACHT_M);
     return { schlachten, rest: amWeg(w, orte.filter((o) => o.art !== "schlacht"), 300) };
   };

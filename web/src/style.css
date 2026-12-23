@@ -446,8 +446,166 @@ input[role="switch"]:checked::before {
   translate: 18px;
 }
 
-.militaer summary {
+/* Gewählter Kanton in einer Zeile, darunter die Unterteilung von «Entdecken» */
+.gebietskopf {
+  display: grid;
+  gap: 10px;
+}
+
+.gebietskopf > div:first-child {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.gebietskopf > div > .fahne {
+  height: 30px;
+}
+
+.gebietskopf .wahl {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  border-radius: var(--ecke);
+  background: none;
+  color: inherit;
+  font-size: 1.1875rem;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.gebietskopf .wahl:hover {
+  background: var(--flaeche);
+}
+
+.gebietskopf .wahl .zeichen {
+  flex: none;
+}
+
+.gebietskopf .rund {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: none;
+  box-shadow: none;
+}
+
+.gebietskopf .rund:is(:hover, [aria-expanded="true"]) {
+  background: var(--ton);
+}
+
+.unterteilung {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--flaeche);
+}
+
+.unterteilung button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--leise);
+  font-size: 0.875rem;
   font-weight: 600;
+}
+
+.unterteilung button:hover {
+  color: var(--tinte);
+}
+
+.unterteilung [aria-pressed="true"] {
+  background: var(--feld);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  color: var(--tinte);
+}
+
+/* Wehende Fahne: Jeder Streifen zeigt sein Stück vom Bild und schwingt etwas später als der vorige. */
+.fahne {
+  display: inline-flex;
+  flex: none;
+  height: 44px;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+
+.fahne i {
+  flex: 1;
+  /* Überlappt um einen Hauch, sonst blitzen Fugen auf. */
+  margin-right: -0.5px;
+  background: var(--bild) calc(var(--i) * 100% / (var(--n) - 1)) 0 / calc(var(--n) * 100%) 100% no-repeat;
+}
+
+.fahnen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: end;
+}
+
+.fahnen > :is(button, span) {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.fahnen > button:is(:hover, [aria-pressed="true"]) {
+  background: color-mix(in srgb, currentcolor 16%, transparent);
+}
+
+.fahnen small {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.fahnen p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.fahnen p:empty {
+  display: none;
+}
+
+.fahnen a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fahne i {
+    animation: wehen 0.9s ease-in-out calc(var(--i) * -0.13s) infinite alternate;
+  }
+}
+
+@keyframes wehen {
+  from {
+    filter: brightness(1.1);
+    /* An der Stange steht das Tuch still, aussen schlägt es am weitesten aus. */
+    translate: 0 calc(var(--i) * -0.28px);
+  }
+
+  to {
+    filter: brightness(0.84);
+    translate: 0 calc(var(--i) * 0.28px);
+  }
 }
 
 /* Felder: Beschriftung oben (Gebiet, Filter, Fahrplan) oder daneben (.zeile) */
@@ -788,6 +946,35 @@ input[role="switch"]:checked::before {
   font-weight: 700;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+}
+
+.angaben {
+  white-space: pre-line;
+}
+
+/* Linien der U-Bahn und der anderen Bahnen in Wien */
+.linien {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.linien > span {
+  min-width: 30px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ubahn .linien {
+  flex-wrap: nowrap;
+}
+
+.ubahn .meter {
+  margin-left: auto;
 }
 
 .ortskarte blockquote {
@@ -1961,11 +2148,6 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 }
 
 /* Verläufe: Schlachten und Feldzüge */
-.militaer h3 {
-  margin: 12px 0 2px;
-  font-size: 1rem;
-}
-
 .verlauf {
   scroll-margin-top: 16px;
 }
@@ -2089,12 +2271,36 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   gap: 10px;
 }
 
-.dabei i {
+.dabei em {
+  margin-left: 8px;
+  color: var(--leise, inherit);
+  font-size: 0.8125rem;
+}
+
+.truppe {
+  display: grid;
   flex: none;
-  width: 12px;
-  height: 12px;
-  margin-top: 5px;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
+}
+
+.truppe svg {
+  width: 18px;
+  height: 18px;
+  fill: #fff;
+}
+
+.siegel {
+  justify-self: start;
+  padding: 6px 16px;
+  background: var(--seite, #3f3f46);
+  color: #fff;
+  font-size: 1.125rem;
+  font-style: italic;
+  font-weight: 800;
+  transform: skewX(-8deg);
 }
 
 .dabei small {
@@ -2117,57 +2323,385 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   isolation: isolate;
 }
 
-/* Marken auf der Karte, im hellen und im dunklen Design gleich */
-.einheit,
-.kampf {
+/* Truppen, Pfeile und Gefechte liegen als eine Zeichnung über der Karte. */
+.schlachtfeld {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.einheit {
-  width: 16px;
-  height: 16px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--seite);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+@media (prefers-reduced-motion: no-preference) {
+  .siegel {
+    animation: stempel 0.45s cubic-bezier(0.3, 0, 0.3, 1.4) both;
+  }
 }
 
-.einheit span,
-.einheit::before {
-  position: absolute;
-  bottom: 50%;
-  left: 50%;
-  transform: translate(-50%, 50%) translateY(calc(-1 * var(--abstand)));
+.filmknoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
-/* Strich vom Punkt zum Schild */
-.einheit::before {
-  width: 2px;
-  height: calc(var(--abstand) - 8px);
-  background: var(--seite);
-  box-shadow: 0 0 0 1px #fff;
-  content: "";
-  transform: translate(-50%, -8px);
+.filmknoepfe .knopf {
+  flex: 1 1 120px;
+  width: auto;
 }
 
-.einheit.unten span {
-  transform: translate(-50%, 50%) translateY(var(--abstand));
+.filmknoepfe .chip {
+  padding-inline: 13px;
 }
 
-.einheit.unten::before {
-  top: 50%;
-  bottom: auto;
-  transform: translate(-50%, 8px);
+/* Kräfteverhältnis und Legende, neben dem Text und im Film */
+.heere {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
 }
 
-.einheit span {
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: var(--seite);
-  color: #fff;
-  font-weight: 600;
+.heere div {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  height: 12px;
+}
+
+.heere i {
+  flex: 1 1 0;
+  min-width: 4px;
+}
+
+.heere p {
+  margin: 0;
   font-size: 0.8125rem;
-  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.heere p:last-child {
+  text-align: right;
+}
+
+.heere strong {
+  display: block;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.legende ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ead9b0;
+  color: #2d2113;
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.legende li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.legende svg {
+  flex: none;
+  width: 40px;
+  height: 24px;
+}
+
+.legende p {
+  margin: 8px 0 0;
+  color: var(--leise);
+  font-size: 0.8125rem;
+}
+
+/* Film: Die Karte füllt den Bildschirm, darüber liegen nur Titel, Text und ein schmales Pult. */
+.kino-an :is(.leiste, .kartenknoepfe, .kartenecke, .ebenen, .maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left) {
+  display: none;
+}
+
+.kino-an {
+  --satz: clamp(1.0625rem, 1.9vw, 1.5rem);
+  --zeilen: 3;
+  --pult: calc(var(--satz) * var(--zeilen) * 1.3 + 88px);
+}
+
+/* Massstab und Quellen rücken über das Pult. */
+.kino-an .karte :is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left) {
+  bottom: var(--pult);
+}
+
+.kino {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template: "titel seite" auto "feld seite" 1fr "text text" auto / minmax(0, 1fr) auto;
+  color: #fbf4e2;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  pointer-events: none;
+}
+
+/* Dunkler Rand wie bei einer alten Kopie, und beim Start blendet das Bild auf. */
+.kino::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(13 10 6 / 0.92), rgb(13 10 6 / 0.7) 74px, transparent 124px),
+    radial-gradient(ellipse at center, transparent 58%, rgb(45 27 8 / 0.5));
+  content: "";
+}
+
+.kino :is(button, input, a, .legende) {
+  pointer-events: auto;
+}
+
+.kino header {
+  grid-area: titel;
+  padding: 14px 20px 0 max(24px, env(safe-area-inset-left));
+}
+
+.kino header p {
+  margin: 0;
+  color: #e9c46a;
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.kino h2 {
+  margin: 0;
+  font-size: clamp(1.375rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kino aside {
+  grid-area: seite;
+  align-self: start;
+  width: 290px;
+  margin: 14px 16px 0 0;
+  padding: 10px 14px;
+  background: rgb(13 10 6 / 0.82);
+}
+
+.kino aside > button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e9c46a;
+  font-size: 0.875rem;
+}
+
+.kino aside > [aria-expanded="true"] .zeichen {
+  rotate: 180deg;
+}
+
+.kino .legende {
+  max-height: calc(100dvh - var(--pult) - 180px);
+  overflow: auto;
+  scrollbar-color: #8a7a55 transparent;
+  scrollbar-width: thin;
+}
+
+.kino .legende ul {
+  grid-template-columns: 1fr;
+}
+
+.kino .legende p {
+  color: #d9ccae;
+}
+
+.kino a {
+  color: #e9c46a;
+}
+
+.kino footer {
+  display: grid;
+  grid-area: text;
+  align-content: end;
+  height: var(--pult);
+  padding: 0 max(20px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
+  background: #0d0a06;
+}
+
+.untertitel {
+  display: grid;
+  align-content: center;
+  height: calc(var(--zeilen) * 1.3em);
+  max-width: 62ch;
+  margin: 0 auto 10px;
+  font-size: var(--satz);
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pult {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: min(900px, 100%);
+  margin-inline: auto;
+}
+
+.pult button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fbf4e2;
+}
+
+.pult button:hover {
+  background: rgb(251 244 226 / 0.16);
+}
+
+.pult button:disabled {
+  opacity: 0.35;
+}
+
+.pult .haupt {
+  background: #e9c46a;
+  color: #17120a;
+}
+
+.pult .haupt:hover {
+  background: #f4d58a;
+}
+
+.pult input {
+  flex: 1;
+  min-width: 40px;
+  accent-color: #e9c46a;
+}
+
+.kino :focus-visible {
+  outline-color: #fff;
+}
+
+.abspann {
+  grid-area: feld;
+  align-self: center;
+  justify-self: center;
+  max-width: min(60ch, 100% - 32px);
+  padding: 20px 26px;
+  background: rgb(13 10 6 / 0.86);
+  text-align: center;
+}
+
+.abspann .siegel {
+  display: inline-block;
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.abspann p:last-child {
+  margin: 14px 0 0;
+  line-height: 1.45;
+}
+
+@media (max-width: 719.98px) {
+  .kino-an {
+    --zeilen: 4;
+  }
+
+  .kino {
+    grid-template: "titel" auto "seite" auto "feld" 1fr "text" auto / minmax(0, 1fr);
+  }
+
+  .kino header {
+    padding: 10px 16px 0;
+  }
+
+  .kino aside {
+    justify-self: stretch;
+    width: auto;
+    margin: 8px 10px 0;
+    padding: 6px 12px;
+  }
+
+  .kino .heere p span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kino .legende {
+    max-height: 32dvh;
+  }
+
+  .pult {
+    gap: 2px;
+  }
+}
+
+/* Handy quer: wenig Höhe, also alles schmal */
+@media (max-height: 480px) {
+  .kino-an {
+    --satz: 1rem;
+    --zeilen: 2;
+    --pult: calc(var(--satz) * var(--zeilen) * 1.3 + 58px);
+  }
+
+  .untertitel {
+    max-width: none;
+    margin-bottom: 0;
+  }
+
+  .kino footer {
+    padding-bottom: 4px;
+  }
+
+  .kino .legende {
+    max-height: 24dvh;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kino header > * {
+    animation: hervor 0.7s ease-out both;
+  }
+
+  .untertitel span {
+    animation: hervor 0.45s ease-out both;
+  }
+
+  .kino::after {
+    position: absolute;
+    inset: 0;
+    background: #0d0a06;
+    animation: blende 1.5s ease-in both;
+    content: "";
+  }
+}
+
+@keyframes hervor {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes blende {
+  to {
+    opacity: 0;
+  }
 }
 
 /* Auswahl der Kantone und Bundesländer */
@@ -2566,6 +3100,23 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   color: #fff;
 }
 
+.auftritt .ton {
+  right: 66px;
+}
+
+.auftritt .fahne {
+  height: clamp(38px, 7dvh, 68px);
+}
+
+.berg {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: 8px;
+  color: color-mix(in srgb, var(--balken) 80%, #fff);
+  vertical-align: -4px;
+}
+
 .auftritt .zu:hover {
   background: #000;
 }
@@ -2578,8 +3129,8 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 
   .buehne {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    grid-template-rows: 1fr auto auto auto auto 1fr;
-    gap: min(22px, 2.4dvh) 40px;
+    grid-template-rows: 1fr repeat(5, auto) 1fr;
+    gap: min(20px, 2.1dvh) 40px;
     padding: 20px 56px;
   }
 
@@ -2591,16 +3142,20 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
     grid-row: 2;
   }
 
-  .kraefte {
+  .auftritt .fahnen {
     grid-row: 3;
   }
 
-  .asse {
+  .kraefte {
     grid-row: 4;
   }
 
-  .los {
+  .asse {
     grid-row: 5;
+  }
+
+  .los {
+    grid-row: 6;
   }
 
   .auftritt h2 {
@@ -2657,6 +3212,179 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   }
 }
 
+/* Zwei Seiten vor der Schlacht */
+.duell {
+  --grund: #17171a;
+  --balken: #ffd23f;
+  --laenge: 10;
+}
+
+.arena {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 56px 20px max(16px, env(safe-area-inset-bottom));
+  overflow: clip;
+}
+
+.arena > :not(.zu) {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.auftritt.duell h2 {
+  font-size: clamp(1.75rem, 6vw, 4rem);
+  line-height: 1;
+}
+
+.gegner {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+
+.gegner section {
+  padding: 14px 18px 18px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--seite) 72%, #000), var(--seite));
+}
+
+.gegner section:first-child {
+  padding-bottom: 34px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), 0 100%);
+}
+
+.gegner section:nth-child(2) {
+  margin-top: -26px;
+  padding-top: 40px;
+  clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
+}
+
+.gegner h3 {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 900;
+}
+
+.gegner ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.gegner li {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.gegner .truppe {
+  outline: 2px solid #fff;
+}
+
+.gegen {
+  position: absolute;
+  top: 50%;
+  right: 4%;
+  font-size: 4rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 14px #000, 4px 4px 0 #000;
+  translate: 0 -50%;
+}
+
+.lage {
+  max-width: 72ch;
+}
+
+.starten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.starten .los {
+  padding-inline: 32px;
+}
+
+.los.leiser {
+  border: 2px solid #fff;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+}
+
+.gegner small {
+  display: block;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.gegner h3 small {
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .arena {
+    gap: 22px;
+    padding: 28px 56px;
+  }
+
+  .gegner {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .gegner section {
+    min-height: 26dvh;
+    padding: 24px 32px;
+  }
+
+  .gegner section:first-child {
+    padding: 24px 90px 24px 32px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 70px) 100%, 0 100%);
+  }
+
+  .gegner section:nth-child(2) {
+    margin: 0 0 0 -62px;
+    padding: 24px 32px 24px 128px;
+    clip-path: polygon(70px 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .gegen {
+    right: auto;
+    left: 50%;
+    font-size: 7rem;
+    translate: calc(-50% - 31px) -50%;
+  }
+
+  .duell :is(header, .los) {
+    grid-row: auto;
+  }
+
+  .duell .los {
+    width: auto;
+    margin: 0;
+  }
+
+  .starten {
+    margin-inline: max(0px, (100% - 1080px) / 2) auto;
+  }
+
+  .lage {
+    margin-inline: max(0px, (100% - 1080px) / 2) auto;
+  }
+}
+
 /* Alles kommt von der Seite hereingeflogen, das Letzte nach gut einer Sekunde. */
 @media (prefers-reduced-motion: no-preference) {
   .auftritt[open] {
@@ -2679,6 +3407,22 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
     animation:
       figur 0.6s 0.15s cubic-bezier(0.2, 1.3, 0.35, 1) both,
       schweben 5s 0.9s ease-in-out infinite;
+  }
+
+  .gegner section:first-child {
+    animation: links 0.45s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .gegner section:nth-child(2) {
+    animation: rechts 0.45s 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .gegen {
+    animation: einschlag 0.4s 0.85s cubic-bezier(0.3, 0, 0.3, 1.4) both;
+  }
+
+  .lage {
+    animation: auf 0.4s 1.1s both;
   }
 
   .ansage {
@@ -2761,6 +3505,20 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   from {
     opacity: 0;
     transform: translateX(-60vw) skewX(-12deg);
+  }
+}
+
+@keyframes rechts {
+  from {
+    opacity: 0;
+    transform: translateX(60vw);
+  }
+}
+
+@keyframes stempel {
+  from {
+    opacity: 0;
+    scale: 2.4;
   }
 }
 

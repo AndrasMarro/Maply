@@ -1,11 +1,13 @@
 import { useState } from "react";
+import { marktzeit } from "./advent";
 import { Anreise } from "./Anreise";
 import type { Besuch } from "./besucht";
 import { Infofenster } from "./Infofenster";
-import { gebiete } from "./kantone";
-import { LAND } from "./land";
+import { gebiete, landVon } from "./kantone";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenOrt } from "./merkliste";
+import { type Halt, naechsteUbahn, useNetz } from "./netz";
+import { Linien } from "./Haltestellenkarte";
 import { ARTEN, googleMaps, type Ort, SYMBOL } from "./orte";
 import { alsDatum } from "./speicher";
 import { type Eintrag, VERLAEUFE } from "./verlauf";
@@ -21,8 +23,10 @@ const ZUGANG = {
 };
 
 const QUELLE = {
-  kriegsdenkmal: LAND === "at" ? "OpenStreetMap" : "Inventar der Armee- und Kriegsdenkmäler, OpenStreetMap",
+  // Das Inventar der Armee gibt es nur in der Schweiz.
+  kriegsdenkmal: "Inventar der Armee- und Kriegsdenkmäler, OpenStreetMap",
   schlacht: "Wikidata, OpenStreetMap",
+  advent: "OpenStreetMap, Daten von den Veranstaltern und den Tourismusseiten",
 };
 
 /** Öffnungszeiten stehen in OpenStreetMap mit englischen Kürzeln. */
@@ -104,13 +108,15 @@ type Props = {
   onUmgebung: () => void;
   onRoute: () => void;
   onVerlauf: (v: Eintrag) => void;
+  onHalt: (h: Halt) => void;
 };
 
 export function Ortskarte(p: Props) {
-  const { ort, meter, besuch, ungesichert, liste, onBesuch, wohin, onZurueck, onUmgebung, onRoute, onVerlauf } = p;
+  const { ort, meter, besuch, ungesichert, liste, onBesuch, wohin, onZurueck, onUmgebung, onRoute, onVerlauf, onHalt } = p;
   const verlauf = VERLAEUFE.find((v) => v.schlachten.includes(ort.id));
   const name = ort.name ?? ort.typ;
   const [fenster, setFenster] = useState(false);
+  const ubahn = naechsteUbahn(useNetz(ort.kanton === "Wien"), ort);
   return (
     <article className="ortskarte" aria-labelledby="ort-name" tabIndex={-1}>
       <Zurueck wohin={wohin} onClick={onZurueck} />
@@ -148,7 +154,8 @@ export function Ortskarte(p: Props) {
       )}
       {meter !== undefined && <p>{distanz(meter)} entfernt (Luftlinie)</p>}
       {ort.zugang && <p className={ort.zugang === "öffentlich" ? "zugang offen" : "zugang"}>{ZUGANG[ort.zugang]}</p>}
-      {ort.info && <p>{ort.info}</p>}
+      {ort.art === "advent" && <p className="zugang offen">{marktzeit(ort.dauer).text}</p>}
+      {ort.info && <p className="angaben">{ort.info}</p>}
       {ort.text && (
         <blockquote>
           <span className="leise">Inschrift</span>
@@ -181,6 +188,13 @@ export function Ortskarte(p: Props) {
           )}
         </p>
       )}
+      {ubahn && (
+        <button type="button" className="knopf ubahn" onClick={() => onHalt(ubahn.halt)}>
+          <Linien namen={ubahn.halt.linien.filter((l) => l.startsWith("U"))} />
+          {ubahn.halt.name}
+          <span className="meter">{distanz(ubahn.meter)}</span>
+        </button>
+      )}
       <Anreise ziel={ort} />
       <div className="knoepfe">
         <button type="button" onClick={onUmgebung}>
@@ -188,7 +202,12 @@ export function Ortskarte(p: Props) {
           Was gibt es in der Nähe?
         </button>
       </div>
-      <p className="leise">Ort: {QUELLE[ort.art as keyof typeof QUELLE] ?? "OpenStreetMap"}</p>
+      <p className="leise">
+        Ort:{" "}
+        {[!ort.id.startsWith("wien") && ((ort.art !== "kriegsdenkmal" || landVon(ort.kanton) !== "at") && QUELLE[ort.art as keyof typeof QUELLE] || "OpenStreetMap"), ort.quelle && "Stadt Wien – data.wien.gv.at, CC BY 4.0"]
+          .filter(Boolean)
+          .join("; ")}
+      </p>
     </article>
   );
 }

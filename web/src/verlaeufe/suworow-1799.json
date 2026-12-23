@@ -1,6 +1,8 @@
 {
+  "spruch": "Vier Pässe und kein Weg zurück",
   "einleitung": "Frankreich hält die Schweiz besetzt. Der russische Feldmarschall Alexander Suworow, fast 70 Jahre alt, soll von Italien her über den Gotthard kommen und sich vor Zürich mit zwei verbündeten Armeen vereinigen. Mit rund 21’000 Mann bricht er auf. Es wird ein Zug über vier Pässe, bei dem der eigentliche Auftrag schon nach zwei Tagen verloren ist.",
   "ausgang": "Von rund 21’000 Mann bleiben etwa 15’000. Suworow führt sie über Chur aus dem Land, am 12. Oktober verlässt er Graubünden über die St. Luzisteig. Keine der grossen Schlachten hat er selbst verloren, sein Ziel hat er trotzdem verfehlt: Die Franzosen bleiben in der Schweiz.",
+  "ergebnis": { "text": "Das Heer entkommt, der Feldzug ist verloren" },
   "seiten": ["Russen und Österreicher", "Franzosen"],
   "quellen": {
     "via": { "name": "Wikipedia: Via Suworow", "url": "https://de.wikipedia.org/wiki/Via_Suworow" },
@@ -9,17 +11,23 @@
     "teufel": { "name": "Wikipedia (englisch): Battle of the Devil’s Bridge", "url": "https://en.wikipedia.org/wiki/Battle_of_Devil%27s_Bridge" },
     "suworow": { "name": "Wikipedia: Alexander Suworow", "url": "https://de.wikipedia.org/wiki/Alexander_Wassiljewitsch_Suworow" },
     "naefels": { "name": "Wikipedia: Schlacht bei Näfels (1799)", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_N%C3%A4fels_(1799)" },
-    "muotatal": { "name": "Wikipedia: Schlacht im Muotatal", "url": "https://de.wikipedia.org/wiki/Schlacht_im_Muotatal" }
+    "muotatal": { "name": "Wikipedia: Schlacht im Muotatal", "url": "https://de.wikipedia.org/wiki/Schlacht_im_Muotatal" },
+    "feldzug": { "name": "Wikipedia (englisch): Suvorov’s Swiss campaign", "url": "https://en.wikipedia.org/wiki/Suvorov%27s_Swiss_campaign" }
+  },
+  "heere": {
+    "mann": [21000, 77000],
+    "text": "Die Franzosen waren über die ganze Schweiz verteilt, am Gotthard standen nur wenige Tausend. Suworow kam mit rund 14’000 Mann in Graubünden an.",
+    "quellen": ["gotthard", "feldzug"]
   },
   "einheiten": {
-    "suworow": { "name": "Suworow", "seite": 0, "staerke": "Hauptmacht, zusammen mit Rosenberg rund 21’000 Mann" },
-    "rosenberg": { "name": "Rosenberg", "seite": 0, "staerke": "rund 6000 Mann" },
-    "auffenberg": { "name": "Auffenberg", "seite": 0, "staerke": "rund 2000 Österreicher" },
+    "suworow": { "name": "Suworow", "seite": 0, "mann": 15000, "staerke": "Hauptmacht" },
+    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 6000, "staerke": "rund 6000 Mann" },
+    "auffenberg": { "name": "Auffenberg", "seite": 0, "mann": 2000, "staerke": "Österreicher" },
     "bagration": { "name": "Bagration", "seite": 0, "staerke": "Vorhut, später Nachhut" },
-    "gudin": { "name": "Gudin", "seite": 1, "staerke": "rund 3800 Mann" },
+    "gudin": { "name": "Gudin", "seite": 1, "mann": 3800, "staerke": "rund 3800 Mann" },
     "lecourbe": { "name": "Lecourbe", "seite": 1, "staerke": "Reserve aus Altdorf und die Brigade Loison", "reiter": true },
-    "molitor": { "name": "Molitor", "seite": 1, "staerke": "eine Brigade, später verstärkt" },
-    "massena": { "name": "Masséna", "seite": 1, "staerke": "Oberbefehl, hier mit der Division Mortier" }
+    "molitor": { "name": "Molitor", "seite": 1, "zahl": "eine Brigade", "bloecke": 2, "staerke": "später verstärkt" },
+    "massena": { "name": "Masséna", "seite": 1, "mann": 9000, "staerke": "Oberbefehl, hier mit der Division Mortier" }
   },
   "schritte": [
     {
@@ -52,6 +60,7 @@
         "rosenberg": [[8.6716, 46.6599], [8.638, 46.648], [8.59487, 46.63713]],
         "auffenberg": [[8.7481, 46.7227], [8.723, 46.745], [8.7005, 46.7671]]
       },
+      "geschlagen": ["gudin"],
       "kaempfe": [{ "name": "Gotthardpass", "punkt": [8.56691, 46.55548] }, { "name": "Oberalppass", "punkt": [8.6716, 46.6599] }]
     },
     {
@@ -68,6 +77,8 @@
         "gudin": [{ "wanderung": "55.02", "teil": [0.2, 0.703] }, [8.5031, 46.5983], [8.47, 46.588]],
         "rosenberg": [[8.59487, 46.63713]]
       },
+      "takt": { "suworow": [0, 0.6], "gudin": [0.35, 1] },
+      "geschlagen": ["gudin"],
       "kaempfe": [{ "name": "Hospental", "punkt": [8.5692, 46.6201] }]
     },
     {
@@ -85,6 +96,7 @@
         "lecourbe": [{ "wanderung": "55.04", "teil": [1, 0] }, { "wanderung": "55.03", "teil": [1, 0.17] }],
         "auffenberg": [[8.7005, 46.7671], [8.6672, 46.7728]]
       },
+      "geschlagen": ["lecourbe"],
       "kaempfe": [{ "name": "Teufelsbrücke", "punkt": [8.5907, 46.6473] }, { "name": "Amsteg", "punkt": [8.6672, 46.7728] }]
     },
     {
@@ -92,6 +104,7 @@
       "von": "1799-09-25T11:00",
       "bis": "1799-09-25T21:00",
       "titel": "Lecourbe kehrt um",
+      "mann": { "lecourbe": 1600 },
       "text": "Lecourbe erfährt, dass Auffenberg in seinem Rücken Amsteg besetzt hat. Mit 1600 Mann eilt er zurück und wirft die Österreicher aus dem Dorf. Die Russen flicken unterdessen die Brücke mit Balken und den Schärpen der Offiziere. Gegen 17 Uhr rückt die Kolonne darüber und lagert nachts vor Amsteg. Lecourbe brennt dort die Brücke nieder. Am selben Tag greift Masséna Zürich an, wovon Suworow noch nichts weiss.",
       "ungefaehr": "Auffenbergs Stellung am Hang oberhalb von Amsteg ist geschätzt.",
       "quellen": ["gotthard", "teufel"],
@@ -101,6 +114,8 @@
         "lecourbe": [{ "wanderung": "55.03", "teil": [0.17, 1] }, { "wanderung": "55.04", "teil": [0, 0.412] }],
         "auffenberg": [[8.6672, 46.7728], [8.685, 46.765]]
       },
+      "takt": { "lecourbe": [0, 0.5], "auffenberg": [0.4, 0.8], "suworow": [0.5, 1] },
+      "geschlagen": ["auffenberg"],
       "kaempfe": [{ "name": "Amsteg", "punkt": [8.6672, 46.7728] }]
     },
     {
@@ -117,6 +132,7 @@
         "auffenberg": [[8.685, 46.765], [8.67, 46.7723], { "wanderung": "55.04", "teil": [0.412, 0.95] }],
         "lecourbe": [{ "wanderung": "55.04", "teil": [0.412, 0.874] }, [8.6268, 46.8633], [8.6137, 46.8826]]
       },
+      "geschlagen": ["lecourbe"],
       "kaempfe": [{ "name": "Altdorf", "punkt": [8.64505, 46.88114] }]
     },
     {
@@ -133,6 +149,7 @@
         "rosenberg": [{ "wanderung": "55.05", "teil": [0, 0] }],
         "lecourbe": [[8.6137, 46.8826], [8.638, 46.883], [8.6137, 46.8826]]
       },
+      "geschlagen": ["lecourbe"],
       "kaempfe": [{ "name": "Altdorf", "punkt": [8.64505, 46.88114] }]
     },
     {
@@ -163,6 +180,7 @@
         "molitor": [{ "wanderung": "55.08", "teil": [0.05, 0.5] }],
         "rosenberg": [{ "wanderung": "55.06", "teil": [1, 1] }]
       },
+      "geschlagen": ["molitor"],
       "kaempfe": [{ "name": "Klöntal", "punkt": [8.9779, 47.0223] }]
     },
     {
@@ -179,6 +197,7 @@
         "molitor": [{ "wanderung": "55.08", "teil": [0.5, 0.811] }, [9.0562, 47.0627], [9.0646, 47.0987], [9.068, 47.105]],
         "suworow": [{ "wanderung": "55.07", "teil": [0.55, 1] }, { "wanderung": "55.08", "teil": [0, 0.811] }]
       },
+      "geschlagen": ["bagration"],
       "kaempfe": [{ "name": "Näfels", "punkt": [9.0646, 47.0987] }]
     },
     {
@@ -186,6 +205,7 @@
       "von": "1799-10-01T08:00",
       "bis": "1799-10-01T18:00",
       "titel": "Rosenberg schlägt Masséna",
+      "mann": { "rosenberg": 11000 },
       "text": "Masséna greift die Nachhut nun ernsthaft an, unterschätzt sie aber und lässt die Hänge unbesetzt. Rosenberg wirft ihn bis Schwyz zurück. An der Steinernen Brücke im Schlattli bricht unter den Franzosen eine Panik aus. Sie verlieren fünf Geschütze und rund 1000 Gefangene. Der Rückzug der Russen ist gesichert.",
       "ungefaehr": "Die Wege im Tal sind geschätzt.",
       "quellen": ["muotatal"],
@@ -193,6 +213,7 @@
         "massena": [[8.665, 46.995], [8.71, 46.9845], [8.735, 46.982], [8.71, 46.9845], [8.665, 46.995], [8.6443, 47.0112], [8.6538, 47.0231]],
         "rosenberg": [[8.77206, 46.97249], [8.737, 46.9815], [8.71, 46.9845], [8.665, 46.995]]
       },
+      "geschlagen": ["massena"],
       "kaempfe": [{ "name": "Muotatal", "punkt": [8.735, 46.982] }]
     },
     {
@@ -216,6 +237,7 @@
       "von": "1799-10-04T22:00",
       "bis": "1799-10-05T19:00",
       "titel": "Im Schnee nach Elm",
+      "mann": { "bagration": 1800 },
       "text": "In der Nacht bricht das Heer nach Süden auf, durch das Sernftal hinauf nach Elm. Bagration deckt den Rückzug. Wer verwundet ist und nicht gehen kann, bleibt in Glarus und den Dörfern zurück.",
       "ungefaehr": "Der französische Bericht legt den Aufbruch eine Nacht später. Wie weit die Verfolger kamen, ist geschätzt.",
       "quellen": ["via", "naefels", "suworow"],
@@ -244,6 +266,7 @@
       "von": "1799-10-07T12:00",
       "bis": "1799-10-07T20:00",
       "titel": "Ankunft in Ilanz",
+      "mann": { "suworow": 14000 },
       "text": "In Ilanz am Vorderrhein ist das Heer den Franzosen entkommen. Vom 8. bis 10. Oktober rastet es in Chur.",
       "quellen": ["via", "hls"],
       "wanderung": "55.11",

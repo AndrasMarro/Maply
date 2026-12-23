@@ -2,6 +2,7 @@ import type { Mitte } from "./auswahl";
 import { distances } from "./core/core";
 import { type Saison, schneefrei } from "./jahreszeit";
 import { dekodiere, ladeDatei, type Punkt } from "./laden";
+import type { Land } from "./land";
 import { heute } from "./speicher";
 
 export type Halt = { art: "zug" | "bus" | "tram" | "seilbahn" | "schiff"; name: string; meter: number };
@@ -41,7 +42,7 @@ export type Wanderung = {
   profil: number[];
 };
 
-export const ladeWanderungen = () => ladeDatei<Wanderung[]>("wanderungen");
+export const ladeWanderungen = (land: Land) => ladeDatei<Wanderung[]>(land, "wanderungen");
 
 // Nach Objekt und nicht nach Kennung: Eine geänderte Tour behält ihre Kennung, aber nicht ihre Linie.
 const linien = new WeakMap<Wanderung, Punkt[]>();

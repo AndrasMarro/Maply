@@ -1,6 +1,6 @@
 import type { Feature, MultiPolygon } from "geojson";
 import { dekodiere, ladeDatei } from "./laden";
-import { LAENDER, LAND, type Land } from "./land";
+import { LAENDER, type Land } from "./land";
 
 type Regionen = Record<string, string>;
 
@@ -49,9 +49,6 @@ const OESTERREICH: Regionen = {
 
 export const ALLE: Record<Land, Regionen> = { ch: SCHWEIZ, at: OESTERREICH };
 
-/** Kantone oder Bundesländer des Landes, das man gerade anschaut */
-export const KANTONE = ALLE[LAND];
-
 export const landVon = (kurz?: string) =>
   kurz === undefined ? undefined : (Object.keys(ALLE) as Land[]).find((l) => Object.hasOwn(ALLE[l], kurz));
 
@@ -84,12 +81,13 @@ export function umriss({ geometry }: KantonFlaeche) {
   };
 }
 
-export const ladeKantone = () =>
-  ladeDatei<{ kurz: string; teile: string[][] }[]>("kantone").then((kantone) =>
+export const ladeKantone = (land: Land) =>
+  ladeDatei<{ kurz: string; teile: string[][] }[]>(land, "kantone").then((kantone) =>
     kantone.map(
       ({ kurz, teile }, id): KantonFlaeche => ({
         type: "Feature",
-        id,
+        // Über beide Länder eindeutig
+        id: land === "at" ? 100 + id : id,
         properties: { kurz },
         geometry: { type: "MultiPolygon", coordinates: teile.map((ringe) => ringe.map((r) => dekodiere(r))) },
       }),

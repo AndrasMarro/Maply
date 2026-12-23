@@ -1,0 +1,172 @@
+{
+  "spruch": "Napoleons erste grosse Niederlage",
+  "einleitung": "Napoleon hat am 13. Mai Wien besetzt. Auf der anderen Seite der Donau steht die österreichische Armee unter Erzherzog Karl. Die Brücken sind weg, der Fluss führt Hochwasser. Napoleon will trotzdem sofort hinüber und wählt den Weg über die Insel Lobau.",
+  "ausgang": "Die Österreicher verlieren rund 23’000 Mann, die Franzosen etwa 27’000. Marschall Lannes stirbt am 31. Mai in Kaiserebersdorf an seinen Wunden. Erzherzog Karl setzt nicht nach, und sechs Wochen später kommt Napoleon wieder. An die Schlacht erinnern der Löwe vor der Kirche von Aspern und der Schüttkasten in Essling, der noch steht.",
+  "ergebnis": { "text": "Napoleon muss zurück in die Lobau", "seite": 0 },
+  "seiten": ["Österreicher", "Franzosen"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht bei Aspern", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Aspern" },
+    "aufstellung": { "name": "Wikipedia (englisch): Battle of Aspern-Essling order of battle", "url": "https://en.wikipedia.org/wiki/Battle_of_Aspern-Essling_order_of_battle" }
+  },
+  "heere": {
+    "mann": [88000, 79700],
+    "text": "Zahlen vom zweiten Tag. Am ersten standen fast 99’000 Österreichern erst 36’300 Franzosen gegenüber, weil die Brücken nicht mehr durchliessen.",
+    "quellen": ["wiki", "aufstellung"]
+  },
+  "anlagen": [
+    { "art": "bruecke", "name": "Donaubrücken", "punkte": [[16.4505, 48.1505], [16.475, 48.168]] },
+    { "art": "bruecke", "punkte": [[16.496, 48.185], [16.503, 48.2]] }
+  ],
+  "einheiten": {
+    "hiller": { "name": "Hiller", "seite": 0, "mann": 12900, "staerke": "6. Korps" },
+    "bellegarde": { "name": "Bellegarde", "seite": 0, "mann": 24600, "staerke": "1. Korps" },
+    "hohenzollern": { "name": "Hohenzollern", "seite": 0, "mann": 21600, "staerke": "2. Korps" },
+    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 21700, "staerke": "4. Korps" },
+    "liechtenstein": { "name": "Liechtenstein", "seite": 0, "mann": 5500, "staerke": "5500 Reiter", "reiter": true },
+    "grenadiere": { "name": "Karl mit den Grenadieren", "seite": 0, "mann": 8000, "staerke": "Reserve" },
+    "flosse": { "name": "Pioniere", "seite": 0, "zahl": "Schiffe und Flosse", "bloecke": 1, "staerke": "unter Hauptmann Magdeburg", "zeichen": "schiff" },
+    "massena": { "name": "Masséna", "seite": 1, "mann": 24000, "staerke": "4. Korps mit Boudet, am zweiten Tag 32’000 Mann" },
+    "boudet": { "name": "Boudet", "seite": 1, "zahl": "Teil von Massénas Korps", "bloecke": 3, "staerke": "Division in Essling" },
+    "lannes": { "name": "Lannes", "seite": 1, "mann": 22800, "staerke": "2. Korps" },
+    "bessieres": { "name": "Bessières", "seite": 1, "mann": 9100, "staerke": "Reiterei", "reiter": true },
+    "davout": { "name": "Davout", "seite": 1, "zahl": "3. Korps", "bloecke": 3, "staerke": "wartet am anderen Ufer" }
+  },
+  "schritte": [
+    {
+      "zeit": "20. Mai, ab Mittag",
+      "von": "1809-05-20T12:00",
+      "bis": "1809-05-21T06:00",
+      "titel": "Über die Lobau",
+      "text": "Auf Brücken aus Booten und zusammengesuchtem Holz ziehen die Franzosen auf die Insel Lobau und von dort weiter ans linke Ufer. Sie besetzen die Dörfer Aspern und Essling. Erzherzog Karl hat den Plan früh erkannt und wartet weiter nördlich ab.",
+      "ungefaehr": "Die Donau floss 1809 in vielen Armen. Brücken und Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "osm10162634",
+      "wege": {
+        "massena": [[16.45, 48.15], [16.475, 48.168], [16.495, 48.184], [16.503, 48.2], [16.4833, 48.2178]],
+        "boudet": [[16.455, 48.152], [16.48, 48.168], [16.505, 48.19], [16.521, 48.2135]],
+        "hiller": [[16.4339, 48.2964]],
+        "bellegarde": [[16.42, 48.308]],
+        "hohenzollern": [[16.4675, 48.295]],
+        "rosenberg": [[16.52, 48.31]]
+      },
+      "takt": { "massena": [0, 0.85], "boudet": [0.15, 1] }
+    },
+    {
+      "zeit": "21. Mai, bis Nachmittag",
+      "von": "1809-05-21T09:00",
+      "bis": "1809-05-21T15:00",
+      "titel": "Karl marschiert heran",
+      "text": "Gegen neun Uhr stossen die Franzosen nach Gross-Enzersdorf vor. Mittags setzt sich Hillers Korps von Stammersdorf über Kagran in Bewegung, die anderen folgen in breiter Front. Karl will angreifen, solange erst ein Teil der französischen Armee über dem Fluss ist.",
+      "ungefaehr": "Die Marschwege sind zwischen den genannten Orten geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "hiller": [[16.4339, 48.2964], [16.4408, 48.2633], [16.4483, 48.2486], [16.47, 48.227]],
+        "bellegarde": [[16.42, 48.308], [16.45, 48.272], [16.479, 48.24]],
+        "hohenzollern": [[16.4675, 48.295], [16.4956, 48.2775], [16.504, 48.2475]],
+        "rosenberg": [[16.52, 48.31], [16.5369, 48.285], [16.5644, 48.2467], [16.557, 48.222]],
+        "liechtenstein": [[16.5, 48.302], [16.525, 48.275], [16.533, 48.243]],
+        "massena": [[16.4833, 48.2178]],
+        "boudet": [[16.521, 48.2135], [16.5506, 48.2025], [16.521, 48.2135]],
+        "bessieres": [[16.503, 48.2], [16.504, 48.2135]]
+      },
+      "takt": { "boudet": [0, 0.6], "hiller": [0.35, 1], "bellegarde": [0.3, 1], "bessieres": [0.3, 0.6] },
+      "kaempfe": [{ "name": "Gross-Enzersdorf", "punkt": [16.5506, 48.2025] }]
+    },
+    {
+      "zeit": "21. Mai, Nachmittag bis Nacht",
+      "von": "1809-05-21T15:00",
+      "bis": "1809-05-21T22:00",
+      "titel": "Häuserkampf in Aspern",
+      "text": "Stundenlang wird in Aspern um jedes Haus gekämpft. Hiller lässt beim Kampf um die Kirche sogar den Pfarrhof einreissen. Zweimal reitet die französische Kavallerie gegen das Dorf an, zweimal scheitert sie, General Espagne fällt. In Essling dagegen halten die Franzosen alle Angriffe auf. Um zehn Uhr nachts verstummen die Geschütze.",
+      "ungefaehr": "Die Stellungen sind nach den Beschreibungen geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "hiller": [[16.47, 48.227], [16.477, 48.221], [16.4825, 48.2185]],
+        "bellegarde": [[16.479, 48.24], [16.4855, 48.226]],
+        "hohenzollern": [[16.504, 48.2475], [16.503, 48.234]],
+        "liechtenstein": [[16.533, 48.243], [16.522, 48.23]],
+        "rosenberg": [[16.557, 48.222], [16.5285, 48.2145], [16.546, 48.217]],
+        "massena": [[16.4833, 48.2178], [16.489, 48.2115]],
+        "boudet": [[16.521, 48.2135]],
+        "bessieres": [[16.504, 48.2135], [16.489, 48.2195], [16.504, 48.2135]]
+      },
+      "takt": { "hiller": [0, 0.5], "massena": [0.4, 0.7], "bessieres": [0.45, 0.95], "rosenberg": [0.2, 0.9] },
+      "kaempfe": [{ "name": "Aspern", "punkt": [16.4833, 48.2178] }, { "name": "Essling", "punkt": [16.5239, 48.2161] }]
+    },
+    {
+      "zeit": "22. Mai, früher Morgen",
+      "von": "1809-05-22T04:00",
+      "bis": "1809-05-22T11:00",
+      "titel": "Beide Dörfer unter Feuer",
+      "mann": { "massena": 32000 },
+      "text": "In der Nacht hat Napoleon die beschädigte Hauptbrücke flicken lassen und Zehntausende nachgezogen. Masséna dringt wieder in Aspern ein. Auf der anderen Seite rennt Rosenbergs Korps gegen Essling an. Dort steht der Schüttkasten, ein dreistöckiger gemauerter Getreidespeicher, den die Franzosen wie eine Festung halten.",
+      "ungefaehr": "Die Stellungen sind nach den Beschreibungen geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "lannes": [[16.48, 48.168], [16.497, 48.186], [16.5075, 48.212]],
+        "massena": [[16.489, 48.2115], [16.4835, 48.2175]],
+        "hiller": [[16.4825, 48.2185], [16.476, 48.2225]],
+        "bellegarde": [[16.4855, 48.226]],
+        "hohenzollern": [[16.503, 48.234]],
+        "liechtenstein": [[16.522, 48.23]],
+        "rosenberg": [[16.546, 48.217], [16.5275, 48.216], [16.546, 48.219]],
+        "boudet": [[16.521, 48.2135]],
+        "bessieres": [[16.504, 48.2135], [16.503, 48.2105]],
+        "grenadiere": [[16.4976, 48.2512]],
+        "davout": [[16.45, 48.15]]
+      },
+      "takt": { "lannes": [0, 0.7], "massena": [0.2, 0.7], "hiller": [0.4, 0.75], "rosenberg": [0.2, 0.95] },
+      "kaempfe": [{ "name": "Aspern", "punkt": [16.4833, 48.2178] }, { "name": "Essling", "punkt": [16.5239, 48.2161] }]
+    },
+    {
+      "zeit": "22. Mai, gegen 11 Uhr",
+      "von": "1809-05-22T11:00",
+      "bis": "1809-05-22T14:00",
+      "titel": "Karl greift zur Fahne",
+      "mann": { "massena": 32000 },
+      "text": "Napoleon setzt auf den Durchbruch in der Mitte. Lannes drängt die Österreicher zurück, das Bataillon Zach weicht. Da nimmt Erzherzog Karl selbst dessen Fahne und stellt sich an die Spitze. Von Breitenlee eilen die Grenadiere heran und schliessen die Lücke. Zugleich ist die Brücke wieder unterbrochen: Davout kommt mit seinem Korps nicht mehr über den Fluss.",
+      "ungefaehr": "Der Weg der Pioniere zur Brücke ist geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "lannes": [[16.5075, 48.212], [16.507, 48.2325], [16.5065, 48.223]],
+        "bessieres": [[16.503, 48.2105], [16.502, 48.2285], [16.503, 48.217]],
+        "hohenzollern": [[16.503, 48.234], [16.503, 48.2405], [16.504, 48.231]],
+        "grenadiere": [[16.4976, 48.2512], [16.507, 48.238], [16.508, 48.2305]],
+        "liechtenstein": [[16.522, 48.23]],
+        "bellegarde": [[16.4855, 48.226]],
+        "hiller": [[16.476, 48.2225]],
+        "massena": [[16.4835, 48.2175]],
+        "rosenberg": [[16.546, 48.219]],
+        "boudet": [[16.521, 48.2135]],
+        "flosse": [[16.425, 48.217], [16.446, 48.195], [16.474, 48.17]],
+        "davout": [[16.45, 48.15], [16.467, 48.163]]
+      },
+      "takt": { "hohenzollern": [0.2, 0.95], "grenadiere": [0.35, 0.95], "davout": [0, 0.5], "flosse": [0.1, 0.6] },
+      "kaempfe": [{ "name": "Zentrum", "punkt": [16.5065, 48.2325] }, { "name": "Donaubrücke", "punkt": [16.474, 48.17] }]
+    },
+    {
+      "zeit": "22. Mai, Nachmittag bis Mitternacht",
+      "von": "1809-05-22T14:00",
+      "bis": "1809-05-22T23:59",
+      "titel": "Zurück auf die Insel",
+      "mann": { "massena": 32000 },
+      "text": "Hiller nimmt Aspern endgültig ein. Eine Kanonenkugel trifft Marschall Lannes, Napoleons Freund, an beiden Beinen. Ohne Nachschub kann Napoleon das Ufer nicht halten und befiehlt den Rückzug. Masséna deckt ihn bis Mitternacht, dann baut er die Brücke zur Lobau hinter sich ab.",
+      "ungefaehr": "Die Wege zurück zur Brücke sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "hiller": [[16.476, 48.2225], [16.4833, 48.2178]],
+        "bellegarde": [[16.4855, 48.226]],
+        "hohenzollern": [[16.504, 48.231]],
+        "grenadiere": [[16.508, 48.2305]],
+        "rosenberg": [[16.546, 48.219], [16.5275, 48.2155]],
+        "massena": [[16.4835, 48.2175], [16.5, 48.209], [16.503, 48.2], [16.495, 48.184]],
+        "lannes": [[16.5065, 48.223], [16.52, 48.215], [16.505, 48.2], [16.5, 48.183]],
+        "bessieres": [[16.503, 48.217], [16.503, 48.2], [16.49, 48.179]],
+        "boudet": [[16.521, 48.2135], [16.506, 48.2], [16.507, 48.186]]
+      },
+      "takt": { "hiller": [0, 0.3], "lannes": [0, 0.75], "bessieres": [0.3, 0.75], "boudet": [0.35, 0.85], "rosenberg": [0.2, 0.6], "massena": [0.3, 1] },
+      "geschlagen": ["massena", "lannes", "bessieres", "boudet"],
+      "kaempfe": [{ "name": "Aspern", "punkt": [16.4833, 48.2178] }, { "name": "Essling", "punkt": [16.5239, 48.2161] }]
+    }
+  ]
+}

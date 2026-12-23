@@ -89,6 +89,9 @@ pub struct Ort {
     pub hoehe: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jahr: Option<String>,
+    /// `wien`, wenn Angaben der Stadt Wien drinstecken
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quelle: Option<&'static str>,
 }
 
 impl Ort {
@@ -113,6 +116,7 @@ impl Ort {
             offen: None,
             hoehe: None,
             jahr: None,
+            quelle: None,
         }
     }
 }
