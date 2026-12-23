@@ -1,0 +1,7 @@
+[
+  {"id": "suworow-1799", "titel": "Suworows Zug über die Alpen", "jahr": "1799", "ort": "Airolo bis Ilanz", "schlachten": ["Q120269321", "Q55605028", "Q55165167", "Q118670639"]},
+  {"id": "murten-1476", "titel": "Schlacht bei Murten", "jahr": "1476", "ort": "Murten", "schlachten": ["Q688502"]},
+  {"id": "st-bernhard-1800", "titel": "Napoleon über den Grossen St. Bernhard", "jahr": "1800", "ort": "Genfersee bis Aostatal", "schlachten": []},
+  {"id": "zuerich-1799", "titel": "Zweite Schlacht bei Zürich", "jahr": "1799", "ort": "Dietikon bis Winterthur", "schlachten": ["Q233426", "Q1825511", "Q55605034"]},
+  {"id": "bern-1798", "titel": "Grauholz und Neuenegg: das Ende des alten Bern", "jahr": "1798", "ort": "Solothurn bis Bern", "schlachten": ["Q281461", "Q1658967", "Q16964596", "Q16964597"]}
+]

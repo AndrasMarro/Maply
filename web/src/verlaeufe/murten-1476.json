@@ -1,0 +1,159 @@
+{
+  "einleitung": "Karl der Kühne, Herzog von Burgund, hat im März bei Grandson gegen die Eidgenossen verloren. In Lausanne stellt er ein neues Heer auf und will nach Bern. Vorher muss er an Murten vorbei, wo Adrian von Bubenberg mit einer Berner Besatzung wartet.",
+  "ausgang": "Die Eidgenossen verlieren einige Hundert Mann. Auf der Seite Karls sterben je nach Quelle 8000 bis 20’000 Menschen, weil keine Gefangenen gemacht werden. Ein halbes Jahr später fällt Karl vor Nancy. An den Sieg erinnern der Obelisk in Meyriez und der Murtenlauf nach Freiburg.",
+  "seiten": ["Eidgenossen und Verbündete", "Burgunder"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht bei Murten", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Murten" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Murten, Schlacht bei", "url": "https://hls-dhs-dss.ch/de/articles/008884" },
+    "freiburg": { "name": "Freiburg Tourismus: Die Schlacht bei Murten", "url": "https://fribourg.ch/de/regionmurtensee/geschichte/die-schlacht-bei-murten/" },
+    "hag": { "name": "Freiburg Tourismus: Frontalangriff am Grünhag", "url": "https://fribourg.ch/de/regionmurtensee/sagen-und-maerchen/frontalangriff-am-grunhag/" }
+  },
+  "einheiten": {
+    "besatzung": { "name": "Bubenberg", "seite": 0, "staerke": "Besatzung von Murten, 1500 bis 2000 Mann" },
+    "haufen": { "name": "Gewalthaufen", "seite": 0, "staerke": "alle zusammen 22’000 bis 24’000 Mann" },
+    "vorhut": { "name": "Vorhut", "seite": 0 },
+    "schwyzer": { "name": "Schwyzer", "seite": 0, "staerke": "unter Landammann Dietrich in der Halden" },
+    "reiter": { "name": "Reiter", "seite": 0, "staerke": "1400 bis 1800, viele aus Lothringen", "reiter": true },
+    "karl": { "name": "Karl der Kühne", "seite": 1, "staerke": "20’000 bis 22’500 Mann", "reiter": true },
+    "trupp": { "name": "Voraustrupp Laupen", "seite": 1 },
+    "trupp2": { "name": "Voraustrupp Gümmenen", "seite": 1 },
+    "hag": { "name": "Grünhag", "seite": 1, "staerke": "rund 2000 Mann und Geschütze" },
+    "lombarden": { "name": "Lombarden", "seite": 1 }
+  },
+  "schritte": [
+    {
+      "zeit": "Ende Mai bis 9. Juni",
+      "von": "1476-05-27T08:00",
+      "bis": "1476-06-09T18:00",
+      "titel": "Karl zieht nach Murten",
+      "text": "Von Lausanne führt Karl sein neues Heer südlich am Neuenburgersee vorbei. Am 9. Juni steht er vor Murten. Er könnte die Stadt umgehen, will aber die Berner Besatzung nicht im Rücken haben.",
+      "ungefaehr": "Den Weg zwischen Lausanne, Payerne und Avenches hat Maply geschätzt.",
+      "quellen": ["wiki", "hls"],
+      "wege": {
+        "karl": [[6.63, 46.525], [6.775, 46.67], [6.9378, 46.8218], [7.0431, 46.8866], [7.1194, 46.9166]],
+        "besatzung": [[7.117, 46.928]]
+      }
+    },
+    {
+      "zeit": "10. bis 12. Juni",
+      "von": "1476-06-10T06:00",
+      "bis": "1476-06-12T20:00",
+      "titel": "Die Stadt wird eingeschlossen",
+      "text": "Karl lässt Murten umzingeln und schlägt sein Hauptquartier auf der Anhöhe Bodemünzi auf. Am 12. Juni schickt er Trupps gegen die Flussübergänge bei Laupen und Gümmenen. Die Berner schlagen beide zurück. Weil Karl nun Berner Boden angegriffen hat, müssen die anderen Eidgenossen Bern beistehen.",
+      "ungefaehr": "Die Wege der Voraustrupps sind geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "2.08",
+      "wege": {
+        "karl": [[7.1194, 46.9166]],
+        "besatzung": [[7.117, 46.928]],
+        "trupp": [[7.1247, 46.913], [7.1652, 46.9034], [7.2383, 46.9073], [7.1652, 46.9034], [7.1247, 46.913]],
+        "trupp2": [[7.1302, 46.9388], [7.2002, 46.933], [7.2476, 46.9455], [7.2002, 46.933], [7.1302, 46.9388]]
+      },
+      "kaempfe": [{ "name": "Laupen", "punkt": [7.2383, 46.9073] }, { "name": "Gümmenen", "punkt": [7.2476, 46.9455] }]
+    },
+    {
+      "zeit": "18. Juni, Abend",
+      "von": "1476-06-18T18:00",
+      "bis": "1476-06-18T23:00",
+      "titel": "Der schwerste Sturm",
+      "text": "Die burgundischen Geschütze haben Teile der Stadtmauer zerstört, dann stürmen Karls Truppen. Die Besatzung hält stand, auch mit Kanonen, die bei Grandson erbeutet wurden. Über den See bleibt sie mit Bern verbunden. Bubenberg schreibt, dass sich ein zweiter solcher Angriff kaum mehr abwehren lasse.",
+      "ungefaehr": "Das Historische Lexikon nennt den 17. Juni, Wikipedia den 18. Juni.",
+      "quellen": ["wiki", "hls"],
+      "wege": {
+        "karl": [[7.1194, 46.9166]],
+        "lombarden": [[7.1145, 46.9215], [7.1165, 46.9265], [7.1145, 46.9215]],
+        "besatzung": [[7.117, 46.928]]
+      },
+      "kaempfe": [{ "name": "Murten", "punkt": [7.117, 46.928] }]
+    },
+    {
+      "zeit": "19. bis 22. Juni",
+      "von": "1476-06-19T06:00",
+      "bis": "1476-06-22T03:00",
+      "titel": "Das Entsatzheer sammelt sich",
+      "text": "Bei Ulmiz treffen Berner, Eidgenossen und Verbündete aus dem Elsass, aus Lothringen und dem Schwarzwald ein. Als Letzte kommen in der Nacht auf den 22. Juni rund 3000 Zürcher, nach einem Gewaltmarsch von drei Tagen. Lange warten kann das Heer nicht, das Essen wird knapp.",
+      "ungefaehr": "Eingezeichnet ist nur das letzte Stück ab Bern, der Weg ist geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "haufen": [[7.4371, 46.949], [7.33, 46.948], [7.2476, 46.9455], [7.2002, 46.933]],
+        "karl": [[7.1194, 46.9166]],
+        "besatzung": [[7.117, 46.928]]
+      }
+    },
+    {
+      "zeit": "22. Juni, früher Morgen",
+      "von": "1476-06-22T05:00",
+      "bis": "1476-06-22T11:00",
+      "titel": "1300 Reiter erkunden das Gelände",
+      "text": "Im Regen reitet ein Spähtrupp bis vor die burgundischen Stellungen und kehrt unbehelligt in den Wald zurück. Karl hat seine Truppen in den Tagen zuvor mehrmals vergeblich antreten lassen. Er rechnet nicht mehr mit einem Angriff und lässt am Grünhag nur eine schwache Besatzung stehen. Der Grünhag ist ein Hindernis mit Geschützen, das das Lager nach Osten schützt.",
+      "ungefaehr": "Der Grünhag lag auf der Höhe bei Salvenach. Die genaue Stelle ist nicht gesichert.",
+      "quellen": ["wiki", "hag"],
+      "wege": {
+        "reiter": [[7.2002, 46.933], [7.1729, 46.9291], [7.158, 46.92], [7.1729, 46.9291]],
+        "haufen": [[7.2002, 46.933], [7.1785, 46.928]],
+        "hag": [[7.1502, 46.9155]],
+        "karl": [[7.1194, 46.9166]],
+        "besatzung": [[7.117, 46.928]],
+        "lombarden": [[7.1145, 46.9215]]
+      }
+    },
+    {
+      "zeit": "22. Juni, 12 Uhr",
+      "von": "1476-06-22T12:00",
+      "bis": "1476-06-22T13:00",
+      "titel": "Der erste Angriff scheitert",
+      "text": "Gegen Mittag hört der Regen auf. Die Eidgenossen treten aus dem Wald und beten, dann rückt die Vorhut gegen den Grünhag vor. Die Burgunder wehren sich mit Geschützen und Büchsen so heftig, dass der erste Angriff nicht durchkommt.",
+      "ungefaehr": "Die Aufstellung ist aus den Beschreibungen geschätzt.",
+      "quellen": ["wiki", "hag"],
+      "wege": {
+        "vorhut": [[7.1729, 46.9265], [7.1535, 46.9168]],
+        "haufen": [[7.1785, 46.928], [7.162, 46.921]],
+        "reiter": [[7.1729, 46.9291], [7.1575, 46.921]],
+        "hag": [[7.1502, 46.9155]],
+        "karl": [[7.1194, 46.9166]],
+        "besatzung": [[7.117, 46.928]],
+        "lombarden": [[7.1145, 46.9215]]
+      },
+      "kaempfe": [{ "name": "Grünhag", "punkt": [7.1518, 46.9162] }]
+    },
+    {
+      "zeit": "22. Juni, kurz darauf",
+      "von": "1476-06-22T13:00",
+      "bis": "1476-06-22T14:00",
+      "titel": "Die Schwyzer umgehen den Grünhag",
+      "text": "Schwyzer unter Dietrich in der Halden schleichen durch den tiefen Burggraben und fallen den Geschützen in den Rücken. Im selben Moment drückt der Gewalthaufen den Grünhag nieder. Im Lager wird erst jetzt Alarm geschlagen. Rund 4000 Mann, die noch herbeieilen, halten den Durchbruch nicht mehr auf.",
+      "ungefaehr": "Uhrzeit und Weg durch den Burggraben sind geschätzt.",
+      "quellen": ["wiki", "hag"],
+      "wege": {
+        "schwyzer": [[7.1535, 46.9168], [7.1525, 46.924], [7.1442, 46.924], [7.1475, 46.9165]],
+        "vorhut": [[7.1535, 46.9168], [7.1475, 46.9172]],
+        "haufen": [[7.162, 46.921], [7.1502, 46.9155]],
+        "reiter": [[7.1575, 46.921], [7.1502, 46.918]],
+        "hag": [[7.1502, 46.9155], [7.143, 46.9145]],
+        "karl": [[7.1194, 46.9166]],
+        "besatzung": [[7.117, 46.928]],
+        "lombarden": [[7.1145, 46.9215]]
+      },
+      "kaempfe": [{ "name": "Grünhag", "punkt": [7.1502, 46.9155] }]
+    },
+    {
+      "zeit": "22. Juni, Nachmittag",
+      "von": "1476-06-22T14:00",
+      "bis": "1476-06-22T17:00",
+      "titel": "Das Lager wird überrannt",
+      "text": "Die Vorhut drängt die Lombarden südlich von Murten in den See, und die Besatzung macht einen Ausfall. Auf Schiffen verfolgt sie Schwimmende. Der Gewalthaufen fällt über das Lager bei Meyriez her, die Reiter stürmen die Bodemünzi. Karl entkommt mit einem Teil seiner Reiter.",
+      "ungefaehr": "Karls Fluchtweg ist geschätzt und endet hier bei Avenches.",
+      "quellen": ["wiki", "freiburg", "hls"],
+      "wanderung": "murtenlauf",
+      "wege": {
+        "vorhut": [[7.1475, 46.9172], [7.1247, 46.9205], [7.112, 46.9235]],
+        "haufen": [[7.1502, 46.9155], [7.1247, 46.915], [7.1085, 46.921]],
+        "reiter": [[7.1502, 46.918], [7.135, 46.914], [7.1194, 46.9166]],
+        "besatzung": [[7.117, 46.928], [7.1125, 46.9245]],
+        "lombarden": [[7.1145, 46.9215], [7.107, 46.9262]],
+        "karl": [[7.1194, 46.9166], [7.0897, 46.9144], [7.0738, 46.9067], [7.0431, 46.8866]]
+      },
+      "kaempfe": [{ "name": "Murten", "punkt": [7.1127, 46.9238] }, { "name": "Bodemünzi", "punkt": [7.1194, 46.9166] }]
+    }
+  ]
+}

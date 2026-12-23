@@ -5,6 +5,8 @@
 mod kantone;
 mod osm;
 mod quellen;
+#[cfg(test)]
+mod verlaeufe;
 mod wanderungen;
 
 use maply_core::distance_m;

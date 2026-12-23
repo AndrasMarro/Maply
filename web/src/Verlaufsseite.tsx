@@ -1,0 +1,202 @@
+import type { Map as MapLibre } from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+import { type Eintrag, ladeVerlauf, SEITENFARBEN, starteVerlauf, type Verlauf } from "./verlauf";
+import { titel, type Wanderung } from "./wanderungen";
+
+/** So lange braucht man ungefähr, um den Text zu lesen. */
+const sekunden = (text: string) => 2 + text.split(" ").length / 3.3;
+
+type Props = {
+  eintrag: Eintrag;
+  karte?: MapLibre;
+  routen?: Wanderung[] | "fehler";
+  /** Nichts liegt darüber, der Verlauf darf die Karte benutzen */
+  aktiv: boolean;
+  onRouten: () => void;
+  onWanderung: (w: Wanderung) => void;
+  onZurueck: () => void;
+};
+
+export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWanderung, onZurueck }: Props) {
+  const [verlauf, setVerlauf] = useState<Verlauf | "fehler">();
+  /** Zählt die Schritte, 2,5 ist die Mitte des dritten */
+  const [stand, setStand] = useState(0);
+  const [begonnen, setBegonnen] = useState(false);
+  const [laeuft, setLaeuft] = useState(false);
+  const film = useRef<ReturnType<typeof starteVerlauf>>(undefined);
+
+  const lade = () => {
+    setVerlauf(undefined);
+    ladeVerlauf(eintrag.id).then(setVerlauf, (e) => {
+      console.error("Verlauf", e);
+      setVerlauf("fehler");
+    });
+    if (routen === "fehler") onRouten();
+  };
+  useEffect(lade, [eintrag.id]);
+
+  const v = typeof verlauf === "object" && Array.isArray(routen) ? verlauf : undefined;
+  useEffect(() => {
+    if (!v || !karte || !aktiv) return;
+    const neu = starteVerlauf(karte, v, routen as Wanderung[]);
+    neu.zeige(stand);
+    film.current = neu;
+    return () => {
+      film.current = undefined;
+      neu.beende();
+    };
+  }, [v, karte, aktiv]);
+  useEffect(() => film.current?.zeige(stand), [stand]);
+
+  useEffect(() => {
+    if (!laeuft || !v || !aktiv) return;
+    let vorher = performance.now();
+    let bild = requestAnimationFrame(function weiter(jetzt) {
+      // Nach einer Pause im Hintergrund nicht springen. Der erste Takt kann vor dem Klick liegen.
+      const vergangen = Math.max(0, Math.min(100, jetzt - vorher)) / 1000;
+      vorher = jetzt;
+      setStand((s) => {
+        const schritt = v.schritte[Math.floor(s)];
+        return schritt ? Math.min(v.schritte.length, s + vergangen / sekunden(schritt.text)) : s;
+      });
+      bild = requestAnimationFrame(weiter);
+    });
+    return () => cancelAnimationFrame(bild);
+  }, [laeuft, v, aktiv]);
+
+  const zahl = v?.schritte.length ?? 0;
+  const amEnde = zahl > 0 && stand >= zahl;
+  useEffect(() => {
+    if (amEnde) setLaeuft(false);
+  }, [amEnde]);
+
+  const nummer = Math.min(Math.floor(stand), zahl - 1);
+  const schritt = v?.schritte[nummer];
+  const springe = (zu: number) => {
+    setBegonnen(true);
+    setStand(zu);
+  };
+  const spiele = () => {
+    setBegonnen(true);
+    if (amEnde) setStand(0);
+    setLaeuft(!laeuft);
+  };
+  const strecke = Array.isArray(routen) ? routen.find((w) => w.id === schritt?.wanderung) : undefined;
+  const dabei = v && schritt ? Object.keys(schritt.wege).map((id) => ({ id, ...v.einheiten[id] })) : [];
+
+  return (
+    <article className="ortskarte verlauf" aria-labelledby="verlauf-titel" tabIndex={-1}>
+      <button type="button" className="textknopf" onClick={onZurueck}>
+        ‹ Zurück
+      </button>
+      <h2 id="verlauf-titel">{eintrag.titel}</h2>
+      {verlauf === "fehler" || routen === "fehler" ? (
+        <p role="alert" className="warnung">
+          Der Verlauf liess sich nicht laden. Prüf deine Verbindung.{" "}
+          <button type="button" className="textknopf" onClick={lade}>
+            Noch einmal versuchen
+          </button>
+        </p>
+      ) : !v || !schritt ? (
+        <p role="status">Verlauf wird geladen …</p>
+      ) : (
+        <>
+          <div className="steuerung">
+            <button type="button" aria-label="Vorheriger Schritt" disabled={nummer === 0} onClick={() => springe(nummer - 1)}>
+              ‹
+            </button>
+            <button type="button" className="abspielen" onClick={spiele}>
+              {laeuft ? "Pause" : amEnde ? "Noch einmal" : begonnen ? "Weiter" : "Abspielen"}
+            </button>
+            <button type="button" aria-label="Nächster Schritt" disabled={nummer === zahl - 1} onClick={() => springe(nummer + 1)}>
+              ›
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={zahl}
+              step={0.01}
+              value={stand}
+              aria-label="Zeitleiste"
+              aria-valuetext={`${schritt.zeit}: ${schritt.titel}`}
+              onChange={(e) => springe(e.target.valueAsNumber)}
+            />
+          </div>
+          {!begonnen && <p>{v.einleitung}</p>}
+          {begonnen && (
+            <section className="schritt" aria-live="polite">
+              <p className="leise">
+                {schritt.zeit} · Schritt {nummer + 1} von {zahl}
+              </p>
+              <h3>{schritt.titel}</h3>
+              <p>{schritt.text}</p>
+              {schritt.ungefaehr && (
+                <p className="ungefaehr">
+                  <strong>Ungefähr:</strong> {schritt.ungefaehr}
+                </p>
+              )}
+              {amEnde && (
+                <>
+                  <h3>Und danach?</h3>
+                  <p>{v.ausgang}</p>
+                </>
+              )}
+            </section>
+          )}
+          {begonnen && (
+            <>
+              {strecke && (
+                <button type="button" className="knopf" onClick={() => onWanderung(strecke)}>
+                  Hier wandern: {titel(strecke)}
+                </button>
+              )}
+              <ul className="dabei" aria-label="Wer dabei ist">
+                {dabei.map((e) => (
+                  <li key={e.id}>
+                    <i style={{ background: SEITENFARBEN[e.seite] }} />
+                    <span>
+                      {e.name}
+                      <small>{[v.seiten[e.seite], e.staerke].filter(Boolean).join(", ")}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="leise">
+                Quellen:{" "}
+                {schritt.quellen.map((q, i) => (
+                  <span key={q}>
+                    {i > 0 && "; "}
+                    <a href={v.quellen[q].url} target="_blank" rel="noopener">
+                      {v.quellen[q].name}
+                    </a>
+                  </span>
+                ))}
+                . Gestrichelte Wege sind geschätzt, durchgezogene folgen der heutigen Wanderroute.
+              </p>
+            </>
+          )}
+          <h3>Alle Schritte</h3>
+          <ol className="liste schritte">
+            {v.schritte.map((s, i) => (
+              <li key={s.titel}>
+                <button
+                  type="button"
+                  aria-current={begonnen && i === nummer ? "step" : undefined}
+                  onClick={(e) => {
+                    springe(i);
+                    e.currentTarget.closest("article")?.scrollIntoView();
+                  }}
+                >
+                  <span>
+                    {s.titel}
+                    <small>{s.zeit}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </article>
+  );
+}

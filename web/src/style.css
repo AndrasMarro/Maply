@@ -1584,3 +1584,174 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   display: grid;
   gap: 10px;
 }
+
+/* Verläufe: Schlachten und Feldzüge */
+.militaer h3 {
+  margin: 12px 0 2px;
+  font-size: 1rem;
+}
+
+.verlauf {
+  scroll-margin-top: 16px;
+}
+
+/* Am Handy ist der Platz knapp, «Zurück» führt wieder zu Suche und Bereichen. */
+@media (max-width: 719.98px) {
+  .leiste:has(div:not([hidden]) > .verlauf) :is(.suche, .reiter) {
+    display: none;
+  }
+}
+
+.verlauf h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.steuerung {
+  position: sticky;
+  /* Gleicht den Innenabstand der Leiste aus, sonst scheint darüber Text durch. */
+  top: -16px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+  padding: 6px 0;
+  background: var(--papier);
+}
+
+.steuerung button {
+  min-height: 44px;
+  border: 1px solid var(--wald);
+  border-radius: 6px;
+  background: var(--papier);
+  color: var(--wald);
+  font-weight: 600;
+}
+
+.steuerung button:not(.abspielen, :disabled):hover {
+  background: var(--flaeche);
+}
+
+.steuerung button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.steuerung .abspielen {
+  border: 0;
+  background: var(--knopf);
+  color: #fff;
+}
+
+.steuerung .abspielen:hover {
+  background: var(--knopf-dunkler);
+}
+
+.steuerung input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--wald);
+}
+
+.inhalt .schritt {
+  gap: 6px;
+}
+
+.ungefaehr {
+  padding: 8px 12px;
+  border: 1px dashed var(--rand);
+  border-radius: 6px;
+}
+
+.dabei {
+  display: grid;
+  gap: 6px;
+}
+
+.dabei li {
+  display: flex;
+  gap: 10px;
+}
+
+.dabei i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+
+.dabei small {
+  display: block;
+}
+
+.schritte {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schritte [aria-current] {
+  background: var(--flaeche);
+  font-weight: 600;
+}
+
+/* Marken ordnen sich nur untereinander und bleiben unter den Knöpfen. */
+.maplibregl-canvas-container {
+  isolation: isolate;
+}
+
+/* Marken auf der Karte, im hellen und im dunklen Design gleich */
+.einheit,
+.kampf {
+  pointer-events: none;
+}
+
+.einheit {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--seite);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+
+.einheit span,
+.einheit::before {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  transform: translate(-50%, 50%) translateY(calc(-1 * var(--abstand)));
+}
+
+/* Strich vom Punkt zum Schild */
+.einheit::before {
+  width: 2px;
+  height: calc(var(--abstand) - 8px);
+  background: var(--seite);
+  box-shadow: 0 0 0 1px #fff;
+  content: "";
+  transform: translate(-50%, -8px);
+}
+
+.einheit.unten span {
+  transform: translate(-50%, 50%) translateY(var(--abstand));
+}
+
+.einheit.unten::before {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, 8px);
+}
+
+.einheit span {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--seite);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}

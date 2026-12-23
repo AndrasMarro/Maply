@@ -90,21 +90,6 @@ function los(id: string) {
   return (h ^ (h >>> 13)) >>> 0;
 }
 
-/** Die Stelle nach einem Anteil des Wegs, 0 ist der Start und 1 das Ziel */
-export function stelleAuf(linie: Punkt[], anteil: number): Punkt {
-  // Auf so kurzen Stücken genügt die ebene Rechnung mit verkürzter Länge.
-  const laengen = linie.slice(1).map(([lon, lat], i) => {
-    const [l, b] = linie[i];
-    return Math.hypot((lon - l) * Math.cos((lat * Math.PI) / 180), lat - b);
-  });
-  let rest = anteil * laengen.reduce((a, b) => a + b, 0);
-  const i = laengen.findIndex((l) => (rest -= l) <= 0);
-  if (i < 0) return linie.at(-1)!;
-  const t = 1 + rest / (laengen[i] || 1);
-  const [a, b] = [linie[i], linie[i + 1]];
-  return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
-}
-
 export type Fund = { w: Wanderung; meter?: number };
 
 export type Gebiet = { kanton?: string; umkreis?: { mitte: Mitte; km: number } };
