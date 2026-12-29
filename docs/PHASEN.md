@@ -19,7 +19,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [12 Film, Fahnen und Christkindlmärkte](#phase-12-film-fahnen-und-christkindlmärkte) | Schlachten als Film, beide Länder auf einer Karte, Fahnen, Hymnen und Märkte | gross | online, am Handy zu prüfen |
 | [13 Liechtenstein und Lost Places](#phase-13-liechtenstein-und-lost-places) | Drittes Land, verlässliche Bilder, Kirchen, Staatsbauten und Lost Places | mittel | online, am Handy zu prüfen |
 | [14 Kartenpunkte](#phase-14-kartenpunkte) | Orte als Nadeln mit Namen, die wichtigen zuerst | klein | online, am Handy zu prüfen |
-| [15 Navigation und Wanderansicht](#phase-15-navigation-und-wanderansicht) | Weniger Menüs, nur der gewählte Weg auf der Karte, leisere Klänge | mittel | gebaut, noch nicht online |
+| [15 Navigation und Wanderansicht](#phase-15-navigation-und-wanderansicht) | Weniger Menüs, nur der gewählte Weg auf der Karte, leisere Klänge | mittel | online, am Handy zu prüfen |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -334,6 +334,8 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Eine offene Wanderung blendet alles andere aus, umschaltbar mit «Nur dieser Weg». Start und Ziel sind angeschrieben.
 - [x] Die Wanderung zeigt sechs Kennzahlen, darunter Überblick, Am Weg, Wetter und Anreise. Bei «Am Weg» stehen die Orte mit Bild da und auf der Karte.
 - [x] Schlachten und Hymnen sind leiser, mit Regler für die Lautstärke (`web/src/klang.ts`)
+- [x] Halte einer Ausflugsidee sind Nadeln mit Nummer und Namen statt grüner Kreise, die wie eine Anzahl aussahen
+- [x] Berner Kantonalbank am Bundesplatz als Staatsbank (`crates/data/hand.json`)
 
 **Fertig, wenn:** du in Wien den Stadtwanderweg 4a antippst und nur diesen Weg siehst, daneben Länge, Aufstieg und Anreise, ohne zu scrollen oder ein Menü zu suchen.
 

@@ -751,6 +751,7 @@ export function App() {
               meter={treffer.find((t) => t.ort === ort)?.meter}
               besuch={besuche[ort.id]}
               ungesichert={ungesichert}
+              halt={(gezeigteIdee?.flat().findIndex((o) => o.id === ort.id) ?? -1) + 1}
               wohin={halt ? "zur Station" : wanderung ? "zur Tour" : verlauf ? "zum Verlauf" : aufnahmeOffen || standOffen ? "" : heim}
               onBesuch={() => schalteBesuch(ort)}
               onZurueck={() => setOrt(undefined)}

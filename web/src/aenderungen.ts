@@ -10,6 +10,7 @@ export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] =
       "Was auf der Karte steht, schaltest du an einer Stelle ein und aus: «Auf der Karte».",
       "Aus «Meine» wird «Gespeichert», mit Merkliste, Touren und besuchten Orten.",
       "Schlachten und Hymnen sind leiser, und du kannst die Lautstärke einstellen.",
+      "Die Halte einer Ausflugsidee sind jetzt Nadeln mit Nummer und Namen. Am Bundesplatz steht neu auch die Berner Kantonalbank.",
     ],
   },
   {

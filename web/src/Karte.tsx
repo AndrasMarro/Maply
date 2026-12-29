@@ -26,7 +26,7 @@ import { APPKARTEN, kachel, ueberDenSpeicher } from "./kachel";
 import { ALLE, type KantonFlaeche, kantonName, landVon } from "./kantone";
 import { dekodiere, type Punkt } from "./laden";
 import { ALLE_LAENDER, AUSSENGRENZE, GANZE_KARTE, HIER, LAENDER, type Land, SPIELRAUM } from "./land";
-import { ARTEN, NADEL, NADEL_MASS, type Ort, ortMitKennung } from "./orte";
+import { ARTEN, leereNadel, NADEL, NADEL_MASS, type Ort, ortMitKennung } from "./orte";
 import { abZoom } from "./punkte";
 import type { Spiel, Spielzug } from "./spiel";
 import { meter } from "./linie";
@@ -367,15 +367,18 @@ const STIL: StyleSpecification = {
     },
     {
       id: "ausflug",
-      type: "circle",
+      type: "symbol",
       source: "ausflug",
       filter: ["==", ["geometry-type"], "Point"],
-      paint: {
-        "circle-radius": 14,
-        "circle-color": ["get", "farbe"],
-        "circle-stroke-color": "#fff",
-        "circle-stroke-width": 2.5,
+      layout: {
+        "icon-image": ["get", "bild"],
+        ...AUF_DER_SPITZE,
+        // Eine blosse Zahl sähe aus, als lägen hier so viele Orte.
+        "text-field": ["concat", "Halt ", ["get", "nummer"], ": ", ["get", "name"]],
+        ...NAME_DANEBEN,
+        "text-optional": true,
       },
+      paint: { "text-color": ["get", "farbe"], "text-halo-color": "#fff", "text-halo-width": 3 },
     },
     {
       id: "ausflug-zahl",
@@ -385,8 +388,11 @@ const STIL: StyleSpecification = {
       layout: {
         "text-field": ["to-string", ["get", "nummer"]],
         "text-font": SCHRIFT,
-        "text-size": 14,
+        "text-size": 16,
+        // Mitten im Kopf der Nadel
+        "text-offset": [0, -1.37],
         "text-allow-overlap": true,
+        "text-ignore-placement": true,
       },
       paint: { "text-color": "#fff" },
     },
@@ -473,7 +479,7 @@ const HAKEN =
 async function ladeSymbole(karte: MapLibre) {
   const haken = `data:image/svg+xml,${encodeURIComponent(HAKEN)}`;
   await Promise.all(
-    Object.entries({ ...NADEL, haken }).map(async ([art, quelle]) => {
+    Object.entries({ ...NADEL, haken, ...Object.fromEntries(TAGESFARBEN.map((f, t) => [`halt${t}`, leereNadel(f)])) }).map(async ([art, quelle]) => {
       const [breit, hoch] = art === "haken" ? [26, 26] : NADEL_MASS;
       const bild = new Image(breit * 3, hoch * 3);
       bild.src = quelle;
@@ -789,16 +795,19 @@ export function Karte(p: Props) {
 
   useEffect(() => {
     // Zuerst die Höhepunkte, dann Bekanntes, dann alles mit Namen
-    const ab = abZoom(p.orte, (o) => (o.tipp ? 100 : 0) + reiz(o) + (o.rang ?? 0) / 100 + (o.name ? 0.5 : 0));
+    // Die Halte der Ausflugsidee haben schon ihre eigene Nadel.
+    const halte = new Set(p.ausflug?.flat().map((o) => o.id));
+    const orte = halte.size ? p.orte.filter((o) => !halte.has(o.id)) : p.orte;
+    const ab = abZoom(orte, (o) => (o.tipp ? 100 : 0) + reiz(o) + (o.rang ?? 0) / 100 + (o.name ? 0.5 : 0));
     karte?.getSource<GeoJSONSource>("orte")?.setData({
       type: "FeatureCollection",
-      features: p.orte.map((o, i) => ({
+      features: orte.map((o, i) => ({
         type: "Feature",
         properties: { id: o.id, art: o.art, name: o.name ?? "", ab: ab[i] },
         geometry: { type: "Point", coordinates: [o.lon, o.lat] },
       })),
     });
-  }, [karte, p.orte]);
+  }, [karte, p.orte, p.ausflug]);
 
   useEffect(() => {
     karte?.getSource<GeoJSONSource>("besucht")?.setData({
@@ -828,7 +837,7 @@ export function Karte(p: Props) {
           },
           ...tag.map((o) => ({
             type: "Feature" as const,
-            properties: { id: o.id, farbe, nummer: ++nummer },
+            properties: { id: o.id, farbe, bild: `halt${t}`, nummer: ++nummer, name: o.name ?? o.typ },
             geometry: { type: "Point" as const, coordinates: [o.lon, o.lat] },
           })),
         ];
