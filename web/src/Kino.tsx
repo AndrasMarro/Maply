@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Lautstaerke } from "./Lautstaerke";
 import { Kraefte, Legende } from "./Legende";
 import { satzBei } from "./saetze";
 import { useEbene } from "./stapel";
@@ -26,15 +27,13 @@ type Props = {
   stand: number;
   laeuft: boolean;
   alt: boolean;
-  ton: boolean;
   onSpiele: () => void;
   onSpringe: (stand: number) => void;
-  onTon: () => void;
   onZu: () => void;
 };
 
 /** Der Verlauf als Film: Die Karte füllt den Bildschirm, alles andere tritt zurück. */
-export function Kino({ eintrag, v, stand, laeuft, alt, ton, onSpiele, onSpringe, onTon, onZu }: Props) {
+export function Kino({ eintrag, v, stand, laeuft, alt, onSpiele, onSpringe, onZu }: Props) {
   const [legende, setLegende] = useState(() => window.innerWidth >= 1000);
   const los = useRef<HTMLButtonElement>(null);
   const zahl = v.schritte.length;
@@ -120,9 +119,7 @@ export function Kino({ eintrag, v, stand, laeuft, alt, ton, onSpiele, onSpringe,
             aria-valuetext={`${schritt.zeit}: ${schritt.titel}`}
             onChange={(e) => onSpringe(e.target.valueAsNumber)}
           />
-          <button type="button" aria-label="Ton" aria-pressed={ton} onClick={onTon}>
-            <Zeichen name={ton ? "ton" : "stumm"} />
-          </button>
+          <Lautstaerke />
           <button type="button" aria-label="Film schliessen" onClick={onZu}>
             <Zeichen name="zu" />
           </button>

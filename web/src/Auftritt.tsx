@@ -1,10 +1,11 @@
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { AUFTRITTE } from "./auftritte";
 import { Fahnen } from "./Fahnen";
 import { useBilder } from "./fotos";
 import { reihenfolge } from "./Hoehepunkte";
 import { ALLE, type KantonFlaeche, kantonName, landVon, umriss } from "./kantone";
-import { auftrittsklang, schalteTon, tonAn } from "./klang";
+import { auftrittsklang } from "./klang";
+import { Lautstaerke } from "./Lautstaerke";
 import { LAENDER } from "./land";
 import type { Art, Ort } from "./orte";
 import { Ortsbild } from "./Ortsbild";
@@ -55,7 +56,6 @@ type Props = {
 export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const los = useRef<HTMLButtonElement>(null);
-  const [ton, setTon] = useState(tonAn);
   useEbene(true, () => dialog.current?.close());
   useEffect(() => {
     dialog.current?.showModal();
@@ -156,18 +156,7 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
         <button type="button" className="los" ref={los} onClick={() => dialog.current?.close()}>
           {`${LAENDER[landVon(kanton)!].region} entdecken`}
         </button>
-        <button
-          type="button"
-          className="rund zu ton"
-          aria-label="Ton"
-          aria-pressed={ton}
-          onClick={() => {
-            schalteTon(!ton);
-            setTon(!ton);
-          }}
-        >
-          <Zeichen name={ton ? "ton" : "stumm"} />
-        </button>
+        <Lautstaerke />
         <button type="button" className="rund zu" aria-label="Auftritt schliessen" onClick={() => dialog.current?.close()}>
           <Zeichen name="zu" />
         </button>

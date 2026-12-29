@@ -1,6 +1,8 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { pegel, schalteTon, useLautstaerke } from "./klang";
 import { ALLE, kantonName, landVon } from "./kantone";
 import { LAENDER, type Land } from "./land";
+import { Lautstaerke } from "./Lautstaerke";
 import { flagge, HYMNEN, klangVon, seiteVon } from "./symbole";
 import { Zeichen } from "./Zeichen";
 
@@ -32,6 +34,10 @@ export function Fahnen({ kanton }: { kanton: string }) {
   const [fehler, setFehler] = useState(false);
   const meiner = useRef<HTMLAudioElement>(undefined);
   useEffect(() => () => meiner.current?.pause(), []);
+  const laut = useLautstaerke();
+  useEffect(() => {
+    if (meiner.current) meiner.current.volume = pegel();
+  }, [laut]);
   const land = landVon(kanton)!;
   const hymne = spielt ? HYMNEN[spielt] : undefined;
 
@@ -41,7 +47,9 @@ export function Fahnen({ kanton }: { kanton: string }) {
     setFehler(false);
     if (war) return;
     const neu = new Audio(klangVon(HYMNEN[wo]!));
-    neu.volume = 0.8;
+    // Wer eine Hymne antippt, will sie hören.
+    if (!laut) schalteTon();
+    neu.volume = pegel();
     neu.onpause = () => setSpielt((s) => (s === wo ? undefined : s));
     neu.onended = neu.onpause;
     spieler = meiner.current = neu;
@@ -82,6 +90,7 @@ export function Fahnen({ kanton }: { kanton: string }) {
         {fehler && "Die Aufnahme lässt sich gerade nicht laden."}
         {hymne && (
           <>
+            <Lautstaerke />
             {hymne.titel}. {hymne.hinweis} Aufnahme:{" "}
             <a href={seiteVon(hymne)} target="_blank" rel="noopener">
               {hymne.von}, {hymne.lizenz}

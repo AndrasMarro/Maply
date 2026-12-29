@@ -1,36 +1,68 @@
+import { useSyncExternalStore } from "react";
+
 /** Klänge aus dem Rechner statt aus Dateien: Sie brauchen kein Netz und gehören niemandem sonst. */
 
 const SCHLUESSEL = "maply-ton";
+/** Klänge begleiten, sie sollen niemanden erschrecken. */
+const UEBLICH = 0.5;
+let regler = lies();
+/** Wohin der Ton zurückkehrt, wenn man ihn wieder einschaltet */
+let zuletzt = regler || UEBLICH;
+const hoerer = new Set<() => void>();
 let kontext: AudioContext | undefined;
 let summe: GainNode | undefined;
+/** Fängt Spitzen ab, wenn mehrere Klänge zusammenfallen */
+let presse: DynamicsCompressorNode | undefined;
 let rauschen: AudioBuffer | undefined;
 
-export function tonAn() {
+function lies() {
   try {
-    return localStorage.getItem(SCHLUESSEL) !== "aus";
+    const wert = localStorage.getItem(SCHLUESSEL);
+    // Früher gab es nur «an» und «aus».
+    if (wert === "aus") return 0;
+    const zahl = Number.parseFloat(wert ?? "");
+    return zahl >= 0 && zahl <= 1 ? zahl : UEBLICH;
   } catch {
-    return true;
+    return UEBLICH;
   }
 }
 
-export function schalteTon(an: boolean) {
+/** Das Ohr empfindet den halben Pegel nicht als halb so laut, im Quadrat folgt der Regler dem Gehör besser. */
+export const pegel = () => regler ** 2;
+
+export function setzeLautstaerke(neu: number) {
+  regler = neu;
+  if (neu) zuletzt = neu;
   try {
-    localStorage.setItem(SCHLUESSEL, an ? "an" : "aus");
+    localStorage.setItem(SCHLUESSEL, String(neu));
   } catch {
     // Ohne Speicher gilt die Wahl nur bis zum Neuladen.
   }
-  if (summe) summe.gain.value = an ? 0.6 : 0;
+  if (summe) summe.gain.value = pegel();
+  hoerer.forEach((h) => h());
 }
+export const schalteTon = () => setzeLautstaerke(regler ? 0 : zuletzt);
+
+/** Stellung des Reglers von 0 bis 1. Alle Knöpfe und Regler zeigen dieselbe. */
+export const useLautstaerke = () =>
+  useSyncExternalStore(
+    (h) => {
+      hoerer.add(h);
+      return () => hoerer.delete(h);
+    },
+    () => regler,
+  );
 
 /** Browser erlauben Ton erst nach einem Klick. Vorher bleibt alles still. */
 function buehne() {
-  if (!tonAn() || typeof AudioContext === "undefined") return;
+  if (!regler || typeof AudioContext === "undefined") return;
   if (!kontext) {
     kontext = new AudioContext();
     summe = kontext.createGain();
-    summe.gain.value = 0.6;
-    const presse = kontext.createDynamicsCompressor();
-    summe.connect(presse).connect(kontext.destination);
+    summe.gain.value = pegel();
+    presse = kontext.createDynamicsCompressor();
+    // Der Regler sitzt hinter der Presse. Davor würde sie leise Klänge gleich wieder anheben.
+    presse.connect(summe).connect(kontext.destination);
     rauschen = kontext.createBuffer(1, kontext.sampleRate * 2, kontext.sampleRate);
     const werte = rauschen.getChannelData(0);
     for (let i = 0; i < werte.length; i++) werte[i] = Math.random() * 2 - 1;
@@ -40,39 +72,39 @@ function buehne() {
     // Ohne Klick davor bleibt der Ton gesperrt. Dann soll sich nichts ansammeln.
     if (!navigator.userActivation?.hasBeenActive) return;
   }
-  return { k: kontext, summe: summe!, jetzt: kontext.currentTime + 0.02 };
+  return { k: kontext, ziel: presse!, jetzt: kontext.currentTime + 0.02 };
 }
 
 type Buehne = NonNullable<ReturnType<typeof buehne>>;
 
 /** Rauschen durch einen Filter, der von `von` nach `nach` Hertz gleitet */
-function zisch({ k, summe }: Buehne, wann: number, dauer: number, laut: number, art: BiquadFilterType, von: number, nach: number, anlauf = 0.004) {
-  const [quelle, filter, pegel] = [k.createBufferSource(), k.createBiquadFilter(), k.createGain()];
+function zisch({ k, ziel }: Buehne, wann: number, dauer: number, laut: number, art: BiquadFilterType, von: number, nach: number, anlauf = 0.004) {
+  const [quelle, filter, huelle] = [k.createBufferSource(), k.createBiquadFilter(), k.createGain()];
   quelle.buffer = rauschen!;
   quelle.loop = true;
   filter.type = art;
   filter.frequency.setValueAtTime(von, wann);
   filter.frequency.exponentialRampToValueAtTime(nach, wann + dauer);
-  pegel.gain.setValueAtTime(0.0001, wann);
-  pegel.gain.exponentialRampToValueAtTime(laut, wann + anlauf);
-  pegel.gain.exponentialRampToValueAtTime(0.0001, wann + dauer);
-  quelle.connect(filter).connect(pegel).connect(summe);
+  huelle.gain.setValueAtTime(0.0001, wann);
+  huelle.gain.exponentialRampToValueAtTime(laut, wann + anlauf);
+  huelle.gain.exponentialRampToValueAtTime(0.0001, wann + dauer);
+  quelle.connect(filter).connect(huelle).connect(ziel);
   quelle.start(wann, Math.random());
   quelle.stop(wann + dauer + 0.05);
 }
 
-function ton({ k, summe }: Buehne, wann: number, dauer: number, laut: number, art: OscillatorType, von: number, nach = von, anlauf = 0.004) {
-  const [quelle, filter, pegel] = [k.createOscillator(), k.createBiquadFilter(), k.createGain()];
+function ton({ k, ziel }: Buehne, wann: number, dauer: number, laut: number, art: OscillatorType, von: number, nach = von, anlauf = 0.004) {
+  const [quelle, filter, huelle] = [k.createOscillator(), k.createBiquadFilter(), k.createGain()];
   quelle.type = art;
   quelle.frequency.setValueAtTime(von, wann);
   quelle.frequency.exponentialRampToValueAtTime(nach, wann + dauer);
   filter.type = "lowpass";
   filter.frequency.value = art === "sine" ? 20_000 : 2600;
-  pegel.gain.setValueAtTime(0.0001, wann);
-  pegel.gain.exponentialRampToValueAtTime(laut, wann + anlauf);
-  pegel.gain.setValueAtTime(laut, wann + Math.max(anlauf, dauer * 0.45));
-  pegel.gain.exponentialRampToValueAtTime(0.0001, wann + dauer);
-  quelle.connect(filter).connect(pegel).connect(summe);
+  huelle.gain.setValueAtTime(0.0001, wann);
+  huelle.gain.exponentialRampToValueAtTime(laut, wann + anlauf);
+  huelle.gain.setValueAtTime(laut, wann + Math.max(anlauf, dauer * 0.45));
+  huelle.gain.exponentialRampToValueAtTime(0.0001, wann + dauer);
+  quelle.connect(filter).connect(huelle).connect(ziel);
   quelle.start(wann);
   quelle.stop(wann + dauer + 0.05);
 }
@@ -98,7 +130,7 @@ export function auftrittsklang() {
   for (const h of [523.25, 659.25, 783.99]) blaeser(b, b.jetzt + 0.92, 0.95, h, 0.08);
 }
 
-/** Kurz bei jedem Kapitel und am Schluss der Schlacht */
+/** Kurz vor der Schlacht, länger an ihrem Schluss */
 export function signal(ende = false) {
   const b = buehne();
   if (!b) return;

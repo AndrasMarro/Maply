@@ -1,27 +1,25 @@
 import { useMemo, useState } from "react";
 import { along } from "./core/core";
-import { APP } from "./geraet";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { distanz } from "./Ortskarte";
 import { HOECHSTENS, type Planung } from "./planung";
 import { vergissKarte } from "./kartenspeicher";
-import { baueTour, Lesefehler, liesGpx, type Tour, type Touren, unterwegs } from "./touren";
+import { baueTour, Lesefehler, type Tour, type Touren } from "./touren";
 import { dauer, kilometer, titel } from "./wanderungen";
 
 type Props = {
   planung: Planung;
   touren: Touren;
-  bereit: boolean;
   onTour: (t: Tour) => void;
+  onGespeicherte: () => void;
   onZeiger: (anteil?: number) => void;
 };
 
-export function Planen({ planung: p, touren, bereit, onTour, onZeiger }: Props) {
+export function Planen({ planung: p, touren, onTour, onGespeicherte, onZeiger }: Props) {
   const { weg, zustand, punkte } = p;
-  const [laeuft, setLaeuft] = useState<"speichert" | "liest">();
+  const [laeuft, setLaeuft] = useState(false);
   const [fehler, setFehler] = useState("");
   const alt = p.id ? touren.werte[p.id] : undefined;
-  const eigene = Object.values(touren.werte).sort((a, b) => b.stand - a.stand);
 
   // Wie weit jeder Punkt vom nächsten Weg weg liegt, sonst wundert man sich über Umwege.
   const daneben = useMemo(() => {
@@ -36,29 +34,24 @@ export function Planen({ planung: p, touren, bereit, onTour, onZeiger }: Props) 
     return abstand;
   }, [weg, punkte]);
 
-  const erledige = async (was: "speichert" | "liest", arbeit: () => Promise<Tour>) => {
-    setLaeuft(was);
-    setFehler("");
-    try {
-      const tour = await arbeit();
-      touren.setze(tour.w.id, tour);
-      // Die gespeicherte Karte passt nicht mehr zur neuen Linie.
-      if (alt && alt.w.id === tour.w.id && alt.w.linie !== tour.w.linie) await vergissKarte(tour.w.id);
-      onTour(tour);
-      return true;
-    } catch (e) {
-      console.error("Tour", e);
-      setFehler(e instanceof Lesefehler ? e.message : "Das hat nicht geklappt. Versuch es noch einmal.");
-      return false;
-    } finally {
-      setLaeuft(undefined);
-    }
-  };
   const speichere = async (id?: string) => {
     if (!weg?.hoehen) return;
     const { hoehen, linie } = weg;
-    const tour = () => baueTour({ id, name: p.name, route: "Eigene Tour", linie, masse: { ...weg, hoehen }, punkte });
-    if (await erledige("speichert", tour)) p.beginneNeu();
+    setLaeuft(true);
+    setFehler("");
+    try {
+      const tour = await baueTour({ id, name: p.name, route: "Eigene Tour", linie, masse: { ...weg, hoehen }, punkte });
+      touren.setze(tour.w.id, tour);
+      // Die gespeicherte Karte passt nicht mehr zur neuen Linie.
+      if (alt && alt.w.id === tour.w.id && alt.w.linie !== tour.w.linie) await vergissKarte(tour.w.id);
+      p.beginneNeu();
+      onTour(tour);
+    } catch (e) {
+      console.error("Tour", e);
+      setFehler(e instanceof Lesefehler ? e.message : "Das hat nicht geklappt. Versuch es noch einmal.");
+    } finally {
+      setLaeuft(false);
+    }
   };
   const fertig = zustand === "ruht" && Boolean(weg?.hoehen) && !laeuft;
   const rund = punkte.length > 1 && punkte[0].lon === punkte.at(-1)!.lon && punkte[0].lat === punkte.at(-1)!.lat;
@@ -175,7 +168,7 @@ export function Planen({ planung: p, touren, bereit, onTour, onZeiger }: Props) 
                 <input type="text" maxLength={120} value={p.name} onChange={(e) => p.benenne(e.target.value)} />
               </label>
               <button type="submit" className="knopf" disabled={!fertig}>
-                {laeuft === "speichert" ? "Wird gespeichert …" : alt ? "Änderungen speichern" : "Tour speichern"}
+                {laeuft ? "Wird gespeichert …" : alt ? "Änderungen speichern" : "Tour speichern"}
               </button>
               {alt && (
                 <button type="button" className="textknopf" disabled={!fertig} onClick={() => speichere()}>
@@ -183,49 +176,18 @@ export function Planen({ planung: p, touren, bereit, onTour, onZeiger }: Props) 
                 </button>
               )}
             </form>
+            {fehler && (
+              <p role="alert" className="warnung">
+                {fehler}
+              </p>
+            )}
           </>
         )}
       </section>
 
-      <section aria-labelledby="touren">
-        <h2 id="touren">Meine Touren</h2>
-        {eigene.length === 0 && <p>Hier landen deine gespeicherten Routen und Touren aus GPX-Dateien.</p>}
-        <ul className="touren">
-          {eigene.map((t) => (
-            <li key={t.w.id}>
-              <button type="button" onClick={() => onTour(t)}>
-                <small>{t.w.route}</small>
-                <strong>{titel(t.w)}</strong>
-                <span>
-                  {dauer(t.aufnahme ? unterwegs(t.aufnahme) : t.w.minuten)}, {kilometer(t.w.meter)}, {t.w.auf} m Aufstieg
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {fehler && (
-          <p role="alert" className="warnung">
-            {fehler}
-          </p>
-        )}
-        <label className="knopf datei">
-          {laeuft === "liest" ? "Datei wird gelesen …" : "GPX-Datei öffnen"}
-          <input
-            type="file"
-            // Android kennt die Endung oft nicht und liesse die Dateien in der App nicht auswählen.
-            accept={APP ? undefined : ".gpx,application/gpx+xml"}
-            disabled={!bereit || Boolean(laeuft)}
-            onChange={(e) => {
-              const [datei] = e.target.files ?? [];
-              // Sonst liesse sich dieselbe Datei kein zweites Mal wählen.
-              e.target.value = "";
-              if (datei) erledige("liest", () => liesGpx(datei));
-            }}
-          />
-        </label>
-        <p className="leise">Bei Aufnahmen von der Uhr siehst du auch Zeiten, Pausen und Tempo.</p>
-        <p className="leise">Touren liegen nur auf diesem Gerät. Der Abgleich zwischen Geräten kommt mit dem Login.</p>
-      </section>
+      <button type="button" className="textknopf" onClick={onGespeicherte}>
+        Deine gespeicherten Touren
+      </button>
     </>
   );
 }

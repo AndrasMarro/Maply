@@ -17,6 +17,8 @@
   --ton: light-dark(#e3ede4, #26362e);
   --ton-dunkler: light-dark(#d3e2d6, #30453a);
   --ecke: 12px;
+  /* Breite der Leiste neben der Karte */
+  --leiste: 360px;
   --schatten: 0 1px 2px rgb(0 0 0 / 0.16), 0 3px 12px rgb(0 0 0 / 0.14);
   font-family: Frutiger, "Segoe UI", system-ui, sans-serif;
   color: var(--tinte);
@@ -127,6 +129,7 @@ legend {
 
 /* Leiste: am Handy unten, sonst links über der Karte */
 .leiste {
+  position: relative;
   display: flex;
   flex-direction: column;
   z-index: 2;
@@ -150,6 +153,69 @@ legend {
   justify-content: space-between;
   gap: 10px 4px;
   padding: 12px 16px 10px;
+}
+
+/* Ist etwas offen, gehört die Leiste ganz dem Offenen. Am Handy bleibt der Knopf, der die Karte gross zeigt. */
+.leiste.detail :is(.reiter, .kopf > :not(.klappe)) {
+  display: none;
+}
+
+.leiste.detail .inhalt {
+  border-radius: inherit;
+}
+
+.leiste.detail .kopf {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  padding: 10px 16px;
+}
+
+/* Wo man sich umschaut: Name des Gebiets, dahinter ein Kreuz zurück zum ganzen Land */
+.gebiet {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin: 0 4px 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--rand);
+  border-radius: 22px;
+  background: var(--feld);
+}
+
+.gebiet button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  border: 0;
+  background: none;
+  color: var(--wald);
+  font-weight: 600;
+}
+
+.gebiet button:hover {
+  background: var(--ton);
+}
+
+.gebiet button:first-child {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+}
+
+.gebiet button:last-child:not(:first-child) {
+  padding: 0 13px 0 9px;
+}
+
+.gebiet span {
+  flex: 1;
+  overflow: hidden;
+  color: var(--tinte);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 h1 {
@@ -181,7 +247,7 @@ h2 {
   gap: 24px;
 }
 
-/* Bereiche: Entdecken, Wandern, Meine */
+/* Bereiche: Entdecken, Wandern, Planen, Gespeichert */
 .reiter {
   display: flex;
   gap: 4px;
@@ -452,51 +518,55 @@ input[role="switch"]:checked::before {
   gap: 10px;
 }
 
-.gebietskopf > div:first-child {
-  display: flex;
-  gap: 4px;
+.gebietskopf > div {
   align-items: center;
 }
 
 .gebietskopf > div > .fahne {
-  height: 30px;
+  height: 36px;
+  margin-right: 6px;
 }
 
-.gebietskopf .wahl {
+/* Lädt ein, einen Kanton oder ein Bundesland auszusuchen. */
+.einladung {
   display: flex;
-  flex: 1;
-  gap: 4px;
   align-items: center;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 4px 0 10px;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 16px;
   border: 0;
-  border-radius: var(--ecke);
-  background: none;
-  color: inherit;
-  font-size: 1.1875rem;
-  line-height: 1.15;
+  border-radius: 18px;
+  background: var(--knopf);
+  color: #fff;
+  font-size: 1.0625rem;
   text-align: left;
 }
 
-.gebietskopf .wahl:hover {
-  background: var(--flaeche);
+.einladung:hover {
+  background: var(--knopf-dunkler);
 }
 
-.gebietskopf .wahl .zeichen {
-  flex: none;
+.einladung strong {
+  flex: 1;
 }
 
-.gebietskopf .rund {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  background: none;
-  box-shadow: none;
+.einladung > span {
+  display: flex;
+  gap: 6px;
 }
 
-.gebietskopf .rund:is(:hover, [aria-expanded="true"]) {
-  background: var(--ton);
+.einladung > span svg {
+  width: 34px;
+  height: 34px;
+  fill: var(--gelb);
+}
+
+.einladung > span svg:nth-child(2) {
+  fill: #fff;
+}
+
+.einladung > span svg:nth-child(3) {
+  fill: #f08a7c;
 }
 
 .unterteilung {
@@ -524,7 +594,7 @@ input[role="switch"]:checked::before {
 }
 
 .unterteilung [aria-pressed="true"] {
-  background: var(--feld);
+  background: light-dark(#fff, #3d5a4b);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
   color: var(--tinte);
 }
@@ -608,9 +678,7 @@ input[role="switch"]:checked::before {
   }
 }
 
-/* Felder: Beschriftung oben (Gebiet, Filter, Fahrplan) oder daneben (.zeile) */
-.gebiet label,
-.gebiet .feld,
+/* Felder: Beschriftung oben (Filter, Fahrplan) oder daneben (.zeile) */
 .stufen label,
 .fahrplan label {
   display: grid;
@@ -620,8 +688,7 @@ input[role="switch"]:checked::before {
   font-size: 0.875rem;
 }
 
-.land,
-.inhalt select {
+:is(.inhalt, .fenster) select {
   appearance: none;
   padding: 0 36px 0 14px;
   background: var(--feld)
@@ -629,8 +696,7 @@ input[role="switch"]:checked::before {
     no-repeat right 11px center / 18px;
 }
 
-.inhalt select,
-.feldknopf,
+:is(.inhalt, .fenster) select,
 .inhalt input:not([type="checkbox"], [type="range"]) {
   width: 100%;
   min-width: 0;
@@ -646,45 +712,10 @@ input[role="switch"]:checked::before {
   background: var(--feld);
 }
 
-.feldknopf {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 11px 0 14px;
-  background: var(--feld);
-  text-align: left;
-}
-
-.gebiet .feldknopf {
-  gap: 3px;
-  padding: 0 7px 0 12px;
-  font-size: 0.9375rem;
-  white-space: nowrap;
-}
-
-.feldknopf span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.feldknopf .zeichen {
-  color: #808a83;
-}
-
-.inhalt .gebiet,
 .stufen {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-}
-
-.gebiet > :not(label, .feld) {
-  grid-column: 1 / -1;
-}
-
-.gebiet p:empty {
-  display: none;
 }
 
 .zeile {
@@ -697,7 +728,7 @@ input[role="switch"]:checked::before {
   flex: none;
 }
 
-.inhalt .zeile select {
+:is(.inhalt, .fenster) .zeile select {
   width: auto;
   margin-left: auto;
 }
@@ -886,6 +917,10 @@ input[role="switch"]:checked::before {
   background: var(--knopf-dunkler);
 }
 
+.aktionen button:disabled {
+  opacity: 0.45;
+}
+
 .aktionen small {
   margin: 0;
   color: inherit;
@@ -893,6 +928,7 @@ input[role="switch"]:checked::before {
 }
 
 .aktionen :is(.stern, .besuch)::before {
+  box-sizing: border-box;
   width: 22px;
   height: 22px;
 }
@@ -1058,15 +1094,6 @@ input[role="switch"]:checked::before {
   color: #111;
   font-size: 1.125rem;
   clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%);
-}
-
-/* Länderwahl in der Titelzeile, Pfeil und Abstand stehen bei `.inhalt select` */
-.land {
-  height: 44px;
-  margin-left: auto;
-  border: 1px solid var(--rand);
-  border-radius: 22px;
-  font-weight: 600;
 }
 
 /* Ausflugsideen: drei verdeckte Karten zum Umdrehen */
@@ -1272,6 +1299,37 @@ ol.liste {
 }
 
 /* Wanderungen */
+.filter {
+  border-radius: 14px;
+  background: var(--flaeche);
+}
+
+.filter summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px 0 14px;
+  font-weight: 600;
+}
+
+.filter summary small {
+  flex: 1;
+  margin: 0;
+  color: var(--leise);
+  font-weight: 400;
+}
+
+.filter[open] summary .zeichen {
+  rotate: 180deg;
+}
+
+.filter > div {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+
 .touren button {
   display: grid;
   gap: 2px;
@@ -1299,6 +1357,117 @@ ol.liste {
   margin: 0;
   font-size: 1.125rem;
   font-weight: 600;
+}
+
+.wegpunkte:empty {
+  display: none;
+}
+
+/* Kennzahlen einer Wanderung auf einen Blick */
+.kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.kennzahlen div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 10px 10px 11px;
+  border-radius: 14px;
+  background: var(--flaeche);
+}
+
+.kennzahlen dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--leise);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.kennzahlen .zeichen {
+  width: 15px;
+  height: 15px;
+  color: var(--wald);
+}
+
+.kennzahlen dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Die Wegmarke, wie sie unterwegs an Steinen und Bäumen steht */
+.kennzahlen dd i {
+  width: 26px;
+  height: 15px;
+  border: solid #fff;
+  border-width: 4px 0;
+  border-radius: 2px;
+  background: var(--marke);
+  background-clip: padding-box;
+  box-shadow: 0 0 0 1px var(--rand);
+}
+
+.tour .unterteilung {
+  position: sticky;
+  /* Unter «Zurück» */
+  top: 44px;
+  z-index: 1;
+}
+
+.enden {
+  display: grid;
+}
+
+.enden li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 0 14px 30px;
+}
+
+.enden li:last-child {
+  padding-bottom: 0;
+}
+
+.enden li::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--papier);
+  border-radius: 50%;
+  background: #15803d;
+  box-shadow: 0 0 0 1.5px #15803d;
+  content: "";
+}
+
+.enden li + li::before {
+  background: #c8102e;
+  box-shadow: 0 0 0 1.5px #c8102e;
+}
+
+.enden li:not(:last-child)::after {
+  position: absolute;
+  top: 14px;
+  bottom: -8px;
+  left: 9.5px;
+  width: 3px;
+  background: #c8102e;
+  content: "";
 }
 
 .warnung > span {
@@ -2106,6 +2275,39 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   color: var(--leise);
 }
 
+.ebenen details {
+  border-top: 1px solid var(--linie);
+}
+
+.ebenen details > summary {
+  gap: 6px;
+  min-height: 46px;
+  padding: 0;
+}
+
+.ebenen details > summary small {
+  flex: 1;
+  overflow: hidden;
+  margin: 0;
+  color: var(--leise);
+  font-weight: 400;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ebenen details[open] > summary .zeichen {
+  rotate: 180deg;
+}
+
+.ebenen details > div {
+  padding-bottom: 10px;
+}
+
+.ebenen .schalter-zeile {
+  margin-top: 8px;
+}
+
 /* Kartenebenen, links neben den Knöpfen zum Zoomen */
 .ebenen {
   position: absolute;
@@ -2131,7 +2333,7 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 }
 
 .ebenen[open] {
-  max-width: 270px;
+  width: min(350px, calc(100vw - 70px));
   /* Am Handy ragt die Leiste 16 px über die Karte. */
   max-height: min(calc(100% - 36px), 640px);
   overflow-y: auto;
@@ -2142,10 +2344,10 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   padding: 0 16px;
 }
 
-.ebenen fieldset + fieldset {
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--linie);
+@media (min-width: 1200px) {
+  :root {
+    --leiste: 420px;
+  }
 }
 
 @media (min-width: 720px) {
@@ -2158,7 +2360,7 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
     position: absolute;
     top: 12px;
     left: 12px;
-    width: 360px;
+    width: var(--leiste);
     height: auto;
     max-height: calc(100dvh - 24px);
     margin: 0;
@@ -2168,7 +2370,7 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 
   .kartenknoepfe {
     top: 12px;
-    left: 384px;
+    left: calc(var(--leiste) + 24px);
   }
 
   .klappe {
@@ -2195,17 +2397,6 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   scroll-margin-top: 16px;
 }
 
-/* Am Handy ist der Platz knapp, «Zurück» führt wieder zu Suche und Bereichen. */
-@media (max-width: 719.98px) {
-  .leiste:has(div:not([hidden]) > .verlauf) :is(.suche, .reiter) {
-    display: none;
-  }
-}
-
-.verlauf .zurueckleiste {
-  position: static;
-}
-
 /* Am Handy ist neben der Karte nur Platz für die Zeichen. Der Screenreader liest den Text trotzdem. */
 @media (max-width: 719.98px) {
   .kartenecke .kartenknopf {
@@ -2229,6 +2420,21 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
     right: 0;
     border: 2px solid var(--feld);
     box-sizing: content-box;
+  }
+
+  /* Neben dem Titel ist wenig Platz, der Name des Gebiets geht vor. */
+  .gebiet {
+    margin: 0 2px 0 8px;
+  }
+
+  .gebiet button:first-child {
+    gap: 3px;
+    padding: 0 7px 0 12px;
+    font-size: 0.9375rem;
+  }
+
+  .gebiet button:first-child > .zeichen:first-child {
+    display: none;
   }
 
   /* So weit reicht die Leiste mit den runden Ecken über die Karte. */
@@ -2627,7 +2833,7 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   background: #f4d58a;
 }
 
-.pult input {
+.pult > input {
   flex: 1;
   min-width: 40px;
   accent-color: #e9c46a;
@@ -2692,6 +2898,11 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   .pult {
     gap: 2px;
   }
+
+  /* Am Handy hat es eigene Tasten für die Lautstärke. */
+  .pult .lautstaerke input {
+    display: none;
+  }
 }
 
 /* Handy quer: wenig Höhe, also alles schmal */
@@ -2748,6 +2959,48 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 }
 
 /* Auswahl der Kantone und Bundesländer */
+/* Ton: ein Knopf und ein Regler, überall gleich */
+.lautstaerke {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lautstaerke button {
+  color: inherit;
+}
+
+.lautstaerke input {
+  width: 92px;
+  accent-color: currentcolor;
+}
+
+.fahnen .lautstaerke {
+  display: flex;
+  margin-left: -10px;
+}
+
+/* Im Auftritt genügt der Knopf neben dem Kreuz. Der Regler steht bei der Hymne. */
+.buehne > .lautstaerke {
+  position: absolute;
+  top: 12px;
+  right: 66px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.buehne > .lautstaerke input {
+  display: none;
+}
+
+.umkreis {
+  display: grid;
+  gap: 8px;
+}
+
+.umkreis p:empty {
+  display: none;
+}
+
 .kantonswahl {
   width: min(900px, calc(100vw - 24px));
 }
@@ -3143,10 +3396,6 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   color: #fff;
 }
 
-.auftritt .ton {
-  right: 66px;
-}
-
 .auftritt .fahne {
   height: clamp(38px, 7dvh, 68px);
 }
@@ -3177,7 +3426,7 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
     padding: 20px 56px;
   }
 
-  .buehne > :not(.figur, .zu, .kuerzel) {
+  .buehne > :not(.figur, .zu, .kuerzel, .lautstaerke) {
     grid-column: 1;
   }
 

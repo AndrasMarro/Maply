@@ -29,6 +29,7 @@ import { ALLE_LAENDER, AUSSENGRENZE, GANZE_KARTE, HIER, LAENDER, type Land, SPIE
 import { ARTEN, NADEL, NADEL_MASS, type Ort, ortMitKennung } from "./orte";
 import { abZoom } from "./punkte";
 import type { Spiel, Spielzug } from "./spiel";
+import { meter } from "./linie";
 import type { Wegpunkt } from "./touren";
 import { type Halt, ladeNetz, linienfarbe, type Netz, NETZEBENEN, STADT_WIEN } from "./netz";
 import { linieVon, type Wanderung } from "./wanderungen";
@@ -51,9 +52,14 @@ const DEUTSCH = {
 
 export const istBreit = () => window.matchMedia("(min-width: 720px)").matches;
 
+/** So weit reicht die Leiste von links über die Karte. */
+const leistenrand = () => (istBreit() ? (document.querySelector(".leiste")?.getBoundingClientRect().right ?? 0) : 0);
+
 /** Rand um einen Ausschnitt. Auf breiten Bildschirmen liegt links die Leiste über der Karte (siehe style.css). */
 export function rand(abstand: number) {
-  return { top: abstand, bottom: abstand, right: abstand, left: abstand + (istBreit() ? 372 : 0) };
+  // Rechts liegen Knöpfe, und am Ziel steht noch sein Name. Am Handy liegen auch oben Knöpfe.
+  const breit = istBreit();
+  return { top: abstand + (breit ? 0 : 90), bottom: abstand, right: abstand + (breit ? 70 : 24), left: abstand + leistenrand() };
 }
 
 export function zeigeRahmen(karte: MapLibre | undefined, rahmen: LngLatBoundsLike, maxZoom = 16, abstand = 48) {
@@ -67,10 +73,22 @@ export function zeigePunkt(karte: MapLibre | undefined, { lon, lat }: { lon: num
 /** Hält die eigene Position in der Mitte, solange man die Karte nicht selbst wegschiebt. */
 export function folge(karte: MapLibre, von: Punkt | undefined, zu: Punkt) {
   if (!von) return zeigePunkt(karte, { lon: zu[0], lat: zu[1] });
-  const offset: [number, number] = [istBreit() ? 186 : 0, 0];
+  const offset: [number, number] = [leistenrand() / 2, 0];
   const { clientWidth, clientHeight } = karte.getContainer();
   const { x, y } = karte.project(von);
   if (Math.hypot(x - clientWidth / 2 - offset[0], y - clientHeight / 2) < 60) karte.easeTo({ center: zu, offset });
+}
+
+/** Start und Ziel, bei einem Rundweg beides an einer Stelle */
+function enden(linie: Punkt[]) {
+  const [start, ziel] = [linie[0], linie.at(-1)!];
+  const rund = meter(start, ziel) < 100;
+  const punkt = (ende: string, coordinates: Punkt) => ({
+    type: "Feature" as const,
+    properties: { ende },
+    geometry: { type: "Point" as const, coordinates },
+  });
+  return rund ? [punkt("Start und Ziel", start)] : [punkt("Start", start), punkt("Ziel", ziel)];
 }
 
 const LEER = { type: "FeatureCollection" as const, features: [] };
@@ -386,6 +404,32 @@ const STIL: StyleSpecification = {
       paint: { "circle-radius": 7, "circle-color": "#1769e0", "circle-stroke-color": "#fff", "circle-stroke-width": 3 },
     },
     {
+      id: "tour-enden",
+      type: "circle",
+      source: "tour",
+      filter: ["has", "ende"],
+      paint: {
+        "circle-radius": 8,
+        "circle-color": ["match", ["get", "ende"], "Ziel", "#c8102e", "#15803d"],
+        "circle-stroke-color": "#fff",
+        "circle-stroke-width": 3,
+      },
+    },
+    {
+      id: "tour-enden-namen",
+      type: "symbol",
+      source: "tour",
+      filter: ["has", "ende"],
+      layout: {
+        "text-field": ["get", "ende"],
+        "text-font": SCHRIFT,
+        "text-size": 15,
+        "text-variable-anchor-offset": ["top", [0, 0.9], "bottom", [0, -0.9], "left", [1, 0], "right", [-1, 0]],
+        "text-justify": "auto",
+      },
+      paint: { "text-color": TINTE, "text-halo-color": "#fff", "text-halo-width": 3 },
+    },
+    {
       id: "gewaehlt-ring",
       type: "circle",
       source: "gewaehlt",
@@ -510,7 +554,7 @@ type Props = {
   routen: Wanderung[];
   routenUeberall: boolean;
   /** `weg: false` heisst Luftlinie */
-  tour?: { linie: Punkt[]; weg: boolean };
+  tour?: { linie: Punkt[]; weg: boolean; /** Start und Ziel anschreiben */ enden?: boolean };
   /** Was die laufende Aufnahme bisher hat */
   spur?: Punkt[];
   /** Beim Planen setzt ein Klick Punkte, sie lassen sich ziehen. */
@@ -797,7 +841,13 @@ export function Karte(p: Props) {
       ?.getSource<GeoJSONSource>("tour")
       ?.setData(
         p.tour
-          ? { type: "Feature", properties: { weg: p.tour.weg }, geometry: { type: "LineString", coordinates: p.tour.linie } }
+          ? {
+              type: "FeatureCollection",
+              features: [
+                { type: "Feature", properties: { weg: p.tour.weg }, geometry: { type: "LineString", coordinates: p.tour.linie } },
+                ...(p.tour.enden ? enden(p.tour.linie) : []),
+              ],
+            }
           : LEER,
       );
   }, [karte, p.tour]);

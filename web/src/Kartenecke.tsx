@@ -46,19 +46,19 @@ export function Kartenecke() {
           <video src={`${VIDEO}so-gehts.mp4`} poster={`${VIDEO}so-gehts.jpg`} controls playsInline preload="none" />
           <ol className="tipps-liste">
             <li>
-              <strong>Entdecken:</strong> Tippe auf einen Kanton oder ein Bundesland, oder decke eine Ausflugsidee auf.
+              <strong>Entdecken:</strong> Oben wählst du Land, Kanton oder Umkreis. Oder decke eine Ausflugsidee auf.
             </li>
             <li>
               <strong>Ansehen:</strong> Ein Klick auf ein Bild zeigt alle Fotos und den ganzen Text.
             </li>
             <li>
-              <strong>Wandern:</strong> Filtere nach Länge, Dauer und Schwierigkeit und sieh, wie du hinkommst.
+              <strong>Wandern:</strong> Filtere nach Länge, Dauer und Schwierigkeit. Bei einer offenen Tour zeigt die Karte nur diesen Weg, bis du «Nur dieser Weg» ausschaltest.
             </li>
             <li>
               <strong>Planen:</strong> Tippe Punkte auf die Karte. Maply sucht den Weg und schaut nach dem Wetter.
             </li>
             <li>
-              <strong>Aufnehmen:</strong> Oben links auf der Karte startest du die Aufnahme. Danach liegt die Tour unter «Meine».
+              <strong>Aufnehmen:</strong> Oben links auf der Karte startest du die Aufnahme. Danach liegt die Tour unter «Gespeichert».
             </li>
           </ol>
         </Fenster>
