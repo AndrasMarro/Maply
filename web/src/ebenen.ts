@@ -1,5 +1,5 @@
 import type { LayerSpecification, SourceSpecification } from "maplibre-gl";
-import { ALLE_LAENDER, LAENDER, type Land } from "./land";
+import { LAENDER, type Land } from "./land";
 import { zugeschnitten } from "./zuschnitt";
 
 type Rahmen = [west: number, sued: number, ost: number, nord: number];
@@ -89,7 +89,11 @@ const OESTERREICHER_KARTEN: Partial<Record<Grundkarte, Karte>> = {
   wien1956: wienVonOben(1956),
 };
 
-export const GRUNDKARTEN: Record<Land, Partial<Record<Grundkarte, Karte>>> = { ch: SCHWEIZER_KARTEN, at: OESTERREICHER_KARTEN };
+/** Liechtenstein steht auf den Karten vom Bund mit drauf. */
+export const GRUNDKARTEN: Record<Land, Partial<Record<Grundkarte, Karte>>> = { ch: SCHWEIZER_KARTEN, at: OESTERREICHER_KARTEN, li: SCHWEIZER_KARTEN };
+/** Diese beiden haben eigene Karten. */
+const KARTENLAENDER = ["ch", "at"] as const;
+type Kartenland = (typeof KARTENLAENDER)[number];
 /** Was ein Land nicht hat, ersetzt dort die normale Karte. */
 export const grundkarteIn = (land: Land, karte: Grundkarte): Grundkarte => (GRUNDKARTEN[land][karte] ? karte : "landeskarte");
 /** Welche Karte sich für unterwegs speichern lässt */
@@ -150,15 +154,17 @@ const OESTERREICHER_EBENEN: Partial<Record<keyof typeof SCHWEIZER_EBENEN, Karte>
   },
 };
 
-const DARUEBER: Record<Land, typeof OESTERREICHER_EBENEN> = { ch: SCHWEIZER_EBENEN, at: OESTERREICHER_EBENEN };
+const DARUEBER: Record<Kartenland, typeof OESTERREICHER_EBENEN> = { ch: SCHWEIZER_EBENEN, at: OESTERREICHER_EBENEN };
 
 /** `routen` und das Netz in Wien zeichnet die App selbst, damit man sie antippen kann. */
 export type Ebene = "routen" | "ubahn" | "bahnen" | keyof typeof SCHWEIZER_EBENEN;
 export const BEKANNTE_EBENEN: Ebene[] = ["routen", "ubahn", "bahnen", ...(Object.keys(SCHWEIZER_EBENEN) as Ebene[])];
 
 type Angaben = { name: string; hinweis?: string };
+const IN_DER_SCHWEIZ: Partial<Record<Ebene, Angaben>> = { routen: { name: "Wanderrouten" }, ...SCHWEIZER_EBENEN };
 const EBENEN: Record<Land, Partial<Record<Ebene, Angaben>>> = {
-  ch: { routen: { name: "Wanderrouten" }, ...SCHWEIZER_EBENEN },
+  ch: IN_DER_SCHWEIZ,
+  li: IN_DER_SCHWEIZ,
   at: {
     routen: { name: "Wanderrouten" },
     ubahn: { name: "U-Bahn", hinweis: "Tippe auf eine Station" },
@@ -188,13 +194,13 @@ export const kachelAdresse = (land: Land, karte: Grundkarte, stufe: number, spal
 
 const [west, sued, ost, nord] = LAENDER.ch.rahmen;
 /** Die Karten vom Bund reichen über die Grenze hinaus. */
-const REICHWEITE = { ch: [west - 0.76, sued - 0.4, ost + 0.93, nord + 0.38], at: LAENDER.at.rahmen } satisfies Record<Land, number[]>;
+const REICHWEITE = { ch: [west - 0.76, sued - 0.4, ost + 0.93, nord + 0.38], at: LAENDER.at.rahmen } satisfies Record<Kartenland, number[]>;
 
 /** Name der Kartenebene für eine Grundkarte oder eine Ebene darüber */
-export const raster = (land: Land, id: Grundkarte | Ebene) => `${land}-${id}`;
+export const raster = (land: Kartenland, id: Grundkarte | Ebene) => `${land}-${id}`;
 /** Zuunterst die Grundkarten beider Länder, Österreich über der Schweiz */
 const RASTER = [GRUNDKARTEN, DARUEBER].flatMap((karten) =>
-  ALLE_LAENDER.flatMap((land) => (Object.entries(karten[land]) as [Grundkarte | Ebene, Karte][]).map(([id, karte]) => ({ land, id, karte }))),
+  KARTENLAENDER.flatMap((land) => (Object.entries(karten[land]) as [Grundkarte | Ebene, Karte][]).map(([id, karte]) => ({ land, id, karte }))),
 );
 /** Darunter kommt der Boden der Spiel-Karte. */
 export const UNTERSTE_EBENE = raster("ch", Object.keys(SCHWEIZER_EBENEN)[0] as Ebene);
@@ -227,7 +233,7 @@ export const RASTER_EBENEN: LayerSpecification[] = RASTER.map(({ land, id, karte
 /** Welche Rasterebenen bei dieser Auswahl zu sehen sind */
 export const sichtbareRaster = (karte: Grundkarte | undefined, ebenen: Ebene[]) =>
   new Set([
-    ...(karte ? ALLE_LAENDER.map((l) => raster(l, grundkarteIn(l, karte))) : []),
-    ...(karte ? ALLE_LAENDER.filter((l) => GRUNDKARTEN[l][karte]?.nur).map((l) => raster(l, "landeskarte")) : []),
-    ...ALLE_LAENDER.flatMap((l) => ebenen.map((e) => raster(l, e))),
+    ...(karte ? KARTENLAENDER.map((l) => raster(l, grundkarteIn(l, karte))) : []),
+    ...(karte ? KARTENLAENDER.filter((l) => GRUNDKARTEN[l][karte]?.nur).map((l) => raster(l, "landeskarte")) : []),
+    ...KARTENLAENDER.flatMap((l) => ebenen.map((e) => raster(l, e))),
   ]);

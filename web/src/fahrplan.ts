@@ -3,12 +3,15 @@ import { LAENDER, LAND, landBei, type Land } from "./land";
 
 /** Beide Fahrpläne brauchen keinen Schlüssel. Verbindungen fragt Maply nur auf Wunsch ab. */
 const DIENST = "https://transport.opendata.ch/v1";
+const SCHWEIZER = { name: "transport.opendata.ch", adresse: "https://transport.opendata.ch/", beispiel: "Bern" };
 const TRANSITOUS = "https://api.transitous.org/api";
 export const FAHRPLAN: Record<Land, { name: string; adresse: string; beispiel: string }> = {
-  ch: { name: "transport.opendata.ch", adresse: "https://transport.opendata.ch/", beispiel: "Bern" },
+  ch: SCHWEIZER,
+  // Die Busse in Liechtenstein stehen im Schweizer Fahrplan.
+  li: { ...SCHWEIZER, beispiel: "Sargans" },
   at: { name: "Transitous", adresse: "https://transitous.org/sources/", beispiel: "Salzburg" },
 };
-/** Welcher Fahrplan für ein Ziel gilt. In Liechtenstein ist es der schweizerische. */
+/** Welcher Fahrplan für ein Ziel gilt */
 export const fahrplanland = (ziel: Ziel): Land => landBei(ziel) ?? (ziel.lon < 9.7 ? "ch" : LAND);
 
 export type Ziel = { lon: number; lat: number };

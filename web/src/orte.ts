@@ -10,10 +10,13 @@ type ArtInfo = { name: string; farbe: string; datei: Datei };
 export const ARTEN = {
   burg: { name: "Burgen und Schlösser", farbe: "#8a3b12", datei: "orte" },
   ruine: { name: "Ruinen und Fundstellen", farbe: "#6d5f4b", datei: "orte" },
+  lost: { name: "Lost Places", farbe: "#37313f", datei: "orte" },
   denkmal: { name: "Denkmäler", farbe: "#6b3fa0", datei: "orte" },
   aussicht: { name: "Aussichts\u00adpunkte", farbe: "#0f766e", datei: "orte" },
   huette: { name: "Hütten", farbe: "#a84a06", datei: "orte" },
   museum: { name: "Museen", farbe: "#1d4ed8", datei: "orte" },
+  kirche: { name: "Kirchen und Klöster", farbe: "#8a6d1f", datei: "orte" },
+  staat: { name: "Staat und Rathäuser", farbe: "#7a2e4a", datei: "orte" },
   erlebnis: { name: "Erlebnisse", farbe: "#b01e6b", datei: "orte" },
   natur: { name: "Seen und Wasserfälle", farbe: "#147a3d", datei: "orte" },
   ski: { name: "Skigebiete", farbe: "#33547d", datei: "orte" },
@@ -48,6 +51,8 @@ export type Ort = {
   /** Von Hand gewählter Höhepunkt des Kantons */
   tipp?: true;
   wiki?: string;
+  /** Name einer Bilddatei bei Wikimedia Commons, vom Ort selbst oder gleich daneben */
+  bild?: string;
   /** In wie vielen Sprachen es einen Artikel gibt */
   rang?: number;
   text?: string;

@@ -2,24 +2,28 @@ import { useEffect, useRef, useState } from "react";
 import { Fenster } from "./Fenster";
 import { type Abschnitt, type Foto, ladeFotos, ladeText } from "./fotos";
 import { ARTEN, googleMaps, type Ort } from "./orte";
+import { Luftbild } from "./Ortsbild";
 import { artikelLink } from "./wikipedia";
 import { Zeichen } from "./Zeichen";
 
 /** Alles zu einem Ort: Fotos zum Durchgehen und der ganze Text. `onKarte` öffnet ihn auf der Karte. */
 export function Infofenster({ ort, onZu, onKarte }: { ort: Ort; onZu: () => void; onKarte?: () => void }) {
-  const [fotos, setFotos] = useState<Foto[] | "fehler">();
+  const [fotos, setFotos] = useState<Foto[]>([]);
+  const [sucht, setSucht] = useState(true);
   const [text, setText] = useState<Abschnitt[] | "fehler" | undefined>(ort.wiki ? undefined : []);
 
   useEffect(() => {
     const abbruch = new AbortController();
     const signal = AbortSignal.any([abbruch.signal, AbortSignal.timeout(15_000)]);
-    const melde = (setze: (f: "fehler") => void) => (e: unknown) => {
-      if (abbruch.signal.aborted) return;
-      console.error("Infofenster", e);
-      setze("fehler");
-    };
-    ladeFotos(ort, signal).then(setFotos, melde(setFotos));
-    if (ort.wiki) ladeText(ort.wiki, signal).then(setText, melde(setText));
+    // Die Suche nach Fotos braucht mit zweitem Versuch etwas länger als der Text.
+    ladeFotos(ort, AbortSignal.any([abbruch.signal, AbortSignal.timeout(25_000)]), setFotos).then(() => abbruch.signal.aborted || setSucht(false));
+    if (ort.wiki) {
+      ladeText(ort.wiki, signal).then(setText, (e) => {
+        if (abbruch.signal.aborted) return;
+        console.error("Infofenster", e);
+        setText("fehler");
+      });
+    }
     return () => abbruch.abort();
   }, []);
 
@@ -30,14 +34,16 @@ export function Infofenster({ ort, onZu, onKarte }: { ort: Ort; onZu: () => void
       unter={[ort.name ? ort.typ : ARTEN[ort.art].name, ort.jahr].filter(Boolean).join(", ")}
       onZu={onZu}
     >
-      {fotos === undefined && (
-        <p role="status" className="ladefeld">
-          Fotos werden geladen …
-        </p>
+      {fotos.length > 0 ? (
+        <Galerie fotos={fotos} name={ort.name ?? ort.typ} />
+      ) : (
+        <figure className="vonoben">
+          <Luftbild ort={ort} />
+          <figcaption role="status" className="leise">
+            {sucht ? "Fotos werden gesucht …" : "Freie Fotos hat Maply hier keine gefunden. Bei Google Maps gibt es vielleicht welche."}
+          </figcaption>
+        </figure>
       )}
-      {fotos === "fehler" && <p role="alert">Die Fotos lassen sich gerade nicht laden.</p>}
-      {fotos?.length === 0 && <p>Zu diesem Ort gibt es bei Wikimedia Commons noch keine Fotos.</p>}
-      {Array.isArray(fotos) && fotos.length > 0 && <Galerie fotos={fotos} name={ort.name ?? ort.typ} />}
       <div className="knoepfe">
         {onKarte && (
           <button type="button" onClick={onKarte}>

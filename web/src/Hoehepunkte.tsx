@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { marktzeit } from "./advent";
 import { reiz } from "./ausflug";
 import { useBilder } from "./fotos";
-import { kantonName } from "./kantone";
+import { kantonName, landVon } from "./kantone";
 import { Infofenster } from "./Infofenster";
 import { ARTEN, type Ort, SYMBOL } from "./orte";
+import { Ortsbild } from "./Ortsbild";
 
 const PRO_SEITE = 8;
 
@@ -49,20 +50,14 @@ export function Hoehepunkte({ kanton, orte, onOrt }: Props) {
       }),
     [orte, kanton],
   );
-  const bilder = useBilder(gezeigt.flatMap((o) => o.wiki ?? []));
+  const bilder = useBilder(gezeigt);
   return (
     <section aria-label={`Höhepunkte: ${kantonName(kanton)}`}>
       <ul className="kacheln">
         {gezeigt.map((o) => (
           <li key={o.id}>
             <button type="button" className="bild" aria-label={`Fotos: ${o.name}`} onClick={() => setImFenster(o)}>
-              {o.wiki && bilder[o.wiki] ? (
-                <img src={bilder[o.wiki]} alt="" loading="lazy" />
-              ) : (
-                <span className="ohnebild">
-                  <img src={SYMBOL[o.art]} alt="" width="40" height="40" />
-                </span>
-              )}
+              <Ortsbild ort={o} quelle={bilder[o.id]} />
             </button>
             <button type="button" onClick={() => onOrt(o)}>
               <strong>{o.name}</strong>
@@ -105,7 +100,7 @@ export function Hoehepunkte({ kanton, orte, onOrt }: Props) {
           }}
         />
       )}
-      <p className="leise">Bilder: Wikimedia Commons, Urheber und Lizenz stehen beim Ort.</p>
+      <p className="leise">Bilder: Wikimedia Commons, Urheber und Lizenz stehen beim Ort. Luftbilder: {landVon(kanton) === "at" ? "basemap.at" : "swisstopo"}.</p>
     </section>
   );
 }

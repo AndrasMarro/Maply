@@ -3,12 +3,14 @@
 # Dazu kommen in der App bekannte Orte, gemessen an der Zahl der Wikipedia-Sprachen.
 
 # Zürich
+w36916418 Grossmünster
 r1169711 Schloss Kyburg
 w37077203 Technorama
 w715436712 Lindt Home of Chocolate
 w334161815 Uetliberg
 r9344765 Zoo Zürich
 # Bern
+w254958900 Bundeshaus
 n260938019 Trümmelbachfälle
 n403263015 Freilichtmuseum Ballenberg
 w51360419 Schloss Thun
@@ -25,6 +27,7 @@ n842190646 Suworowdenkmal
 n24977811 Telldenkmal
 n4286677190 Tell-Museum
 # Schwyz
+r2617654 Kloster Einsiedeln
 w154342086 Bundesbriefmuseum
 r2648960 Tierpark Goldau
 # Obwalden
@@ -51,11 +54,13 @@ r2132952 Schwarzsee
 n10097247136 La Maison du Gruyère | de:Greyerzer
 w203326958 Papiliorama
 # Solothurn
+w53607712 St. Ursenkathedrale
 r9603251 Schloss Waldegg
 n3294226712 Kosciuszko-Museum
 n4266908754 Altes Zeughaus
 n11074214871 Enter Technikwelt
 # Basel-Stadt
+w137472252 Basler Münster
 w317500933 Museum Tinguely
 r3531078 Spalentor
 w27117447 Basler Papiermühle | de:Basler Papiermühle
@@ -76,6 +81,7 @@ n2349506772 Berggasthaus Aescher-Wildkirchli
 w28829836 Seealpsee
 w210985225 Berggasthaus Ebenalp | de:Ebenalp
 # St. Gallen
+n4396060173 Kloster St. Gallen
 w131605934 Stiftsbibliothek
 r17175264 Schloss Rapperswil
 w46332024 Schloss Werdenberg
@@ -96,11 +102,13 @@ w174451593 Napoleonmuseum, Schloss Arenenberg
 w31920467 Conny-Land
 w209965084 Schloss Arbon
 # Tessin
+w352770916 Grand Hôtel Locarno
 n3256406527 Castelgrande
 r4872552 Swissminiatur
 n4578043191 Verzasca-Staumauer | de:Lago di Vogorno
 n485198834 Cascata di Foroglio
 # Waadt
+w25718547 Kathedrale Lausanne
 r6501627 Schloss Chillon
 n4171388059 Chaplin's World
 n4498853903 Salzbergwerk Bex | de:Salzbergwerk Bex

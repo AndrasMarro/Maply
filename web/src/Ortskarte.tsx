@@ -2,6 +2,7 @@ import { useState } from "react";
 import { marktzeit } from "./advent";
 import { Anreise } from "./Anreise";
 import type { Besuch } from "./besucht";
+import { bildname, useOrtsbild } from "./fotos";
 import { Infofenster } from "./Infofenster";
 import { gebiete, landVon } from "./kantone";
 import { type Liste, Merken } from "./Merken";
@@ -9,6 +10,7 @@ import { vorhabenOrt } from "./merkliste";
 import { type Halt, naechsteUbahn, useNetz } from "./netz";
 import { Linien } from "./Haltestellenkarte";
 import { ARTEN, googleMaps, type Ort, SYMBOL } from "./orte";
+import { Ortsbild } from "./Ortsbild";
 import { alsDatum } from "./speicher";
 import { type Eintrag, VERLAEUFE } from "./verlauf";
 import { artikelLink, useArtikel } from "./wikipedia";
@@ -50,7 +52,32 @@ const zeiten = (s: string) =>
 export const distanz = (meter: number) =>
   meter < 950 ? `${Math.round(meter / 10) * 10} m` : `${(meter / 1000).toFixed(1).replace(".", ",")} km`;
 
-function Wikipedia({ wiki, onBild }: { wiki: string; onBild: () => void }) {
+/** Steht schon da, bevor der Text geladen ist, und bei jedem Ort. */
+function Titelbild({ ort, onBild }: { ort: Ort; onBild: () => void }) {
+  const bild = useOrtsbild(ort);
+  return (
+    <figure>
+      <button type="button" className="bildknopf" onClick={onBild}>
+        <Ortsbild ort={ort} quelle={bild?.quelle} />
+        <span>
+          <Zeichen name="bilder" gross={18} />
+          Alle Fotos
+        </span>
+      </button>
+      <figcaption>
+        {bild ? (
+          <a href={bild.seite} target="_blank" rel="noopener">
+            {ort.bild ? bildname(ort.bild) : "Bild"}: Urheber und Lizenz
+          </a>
+        ) : (
+          `Luftbild: ${landVon(ort.kanton) === "at" ? "basemap.at" : "swisstopo"}`
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
+function Wikipedia({ wiki }: { wiki: string }) {
   const artikel = useArtikel(wiki);
   if (!artikel) return <p className="leise" role="status">Text wird geladen …</p>;
   const { basis, titel } = artikelLink(wiki);
@@ -66,22 +93,6 @@ function Wikipedia({ wiki, onBild }: { wiki: string; onBild: () => void }) {
   }
   return (
     <>
-      {artikel.bild && (
-        <figure>
-          <button type="button" className="bildknopf" onClick={onBild}>
-            <img src={artikel.bild.quelle} alt="" />
-            <span>
-              <Zeichen name="bilder" gross={18} />
-              Alle Fotos
-            </span>
-          </button>
-          <figcaption>
-            <a href={artikel.bild.seite} target="_blank" rel="noopener">
-              Bild: Urheber und Lizenz
-            </a>
-          </figcaption>
-        </figure>
-      )}
       <p lang={wiki.slice(0, wiki.indexOf(":"))}>{artikel.text}</p>
       <p className="leise">
         Text:{" "}
@@ -154,6 +165,11 @@ export function Ortskarte(p: Props) {
       )}
       {meter !== undefined && <p>{distanz(meter)} entfernt (Luftlinie)</p>}
       {ort.zugang && <p className={ort.zugang === "öffentlich" ? "zugang offen" : "zugang"}>{ZUGANG[ort.zugang]}</p>}
+      {ort.art === "lost" && ort.zugang === "nur von aussen" && (
+        <p className="warnung">Verlassen heisst nicht herrenlos: Drinnen drohen Einsturz und eine Anzeige.</p>
+      )}
+      {/* Von Hand beschriebene Orte sagen selbst, was man dort darf. */}
+      {ort.art === "lost" && !ort.zugang && !ort.info && <p className="zugang">{ZUGANG.unbekannt}</p>}
       {ort.art === "advent" && <p className="zugang offen">{marktzeit(ort.dauer).text}</p>}
       {ort.info && <p className="angaben">{ort.info}</p>}
       {ort.text && (
@@ -167,7 +183,8 @@ export function Ortskarte(p: Props) {
           Auf der Karte abspielen: {verlauf.titel}
         </button>
       )}
-      {ort.wiki && <Wikipedia wiki={ort.wiki} onBild={() => setFenster(true)} />}
+      <Titelbild ort={ort} onBild={() => setFenster(true)} />
+      {ort.wiki && <Wikipedia wiki={ort.wiki} />}
       <button type="button" className="knopf" onClick={() => setFenster(true)}>
         <Zeichen name="bilder" gross={20} />
         {ort.wiki ? "Ganzer Text und Fotos" : "Fotos und mehr"}

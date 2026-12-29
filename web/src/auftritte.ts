@@ -48,4 +48,5 @@ export const AUFTRITTE: Record<string, Auftritt> = {
   Tir: { farben: [ROT, WEISS], spruch: "Gipfelstürmer mit Goldenem Dachl", hauptort: "Innsbruck", gipfel: "Grossglockner", hoehe: 3798, mitte: [10.81, 47.14] },
   Vbg: { farben: [ROT, WEISS], spruch: "Vom Bodensee ins ewige Eis", hauptort: "Bregenz", gipfel: "Piz Buin", hoehe: 3312, mitte: [9.87, 47.26] },
   Wien: { farben: [ROT, WEISS], spruch: "Kaiser, Kaffeehaus und Riesenrad", hauptort: "Wien", gipfel: "Hermannskogel", hoehe: 544, mitte: [16.39, 48.21] },
+  FL: { farben: ["#002b7f", GELB], spruch: "160 Quadratkilometer und ein Fürst", hauptort: "Vaduz", gipfel: "Vordere Grauspitz", hoehe: 2599, mitte: [9.555, 47.14] },
 };

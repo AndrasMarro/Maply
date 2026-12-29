@@ -14,7 +14,7 @@ import { Haltestellenkarte } from "./Haltestellenkarte";
 import { Gebietskopf } from "./Gebietskopf";
 import { Hoehepunkte } from "./Hoehepunkte";
 import { jetzt } from "./jahreszeit";
-import { type KantonFlaeche, ladeKantone, landVon } from "./kantone";
+import { ALLE, type KantonFlaeche, ladeKantone, landVon } from "./kantone";
 import { Kantonswahl } from "./Kantonswahl";
 import {
   blickpunkt,
@@ -157,7 +157,7 @@ export function App() {
     laender.forEach(ladeRouten);
   }, [laender]);
   useEffect(() => {
-    // Die Grenzen beider Länder gehören zur Karte.
+    // Die Grenzen aller Länder gehören zur Karte.
     Promise.all(ALLE_LAENDER.map(ladeKantone)).then((k) => setKantone(k.flat()), (e) => console.error("Kantone", e));
   }, []);
 
@@ -210,7 +210,7 @@ export function App() {
 
   const hiesige = wanderungen[land];
   const routen = Array.isArray(hiesige) ? hiesige : undefined;
-  /** Aus beiden Ländern, soweit geladen */
+  /** Aus allen Ländern, soweit geladen */
   const alleRouten = useMemo(() => Object.values(wanderungen).flatMap((w) => (w === "fehler" ? [] : w)), [wanderungen]);
   const funde = useMemo(
     () => suche(routen ?? [], tourFilter, saison, { kanton, umkreis: kernStand === "bereit" ? umkreis : undefined }),
@@ -344,6 +344,17 @@ export function App() {
     if (kurz) zeigeKanton(kurz);
     else zeigeRahmen(karte.current, HIER.rahmen);
   };
+  /** Beim ersten Mal stellt sich das Gebiet vor. */
+  const waehleGebiet = (kurz?: string) => {
+    setzeKanton(kurz);
+    if (kurz && reiter === "entdecken" && !warDa(kurz)) setAuftritt(kurz);
+  };
+  /** Liechtenstein besteht aus einer Region, da gibt es nichts auszuwählen. */
+  const einzigeRegion = () => {
+    const alle = Object.keys(ALLE[LAND]);
+    return alle.length === 1 ? alle[0] : undefined;
+  };
+  const oeffneWahl = () => (einzigeRegion() ? waehleGebiet(einzigeRegion()) : setWahlOffen(true));
   /** Kanton und Umkreis schliessen sich aus, sonst weiss niemand mehr, warum die Liste leer ist. */
   const setzeUmkreis = (neuKm: number, neuMitte: Mitte | undefined) => {
     aendere({ km: neuKm, mitte: neuMitte, ...(neuKm ? { kanton: undefined } : {}) });
@@ -358,8 +369,10 @@ export function App() {
   const folgeKarte = (k: MapLibre) => {
     sichtbareLaender(k).forEach(brauche);
     const ziel = landBei(blickpunkt(k));
-    // Auf der Übersicht über beide Länder liegt die Mitte irgendwo, das heisst nichts.
+    // Auf der Übersicht über alle Länder liegt die Mitte irgendwo, das heisst nichts.
     if (!ziel || ziel === land || k.getZoom() < k.getMinZoom() + 0.8) return;
+    // Liechtenstein ist klein, beim Vorbeifahren soll die Leiste nicht umspringen.
+    if (ziel === "li" && k.getZoom() < 10) return;
     setzeLand(ziel);
     if (landVon(kanton) !== ziel) aendere({ kanton: undefined });
   };
@@ -494,7 +507,7 @@ export function App() {
     if (v.wanderung) {
       const w = findeTour(v.wanderung.id);
       if (w) return oeffneWanderung(w);
-      setzeLand(v.wanderung.id.startsWith("osm") ? "at" : "ch");
+      setzeLand(landVon(v.wanderung.kantone?.[0]) ?? (v.wanderung.id.startsWith("osm") ? "at" : "ch"));
       setWartend(v);
     } else if (v.idee) {
       const { reise, tage } = v.idee;
@@ -566,7 +579,7 @@ export function App() {
     <Gebiet
       auswahl={auswahl}
       meldung={meldung}
-      onWahl={() => setWahlOffen(true)}
+      onWahl={oeffneWahl}
       onUmkreis={(k) => setzeUmkreis(k, mitte ?? kartenmitte())}
       onStandort={zuMir}
       onKartenmitte={() => setzeUmkreis(km || 10, kartenmitte())}
@@ -620,8 +633,7 @@ export function App() {
             rollstand.current = 0;
             schliesse();
             setOffen(true);
-            setzeKanton(kurz);
-            if (reiter === "entdecken" && !warDa(kurz)) setAuftritt(kurz);
+            waehleGebiet(kurz);
           }}
           onBereit={(k) => {
             karte.current = k;
@@ -709,7 +721,7 @@ export function App() {
             value={land}
             onChange={(e) => {
               setzeLand(e.target.value as Land);
-              setzeKanton();
+              waehleGebiet(einzigeRegion());
             }}
           >
             {ALLE_LAENDER.map((l) => (
@@ -876,7 +888,7 @@ export function App() {
                   />
                 )}
                 <p className="leise">
-                  Routen: {land === "at" ? "OpenStreetMap, Höhen: Mapterhorn" : "Wanderland Schweiz (ASTRA)"}. Prüfe vor dem Start Wetter, Schnee und Sperrungen.
+                  Routen: {land === "ch" ? "Wanderland Schweiz (ASTRA)" : "OpenStreetMap, Höhen: Mapterhorn"}. Prüfe vor dem Start Wetter, Schnee und Sperrungen.
                 </p>
               </>
             )}
@@ -925,7 +937,7 @@ export function App() {
                   // Eigener Schlüssel, weil die Höhepunkte daneben schon den Namen des Kantons haben
                   key={`kopf-${kanton}`}
                   kanton={kanton}
-                  onWahl={() => setWahlOffen(true)}
+                  onWahl={oeffneWahl}
                   onAuftritt={() => setAuftritt(kanton)}
                   onZu={() => setzeKanton()}
                 />
@@ -979,6 +991,7 @@ export function App() {
                       </li>
                     ))}
                   </ul>
+                  {!VERLAEUFE.some((v) => v.land === land) && <p>In {LAENDER[land].name} gibt es noch keine. Schau in die Schweiz oder nach Österreich.</p>}
                   <h2>Geschichte und Militär auf der Karte</h2>
                   <div className="arten">{MILITAER.map(artSchalter)}</div>
                 </section>
@@ -1037,6 +1050,7 @@ export function App() {
           onWaehle={(kurz) => {
             setWahlOffen(false);
             setzeKanton(kurz);
+            // Wer hier wählt, will den Auftritt sehen, auch beim zweiten Mal.
             if (reiter === "entdecken") setAuftritt(kurz);
           }}
         />

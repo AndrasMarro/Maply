@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BEKANNTE_EBENEN, type Ebene, type Grundkarte, GRUNDKARTEN } from "./ebenen";
 import { landVon } from "./kantone";
-import { BEIDE, liegtIn } from "./land";
+import { GANZE_KARTE, liegtIn } from "./land";
 import { ALLE_ARTEN, type Art, ARTEN } from "./orte";
 import { THEMEN, type Thema } from "./thema";
 
@@ -32,7 +32,7 @@ const START: Auswahl = {
 };
 
 /** Arten, die es in der ersten Version noch nicht gab */
-const SPAETER: Art[] = ["erlebnis", "natur", "ski", "advent"];
+const SPAETER: Art[] = ["erlebnis", "natur", "ski", "advent", "kirche", "staat", "lost"];
 
 const SCHLUESSEL = "maply.auswahl";
 
@@ -43,7 +43,7 @@ function lies(): Auswahl {
     const m = g.mitte;
     // Eine Art, die der gespeicherte Stand nicht kennt, erscheint wie beim ersten Besuch.
     const kennt = (a: Art) => (Array.isArray(g.kennt) ? g.kennt.includes(a) : !SPAETER.includes(a));
-    const mitte = typeof m?.name === "string" && Number.isFinite(m.lon) && Number.isFinite(m.lat) && liegtIn(BEIDE, m) ? m : undefined;
+    const mitte = typeof m?.name === "string" && Number.isFinite(m.lon) && Number.isFinite(m.lat) && liegtIn(GANZE_KARTE, m) ? m : undefined;
     return {
       arten: Array.isArray(g.arten)
         ? ALLE_ARTEN.filter((a) => g.arten.includes(a) || (!kennt(a) && START.arten.includes(a)))

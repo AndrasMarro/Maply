@@ -7,6 +7,7 @@ import { APP } from "./geraet";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { besteZeit, jetzt, SAISONS, schneefrei } from "./jahreszeit";
 import { gebiete, landVon } from "./kantone";
+import { LAENDER } from "./land";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenWanderung } from "./merkliste";
 import { ladeOrte, type Ort, SYMBOL } from "./orte";
@@ -261,11 +262,13 @@ type Props = {
 export function Tourenseite(p: Props) {
   const { w, aufnahme, alle, orte, kernBereit, liste } = p;
   const { wohin, onZurueck, onOrt, onWanderung, onRoute, onZeiger, onAendern, onLoeschen } = p;
-  const inOesterreich = landVon(w.kantone[0]) === "at";
+  const land = landVon(w.kantone[0]) ?? "ch";
+  // Diese Wanderungen stammen ganz aus OpenStreetMap, und für Österreich gibt es auch sonst nichts vom Bund.
+  const ohneBund = land === "at" || w.id.startsWith("osm");
   const [sperrungen, setSperrungen] = useState<Sperrung[] | "fehler">();
   useEffect(() => {
     setSperrungen(undefined);
-    if (aufnahme || inOesterreich) return () => onZeiger();
+    if (aufnahme || land !== "ch") return () => onZeiger();
     const abbruch = new AbortController();
     sperrungenAn(linieVon(w), AbortSignal.any([abbruch.signal, AbortSignal.timeout(12_000)])).then(setSperrungen, (e) => {
       if (abbruch.signal.aborted) return;
@@ -346,9 +349,9 @@ export function Tourenseite(p: Props) {
       {sperrungen === "fehler" && (
         <p className="warnung">Ob der Weg gesperrt ist, lässt sich gerade nicht abfragen. Prüf es vor dem Start.</p>
       )}
-      {inOesterreich && !aufnahme && (
+      {land !== "ch" && !aufnahme && (
         <p className="leise">
-          Gesperrte Wege kennt Maply in Österreich nicht. Frag vor dem Start bei der Hütte oder im Tourismusbüro nach.
+          Gesperrte Wege kennt Maply in {LAENDER[land].name} nicht. Frag vor dem Start bei der Hütte oder im Tourismusbüro nach.
         </p>
       )}
       {Array.isArray(sperrungen) &&
@@ -443,7 +446,7 @@ export function Tourenseite(p: Props) {
             </button>
           </div>
           <button type="button" className="textknopf" onClick={() => onRoute(w.route)}>
-            Alle {etappen.length} Etappen{inOesterreich && ", die Maply kennt"}
+            Alle {etappen.length} Etappen{ohneBund && ", die Maply kennt"}
           </button>
         </section>
       )}
@@ -461,7 +464,7 @@ export function Tourenseite(p: Props) {
           : w.markiert !== undefined || w.name
             ? `${w.route}.`
             : "Weg: OpenStreetMap."}{" "}
-        {inOesterreich
+        {ohneBund
           ? `Höhen: Mapterhorn. ${w.schwer ? "Schwierigkeit: OpenStreetMap, sie kann veraltet sein. " : ""}`
           : "Höhen und Wegkategorie: swisstopo. "}
         {w.osm && "Genaue Stufe: OpenStreetMap, sie kann veraltet sein. "}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Ort } from "./orte";
-import { artikelLink } from "./wikipedia";
+import { artikelLink, useArtikel } from "./wikipedia";
 
 export type Foto = { quelle: string; titel: string; urheber: string; lizenz: string; seite: string };
 export type Abschnitt = { titel?: string; text: string };
@@ -17,7 +17,12 @@ async function frage<T>(basis: string, angaben: Record<string, string>, signal: 
   return query?.pages ?? [];
 }
 
-const bildname = (datei: string) => datei.replace(/\.\w+$/, "").replaceAll("_", " ");
+export const bildname = (datei: string) => datei.replace(/\.\w+$/, "").replaceAll("_", " ");
+/** Direkt zur Bilddatei. Das geht ohne Suche, und die ist bei Wikimedia oft überlastet. */
+export const commonsBild = (datei: string, breite = 330) =>
+  `${COMMONS}/wiki/Special:FilePath/${encodeURIComponent(datei)}?width=${breite}`;
+/** Die Seite nennt Urheber und Lizenz. */
+export const commonsSeite = (datei: string) => `${COMMONS}/wiki/File:${encodeURIComponent(datei.replaceAll(" ", "_"))}`;
 const alsText = (html = "") => new DOMParser().parseFromString(html, "text/html").body.textContent.trim();
 
 type Bildseite = {
@@ -77,12 +82,9 @@ async function titelbild(wiki: string, signal: AbortSignal) {
   return bildname(seite?.pageimage ?? "");
 }
 
-/** Zuerst das Titelbild und die anderen Bilder aus dem Artikel, dann Aufnahmen aus der Nähe des Orts */
-export async function ladeFotos(ort: Ort, signal: AbortSignal): Promise<Foto[]> {
-  // Fehlt nur das Titelbild, bleibt es bei der Reihenfolge im Artikel.
-  const zuerst = ort.wiki ? titelbild(ort.wiki, signal).catch(() => "") : "";
-  const geholt = await Promise.allSettled([
-    ort.wiki ? ausArtikel(ort.wiki, signal) : [],
+/** Aufnahmen aus der Nähe. Diese Suche ist langsam und fällt gern aus, darum nach einer Pause noch ein Versuch. */
+async function ausDerNaehe(ort: Ort, signal: AbortSignal) {
+  const suche = () =>
     frage<Bildseite>(
       COMMONS,
       {
@@ -93,18 +95,42 @@ export async function ladeFotos(ort: Ort, signal: AbortSignal): Promise<Foto[]> 
         ggsnamespace: "6",
         ggslimit: "40",
       },
-      signal,
-    ),
-  ]);
-  const seiten = geholt.map((g) => (g.status === "fulfilled" ? alsFotos(g.value) : []));
-  const fehler = geholt.find((g) => g.status === "rejected");
-  if (fehler && !seiten.flat().length) throw fehler.reason;
-  const titel = new Set<string>();
-  const vorn = await zuerst;
-  return seiten
-    .flat()
-    .filter((f) => !titel.has(f.titel) && titel.add(f.titel))
-    .sort((a, b) => Number(b.titel === vorn) - Number(a.titel === vorn));
+      AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+    );
+  return suche().catch(async (e) => {
+    await new Promise((fertig) => setTimeout(fertig, 2000));
+    if (signal.aborted) throw e;
+    return suche();
+  });
+}
+
+/**
+ * Zuerst das Titelbild und die anderen Bilder aus dem Artikel, dann Aufnahmen aus der Nähe des Orts. `melde` bekommt
+ * jedes Mal alle bisherigen, neue kommen immer hinten dazu. Scheitert eine Quelle, genügen die anderen.
+ */
+export async function ladeFotos(ort: Ort, signal: AbortSignal, melde: (fotos: Foto[]) => void): Promise<void> {
+  const fotos: Foto[] = [];
+  const dazu = (neue: Foto[]) => {
+    if (signal.aborted) return;
+    for (const f of neue) if (!fotos.some((g) => g.titel === f.titel)) fotos.push(f);
+    if (fotos.length) melde([...fotos]);
+  };
+  const still = <T>(was: Promise<T[]>) =>
+    was.catch((e): T[] => {
+      if (!signal.aborted) console.warn("Fotos", e);
+      return [];
+    });
+  const artikel = still(ort.wiki ? ausArtikel(ort.wiki, signal).then(alsFotos) : Promise.resolve([]));
+  const naehe = still(ausDerNaehe(ort, signal).then(alsFotos));
+  if (ort.bild) {
+    const eigenes = await still(frage<Bildseite>(COMMONS, { ...BILDANGABEN, titles: `File:${ort.bild}` }, signal).then(alsFotos));
+    // Kennt Maply Urheber und Lizenz gerade nicht, stehen sie auf der Bildseite.
+    const angaben = { urheber: "Urheber und Lizenz", lizenz: "auf der Bildseite", seite: commonsSeite(ort.bild) };
+    dazu(eigenes.length ? eigenes : [{ quelle: commonsBild(ort.bild, 960), titel: bildname(ort.bild), ...angaben }]);
+  }
+  const vorn = !ort.bild && ort.wiki ? await titelbild(ort.wiki, signal).catch(() => "") : "";
+  dazu((await artikel).sort((a, b) => Number(b.titel === vorn) - Number(a.titel === vorn)));
+  dazu(await naehe);
 }
 
 /** Verzeichnisse am Ende eines Artikels, auf Deutsch, Französisch, Italienisch und Englisch */
@@ -129,8 +155,24 @@ export async function ladeText(wiki: string, signal: AbortSignal): Promise<Absch
   return abschnitte.filter((a, i, l) => a.text || (a.titel && l[i + 1]?.text));
 }
 
-/** Titelbilder zu vielen Artikeln, eine Abfrage pro Sprache. Wikimedia kennt nur feste Breiten wie 330 und 960. */
-export function useBilder(wikis: string[], breite = 330) {
+/** Woher das Bild kommt, wenn der Ort kein eigenes hat. Zu einer Bankfiliale zeigt der Artikel den Hauptsitz. */
+const bildartikel = (o?: Ort) => (o?.bild || o?.typ === "Staatsbank" ? undefined : o?.wiki);
+
+/** Bilder zu mehreren Orten, nach Kennung. Wikimedia kennt nur feste Breiten wie 330 und 960. */
+export function useBilder(orte: Ort[], breite = 330): Record<string, string | undefined> {
+  const ausArtikeln = useTitelbilder(orte.flatMap((o) => bildartikel(o) ?? []), breite);
+  return Object.fromEntries(orte.map((o) => [o.id, o.bild ? commonsBild(o.bild, breite) : ausArtikeln[bildartikel(o) ?? ""]]));
+}
+
+/** Das Bild zu einem Ort, mit der Seite, die Urheber und Lizenz nennt */
+export function useOrtsbild(ort?: Ort) {
+  const artikel = useArtikel(bildartikel(ort));
+  if (ort?.bild) return { quelle: commonsBild(ort.bild), seite: commonsSeite(ort.bild) };
+  return artikel !== "fehler" ? artikel?.bild : undefined;
+}
+
+/** Titelbilder zu vielen Artikeln, eine Abfrage pro Sprache */
+function useTitelbilder(wikis: string[], breite: number) {
   const [bilder, setBilder] = useState<Record<string, string>>({});
   const schluessel = wikis.join("|");
   useEffect(() => {

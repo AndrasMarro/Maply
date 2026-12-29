@@ -1,6 +1,6 @@
-import { BEIDE } from "./land";
+import { GANZE_KARTE } from "./land";
 
-const [west, sued, ost, nord] = BEIDE;
+const [west, sued, ost, nord] = GANZE_KARTE;
 export const GELAENDE = {
   type: "raster-dem" as const,
   tiles: ["https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"],
@@ -12,5 +12,5 @@ export const GELAENDE = {
   attribution: 'Gelände: © <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn</a>',
 };
 
-/** Für beide Länder dieselben, damit an der Grenze nichts aufhört */
+/** Für alle Länder dieselben, damit an der Grenze nichts aufhört */
 export const BODENKACHELN = { type: "vector" as const, url: "https://tiles.openfreemap.org/planet" };

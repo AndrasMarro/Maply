@@ -41,6 +41,8 @@ const FLAGGEN: Record<string, string> = {
   Tir: "Tirol (state)",
   Vbg: "Vorarlberg (state)",
   Wien: "Vienna (state)",
+  li: "Liechtenstein",
+  FL: "Liechtenstein",
 };
 export const flagge = (wo: string) => `${COMMONS}Special:FilePath/${encodeURIComponent(`Flag of ${FLAGGEN[wo]}.svg`)}?width=330`;
 
@@ -58,6 +60,7 @@ const FREI = "gemeinfrei";
 export const HYMNEN: Record<string, Hymne | undefined> = {
   ch: { titel: "Schweizerpsalm", datei: "e/ee/Swiss_Psalm_(official_instrumental).ogg", von: "Orchestre de la Suisse Romande", lizenz: FREI },
   at: { titel: "Land der Berge, Land am Strome", datei: "7/7c/Land_der_Berge_Land_am_Strome_instrumental.ogg", von: "United States Navy Band", lizenz: FREI },
+  li: { titel: "Oben am jungen Rhein", datei: "6/61/Oben_am_jungen_Rhein,_by_the_U.S._Navy_Band.ogg", von: "United States Navy Band", lizenz: FREI },
   BE: { titel: "Berner Marsch", datei: "b/b9/Canton_of_Berne.ogg", von: "Karachima", lizenz: FREI },
   TG: { titel: "Thurgauerlied", datei: "8/82/Konstablergesellschaft_Frauenfeld_-_Thurgauerlied.ogg", von: "Konstablergesellschaft Frauenfeld", lizenz: FREI },
   VS: { titel: "Walliser Hymne", datei: "c/c2/Canton_of_Valais.ogg", von: "Karachima", lizenz: "CC BY-SA 4.0" },
