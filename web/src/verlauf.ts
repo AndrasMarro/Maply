@@ -149,7 +149,7 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
   );
   const block = blockgroesse(v);
   karte.addSource(VORHER.id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-  karte.addLayer(VORHER, "buendel");
+  karte.addLayer(VORHER, "orte-punkte");
   for (const id of MASKE) karte.setLayoutProperty(id, "visibility", "none");
   if (film) {
     karte.addSource("verlauf-gelaende", GELAENDE);

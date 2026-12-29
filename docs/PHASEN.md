@@ -18,6 +18,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [11 Wien und Schlachten](#phase-11-wien-und-schlachten) | Schlachten für Österreich, lebendigere Animation, U-Bahn und Denkmäler in Wien | mittel | online, am Handy zu prüfen |
 | [12 Film, Fahnen und Christkindlmärkte](#phase-12-film-fahnen-und-christkindlmärkte) | Schlachten als Film, beide Länder auf einer Karte, Fahnen, Hymnen und Märkte | gross | online, am Handy zu prüfen |
 | [13 Liechtenstein und Lost Places](#phase-13-liechtenstein-und-lost-places) | Drittes Land, verlässliche Bilder, Kirchen, Staatsbauten und Lost Places | mittel | online, am Handy zu prüfen |
+| [14 Kartenpunkte](#phase-14-kartenpunkte) | Orte als Nadeln mit Namen, die wichtigen zuerst | klein | online, am Handy zu prüfen |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -303,6 +304,21 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 **Fertig, wenn:** du bei Liechtenstein den Auftritt siehst, das Bundeshaus mit Bild findest und das Grand Hôtel Locarno unter Lost Places steht.
 
 **Grenzen:** Fotos von Google Maps gehen nicht: Dafür bräuchte es einen Schlüssel mit hinterlegter Zahlung, der im Browser für alle sichtbar wäre, und speichern darf man die Bilder nicht. Kirchen erscheinen nur mit einem Eintrag in Wikidata. Bei Lost Places aus OpenStreetMap ist oft nicht bekannt, ob man hinein darf. Was von Hand dazukam, steht in `crates/data/hand.json` und muss ab und zu geprüft werden. Die Android-App 0.2.0 kennt diese Phase noch nicht.
+
+---
+
+## Phase 14: Kartenpunkte
+
+**Ziel:** Orte auf der Karte so gut erkennen wie bei Google Maps.
+
+- [x] Farbige Nadeln mit Schatten, der Name steht in der Farbe der Art daneben
+- [x] Statt Kreisen mit Zahlen erscheinen zuerst die bekanntesten Orte, die nächsten sind schon als kleine Punkte da (`web/src/punkte.ts`)
+- [x] Der gewählte Ort hat eine grössere Nadel
+- [x] Das Schwarz der Landeskarte ist etwas heller, damit Nadeln und Namen vorn stehen
+
+**Fertig, wenn:** du im Diemtigtal Hütten, Kapellen und Skigebiete auf einen Blick siehst und ihren Namen liest, ohne sie anzutippen.
+
+**Grenzen:** Was am Rand des Zooms noch keinen Platz hat, erscheint erst beim Näherkommen. Wie viele Orte an einer Stelle liegen, steht nicht mehr als Zahl da.
 
 ---
 

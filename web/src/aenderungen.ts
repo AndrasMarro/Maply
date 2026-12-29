@@ -1,6 +1,15 @@
 /** Was sich in Maply getan hat, das Neuste zuerst. Ein neuer Eintrag oben setzt den Punkt am Knopf «Neu». */
 export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] = [
   {
+    titel: "Orte besser sehen",
+    datum: "2026-12-29",
+    punkte: [
+      "Orte stehen als grosse, farbige Nadeln auf der Karte, mit dem Namen daneben.",
+      "Statt Kreisen mit Zahlen siehst du zuerst die bekanntesten Orte. Beim Näherkommen werden die kleinen Punkte zu Nadeln.",
+      "Der gewählte Ort bekommt eine grössere Nadel. Die Karte darunter ist etwas ruhiger.",
+    ],
+  },
+  {
     titel: "Liechtenstein und Lost Places",
     datum: "2026-12-24",
     punkte: [
