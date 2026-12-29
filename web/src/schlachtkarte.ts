@@ -158,7 +158,7 @@ export function legeAlteKarte(karte: MapLibre) {
   karte.addSource("alt-boden", BODENKACHELN);
   karte.addSource("alt-gelaende", GELAENDE);
   for (const e of EBENEN) karte.addLayer(e, UNTERSTE_EBENE);
-  for (const e of NAMEN) karte.addLayer(e, "gewaehlt-ring");
+  for (const e of NAMEN) karte.addLayer(e, "orte");
   return () => {
     for (const { id } of [...EBENEN, ...NAMEN]) karte.removeLayer(id);
     for (const id of ["alt-boden", "alt-gelaende"]) karte.removeSource(id);

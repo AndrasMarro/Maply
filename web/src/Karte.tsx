@@ -11,13 +11,14 @@ import {
   ScaleControl,
   setWorkerUrl,
   type StyleSpecification,
+  type SymbolLayerSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useRef, useState } from "react";
 import { AUFTRITTE } from "./auftritte";
 import type { Mitte } from "./auswahl";
-import type { Idee, useFusswege } from "./ausflug";
+import { type Idee, reiz, type useFusswege } from "./ausflug";
 import type { Besuche } from "./besucht";
 import { type Ebene, type Grundkarte, OSM, RASTER_EBENEN, RASTER_QUELLEN, sichtbareRaster } from "./ebenen";
 import { APP } from "./geraet";
@@ -25,7 +26,8 @@ import { APPKARTEN, kachel, ueberDenSpeicher } from "./kachel";
 import { ALLE, type KantonFlaeche, kantonName, landVon } from "./kantone";
 import { dekodiere, type Punkt } from "./laden";
 import { ALLE_LAENDER, AUSSENGRENZE, GANZE_KARTE, HIER, LAENDER, type Land, SPIELRAUM } from "./land";
-import { type Ort, ortMitKennung, SYMBOL } from "./orte";
+import { ARTEN, NADEL, NADEL_MASS, type Ort, ortMitKennung } from "./orte";
+import { abZoom } from "./punkte";
 import type { Spiel, Spielzug } from "./spiel";
 import type { Wegpunkt } from "./touren";
 import { type Halt, ladeNetz, linienfarbe, type Netz, NETZEBENEN, STADT_WIEN } from "./netz";
@@ -82,15 +84,32 @@ const KANTONE_BIS = 10;
 
 /** Die Karte sieht im hellen und im dunklen Design gleich aus, nur die Bedienung drumherum wechselt. */
 const FLAECHE = "#e8ecec";
-const PAPIER = "#fffdf7";
 const TINTE = "#1b241f";
 const WALD = "#245b46";
+const ARTFARBE = ["match", ["get", "art"], ...Object.entries(ARTEN).flatMap(([art, { farbe }]) => [art, farbe]), TINTE] as unknown as ExpressionSpecification;
+/** Nadeln stehen mit der Spitze auf dem Ort. */
+const AUF_DER_SPITZE = {
+  "icon-anchor": "bottom",
+  "icon-offset": [0, 4],
+  "icon-allow-overlap": true,
+} satisfies SymbolLayerSpecification["layout"];
 
 /** Grenzen der Kantone und Bundesländer, aus der Nähe breiter */
 const GRENZBREITE = (weit: number, nah: number) =>
   ["interpolate", ["linear"], ["zoom"], 6, weit, 13, nah] as ExpressionSpecification;
 
 const NETZ = NETZEBENEN(SCHRIFT);
+/** Weiter weg stehen dort die Namen der Kantone. */
+const NAMEN_AB = 9;
+/** Der Name steht neben dem Kopf der Nadel, rechts oder links, wo Platz ist. */
+const NAME_DANEBEN = {
+  "text-font": SCHRIFT,
+  "text-size": 14.5,
+  "text-variable-anchor-offset": ["left", [1.25, -1.5], "right", [-1.25, -1.5], "top", [0, 0.3]],
+  "text-justify": "auto",
+  "text-max-width": 9,
+  "text-line-height": 1.1,
+} satisfies SymbolLayerSpecification["layout"];
 
 const STIL: StyleSpecification = {
   version: 8,
@@ -140,10 +159,6 @@ const STIL: StyleSpecification = {
     orte: {
       type: "geojson",
       data: LEER,
-      cluster: true,
-      clusterRadius: 46,
-      clusterMaxZoom: 15,
-      clusterMinPoints: 3,
       attribution: `Orte: ${OSM}, Wikidata, Schweizer Armee`,
     },
     gewaehlt: { type: "geojson", data: LEER },
@@ -291,73 +306,46 @@ const STIL: StyleSpecification = {
         "text-field": ["step", ["zoom"], ["get", "knapp"], 8, ["get", "name"]],
         "text-font": SCHRIFT,
         "text-size": ["interpolate", ["linear"], ["zoom"], 6, 13, 9, 18],
-        // Weicht den Zahlen der Bündel aus, wenn die Mitte schon besetzt ist.
+        // Weicht den Nadeln aus, wenn die Mitte schon besetzt ist.
         "text-variable-anchor": ["center", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"],
         "text-radial-offset": 1.1,
       },
       paint: { "text-color": WALD, "text-halo-color": "#fff", "text-halo-width": 2.2 },
     },
     {
-      id: "buendel",
+      // Was als Nächstes eine Nadel bekommt, ist schon als Punkt da.
+      id: "orte-punkte",
       type: "circle",
       source: "orte",
-      filter: ["has", "point_count"],
+      filter: ["==", ["get", "ab"], ["+", ["floor", ["zoom"]], 1]],
       paint: {
-        "circle-color": PAPIER,
-        "circle-stroke-color": WALD,
-        "circle-stroke-width": 2.5,
-        "circle-radius": ["step", ["get", "point_count"], 14, 25, 17, 200, 21],
-      },
-    },
-    {
-      id: "buendel-zahl",
-      type: "symbol",
-      source: "orte",
-      filter: ["has", "point_count"],
-      layout: {
-        "text-field": ["to-string", ["get", "point_count"]],
-        "text-font": SCHRIFT,
-        "text-size": 13,
-        "text-allow-overlap": true,
-        // So viel Platz braucht der Kreis darunter.
-        "text-padding": 13,
-      },
-      paint: { "text-color": TINTE },
-    },
-    {
-      id: "gewaehlt-ring",
-      type: "circle",
-      source: "gewaehlt",
-      paint: {
-        "circle-radius": ["case", ["has", "art"], 19, 8],
-        "circle-color": ["case", ["has", "art"], "#ffd200", "#1769e0"],
-        "circle-stroke-color": ["case", ["has", "art"], "#1b241f", "#fff"],
-        "circle-stroke-width": ["case", ["has", "art"], 1.5, 3],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 3, 12, 5],
+        "circle-color": ARTFARBE,
+        "circle-stroke-color": "#fff",
+        "circle-stroke-width": 1.5,
       },
     },
     {
       id: "orte",
       type: "symbol",
       source: "orte",
-      filter: ["!", ["has", "point_count"]],
+      filter: ["<=", ["get", "ab"], ["floor", ["zoom"]]],
       layout: {
         "icon-image": ["get", "art"],
-        "icon-allow-overlap": true,
-        "text-field": ["step", ["zoom"], "", 13, ["get", "name"]],
-        "text-font": SCHRIFT,
-        "text-size": 13,
-        "text-anchor": "top",
-        "text-offset": [0, 1.1],
-        "text-max-width": 9,
+        ...AUF_DER_SPITZE,
+        // Den Platz für den Namen bekommt zuerst, was wichtiger ist.
+        "symbol-sort-key": ["get", "ab"],
+        "text-field": ["step", ["zoom"], "", NAMEN_AB, ["get", "name"]],
+        ...NAME_DANEBEN,
         "text-optional": true,
       },
-      paint: { "text-color": TINTE, "text-halo-color": PAPIER, "text-halo-width": 1.8 },
+      paint: { "text-color": ARTFARBE, "text-halo-color": "#fff", "text-halo-width": 3 },
     },
     {
       id: "besucht",
       type: "symbol",
       source: "besucht",
-      layout: { "icon-image": ["get", "art"], "icon-allow-overlap": true },
+      layout: { "icon-image": ["get", "art"], ...AUF_DER_SPITZE },
     },
     {
       id: "ausflug",
@@ -398,17 +386,34 @@ const STIL: StyleSpecification = {
       paint: { "circle-radius": 7, "circle-color": "#1769e0", "circle-stroke-color": "#fff", "circle-stroke-width": 3 },
     },
     {
+      id: "gewaehlt-ring",
+      type: "circle",
+      source: "gewaehlt",
+      // Orte bekommen stattdessen eine grössere Nadel.
+      filter: ["!", ["has", "art"]],
+      paint: { "circle-radius": 8, "circle-color": "#1769e0", "circle-stroke-color": "#fff", "circle-stroke-width": 3 },
+    },
+    {
       id: "gewaehlt",
       type: "symbol",
       source: "gewaehlt",
       filter: ["has", "art"],
-      layout: { "icon-image": ["get", "art"], "icon-allow-overlap": true },
+      layout: {
+        "icon-image": ["get", "art"],
+        ...AUF_DER_SPITZE,
+        "icon-size": 1.35,
+        "text-field": ["get", "name"],
+        ...NAME_DANEBEN,
+        "text-size": 16,
+        "text-optional": true,
+      },
+      paint: { "text-color": ARTFARBE, "text-halo-color": "#fff", "text-halo-width": 3 },
     },
     {
       id: "besucht-haken",
       type: "symbol",
       source: "besucht",
-      layout: { "icon-image": "haken", "icon-offset": [10, -10], "icon-allow-overlap": true },
+      layout: { "icon-image": "haken", "icon-offset": [12, -34], "icon-allow-overlap": true },
     },
   ],
 };
@@ -424,8 +429,9 @@ const HAKEN =
 async function ladeSymbole(karte: MapLibre) {
   const haken = `data:image/svg+xml,${encodeURIComponent(HAKEN)}`;
   await Promise.all(
-    Object.entries({ ...SYMBOL, haken }).map(async ([art, quelle]) => {
-      const bild = new Image(78, 78);
+    Object.entries({ ...NADEL, haken }).map(async ([art, quelle]) => {
+      const [breit, hoch] = art === "haken" ? [26, 26] : NADEL_MASS;
+      const bild = new Image(breit * 3, hoch * 3);
       bild.src = quelle;
       await bild.decode();
       karte.addImage(art, bild, { pixelRatio: 3 });
@@ -491,7 +497,7 @@ export function umkreisRahmen(mitte: Mitte, km: number) {
 type Props = {
   orte: Ort[];
   /** Ein Ort mit Symbol oder eine Stelle aus der Suche */
-  gewaehlt?: { lon: number; lat: number; art?: string };
+  gewaehlt?: { lon: number; lat: number; art?: string; name?: string };
   umkreis?: { mitte: Mitte; km: number };
   grundkarte: Grundkarte;
   ebenen: Ebene[];
@@ -595,15 +601,15 @@ export function Karte(p: Props) {
         );
       });
 
-      // Etwas Spielraum um den Finger, die Symbole sind nur 26 Pixel gross.
+      // Etwas Spielraum um den Finger, denn die Punkte sind klein.
       const treffer = ({ x, y }: { x: number; y: number }, r: number) =>
         m.getLayer("orte") &&
         m.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], {
-          layers: ["ausflug", "besucht", "orte", "buendel", "ubahn-halte", "bahnen-halte", "routen"],
+          layers: ["ausflug", "besucht", "orte", "orte-punkte", "ubahn-halte", "bahnen-halte", "routen"],
         })[0];
       const kantonBei = (punkt: { x: number; y: number }) =>
         m.getLayer("kantone") && m.queryRenderedFeatures([punkt.x, punkt.y], { layers: ["kantone"] })[0];
-      m.on("click", async (e) => {
+      m.on("click", (e) => {
         const figur = laufendes.current?.trifft(e.point);
         if (figur) return aktuell.current.onWaehle(figur);
         const f = treffer(e.point, 8);
@@ -619,9 +625,6 @@ export function Karte(p: Props) {
           aktuell.current.onWanderung(f.properties.id);
         } else if (f.source === "netz-halte") {
           aktuell.current.onHalt(netz.current!.haltestellen[f.properties.nummer]);
-        } else if (f.properties.cluster && f.geometry.type === "Point") {
-          const zoom = await m.getSource<GeoJSONSource>("orte")!.getClusterExpansionZoom(f.properties.cluster_id);
-          m.easeTo({ center: f.geometry.coordinates as [number, number], zoom });
         } else {
           const { id } = f.properties;
           const ort = ortMitKennung(id) ?? aktuell.current.besuche[id]?.ort;
@@ -741,11 +744,13 @@ export function Karte(p: Props) {
   }, [karte, p.routenUeberall]);
 
   useEffect(() => {
+    // Zuerst die Höhepunkte, dann Bekanntes, dann alles mit Namen
+    const ab = abZoom(p.orte, (o) => (o.tipp ? 100 : 0) + reiz(o) + (o.rang ?? 0) / 100 + (o.name ? 0.5 : 0));
     karte?.getSource<GeoJSONSource>("orte")?.setData({
       type: "FeatureCollection",
-      features: p.orte.map((o) => ({
+      features: p.orte.map((o, i) => ({
         type: "Feature",
-        properties: { id: o.id, art: o.art, name: o.name ?? "" },
+        properties: { id: o.id, art: o.art, name: o.name ?? "", ab: ab[i] },
         geometry: { type: "Point", coordinates: [o.lon, o.lat] },
       })),
     });
@@ -844,7 +849,7 @@ export function Karte(p: Props) {
       g
         ? {
             type: "Feature",
-            properties: g.art ? { art: g.art } : {},
+            properties: g.art ? { art: g.art, name: g.name ?? "" } : {},
             geometry: { type: "Point", coordinates: [g.lon, g.lat] },
           }
         : LEER,

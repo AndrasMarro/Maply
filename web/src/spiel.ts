@@ -190,7 +190,7 @@ const NAMEN: LayerSpecification[] = [
 ];
 
 /** Diese Ebenen ersetzen im Spiel die Modelle. */
-const PAUSE = ["buendel", "buendel-zahl", "orte", "besucht", "besucht-haken"];
+const PAUSE = ["orte-punkte", "orte", "besucht", "besucht-haken"];
 const QUELLEN = ["spiel-gelaende", "spiel-schatten", "spiel-boden", "spiel-namen", "spiel-nebel"];
 
 export type Spiel = ReturnType<typeof starteSpiel>;
@@ -232,9 +232,12 @@ export function starteSpiel(karte: MapLibre) {
   if (!karte.hasImage("spiel-platz")) {
     karte.addImage("spiel-platz", { width: 40, height: 40, data: new Uint8Array(40 * 40 * 4) });
   }
-  karte.addLayer(modelle, "gewaehlt-ring");
-  for (const e of NAMEN) karte.addLayer(e, "gewaehlt-ring");
+  karte.addLayer(modelle, "orte");
+  for (const e of NAMEN) karte.addLayer(e, "orte");
   for (const id of PAUSE) karte.setLayoutProperty(id, "visibility", "none");
+  // Die Nadel des gewählten Orts schwebt über der Figur, die ihren Namen selbst trägt.
+  karte.setPaintProperty("gewaehlt", "icon-translate", [0, -44]);
+  karte.setPaintProperty("gewaehlt", "text-opacity", 0);
 
   karte.setTerrain({ source: "spiel-gelaende", exaggeration: 1.4 });
   karte.setSky({ "sky-color": "#8ecbf0", "horizon-color": "#eaf6fc", "fog-color": "#eaf2f4", "sky-horizon-blend": 0.6 });
@@ -264,6 +267,8 @@ export function starteSpiel(karte: MapLibre) {
       karte.removeLayer("spiel-nebel");
       for (const id of QUELLEN) karte.removeSource(id);
       for (const id of PAUSE) karte.setLayoutProperty(id, "visibility", "visible");
+      karte.setPaintProperty("gewaehlt", "icon-translate", undefined);
+      karte.setPaintProperty("gewaehlt", "text-opacity", undefined);
       removeProtocol("nebel");
       nebel?.free();
       nebel = undefined;

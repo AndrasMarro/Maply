@@ -8,21 +8,21 @@ type ArtInfo = { name: string; farbe: string; datei: Datei };
 
 // \u00ad ist ein weiches Trennzeichen, damit lange Wörter in zwei Spalten passen.
 export const ARTEN = {
-  burg: { name: "Burgen und Schlösser", farbe: "#8a3b12", datei: "orte" },
-  ruine: { name: "Ruinen und Fundstellen", farbe: "#6d5f4b", datei: "orte" },
-  lost: { name: "Lost Places", farbe: "#37313f", datei: "orte" },
-  denkmal: { name: "Denkmäler", farbe: "#6b3fa0", datei: "orte" },
-  aussicht: { name: "Aussichts\u00adpunkte", farbe: "#0f766e", datei: "orte" },
-  huette: { name: "Hütten", farbe: "#a84a06", datei: "orte" },
-  museum: { name: "Museen", farbe: "#1d4ed8", datei: "orte" },
-  kirche: { name: "Kirchen und Klöster", farbe: "#8a6d1f", datei: "orte" },
-  staat: { name: "Staat und Rathäuser", farbe: "#7a2e4a", datei: "orte" },
-  erlebnis: { name: "Erlebnisse", farbe: "#b01e6b", datei: "orte" },
-  natur: { name: "Seen und Wasserfälle", farbe: "#147a3d", datei: "orte" },
-  ski: { name: "Skigebiete", farbe: "#33547d", datei: "orte" },
+  burg: { name: "Burgen und Schlösser", farbe: "#b93815", datei: "orte" },
+  ruine: { name: "Ruinen und Fundstellen", farbe: "#85633b", datei: "orte" },
+  lost: { name: "Lost Places", farbe: "#3b3346", datei: "orte" },
+  denkmal: { name: "Denkmäler", farbe: "#7c3aed", datei: "orte" },
+  aussicht: { name: "Aussichts\u00adpunkte", farbe: "#0b7f73", datei: "orte" },
+  huette: { name: "Hütten", farbe: "#9c5700", datei: "orte" },
+  museum: { name: "Museen", farbe: "#1a5fe0", datei: "orte" },
+  kirche: { name: "Kirchen und Klöster", farbe: "#8a6500", datei: "orte" },
+  staat: { name: "Staat und Rathäuser", farbe: "#9d2458", datei: "orte" },
+  erlebnis: { name: "Erlebnisse", farbe: "#d01c78", datei: "orte" },
+  natur: { name: "Seen und Wasserfälle", farbe: "#0a8039", datei: "orte" },
+  ski: { name: "Skigebiete", farbe: "#41589c", datei: "orte" },
   advent: { name: "Christkindl\u00admärkte", farbe: "#c8102e", datei: "advent" },
-  wirtschaft: { name: "Wirtschaften und Cafés", farbe: "#9a5b00", datei: "wirtschaft" },
-  unterkunft: { name: "Übernachten", farbe: "#4b4fa8", datei: "unterkunft" },
+  wirtschaft: { name: "Wirtschaften und Cafés", farbe: "#c25200", datei: "wirtschaft" },
+  unterkunft: { name: "Übernachten", farbe: "#5b5bd6", datei: "unterkunft" },
   wasser: { name: "Trinkwasser", farbe: "#0274ab", datei: "wasser" },
   bunker: { name: "Bunker", farbe: "#3f4a3c", datei: "militaer" },
   sperre: { name: "Panzer\u00adsperren", farbe: "#59682f", datei: "militaer" },
@@ -96,15 +96,34 @@ export const ladeOrte = (land: Land, datei: Datei) =>
 
 const svg = import.meta.glob<string>("./symbole/*.svg", { query: "?raw", import: "default", eager: true });
 
-/** Weisses Symbol auf farbigem Kreis, für die Karte und die Liste. */
-export const SYMBOL = Object.fromEntries(
-  // Gemerkte Märkte brauchen ihr Zeichen das ganze Jahr.
-  (Object.keys(ARTEN) as Art[]).map((art) => {
-    const inhalt = svg[`./symbole/${art}.svg`].replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
-    const bild =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78" viewBox="0 0 26 26">` +
-      `<circle cx="13" cy="13" r="12" fill="${ARTEN[art].farbe}" stroke="#fff" stroke-width="1.8"/>` +
-      `<g fill="#fff" transform="translate(5.5 5.5)">${inhalt}</g></svg>`;
-    return [art, `data:image/svg+xml,${encodeURIComponent(bild)}`];
-  }),
-) as Record<Art, string>;
+/** Ein Bild pro Art, gezeichnet mit ihrer Farbe und ihrem Zeichen */
+const jeArt = (zeichne: (farbe: string, zeichen: string) => string) =>
+  Object.fromEntries(
+    // Gemerkte Märkte brauchen ihr Zeichen das ganze Jahr.
+    (Object.keys(ARTEN) as Art[]).map((art) => {
+      const zeichen = svg[`./symbole/${art}.svg`].replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+      return [art, `data:image/svg+xml,${encodeURIComponent(zeichne(ARTEN[art].farbe, zeichen))}`];
+    }),
+  ) as Record<Art, string>;
+
+/** Weisses Zeichen auf farbigem Kreis, für die Listen */
+export const SYMBOL = jeArt(
+  (farbe, zeichen) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78" viewBox="0 0 26 26">` +
+    `<circle cx="13" cy="13" r="12" fill="${farbe}" stroke="#fff" stroke-width="1.8"/>` +
+    `<g fill="#fff" transform="translate(5.5 5.5)">${zeichen}</g></svg>`,
+);
+
+
+/** Breite und Höhe der Nadel. Die Spitze liegt 4 Pixel über dem unteren Rand, darunter ist Platz für den Schatten. */
+export const NADEL_MASS = [40, 46] as const;
+
+/** Dasselbe Zeichen als Nadel für die Karte, mit Schatten, damit sie sich von der Landeskarte abhebt */
+export const NADEL = jeArt(
+  (farbe, zeichen) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="138" viewBox="0 0 40 46">` +
+    `<filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-opacity=".45"/></filter>` +
+    `<path filter="url(#s)" d="M20 42c-1.5-4.5-4.5-7-8-9.3A15 15 0 1 1 28 32.7c-3.5 2.3-6.5 4.8-8 9.3Z" ` +
+    `fill="${farbe}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<g fill="#fff" transform="translate(11 11) scale(1.2)">${zeichen}</g></svg>`,
+);

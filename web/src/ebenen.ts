@@ -227,6 +227,8 @@ export const RASTER_EBENEN: LayerSpecification[] = RASTER.map(({ land, id, karte
   source: raster(land, id),
   layout: { visibility: "none" },
   // Halb durchsichtig, damit die Karte darunter lesbar bleibt
+  // Schwarz wird dunkelgrau, damit die Nadeln und ihre Namen vorn stehen
+  ...(id === "landeskarte" && { paint: { "raster-brightness-min": 0.2 } }),
   ...((id === "neigung" || id === "ruhezonen" || id === "schiessen") && { paint: { "raster-opacity": 0.6 } }),
   ...(minzoom && { minzoom }),
 }));
