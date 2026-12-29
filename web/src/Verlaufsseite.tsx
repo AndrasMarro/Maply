@@ -2,7 +2,8 @@ import type { Map as MapLibre } from "maplibre-gl";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { Duell, Truppe } from "./Duell";
 import { filmrand, Kino } from "./Kino";
-import { gefecht, schalteTon, signal, tonAn, trommel } from "./klang";
+import { gefecht, signal, trommel, useLautstaerke } from "./klang";
+import { Lautstaerke } from "./Lautstaerke";
 import { Kraefte, Legende } from "./Legende";
 import { legeAlteKarte } from "./schlachtkarte";
 import { staerkeText } from "./schlachtfeld";
@@ -37,7 +38,7 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
   const [duell, setDuell] = useState(true);
   const [kino, setKino] = useState(false);
   const [alt, setAlt] = useState(() => lies(SCHLUESSEL).alt !== false);
-  const [ton, setTon] = useState(tonAn);
+  const ton = useLautstaerke() > 0;
   const film = useRef<ReturnType<typeof starteVerlauf>>(undefined);
   const lage = useRef({ zieht: false, tobt: false });
 
@@ -69,13 +70,13 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
     if (v && karte && aktiv && alt) return legeAlteKarte(karte);
   }, [v, karte, aktiv, alt]);
 
-  // Jede Sekunde ein Takt: Trommeln auf dem Marsch, Geschütze im Gefecht
+  // Nur ab und zu: Trommeln auf dem Marsch, Geschütze im Gefecht. Dauernd wäre es Lärm und keine Begleitung.
   useEffect(() => {
     if (!laeuft || !ton || !aktiv) return;
     const uhr = setInterval(() => {
       if (lage.current.tobt) gefecht();
       else if (lage.current.zieht) trommel();
-    }, 1000);
+    }, 5000);
     return () => clearInterval(uhr);
   }, [laeuft, ton, aktiv]);
 
@@ -103,16 +104,9 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
 
   const nummer = Math.min(Math.floor(stand), zahl - 1);
   useEffect(() => {
-    if (laeuft) signal();
-  }, [nummer, laeuft]);
-  useEffect(() => {
     if (amEnde) signal(true);
   }, [amEnde]);
   const schliesseKino = useCallback(() => setKino(false), []);
-  const wechsleTon = () => {
-    schalteTon(!ton);
-    setTon(!ton);
-  };
   const schritt = v?.schritte[nummer];
   const springe = (zu: number) => {
     setBegonnen(true);
@@ -160,10 +154,8 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
               stand={stand}
               laeuft={laeuft}
               alt={alt}
-              ton={ton}
               onSpiele={spiele}
               onSpringe={springe}
-              onTon={wechsleTon}
               onZu={schliesseKino}
             />
           )}
@@ -204,10 +196,7 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
               />
               Alte Karte
             </label>
-            <label className="chip">
-              <input type="checkbox" checked={ton} onChange={wechsleTon} />
-              Ton
-            </label>
+            <Lautstaerke />
           </div>
           {!begonnen && <p>{v.einleitung}</p>}
           {begonnen && (

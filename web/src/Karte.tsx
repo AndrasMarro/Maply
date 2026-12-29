@@ -26,9 +26,10 @@ import { APPKARTEN, kachel, ueberDenSpeicher } from "./kachel";
 import { ALLE, type KantonFlaeche, kantonName, landVon } from "./kantone";
 import { dekodiere, type Punkt } from "./laden";
 import { ALLE_LAENDER, AUSSENGRENZE, GANZE_KARTE, HIER, LAENDER, type Land, SPIELRAUM } from "./land";
-import { ARTEN, NADEL, NADEL_MASS, type Ort, ortMitKennung } from "./orte";
+import { ARTEN, leereNadel, NADEL, NADEL_MASS, type Ort, ortMitKennung } from "./orte";
 import { abZoom } from "./punkte";
 import type { Spiel, Spielzug } from "./spiel";
+import { meter } from "./linie";
 import type { Wegpunkt } from "./touren";
 import { type Halt, ladeNetz, linienfarbe, type Netz, NETZEBENEN, STADT_WIEN } from "./netz";
 import { linieVon, type Wanderung } from "./wanderungen";
@@ -51,9 +52,14 @@ const DEUTSCH = {
 
 export const istBreit = () => window.matchMedia("(min-width: 720px)").matches;
 
+/** So weit reicht die Leiste von links über die Karte. */
+const leistenrand = () => (istBreit() ? (document.querySelector(".leiste")?.getBoundingClientRect().right ?? 0) : 0);
+
 /** Rand um einen Ausschnitt. Auf breiten Bildschirmen liegt links die Leiste über der Karte (siehe style.css). */
 export function rand(abstand: number) {
-  return { top: abstand, bottom: abstand, right: abstand, left: abstand + (istBreit() ? 372 : 0) };
+  // Rechts liegen Knöpfe, und am Ziel steht noch sein Name. Am Handy liegen auch oben Knöpfe.
+  const breit = istBreit();
+  return { top: abstand + (breit ? 0 : 90), bottom: abstand, right: abstand + (breit ? 70 : 24), left: abstand + leistenrand() };
 }
 
 export function zeigeRahmen(karte: MapLibre | undefined, rahmen: LngLatBoundsLike, maxZoom = 16, abstand = 48) {
@@ -67,10 +73,22 @@ export function zeigePunkt(karte: MapLibre | undefined, { lon, lat }: { lon: num
 /** Hält die eigene Position in der Mitte, solange man die Karte nicht selbst wegschiebt. */
 export function folge(karte: MapLibre, von: Punkt | undefined, zu: Punkt) {
   if (!von) return zeigePunkt(karte, { lon: zu[0], lat: zu[1] });
-  const offset: [number, number] = [istBreit() ? 186 : 0, 0];
+  const offset: [number, number] = [leistenrand() / 2, 0];
   const { clientWidth, clientHeight } = karte.getContainer();
   const { x, y } = karte.project(von);
   if (Math.hypot(x - clientWidth / 2 - offset[0], y - clientHeight / 2) < 60) karte.easeTo({ center: zu, offset });
+}
+
+/** Start und Ziel, bei einem Rundweg beides an einer Stelle */
+function enden(linie: Punkt[]) {
+  const [start, ziel] = [linie[0], linie.at(-1)!];
+  const rund = meter(start, ziel) < 100;
+  const punkt = (ende: string, coordinates: Punkt) => ({
+    type: "Feature" as const,
+    properties: { ende },
+    geometry: { type: "Point" as const, coordinates },
+  });
+  return rund ? [punkt("Start und Ziel", start)] : [punkt("Start", start), punkt("Ziel", ziel)];
 }
 
 const LEER = { type: "FeatureCollection" as const, features: [] };
@@ -349,15 +367,18 @@ const STIL: StyleSpecification = {
     },
     {
       id: "ausflug",
-      type: "circle",
+      type: "symbol",
       source: "ausflug",
       filter: ["==", ["geometry-type"], "Point"],
-      paint: {
-        "circle-radius": 14,
-        "circle-color": ["get", "farbe"],
-        "circle-stroke-color": "#fff",
-        "circle-stroke-width": 2.5,
+      layout: {
+        "icon-image": ["get", "bild"],
+        ...AUF_DER_SPITZE,
+        // Eine blosse Zahl sähe aus, als lägen hier so viele Orte.
+        "text-field": ["concat", "Halt ", ["get", "nummer"], ": ", ["get", "name"]],
+        ...NAME_DANEBEN,
+        "text-optional": true,
       },
+      paint: { "text-color": ["get", "farbe"], "text-halo-color": "#fff", "text-halo-width": 3 },
     },
     {
       id: "ausflug-zahl",
@@ -367,8 +388,11 @@ const STIL: StyleSpecification = {
       layout: {
         "text-field": ["to-string", ["get", "nummer"]],
         "text-font": SCHRIFT,
-        "text-size": 14,
+        "text-size": 16,
+        // Mitten im Kopf der Nadel
+        "text-offset": [0, -1.37],
         "text-allow-overlap": true,
+        "text-ignore-placement": true,
       },
       paint: { "text-color": "#fff" },
     },
@@ -384,6 +408,32 @@ const STIL: StyleSpecification = {
       type: "circle",
       source: "zeiger",
       paint: { "circle-radius": 7, "circle-color": "#1769e0", "circle-stroke-color": "#fff", "circle-stroke-width": 3 },
+    },
+    {
+      id: "tour-enden",
+      type: "circle",
+      source: "tour",
+      filter: ["has", "ende"],
+      paint: {
+        "circle-radius": 8,
+        "circle-color": ["match", ["get", "ende"], "Ziel", "#c8102e", "#15803d"],
+        "circle-stroke-color": "#fff",
+        "circle-stroke-width": 3,
+      },
+    },
+    {
+      id: "tour-enden-namen",
+      type: "symbol",
+      source: "tour",
+      filter: ["has", "ende"],
+      layout: {
+        "text-field": ["get", "ende"],
+        "text-font": SCHRIFT,
+        "text-size": 15,
+        "text-variable-anchor-offset": ["top", [0, 0.9], "bottom", [0, -0.9], "left", [1, 0], "right", [-1, 0]],
+        "text-justify": "auto",
+      },
+      paint: { "text-color": TINTE, "text-halo-color": "#fff", "text-halo-width": 3 },
     },
     {
       id: "gewaehlt-ring",
@@ -429,7 +479,7 @@ const HAKEN =
 async function ladeSymbole(karte: MapLibre) {
   const haken = `data:image/svg+xml,${encodeURIComponent(HAKEN)}`;
   await Promise.all(
-    Object.entries({ ...NADEL, haken }).map(async ([art, quelle]) => {
+    Object.entries({ ...NADEL, haken, ...Object.fromEntries(TAGESFARBEN.map((f, t) => [`halt${t}`, leereNadel(f)])) }).map(async ([art, quelle]) => {
       const [breit, hoch] = art === "haken" ? [26, 26] : NADEL_MASS;
       const bild = new Image(breit * 3, hoch * 3);
       bild.src = quelle;
@@ -510,7 +560,7 @@ type Props = {
   routen: Wanderung[];
   routenUeberall: boolean;
   /** `weg: false` heisst Luftlinie */
-  tour?: { linie: Punkt[]; weg: boolean };
+  tour?: { linie: Punkt[]; weg: boolean; /** Start und Ziel anschreiben */ enden?: boolean };
   /** Was die laufende Aufnahme bisher hat */
   spur?: Punkt[];
   /** Beim Planen setzt ein Klick Punkte, sie lassen sich ziehen. */
@@ -745,16 +795,19 @@ export function Karte(p: Props) {
 
   useEffect(() => {
     // Zuerst die Höhepunkte, dann Bekanntes, dann alles mit Namen
-    const ab = abZoom(p.orte, (o) => (o.tipp ? 100 : 0) + reiz(o) + (o.rang ?? 0) / 100 + (o.name ? 0.5 : 0));
+    // Die Halte der Ausflugsidee haben schon ihre eigene Nadel.
+    const halte = new Set(p.ausflug?.flat().map((o) => o.id));
+    const orte = halte.size ? p.orte.filter((o) => !halte.has(o.id)) : p.orte;
+    const ab = abZoom(orte, (o) => (o.tipp ? 100 : 0) + reiz(o) + (o.rang ?? 0) / 100 + (o.name ? 0.5 : 0));
     karte?.getSource<GeoJSONSource>("orte")?.setData({
       type: "FeatureCollection",
-      features: p.orte.map((o, i) => ({
+      features: orte.map((o, i) => ({
         type: "Feature",
         properties: { id: o.id, art: o.art, name: o.name ?? "", ab: ab[i] },
         geometry: { type: "Point", coordinates: [o.lon, o.lat] },
       })),
     });
-  }, [karte, p.orte]);
+  }, [karte, p.orte, p.ausflug]);
 
   useEffect(() => {
     karte?.getSource<GeoJSONSource>("besucht")?.setData({
@@ -784,7 +837,7 @@ export function Karte(p: Props) {
           },
           ...tag.map((o) => ({
             type: "Feature" as const,
-            properties: { id: o.id, farbe, nummer: ++nummer },
+            properties: { id: o.id, farbe, bild: `halt${t}`, nummer: ++nummer, name: o.name ?? o.typ },
             geometry: { type: "Point" as const, coordinates: [o.lon, o.lat] },
           })),
         ];
@@ -797,7 +850,13 @@ export function Karte(p: Props) {
       ?.getSource<GeoJSONSource>("tour")
       ?.setData(
         p.tour
-          ? { type: "Feature", properties: { weg: p.tour.weg }, geometry: { type: "LineString", coordinates: p.tour.linie } }
+          ? {
+              type: "FeatureCollection",
+              features: [
+                { type: "Feature", properties: { weg: p.tour.weg }, geometry: { type: "LineString", coordinates: p.tour.linie } },
+                ...(p.tour.enden ? enden(p.tour.linie) : []),
+              ],
+            }
           : LEER,
       );
   }, [karte, p.tour]);

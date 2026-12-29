@@ -107,6 +107,8 @@ function Wikipedia({ wiki }: { wiki: string }) {
 
 type Props = {
   ort: Ort;
+  /** Nummer in der offenen Ausflugsidee, sonst 0 */
+  halt: number;
   meter?: number;
   besuch?: Besuch;
   /** Der Browser hat den Besuch nicht gespeichert */
@@ -123,7 +125,7 @@ type Props = {
 };
 
 export function Ortskarte(p: Props) {
-  const { ort, meter, besuch, ungesichert, liste, onBesuch, wohin, onZurueck, onUmgebung, onRoute, onVerlauf, onHalt } = p;
+  const { ort, halt, meter, besuch, ungesichert, liste, onBesuch, wohin, onZurueck, onUmgebung, onRoute, onVerlauf, onHalt } = p;
   const verlauf = VERLAEUFE.find((v) => v.schlachten.includes(ort.id));
   const name = ort.name ?? ort.typ;
   const [fenster, setFenster] = useState(false);
@@ -140,6 +142,7 @@ export function Ortskarte(p: Props) {
               .filter(Boolean)
               .join(", ")}
           </p>
+          {halt > 0 && <p>Halt {halt} deiner Ausflugsidee</p>}
           {ort.kanton && <p>{gebiete([ort.kanton])}</p>}
         </div>
       </header>

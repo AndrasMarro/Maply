@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useRef } from "react";
-import { auftrittsklang } from "./klang";
+import { signal } from "./klang";
 import { staerkeText, zahlText } from "./schlachtfeld";
 import { useEbene } from "./stapel";
 import { type Eintrag, SEITENFARBEN, truppenPfad, type Einheit, type Verlauf } from "./verlauf";
@@ -22,7 +22,7 @@ export function Duell({ eintrag, v, onFilm, onLos, onZu }: Props) {
   useEbene(true, () => dialog.current?.close());
   useEffect(() => {
     dialog.current?.showModal();
-    auftrittsklang();
+    signal();
     los.current?.focus({ preventScroll: true });
     dialog.current?.scrollTo(0, 0);
   }, []);

@@ -19,6 +19,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [12 Film, Fahnen und Christkindlmärkte](#phase-12-film-fahnen-und-christkindlmärkte) | Schlachten als Film, beide Länder auf einer Karte, Fahnen, Hymnen und Märkte | gross | online, am Handy zu prüfen |
 | [13 Liechtenstein und Lost Places](#phase-13-liechtenstein-und-lost-places) | Drittes Land, verlässliche Bilder, Kirchen, Staatsbauten und Lost Places | mittel | online, am Handy zu prüfen |
 | [14 Kartenpunkte](#phase-14-kartenpunkte) | Orte als Nadeln mit Namen, die wichtigen zuerst | klein | online, am Handy zu prüfen |
+| [15 Navigation und Wanderansicht](#phase-15-navigation-und-wanderansicht) | Weniger Menüs, nur der gewählte Weg auf der Karte, leisere Klänge | mittel | online, am Handy zu prüfen |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -319,6 +320,26 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 **Fertig, wenn:** du im Diemtigtal Hütten, Kapellen und Skigebiete auf einen Blick siehst und ihren Namen liest, ohne sie anzutippen.
 
 **Grenzen:** Was am Rand des Zooms noch keinen Platz hat, erscheint erst beim Näherkommen. Wie viele Orte an einer Stelle liegen, steht nicht mehr als Zahl da.
+
+---
+
+## Phase 15: Navigation und Wanderansicht
+
+**Ziel:** Sich ohne Suchen zurechtfinden, und bei einer Wanderung nur das sehen, was dazugehört.
+
+- [x] Das Gebiet hat einen einzigen Platz: der Knopf neben dem Titel öffnet Land, Umkreis und Kanton in einem Fenster (`web/src/Kantonswahl.tsx`)
+- [x] Was die Karte zeigt, hat einen einzigen Platz: «Auf der Karte» mit Orten, Militär, Kartenbild und Ebenen (`web/src/Kartenmenue.tsx`)
+- [x] «Meine» heisst «Gespeichert» und enthält Merkliste, Touren und besuchte Orte. «Planen» ist nur noch zum Planen da.
+- [x] Ist etwas offen, machen Suche und Reiter Platz, «Zurück» steht zuoberst
+- [x] Eine offene Wanderung blendet alles andere aus, umschaltbar mit «Nur dieser Weg». Start und Ziel sind angeschrieben.
+- [x] Die Wanderung zeigt sechs Kennzahlen, darunter Überblick, Am Weg, Wetter und Anreise. Bei «Am Weg» stehen die Orte mit Bild da und auf der Karte.
+- [x] Schlachten und Hymnen sind leiser, mit Regler für die Lautstärke (`web/src/klang.ts`)
+- [x] Halte einer Ausflugsidee sind Nadeln mit Nummer und Namen statt grüner Kreise, die wie eine Anzahl aussahen
+- [x] Berner Kantonalbank am Bundesplatz als Staatsbank (`crates/data/hand.json`)
+
+**Fertig, wenn:** du in Wien den Stadtwanderweg 4a antippst und nur diesen Weg siehst, daneben Länge, Aufstieg und Anreise, ohne zu scrollen oder ein Menü zu suchen.
+
+**Grenzen:** Das Video «So geht’s» zeigt noch das alte Menü. Am Handy stellst du die Lautstärke im Film mit den Tasten des Geräts ein, dort gibt es nur den Knopf für stumm.
 
 ---
 

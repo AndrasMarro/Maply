@@ -22,6 +22,7 @@
   {"land": "AT", "id": "w125811781", "art": "lost", "typ": "Geschlossene Hütte", "name": "Hochwildehaus", "lon": 10.98866, "lat": 46.80536, "wikidata": "Q1622533", "zugang": "nur von aussen", "info": "Alpenvereinshütte am Gurgler Ferner, seit 2016 auf unbestimmte Zeit geschlossen."},
   {"land": "AT", "id": "w174091546", "art": "erlebnis", "typ": "Schaubergwerk", "name": "Salzwelten Salzburg Hallein", "lon": 13.0903, "lat": 47.6681, "wikidata": "Q205354"},
   {"land": "LI", "id": "r11145583", "art": "aussicht", "typ": "Höchster Berg des Landes", "name": "Grauspitz", "lon": 9.58128, "lat": 47.05273, "wikidata": "Q665000", "hoehe": 2599, "info": "Kein markierter Weg führt hinauf, der Grat ist schmal und nur etwas für Geübte."},
+  {"land": "CH", "id": "n3114957911", "art": "staat", "typ": "Staatsbank", "name": "Berner Kantonalbank", "lon": 7.44337, "lat": 46.94713, "wikidata": "Q824579", "web": "https://www.bekb.ch", "info": "Die Bank des Kantons Bern, 1834 als erste Kantonalbank der Schweiz gegründet. Der Kanton besitzt noch immer mehr als die Hälfte der Aktien."},
   {"land": "CH", "id": "w378879935", "art": "kirche", "typ": "Kapelle", "name": "Vierzehn-Nothelfer-Kapelle", "lon": 8.67251, "lat": 46.77912, "wikidata": ""},
   {"land": "CH", "id": "w73222123", "art": "staat", "typ": "Rathaus", "name": "Municipio Morbio Inferiore", "lon": 9.01608, "lat": 45.85263, "wikidata": ""},
   {"land": "AT", "id": "w1332948333", "art": "kirche", "typ": "Kapelle", "name": "Schutzengelkapelle", "lon": 10.97793, "lat": 47.1342, "wikidata": ""}

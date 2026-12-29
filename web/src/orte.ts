@@ -114,16 +114,17 @@ export const SYMBOL = jeArt(
     `<g fill="#fff" transform="translate(5.5 5.5)">${zeichen}</g></svg>`,
 );
 
-
 /** Breite und Höhe der Nadel. Die Spitze liegt 4 Pixel über dem unteren Rand, darunter ist Platz für den Schatten. */
 export const NADEL_MASS = [40, 46] as const;
 
-/** Dasselbe Zeichen als Nadel für die Karte, mit Schatten, damit sie sich von der Landeskarte abhebt */
-export const NADEL = jeArt(
-  (farbe, zeichen) =>
-    `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="138" viewBox="0 0 40 46">` +
-    `<filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-opacity=".45"/></filter>` +
-    `<path filter="url(#s)" d="M20 42c-1.5-4.5-4.5-7-8-9.3A15 15 0 1 1 28 32.7c-3.5 2.3-6.5 4.8-8 9.3Z" ` +
-    `fill="${farbe}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>` +
-    `<g fill="#fff" transform="translate(11 11) scale(1.2)">${zeichen}</g></svg>`,
-);
+/** Eine Nadel für die Karte, mit Schatten, damit sie sich von der Landeskarte abhebt */
+const zeichneNadel = (farbe: string, zeichen: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="138" viewBox="0 0 40 46">` +
+  `<filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-opacity=".45"/></filter>` +
+  `<path filter="url(#s)" d="M20 42c-1.5-4.5-4.5-7-8-9.3A15 15 0 1 1 28 32.7c-3.5 2.3-6.5 4.8-8 9.3Z" ` +
+  `fill="${farbe}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>` +
+  `<g fill="#fff" transform="translate(11 11) scale(1.2)">${zeichen}</g></svg>`;
+
+export const NADEL = jeArt(zeichneNadel);
+/** Nadel ohne Zeichen, dort steht die Nummer des Halts. */
+export const leereNadel = (farbe: string) => `data:image/svg+xml,${encodeURIComponent(zeichneNadel(farbe, ""))}`;

@@ -1,6 +1,19 @@
 /** Was sich in Maply getan hat, das Neuste zuerst. Ein neuer Eintrag oben setzt den Punkt am Knopf «Neu». */
 export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] = [
   {
+    titel: "Einfacher zurechtfinden",
+    datum: "2026-12-29",
+    punkte: [
+      "Öffnest du eine Wanderung, zeigt die Karte nur noch diesen Weg mit Start und Ziel. Mit «Nur dieser Weg» holst du alles andere zurück.",
+      "Die Wanderung zeigt ihre Zahlen auf einen Blick. Darunter stehen Überblick, Am Weg, Wetter und Anreise.",
+      "Land, Kanton und Umkreis wählst du oben neben dem Titel, alles in einem Fenster.",
+      "Was auf der Karte steht, schaltest du an einer Stelle ein und aus: «Auf der Karte».",
+      "Aus «Meine» wird «Gespeichert», mit Merkliste, Touren und besuchten Orten.",
+      "Schlachten und Hymnen sind leiser, und du kannst die Lautstärke einstellen.",
+      "Die Halte einer Ausflugsidee sind jetzt Nadeln mit Nummer und Namen. Am Bundesplatz steht neu auch die Berner Kantonalbank.",
+    ],
+  },
+  {
     titel: "Orte besser sehen",
     datum: "2026-12-29",
     punkte: [

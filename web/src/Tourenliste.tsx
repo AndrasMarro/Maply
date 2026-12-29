@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ALLE_SAISONS, jetzt, type Saison, SAISONS } from "./jahreszeit";
 import { distanz } from "./Ortskarte";
+import { Zeichen } from "./Zeichen";
 import { dauer, FAHRT, type Filter, type Fund, kilometer, OHNE_FILTER, stufe, titel, type Wanderung } from "./wanderungen";
 
 const PRO_SEITE = 20;
@@ -42,7 +43,11 @@ type Props = {
 export function Tourenliste({ funde, filter, onFilter, saison, onSaison, onOeffne, onZeige }: Props) {
   const [anzahl, setAnzahl] = useState(PRO_SEITE);
   useEffect(() => setAnzahl(PRO_SEITE), [funde]);
-  const gesetzt = (Object.keys(STUFEN) as Zahl[]).filter((z) => filter[z]).length + Number(filter.bahn);
+  const aktiv = [
+    filter.saison && `passt zu ${SAISONS[saison]}`,
+    ...(Object.keys(STUFEN) as Zahl[]).map((z) => STUFEN[z].werte.find(([wert]) => wert === filter[z])?.[1]),
+    filter.bahn && "mit dem Zug",
+  ].filter(Boolean);
   return (
     <section aria-labelledby="wanderungen">
       {filter.route ? (
@@ -55,36 +60,42 @@ export function Tourenliste({ funde, filter, onFilter, saison, onSaison, onOeffn
       ) : (
         <>
           <h2 id="wanderungen">{funde.length === 1 ? "1 Wanderung" : `${funde.length} Wanderungen`}</h2>
-          <SaisonWahl saison={saison} onSaison={onSaison} />
-          <label className="haken">
-            <input
-              type="checkbox"
-              checked={filter.saison}
-              onChange={(e) => onFilter({ ...filter, saison: e.target.checked })}
-            />
-            Nur was zur Jahreszeit passt
-          </label>
           <details className="filter">
-            <summary>{gesetzt ? `Mehr Filter (${gesetzt} aktiv)` : "Mehr Filter"}</summary>
-            <div className="stufen">
-              {(Object.keys(STUFEN) as Zahl[]).map((z) => (
-                <label key={z}>
-                  {STUFEN[z].name}
-                  <select value={filter[z]} onChange={(e) => onFilter({ ...filter, [z]: Number(e.target.value) })}>
-                    <option value={0}>Egal</option>
-                    {STUFEN[z].werte.map(([wert, name]) => (
-                      <option key={wert} value={wert}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
+            <summary>
+              Filter
+              <small>{aktiv.join(", ") || "alle Wanderungen"}</small>
+              <Zeichen name="auf" gross={18} />
+            </summary>
+            <div>
+              <SaisonWahl saison={saison} onSaison={onSaison} />
+              <label className="haken">
+                <input
+                  type="checkbox"
+                  checked={filter.saison}
+                  onChange={(e) => onFilter({ ...filter, saison: e.target.checked })}
+                />
+                Nur was zur Jahreszeit passt
+              </label>
+              <div className="stufen">
+                {(Object.keys(STUFEN) as Zahl[]).map((z) => (
+                  <label key={z}>
+                    {STUFEN[z].name}
+                    <select value={filter[z]} onChange={(e) => onFilter({ ...filter, [z]: Number(e.target.value) })}>
+                      <option value={0}>Egal</option>
+                      {STUFEN[z].werte.map(([wert, name]) => (
+                        <option key={wert} value={wert}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <label className="haken">
+                <input type="checkbox" checked={filter.bahn} onChange={(e) => onFilter({ ...filter, bahn: e.target.checked })} />
+                Start und Ziel mit dem Zug erreichbar
+              </label>
             </div>
-            <label className="haken">
-              <input type="checkbox" checked={filter.bahn} onChange={(e) => onFilter({ ...filter, bahn: e.target.checked })} />
-              Start und Ziel mit dem Zug erreichbar
-            </label>
           </details>
         </>
       )}

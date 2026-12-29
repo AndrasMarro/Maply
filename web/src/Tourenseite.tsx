@@ -1,8 +1,10 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
 import { Anreise } from "./Anreise";
 import { type Sperrung, sperrungenAn } from "./bund";
 import { along, performance_km } from "./core/core";
+import { reiz } from "./ausflug";
 import type { Grundkarte } from "./ebenen";
+import { useBilder } from "./fotos";
 import { APP } from "./geraet";
 import { Hoehenprofil } from "./Hoehenprofil";
 import { besteZeit, jetzt, SAISONS, schneefrei } from "./jahreszeit";
@@ -11,12 +13,15 @@ import { LAENDER } from "./land";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenWanderung } from "./merkliste";
 import { ladeOrte, type Ort, SYMBOL } from "./orte";
+import { Ortsbild } from "./Ortsbild";
 import { distanz } from "./Ortskarte";
 import { alsDatum, heute } from "./speicher";
 import { type Aufnahme, speichereGpx, unterwegs } from "./touren";
+import { Unterteilung } from "./Unterteilung";
 import { Unterwegskarte } from "./Unterwegskarte";
-import { dauer, kilometer, linieVon, nurKategorie, titel, uhrzeit, type Wanderung, wegart } from "./wanderungen";
+import { dauer, FAHRT, kilometer, linieVon, nurKategorie, stufe, titel, uhrzeit, type Wanderung, wegart } from "./wanderungen";
 import { Wetter } from "./Wetter";
+import { Zeichen, type Zeichenname } from "./Zeichen";
 import { Zurueck } from "./Zurueck";
 
 const SAC = [
@@ -101,6 +106,57 @@ function OrteAmWeg({ liste, wann, onOrt }: { liste: AmWeg[]; wann?: (ab: number)
     </>
   );
 }
+
+const KACHELN = 8;
+
+/** Sehenswertes mit Bild: zuerst die bekanntesten Orte, gezeigt in der Reihenfolge, in der man vorbeikommt */
+function Sehenswertes({ liste, wann, onOrt }: { liste: AmWeg[]; wann?: (ab: number) => string; onOrt: (o: Ort) => void }) {
+  const [zahl, setZahl] = useState(KACHELN);
+  const gezeigt = [...liste].sort((a, b) => reiz(b.ort) - reiz(a.ort)).slice(0, zahl).sort((a, b) => a.ab - b.ab);
+  const bilder = useBilder(gezeigt.map((a) => a.ort));
+  return (
+    <>
+      <ul className="kacheln">
+        {gezeigt.map(({ ort: o, ab, weit }) => (
+          <li key={o.id}>
+            <button type="button" onClick={() => onOrt(o)}>
+              <span className="bild">
+                <Ortsbild ort={o} quelle={bilder[o.id]} />
+              </span>
+              <strong>{o.name}</strong>
+              <small>
+                {wann ? wann(ab) : `nach ${distanz(ab)}`}, {o.typ}
+                {weit > 100 && `, ${distanz(weit)} neben dem Weg`}
+              </small>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {liste.length > zahl && (
+        <button type="button" className="knopf" onClick={() => setZahl(zahl + KACHELN)}>
+          Mehr zeigen
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Eine Kennzahl der Wanderung mit Zeichen */
+const Zahl = ({ zeichen, name, titel, children }: { zeichen: Zeichenname; name: string; titel?: string; children: ReactNode }) => (
+  <div title={titel}>
+    <dt>
+      <Zeichen name={zeichen} gross={18} />
+      {name}
+    </dt>
+    <dd>{children}</dd>
+  </div>
+);
+
+/** Farben der Wegweiser in der Schweiz und in Liechtenstein: gelb, weiss-rot-weiss, weiss-blau-weiss */
+const MARKE = (schwer: number) => (schwer === 1 ? "#ffd100" : schwer <= 3 ? "#d8232a" : "#0a6fb4");
+
+const TEILE = { ueberblick: "Überblick", amweg: "Am Weg", wetter: "Wetter", anreise: "Anreise" };
+type Teil = keyof typeof TEILE;
 
 /** Zugeklappt, der Inhalt lädt erst beim Aufklappen. */
 function Nachladen<T>({ titel, lade, children }: { titel: string; lade: () => Promise<T>; children: (inhalt: T) => ReactNode }) {
@@ -253,6 +309,8 @@ type Props = {
   onWanderung: (w: Wanderung) => void;
   onRoute: (route: string) => void;
   onZeiger: (anteil?: number) => void;
+  /** Was die Karte neben dem Weg zeigen soll */
+  onAmWeg: (orte?: Ort[]) => void;
   /** Nur bei geplanten Touren */
   onAendern?: () => void;
   /** Nur bei eigenen Touren */
@@ -266,6 +324,7 @@ export function Tourenseite(p: Props) {
   // Diese Wanderungen stammen ganz aus OpenStreetMap, und für Österreich gibt es auch sonst nichts vom Bund.
   const ohneBund = land === "at" || w.id.startsWith("osm");
   const [sperrungen, setSperrungen] = useState<Sperrung[] | "fehler">();
+  const [teil, setTeil] = useState<Teil>("ueberblick");
   useEffect(() => {
     setSperrungen(undefined);
     if (aufnahme || land !== "ch") return () => onZeiger();
@@ -285,6 +344,11 @@ export function Tourenseite(p: Props) {
     () => (kernBereit ? amWeg(w, orte.filter((o) => o.name && o.art !== "wasser" && o.art !== "wirtschaft" && o.art !== "unterkunft"), 300) : []),
     [w, orte, kernBereit],
   );
+  // Die Karte zeigt, wovon die Seite gerade spricht.
+  useEffect(() => {
+    p.onAmWeg(teil === "amweg" ? sehenswert.map((a) => a.ort) : undefined);
+    return () => p.onAmWeg();
+  }, [teil, sehenswert]);
   const etappen = w.nr || w.etappe ? alle.filter((x) => x.nr === w.nr && x.route === w.route).sort((a, b) => (a.etappe ?? 0) - (b.etappe ?? 0)) : [];
   const nr = etappen.indexOf(w);
   const linie = linieVon(w);
@@ -299,9 +363,16 @@ export function Tourenseite(p: Props) {
       return `${uhrzeit(aufnahme.beginn + aufnahme.zeit[i] * 1000)} Uhr`;
     });
   const saison = jetzt();
+  const rund = w.von === w.nach;
+  const { wetter, anreise, ...immer } = TEILE;
+  const teile: Partial<typeof TEILE> = {
+    ...immer,
+    amweg: sehenswert.length ? `Am Weg (${sehenswert.length})` : TEILE.amweg,
+    ...(!aufnahme && { wetter, anreise }),
+  };
 
   return (
-    <article className="ortskarte" aria-labelledby="tour-name" tabIndex={-1}>
+    <article className="ortskarte tour" aria-labelledby="tour-name" tabIndex={-1}>
       <Zurueck wohin={wohin} onClick={onZurueck} />
       <div>
         <p className="leise">
@@ -318,41 +389,77 @@ export function Tourenseite(p: Props) {
         <span>{w.nach}</span>
         <strong>{dauer(aufnahme ? unterwegs(aufnahme) : w.minuten)}</strong>
       </p>
-      {aufnahme && <Rueckblick w={w} a={aufnahme} />}
-      <dl className="werte">
-        <div>
-          <dt>Länge</dt>
-          <dd>{kilometer(w.meter)}</dd>
-        </div>
-        <div>
-          <dt>Aufstieg</dt>
-          <dd>{w.auf} m</dd>
-        </div>
-        <div>
-          <dt>Abstieg</dt>
-          <dd>{w.ab} m</dd>
-        </div>
-        {aufnahme && (
-          <div>
-            <dt title="In Bewegung, ohne Pausen">Tempo</dt>
-            <dd>{((w.meter / Math.max(1, aufnahme.bewegt)) * 3.6).toFixed(1).replace(".", ",")} km/h</dd>
-          </div>
+      <dl className="kennzahlen">
+        <Zahl zeichen="laenge" name="Länge">
+          {kilometer(w.meter)}
+        </Zahl>
+        <Zahl zeichen="route" name="Aufstieg">
+          {w.auf} m
+        </Zahl>
+        <Zahl zeichen="abstieg" name="Abstieg">
+          {w.ab} m
+        </Zahl>
+        <Zahl zeichen="schild" name="Schwierigkeit">
+          {w.schwer ? stufe(w) : "unbekannt"}
+          {w.schwer && land !== "at" && <i style={{ "--marke": MARKE(w.schwer) } as CSSProperties} aria-hidden="true" />}
+        </Zahl>
+        {aufnahme ? (
+          <Zahl zeichen="kraft" name="Tempo" titel="In Bewegung, ohne Pausen">
+            {((w.meter / Math.max(1, aufnahme.bewegt)) * 3.6).toFixed(1).replace(".", ",")} km/h
+          </Zahl>
+        ) : (
+          <Zahl zeichen="kalender" name="Beste Zeit" titel="Faustregel nach dem höchsten Punkt, kein Schneebericht">
+            {besteZeit(w.hoch)}
+          </Zahl>
         )}
         {kernBereit && (
-          <div>
-            <dt title="Länge in km, dazu 1 pro 100 m Aufstieg und 1 pro 150 m steilen Abstieg">Leistungs-km</dt>
-            <dd>{performance_km(Float64Array.from(w.profil), w.meter, w.auf).toFixed(1).replace(".", ",")}</dd>
-          </div>
+          <Zahl zeichen="berg" name="Leistungs-km" titel="Länge in km, dazu 1 pro 100 m Aufstieg und 1 pro 150 m steilen Abstieg">
+            {performance_km(Float64Array.from(w.profil), w.meter, w.auf).toFixed(1).replace(".", ",")}
+          </Zahl>
         )}
       </dl>
+      <div className="aktionen">
+        {!aufnahme && <Merken id={id} vorhaben={vorhaben} liste={liste} />}
+        <button
+          type="button"
+          className="besuch"
+          aria-pressed={Boolean(gemacht)}
+          onClick={() =>
+            liste.setze(id, {
+              ...(liste.werte[id] ?? vorhaben),
+              erledigt: gemacht ? undefined : aufnahme ? new Date(aufnahme.beginn).toLocaleDateString("sv") : heute(),
+            })
+          }
+        >
+          Gemacht
+          {gemacht && <small>{alsDatum(gemacht)}</small>}
+        </button>
+        {!aufnahme && (
+          <button type="button" onClick={p.onAufnehmen}>
+            <Zeichen name="aufnahme" />
+            Aufnehmen
+          </button>
+        )}
+        <button type="button" disabled={!kernBereit} onClick={() => speichereGpx(w, aufnahme)}>
+          <Zeichen name="datei" />
+          GPX {APP ? "teilen" : "laden"}
+        </button>
+        {onAendern && (
+          <button type="button" onClick={onAendern}>
+            <Zeichen name="planen" />
+            Ändern
+          </button>
+        )}
+        {onLoeschen && (
+          <button type="button" onClick={onLoeschen}>
+            <Zeichen name="korb" />
+            Löschen
+          </button>
+        )}
+      </div>
 
       {sperrungen === "fehler" && (
         <p className="warnung">Ob der Weg gesperrt ist, lässt sich gerade nicht abfragen. Prüf es vor dem Start.</p>
-      )}
-      {land !== "ch" && !aufnahme && (
-        <p className="leise">
-          Gesperrte Wege kennt Maply in {LAENDER[land].name} nicht. Frag vor dem Start bei der Hütte oder im Tourismusbüro nach.
-        </p>
       )}
       {Array.isArray(sperrungen) &&
         sperrungen.map((s) => (
@@ -368,108 +475,94 @@ export function Tourenseite(p: Props) {
         </p>
       )}
 
-      <Hoehenprofil w={w} aufnahme={aufnahme} onZeiger={onZeiger} />
+      <Unterteilung name="Zur Wanderung" teile={teile} gewaehlt={teil} onWaehle={setTeil} />
 
-      <Schwierigkeit w={w} />
-      {!aufnahme && (
+      {teil === "ueberblick" && (
         <>
-          <p>
-            <strong>Beste Zeit: {besteZeit(w.hoch)}</strong>
-            <br />
-            <span className="leise">Faustregel nach dem höchsten Punkt, kein Schneebericht</span>
-          </p>
-          <Merken id={id} vorhaben={vorhaben} liste={liste} />
+          {aufnahme && <Rueckblick w={w} a={aufnahme} />}
+          <Hoehenprofil w={w} aufnahme={aufnahme} onZeiger={onZeiger} />
+          <ul className="enden">
+            {(rund ? [["Start und Ziel", w.von, w.start] as const] : [["Start", w.von, w.start] as const, ["Ziel", w.nach, w.ziel] as const]).map(
+              ([was, ort, halt]) => (
+                <li key={was}>
+                  <strong>
+                    {/* GPX-Dateien nennen oft keine Orte. */}
+                    {/^(Start|Ziel)$/.test(ort) ? was : `${was}: ${ort}`}
+                  </strong>
+                  <small>{halt ? `${FAHRT[halt.art]} ${halt.name}, ${distanz(halt.meter)} entfernt` : "Keine Haltestelle in der Nähe bekannt"}</small>
+                </li>
+              ),
+            )}
+          </ul>
+          <Schwierigkeit w={w} />
+          {land !== "ch" && !aufnahme && (
+            <p className="leise">
+              Gesperrte Wege kennt Maply in {LAENDER[land].name} nicht. Frag vor dem Start bei der Hütte oder im Tourismusbüro nach.
+            </p>
+          )}
+        {etappen.length > 1 && (
+          <section aria-labelledby="etappen">
+            <h3 id="etappen">{w.route}</h3>
+            <div className="knoepfe">
+              <button type="button" disabled={nr === 0} onClick={() => onWanderung(etappen[nr - 1])}>
+                ‹ Etappe davor
+              </button>
+              <button type="button" disabled={nr === etappen.length - 1} onClick={() => onWanderung(etappen[nr + 1])}>
+                Etappe danach ›
+              </button>
+            </div>
+            <button type="button" className="textknopf" onClick={() => onRoute(w.route)}>
+              Alle {etappen.length} Etappen{ohneBund && ", die Maply kennt"}
+            </button>
+          </section>
+        )}
+        <p className="leise">
+          {(w.web || w.nr) && (
+            <>
+              <a href={w.web ?? `https://schweizmobil.ch/de/wanderland/route-${w.nr}`} target="_blank" rel="noopener">
+                {w.web ? "Mehr zu dieser Strecke" : "Diese Route bei SchweizMobil"}
+              </a>
+              <br />
+            </>
+          )}
+          {w.nr
+            ? "Weg: Wanderland Schweiz (ASTRA)."
+            : w.markiert !== undefined || w.name
+              ? `${w.route}.`
+              : "Weg: OpenStreetMap."}{" "}
+          {ohneBund
+            ? `Höhen: Mapterhorn. ${w.schwer ? "Schwierigkeit: OpenStreetMap, sie kann veraltet sein. " : ""}`
+            : "Höhen und Wegkategorie: swisstopo. "}
+          {w.osm && "Genaue Stufe: OpenStreetMap, sie kann veraltet sein. "}
+          Gehzeit ohne Pausen.
+        </p>
         </>
       )}
-      <button
-        type="button"
-        className="besuch"
-        aria-pressed={Boolean(gemacht)}
-        onClick={() =>
-          liste.setze(id, {
-            ...(liste.werte[id] ?? vorhaben),
-            erledigt: gemacht ? undefined : aufnahme ? new Date(aufnahme.beginn).toLocaleDateString("sv") : heute(),
-          })
-        }
-      >
-        Habe ich gemacht
-        {gemacht && <small>{alsDatum(gemacht)}</small>}
-      </button>
-      <div className="knoepfe">
-        {onAendern && (
-          <button type="button" onClick={onAendern}>
-            Route ändern
-          </button>
-        )}
-        {!aufnahme && (
-          <button type="button" onClick={p.onAufnehmen}>
-            Diese Tour aufnehmen
-          </button>
-        )}
-        <button type="button" disabled={!kernBereit} onClick={() => speichereGpx(w, aufnahme)}>
-          Als GPX {APP ? "teilen" : "herunterladen"}
-        </button>
-        {onLoeschen && (
-          <button type="button" onClick={onLoeschen}>
-            Tour löschen
-          </button>
-        )}
-      </div>
 
-      {kernBereit && !aufnahme && <Wetter w={w} />}
-
-      <section aria-labelledby="am-weg">
-        <h3 id="am-weg">Das liegt am Weg</h3>
-        {sehenswert.length ? (
-          <OrteAmWeg key={w.id} liste={sehenswert} wann={wann} onOrt={onOrt} />
-        ) : (
-          <p>Zu deiner Auswahl an Orten liegt hier nichts Bekanntes direkt am Weg.</p>
-        )}
-        {kernBereit && <Geschichte key={`g${w.id}`} w={w} wann={wann} onOrt={onOrt} />}
-        {kernBereit && <Einkehren key={w.id} w={w} wann={wann} onOrt={onOrt} />}
-      </section>
-
-      {!aufnahme && <Anreise ziel={start} ende={ende} gehzeit={w.minuten} />}
-      {kernBereit && !aufnahme && "caches" in window && (APP || navigator.serviceWorker?.controller) && (
-        <Unterwegskarte key={`${w.id}${p.grundkarte}`} w={w} karte={p.grundkarte} />
-      )}
-
-      {etappen.length > 1 && (
-        <section aria-labelledby="etappen">
-          <h3 id="etappen">{w.route}</h3>
-          <div className="knoepfe">
-            <button type="button" disabled={nr === 0} onClick={() => onWanderung(etappen[nr - 1])}>
-              ‹ Etappe davor
-            </button>
-            <button type="button" disabled={nr === etappen.length - 1} onClick={() => onWanderung(etappen[nr + 1])}>
-              Etappe danach ›
-            </button>
-          </div>
-          <button type="button" className="textknopf" onClick={() => onRoute(w.route)}>
-            Alle {etappen.length} Etappen{ohneBund && ", die Maply kennt"}
-          </button>
+      {teil === "amweg" && (
+        <section aria-label="Das liegt am Weg">
+          {sehenswert.length ? (
+            <Sehenswertes key={w.id} liste={sehenswert} wann={wann} onOrt={onOrt} />
+          ) : (
+            <p>Zu deiner Auswahl an Orten liegt hier nichts Bekanntes direkt am Weg.</p>
+          )}
+          {kernBereit && <Geschichte key={`g${w.id}`} w={w} wann={wann} onOrt={onOrt} />}
+          {kernBereit && <Einkehren key={w.id} w={w} wann={wann} onOrt={onOrt} />}
         </section>
       )}
-      <p className="leise">
-        {(w.web || w.nr) && (
-          <>
-            <a href={w.web ?? `https://schweizmobil.ch/de/wanderland/route-${w.nr}`} target="_blank" rel="noopener">
-              {w.web ? "Mehr zu dieser Strecke" : "Diese Route bei SchweizMobil"}
-            </a>
-            <br />
-          </>
-        )}
-        {w.nr
-          ? "Weg: Wanderland Schweiz (ASTRA)."
-          : w.markiert !== undefined || w.name
-            ? `${w.route}.`
-            : "Weg: OpenStreetMap."}{" "}
-        {ohneBund
-          ? `Höhen: Mapterhorn. ${w.schwer ? "Schwierigkeit: OpenStreetMap, sie kann veraltet sein. " : ""}`
-          : "Höhen und Wegkategorie: swisstopo. "}
-        {w.osm && "Genaue Stufe: OpenStreetMap, sie kann veraltet sein. "}
-        Gehzeit ohne Pausen.
-      </p>
+
+      {/* Bleiben bestehen, damit Startzeit und Verbindungen beim Wechseln nicht verloren gehen. */}
+      {!aufnahme && (
+        <>
+          <div hidden={teil !== "wetter"}>{kernBereit && <Wetter w={w} />}</div>
+          <div className="ortskarte" hidden={teil !== "anreise"}>
+            <Anreise ziel={start} ende={ende} gehzeit={w.minuten} />
+            {kernBereit && "caches" in window && (APP || navigator.serviceWorker?.controller) && (
+              <Unterwegskarte key={`${w.id}${p.grundkarte}`} w={w} karte={p.grundkarte} />
+            )}
+          </div>
+        </>
+      )}
     </article>
   );
 }
