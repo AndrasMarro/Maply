@@ -2749,8 +2749,24 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 }
 
 /* Massstab und Quellen rücken über das Pult. */
+/* Bis die fernen Kacheln da sind, sieht man Papier statt Weiss. */
+.kino-an .karte {
+  background: #ead9b0;
+}
+
 .kino-an .karte :is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left) {
   bottom: var(--pult);
+}
+/* Neben der Legende, nicht darunter */
+.kino-an .karte .maplibregl-ctrl-bottom-right {
+  display: flex;
+  align-items: end;
+}
+
+@media (min-width: 720px) {
+  .kino-an .karte .maplibregl-ctrl-bottom-right {
+    right: 310px;
+  }
 }
 
 .kino {

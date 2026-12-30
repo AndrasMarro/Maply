@@ -84,7 +84,7 @@ jobs:
       - if: matrix.browser == 'brave'
         run: |
           choco install brave --yes --no-progress
-          echo "BRAVE=C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe" >> "$GITHUB_ENV"
+          echo "BRAVE=$(cygpath -m "$LOCALAPPDATA")/BraveSoftware/Brave-Browser/Application/brave.exe" >> "$GITHUB_ENV"
       - run: node tests/browser.mjs ${{ matrix.browser }}
       - if: always()
         uses: actions/upload-artifact@v7
