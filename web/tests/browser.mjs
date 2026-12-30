@@ -202,11 +202,12 @@ const PRUEFUNGEN = {
   },
 };
 
-/** Probe auf einer Seite ohne Maply: Manche Macs von GitHub zeichnen gar nichts, nicht einmal Text. */
-async function zeichnet() {
+/** Probe auf einer Seite ohne Maply: Manche Macs von GitHub zeichnen gar nichts, nicht einmal Text. Gibt den Grund zurück. */
+async function zeichnetNicht() {
   await ruf("/url", { url: `${ADRESSE}leer` });
-  return js(`try { return [document.createElement("canvas"), new OffscreenCanvas(8, 8)].every((k) => {
-    k.width = k.height = 8; const s = k.getContext("2d"); s.fillRect(0, 0, 8, 8); return s.getImageData(1, 1, 1, 1).data[3] === 255; }); } catch { return false; }`);
+  return js(`try { return [document.createElement("canvas"), new OffscreenCanvas(8, 8)].map((k) => {
+    k.width = k.height = 8; const s = k.getContext("2d"); s.fillRect(0, 0, 8, 8); const [, , , a] = s.getImageData(1, 1, 1, 1).data;
+    return a > 200 ? "" : "Deckkraft " + a; }).join(""); } catch (e) { return String(e); }`);
 }
 
 const ergebnis = {};
@@ -221,8 +222,9 @@ try {
     const { sessionId, capabilities } = await oeffneSitzung(handy ? 5 : 1);
     sitzung = `/session/${sessionId}`;
     console.log(capabilities.browserName, capabilities.browserVersion, capabilities.platformName);
-    if (await zeichnet()) break;
-    console.log("Der Browser zeichnet nicht einmal auf einer leeren Seite, das liegt am Rechner und nicht an Maply.");
+    const grund = await zeichnetNicht();
+    if (!grund) break;
+    console.log("Der Browser zeichnet nicht einmal auf einer leeren Seite, das liegt am Rechner und nicht an Maply:", grund);
     if (mal === 3) throw new Error("Dieser Rechner kann nicht zeichnen");
     await ruf("", undefined, "DELETE");
     sitzung = "";

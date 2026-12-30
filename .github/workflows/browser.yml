@@ -48,16 +48,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: safari, rechner: macos-latest }
-          - { browser: iphone, rechner: macos-latest }
+          # Manche Macs von GitHub zeichnen gar nichts, darum laufen Safari und iPhone auf zwei Sorten.
+          - { browser: safari, rechner: macos-26 }
+          - { browser: safari, rechner: macos-26-intel }
+          - { browser: iphone, rechner: macos-26 }
+          - { browser: iphone, rechner: macos-26-intel }
           - { browser: edge, rechner: windows-latest }
           # Die Linux-Rechner von GitHub haben weder WebGL2 noch Ton, und Macs sind knapp.
           - { browser: chrome, rechner: windows-latest }
           - { browser: brave, rechner: windows-latest }
           - { browser: firefox, rechner: windows-latest }
-    name: ${{ matrix.browser }}
+    name: ${{ matrix.browser }} (${{ matrix.rechner }})
     runs-on: ${{ matrix.rechner }}
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -79,7 +82,8 @@ jobs:
           echo "IPHONE=$IPHONE" >> "$GITHUB_ENV"
           xcrun simctl boot "$IPHONE"
           xcrun simctl bootstatus "$IPHONE"
-          xcrun simctl openurl "$IPHONE" https://example.com
+          # Safari braucht nach dem ersten Start lange, bis es eine Seite öffnet.
+          for i in 1 2 3 4 5; do xcrun simctl openurl "$IPHONE" https://example.com && break; sleep 15; done
           sleep 20
       - if: matrix.browser == 'brave'
         run: |
@@ -89,6 +93,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: bilder-${{ matrix.browser }}
+          name: bilder-${{ matrix.browser }}-${{ matrix.rechner }}
           path: web/bilder
           retention-days: 5
