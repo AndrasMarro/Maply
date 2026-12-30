@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { marktzeit } from "./advent";
+import { Anlagenblatt } from "./Anlagenblatt";
 import { Anreise } from "./Anreise";
 import type { Besuch } from "./besucht";
 import { bildname, useOrtsbild } from "./fotos";
@@ -21,6 +22,8 @@ const ZUGANG = {
   öffentlich: "Öffentlich zugänglich",
   "nur von aussen": "Nur von aussen",
   "mit Bewilligung": "Nur mit Bewilligung",
+  privat: "Verkauft und heute in privatem Besitz. Schau nur von aussen.",
+  zurückgebaut: "Laut Inventar zurückgebaut. Vor Ort ist vielleicht nichts mehr zu sehen.",
   unbekannt: "Zugang unbekannt. Kläre vor dem Besuch ab, ob du hinein darfst.",
 };
 
@@ -175,6 +178,7 @@ export function Ortskarte(p: Props) {
       {ort.art === "lost" && !ort.zugang && !ort.info && <p className="zugang">{ZUGANG.unbekannt}</p>}
       {ort.art === "advent" && <p className="zugang offen">{marktzeit(ort.dauer).text}</p>}
       {ort.info && <p className="angaben">{ort.info}</p>}
+      {ort.anlage && <Anlagenblatt ort={ort} />}
       {ort.text && (
         <blockquote>
           <span className="leise">Inschrift</span>
@@ -224,7 +228,7 @@ export function Ortskarte(p: Props) {
       </div>
       <p className="leise">
         Ort:{" "}
-        {[!ort.id.startsWith("wien") && ((ort.art !== "kriegsdenkmal" || landVon(ort.kanton) !== "at") && QUELLE[ort.art as keyof typeof QUELLE] || "OpenStreetMap"), ort.quelle && "Stadt Wien – data.wien.gv.at, CC BY 4.0"]
+        {[ort.anlage && "Inventar der Kampf- und Führungsbauten", !/^(wien|adab)/.test(ort.id) && ((ort.art !== "kriegsdenkmal" || landVon(ort.kanton) !== "at") && QUELLE[ort.art as keyof typeof QUELLE] || "OpenStreetMap"), ort.quelle && "Stadt Wien – data.wien.gv.at, CC BY 4.0"]
           .filter(Boolean)
           .join("; ")}
       </p>

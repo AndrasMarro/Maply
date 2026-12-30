@@ -20,6 +20,7 @@
     { "art": "graben", "name": "Laufgräben", "punkte": [[16.353, 48.2068], [16.3565, 48.207], [16.3598, 48.2088], [16.3611, 48.2104]], "ab": 2 },
     { "art": "graben", "punkte": [[16.353, 48.2068], [16.357, 48.2056], [16.3605, 48.2058], [16.3635, 48.2068]], "ab": 2 }
   ],
+  "fussvolk": ["musketier", "janitschar"],
   "einheiten": {
     "stadt": { "name": "Starhemberg", "seite": 0, "mann": 16000, "staerke": "11’000 Soldaten und 5000 Bürger und Freiwillige", "zeichen": "festung" },
     "ausfall": { "name": "Ausfall der Wiener", "seite": 0 },

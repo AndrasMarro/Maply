@@ -235,7 +235,7 @@ export function Verlaufsseite({ eintrag, karte, routen, aktiv, onRouten, onWande
               <ul className="dabei" aria-label="Wer dabei ist">
                 {dabei.map((e) => (
                   <li key={e.id}>
-                    <Truppe einheit={e} />
+                    <Truppe einheit={e} v={v} />
                     <span>
                       {e.name}
                       {schritt.geschlagen?.includes(e.id) && <em>unterliegt</em>}

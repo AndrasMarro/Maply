@@ -21,6 +21,8 @@ struct Verlauf {
     heere: Heere,
     #[serde(default)]
     anlagen: Vec<Anlage>,
+    /// Die Figur für das Fussvolk jeder Seite, eine Datei aus `models/`
+    fussvolk: [String; 2],
     einheiten: HashMap<String, Einheit>,
     schritte: Vec<Schritt>,
 }
@@ -239,6 +241,10 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
         heere.mann.iter().chain(&heere.block).all(|&m| m > 0) && !heere.text.is_empty(),
         "{wo}"
     );
+    for figur in &v.fussvolk {
+        let modell = format!("{}/../../models/{figur}.glb", env!("CARGO_MANIFEST_DIR"));
+        assert!(fs::exists(&modell).unwrap(), "{wo}: {modell} fehlt");
+    }
     assert!(!heere.quellen.is_empty(), "{wo}");
     assert!(
         heere.quellen.iter().all(|q| v.quellen.contains_key(q)),

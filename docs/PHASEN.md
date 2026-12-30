@@ -20,6 +20,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [13 Liechtenstein und Lost Places](#phase-13-liechtenstein-und-lost-places) | Drittes Land, verlässliche Bilder, Kirchen, Staatsbauten und Lost Places | mittel | online, am Handy zu prüfen |
 | [14 Kartenpunkte](#phase-14-kartenpunkte) | Orte als Nadeln mit Namen, die wichtigen zuerst | klein | online, am Handy zu prüfen |
 | [15 Navigation und Wanderansicht](#phase-15-navigation-und-wanderansicht) | Weniger Menüs, nur der gewählte Weg auf der Karte, leisere Klänge | mittel | online, am Handy zu prüfen |
+| [16 Festungen, Figuren und Klang](#phase-16-festungen-figuren-und-klang) | Verteidigungsanlagen mit Baugeschichte, neue 3D-Modelle, Figuren in den Schlachten, neue Klänge | gross | gebaut, noch nicht online |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -79,7 +80,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 
 **Fertig, wenn:** du alle Burgen im Umkreis von 20 km anzeigen kannst, das Suworow-Denkmal mit Text aufgeht und beim ersten Besuch keine Militär-Ebene sichtbar ist.
 
-**Zu klären:** Wiederverwendung der Texte aus dem armasuisse-Inventar. Bis dahin nur Link auf das PDF.
+**Nachgetragen:** Die Texte aus dem armasuisse-Inventar sind seit Phase 16 dabei.
 
 ## Phase 2: Wanderungen vorschlagen
 
@@ -186,7 +187,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Suworow 1799 entlang der Via Suworow
 - [x] Schlacht bei Murten 1476
 - [x] Danach: Zürich 1799, Grauholz und Neuenegg 1798, Napoleon über den Grossen St. Bernhard 1800
-- [ ] Verteidigungsanlagen mit Baugeschichte aus dem armasuisse-Inventar, falls die Nutzung geklärt ist
+- [x] Verteidigungsanlagen mit Baugeschichte aus dem armasuisse-Inventar (umgesetzt in Phase 16)
 - [x] Aus jedem Verlauf direkt zur passenden Wanderung
 - [x] Deutsche Namen für 13 Schlachten, die Wikidata nur auf Englisch, Französisch oder Italienisch kennt
 
@@ -341,6 +342,24 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 
 **Grenzen:** Das Video «So geht’s» zeigt noch das alte Menü. Am Handy stellst du die Lautstärke im Film mit den Tasten des Geräts ein, dort gibt es nur den Knopf für stumm.
 
+## Phase 16: Festungen, Figuren und Klang
+
+**Ziel:** Verteidigungsanlagen mit ihrer Geschichte finden, und Schlachten und Auftritte, die gut aussehen und gut klingen.
+
+- [x] 6774 Kampf- und Führungsbauten aus dem Inventar von armasuisse (Stand Mai 2023), 6117 davon mit Baugeschichte (`crates/data/src/anlagen.rs`). Was OpenStreetMap schon kennt, wird verbunden statt doppelt gezeigt.
+- [x] Blatt beim Ort mit Beschreibung, Bauherr, Werkstoff, Bedeutung, Zeitstrahl und Erklärung der Abkürzungen (`web/src/Anlagenblatt.tsx`). Es lädt erst beim Öffnen, eine Datei pro Kanton.
+- [x] Verkaufte und zurückgebaute Anlagen sind angeschrieben
+- [x] 23 neue Modelle für die Spiel-Karte mit weichen Schatten in den Ecken (`blender/build_models.py`)
+- [x] Zehn Zinnfiguren für die Schlachten, das Fussvolk passt zu Zeit und Seite (`web/src/figuren.ts`). Wessen Stärke unbekannt ist, steht unbemalt da.
+- [x] Eigener Synthesizer in Rust für alle Klänge: Hackbrett mit eigener Tonart je Kanton, Trommeln, Glocke, ferne Geschütze (`crates/core/src/klang.rs`)
+- [x] Fahnen hängen ruhig, der Titel im Auftritt misst seine Breite und hat immer Platz
+
+**Fertig, wenn:** du beim Fort Gütsch ob Andermatt nachlesen kannst, wann seine Panzertürme geplant wurden, und dir die neuen Klänge gefallen.
+
+**Neu einlesen:** Die PDF aus `crates/data/anlagen.txt` laden, jedes mit `pdftotext -layout -enc UTF-8` in `<KANTON>.txt` umwandeln und `maply-data <daten> anlagen <Ordner>` aufrufen. Der Montagslauf verbindet sie danach von selbst mit den neuen Orten.
+
+**Grenzen:** Die Texte stehen in der Sprache des Inventars, im Tessin also italienisch und in der Romandie französisch. 63 Blätter haben keine Koordinaten und fehlen auf der Karte. Gilt ein Blatt für mehrere gleiche Unterstände, steht nur der erste auf der Karte.
+
 ---
 
 ## Bewusst später
@@ -354,7 +373,6 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 
 | Frage | Nötig für |
 |---|---|
-| Dürfen wir Texte aus dem armasuisse-Inventar übernehmen? | Phase 1, Phase 7 |
 | Verträgt [Mapterhorn](https://mapterhorn.com/data-access) viele Besucher? Die Seite nennt keine Grenzen und keine Garantie. Fällt das Gelände aus, bleibt die Spiel-Karte flach. | sobald viele Leute Maply nutzen |
 | [Transitous](https://transitous.org/api/) bittet ab 720 Verbindungsanfragen pro Tag um Rücksprache und will wissen, welche App fragt. Im Browser genügt dafür die Adresse der Seite, in der Android-App fehlt die Angabe noch. | sobald viele Leute Maply in Österreich nutzen |
 | Reichen höchstens 1000 Kacheln pro Tour als faire Nutzung? Der Bund nennt [keine Zahl](https://www.geo.admin.ch/en/general-terms-of-use-fsdi). | sobald viele Leute Maply nutzen |

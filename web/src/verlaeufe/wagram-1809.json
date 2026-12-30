@@ -13,6 +13,7 @@
     "text": "Zahlen vom ersten Tag, dazu auf jeder Seite über 400 Geschütze. Am zweiten Tag standen 128’100 Österreicher gegen 159’500 Mann auf Napoleons Seite.",
     "quellen": ["wiki", "aufstellung"]
   },
+  "fussvolk": ["grenadier", "grenadier"],
   "einheiten": {
     "vorhut": { "name": "Nordmann", "seite": 0, "mann": 14000, "staerke": "Vorhut" },
     "klenau": { "name": "Klenau", "seite": 0, "mann": 18000, "staerke": "6. Korps" },

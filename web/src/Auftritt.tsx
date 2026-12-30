@@ -42,6 +42,13 @@ function kraefte(kanton: string, orte: Ort[], routen: Wanderung[]) {
   });
 }
 
+/** Breite des längsten Worts, gemessen in Schriftgrössen: Jeder Rechner hat eine andere fette Schrift. */
+function wortbreite(name: string) {
+  const stift = document.createElement("canvas").getContext("2d")!;
+  stift.font = `italic 900 100px ${getComputedStyle(document.body).fontFamily}`;
+  return Math.max(...name.toUpperCase().split(/(?<=-)| /).map((w) => stift.measureText(w).width / 100), 2.6);
+}
+
 type Props = {
   kanton: string;
   flaeche?: KantonFlaeche;
@@ -59,7 +66,7 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
   useEbene(true, () => dialog.current?.close());
   useEffect(() => {
     dialog.current?.showModal();
-    auftrittsklang();
+    auftrittsklang(Object.values(ALLE).flatMap((l) => Object.keys(l)).indexOf(kanton));
     los.current?.focus({ preventScroll: true });
     dialog.current?.scrollTo(0, 0);
     try {
@@ -79,14 +86,14 @@ export function Auftritt({ kanton, flaeche, orte, routen, onOrt, onZu }: Props) 
   const [titelbild] = Object.values(useBilder(asse.slice(0, 1), 960));
   const bilder = useBilder(asse);
   const name = kantonName(kanton);
-  const laengstes = Math.max(...name.split(/[ -]/).map((w) => w.length), 5);
+  const breite = useMemo(() => wortbreite(name), [name]);
 
   return (
     <dialog
       ref={dialog}
       className="auftritt"
       aria-labelledby="auftritt-name"
-      style={{ "--grund": farben[0], "--balken": farben[1], "--laenge": laengstes } as CSSProperties}
+      style={{ "--grund": farben[0], "--balken": farben[1], "--breite": breite } as CSSProperties}
       onClose={onZu}
     >
       <div className="buehne">

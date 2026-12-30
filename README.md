@@ -34,6 +34,7 @@ Interaktive Wanderkarte für die Schweiz, Liechtenstein und Österreich: Wanderu
 | Login und Abgleich | Supabase |
 | Hosting | GitHub Pages |
 | 3D-Modelle | Blender, exportiert als GLB |
+| Klänge | eigener Synthesizer in Rust, gerechnet im Browser |
 | Android-App | Tauri (Rust) mit derselben Oberfläche, GPS-Dienst in Kotlin |
 
 ## Lokal starten
@@ -117,6 +118,7 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 | Alte Karten in Österreich | [Land Steiermark](https://data.steiermark.at/) und [Stadt Wien](https://data.wien.gv.at/) (CC BY 4.0), Meyers Zeitungsatlas über [Wikimaps Warper](https://warper.wmflabs.org/maps/8062) (gemeinfrei) |
 | Christkindlmärkte | von Hand aus [austria.info](https://www.austria.info/de-at/inspiration/advent-und-weihnachtsmaerkte/), [wien.info](https://www.wien.info/de/weihnachtsmarkt), [nume.ch](https://www.nume.ch/weihnachtsmaerkte-2026-schweiz/) und [Swiss Activities](https://www.swissactivities.com/en-ch/christmas-markets/), Lage aus OpenStreetMap |
 | Symbole | [Maki](https://github.com/mapbox/maki) und [Temaki](https://github.com/rapideditor/temaki), gemeinfrei (CC0) |
+| Bunker, Festungen und Sperren mit Baugeschichte | [armasuisse, Inventar der Kampf- und Führungsbauten](https://www.ar.admin.ch/de/adab-hobim-de), Stand Mai 2023, dazu OpenStreetMap |
 | Kriegsdenkmäler | [Inventar der Schweizer Armee](https://www.vtg.admin.ch/de/inventario) |
 
 ## Lizenz

@@ -3,6 +3,7 @@ import { GELAENDE } from "./gelaende";
 import { rahmenLinie, rand } from "./Karte";
 import type { Punkt } from "./laden";
 import { abschnitt, glaette, meter, stelleAuf } from "./linie";
+import { figurVon, ladeFiguren } from "./figuren";
 import { legeFeld } from "./schlachtfeld";
 import { linieVon, type Wanderung } from "./wanderungen";
 import verzeichnis from "./verlaeufe.json";
@@ -53,6 +54,8 @@ export type Verlauf = {
   /** So viele standen auf beiden Seiten, `block` legt den Massstab der Zeichnung fest */
   heere: { mann: number[]; text: string; quellen: string[]; block?: number };
   anlagen?: Anlage[];
+  /** Welche Figur das Fussvolk jeder Seite zeigt, ein Modell aus `models/` */
+  fussvolk: [string, string];
   einheiten: Record<string, Einheit>;
   schritte: Schritt[];
 };
@@ -156,6 +159,9 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
     karte.setTerrain({ source: "verlauf-gelaende", exaggeration: 1.3 });
   }
   const feld = legeFeld(karte);
+  ladeFiguren([...new Set(Object.values(v.einheiten).map((e) => figurVon(e, v)))])
+    .catch((e) => console.error("Figuren", e))
+    .then(feld.bereit);
   const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
   let schritt = -1;
   let truppen: Parameters<typeof feld.zeige>[0]["truppen"] = [];
@@ -182,7 +188,7 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
       const naehe = (g: { punkt: Punkt }) => Math.min(...zug.linie.map((p) => meter(p, g.punkt)));
       const [gefecht] = [...kaempfe].sort((a, b) => naehe(a) - naehe(b));
       const weicht = geschlagen.includes(zug.id) ? (gefecht?.wann ?? 0.4) + 0.15 : Infinity;
-      return { zug, einheit, mann: mann?.[zug.id] ?? einheit.mann, weicht };
+      return { zug, einheit, figur: figurVon(einheit, v), mann: mann?.[zug.id] ?? einheit.mann, weicht };
     });
     karte.getSource<GeoJSONSource>(VORHER.id)?.setData({
       type: "FeatureCollection",

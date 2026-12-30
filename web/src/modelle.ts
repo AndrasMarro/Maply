@@ -8,22 +8,22 @@ const DATEIEN = import.meta.glob<string>("../../models/*.glb", { query: "?url", 
 /** Wirtschaften und Brunnen haben kein Modell, davon gibt es zu viele. */
 const MODELL: Partial<Record<Art, string>> = {
   burg: "burg",
-  ruine: "burg",
-  lost: "burg",
+  ruine: "ruine",
+  lost: "lost",
   denkmal: "denkmal",
   aussicht: "aussicht",
   huette: "berghuette",
   museum: "museum",
   kirche: "kirche",
-  staat: "museum",
+  staat: "staat",
   erlebnis: "pavillon",
   natur: "see",
   ski: "skilift",
   advent: "marktstand",
-  unterkunft: "berghuette",
+  unterkunft: "gasthof",
   bunker: "bunker",
-  sperre: "bunker",
-  kriegsdenkmal: "denkmal",
+  sperre: "sperre",
+  kriegsdenkmal: "kriegsdenkmal",
   schlacht: "schlachtfeld",
 };
 /** Hinter manchen Arten steckt Verschiedenes, da entscheidet der Typ. */
@@ -40,9 +40,13 @@ const NACH_TYP: Record<string, string> = {
   Markt: "marktstand",
   Gedenktafel: "tafel",
   Stolperstein: "tafel",
+  Artilleriefort: "festung",
+  Artilleriewerk: "festung",
+  Artilleriebunker: "festung",
+  "Geschützstellung": "festung",
 };
 /** Kleine Dinge bleiben klein, sonst drängen sie sich vor die Burgen. */
-const GROESSE: Record<string, number> = { aussicht: 0.68, tafel: 0.68, pavillon: 0.88, bunker: 0.85 };
+const GROESSE: Record<string, number> = { aussicht: 0.8, tafel: 0.7, pavillon: 0.88, bunker: 0.85, sperre: 0.8, festung: 0.95 };
 const IN_OESTERREICH = "@at";
 const modellVon = (o: Ort) => (o.name?.startsWith("Teufelsbrücke") ? "teufelsbruecke" : (NACH_TYP[o.typ] ?? MODELL[o.art]));
 export const hatModell = (o: Ort) => modellVon(o) !== undefined;
@@ -62,8 +66,19 @@ type Netz = { feld: WebGLVertexArrayObject; ecken: number };
 export type Figur = { ort: Ort; gesammelt: boolean };
 type Gestellt = Figur & { x: number; y: number; hoehe: number; seit: number };
 
-/** Liest eine GLB-Datei mit Punkten, Normalen und einer Farbe pro Teil. Mehr brauchen unsere Modelle nicht. */
-export function liesGlb(datei: ArrayBuffer): Float32Array {
+/** Rot, Grün und Blau, linear wie in Blender */
+export type Farbe = [number, number, number];
+/** Zahlen pro Ecke: Punkt, Normale, Farbe */
+export const JE_ECKE = 9;
+
+const ZAHLEN = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+const TEILE = { SCALAR: 1, VEC3: 3, VEC4: 4 };
+
+/**
+ * Liest eine GLB-Datei mit Punkten, Normalen, einer Farbe pro Teil und den Schatten in den Ecken. Mehr brauchen unsere
+ * Modelle nicht. `faerbe` tauscht Farben nach dem Namen des Materials.
+ */
+export function liesGlb(datei: ArrayBuffer, faerbe = (_: string, farbe: Farbe) => farbe): Float32Array {
   const kopf = new DataView(datei);
   const laenge = kopf.getUint32(12, true);
   const j = JSON.parse(new TextDecoder().decode(new Uint8Array(datei, 20, laenge)));
@@ -71,34 +86,51 @@ export function liesGlb(datei: ArrayBuffer): Float32Array {
   const zahlen = (nummer: number) => {
     const { bufferView, byteOffset = 0, count, componentType, type } = j.accessors[nummer];
     const ab = start + (j.bufferViews[bufferView].byteOffset ?? 0) + byteOffset;
-    const n = count * (type === "VEC3" ? 3 : 1);
-    return componentType === 5126
-      ? new Float32Array(datei, ab, n)
-      : componentType === 5125
-        ? new Uint32Array(datei, ab, n)
-        : new Uint16Array(datei, ab, n);
+    return new ZAHLEN[componentType as keyof typeof ZAHLEN](datei, ab, count * TEILE[type as keyof typeof TEILE]);
   };
   const ecken: number[] = [];
   for (const { primitives } of j.meshes) {
     for (const { attributes, indices, material } of primitives) {
-      const [punkte, normalen] = [zahlen(attributes.POSITION), zahlen(attributes.NORMAL)];
-      const farbe = j.materials[material].pbrMetallicRoughness.baseColorFactor.slice(0, 3);
+      const [punkte, normalen, schatten] = [attributes.POSITION, attributes.NORMAL, attributes.COLOR_0].map(zahlen);
+      const { name, pbrMetallicRoughness } = j.materials[material];
+      const farbe = faerbe(name.replace("wm_", ""), pbrMetallicRoughness.baseColorFactor.slice(0, 3));
+      const voll = schatten.BYTES_PER_ELEMENT === 1 ? 255 : 65_535;
       for (const i of zahlen(indices)) {
         // glTF: y zeigt nach oben und z nach Süden. Karte: y nach Süden, z nach oben.
         for (const v of [punkte, normalen]) ecken.push(v[3 * i], v[3 * i + 2], v[3 * i + 1]);
-        ecken.push(...farbe);
+        for (const f of farbe) ecken.push(f * (schatten[4 * i] / voll));
       }
     }
   }
   return Float32Array.from(ecken);
 }
 
+export async function ladeModell(name: string): Promise<ArrayBuffer> {
+  const r = await fetch(DATEIEN[`../../models/${name}.glb`]);
+  if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+  return r.arrayBuffer();
+}
+
+export function baueNetz(gl: WebGL2RenderingContext, ecken: Float32Array): Netz {
+  const feld = gl.createVertexArray();
+  gl.bindVertexArray(feld);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, ecken, gl.STATIC_DRAW);
+  for (const i of [0, 1, 2]) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, 3, gl.FLOAT, false, JE_ECKE * 4, i * 12);
+  }
+  gl.bindVertexArray(null);
+  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+  return { feld, ecken: ecken.length / JE_ECKE };
+}
+
 /** An der Hütte weht ein Schweizerkreuz. In Österreich wird aus seinen beiden Balken ein Streifen über die ganze Breite. */
 function hisseOesterreich(ecken: Float32Array) {
   const [mitteX, mitteY, mitteZ] = [-2.72, 1.7, 3.85];
-  for (let i = 0; i < ecken.length; i += 9) {
+  for (let i = 0; i < ecken.length; i += JE_ECKE) {
     const [x, y, z] = [ecken[i] - mitteX, ecken[i + 1] - mitteY, ecken[i + 2] - mitteZ];
-    const weiss = ecken[i + 7] > 0.5;
+    const weiss = ecken[i + 7] > ecken[i + 6] / 2;
     if (!weiss || Math.abs(x) > 0.5 || Math.abs(y) > 0.06 || Math.abs(z) > 0.5) continue;
     ecken[i] = mitteX + Math.sign(x) * 0.65;
     ecken[i + 2] = mitteZ + Math.sign(z) * 0.217;
@@ -111,12 +143,17 @@ layout(location = 1) in vec3 normale;
 layout(location = 2) in vec3 farbe;
 uniform mat4 lage;
 uniform float blass;
+uniform float drehung;
 out vec3 ton;
 void main() {
-  float licht = 0.62 + 0.5 * max(dot(normale, normalize(vec3(-0.45, 0.35, 0.8))), 0.0);
-  vec3 bunt = pow(farbe, vec3(1.0 / 2.2)) * licht;
-  ton = mix(bunt, vec3(0.86, 0.89, 0.91) * licht, blass);
-  gl_Position = lage * vec4(punkt, 1.0);
+  mat2 d = mat2(cos(drehung), sin(drehung), -sin(drehung), cos(drehung));
+  vec3 n = vec3(d * normale.xy, normale.z);
+  // Kühler Himmel von oben, warmes Licht vom Boden, dazu die Sonne von links vorne
+  vec3 licht = mix(vec3(0.56, 0.52, 0.48), vec3(0.74, 0.78, 0.84), 0.5 + 0.5 * n.z);
+  licht += vec3(0.44, 0.40, 0.32) * max(dot(n, normalize(vec3(-0.5, 0.42, 0.76))), 0.0);
+  ton = pow(farbe, vec3(1.0 / 2.2)) * licht;
+  ton = mix(ton, vec3(0.86, 0.89, 0.91) * licht, blass);
+  gl_Position = lage * vec4(d * punkt.xy, punkt.z, 1.0);
 }`;
 const PIXELFARBE = `#version 300 es
 precision mediump float;
@@ -124,7 +161,7 @@ in vec3 ton;
 out vec4 farbe;
 void main() { farbe = vec4(min(ton, 1.0), 1.0); }`;
 
-function baueProgramm(gl: WebGL2RenderingContext) {
+export function baueProgramm(gl: WebGL2RenderingContext) {
   const programm = gl.createProgram();
   for (const [art, text] of [[gl.VERTEX_SHADER, ECKEN], [gl.FRAGMENT_SHADER, PIXELFARBE]] as const) {
     const teil = gl.createShader(art)!;
@@ -250,27 +287,12 @@ export class Modelle implements CustomLayerInterface {
     const da = this.netze.get(name);
     if (da) return typeof da === "object" ? da : undefined;
     this.netze.set(name, "laedt");
-    fetch(DATEIEN[`../../models/${name.replace(IN_OESTERREICH, "")}.glb`])
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.arrayBuffer();
-      })
+    ladeModell(name.replace(IN_OESTERREICH, ""))
       .then((datei) => {
         if (this.netze.get(name) !== "laedt") return;
-        const { gl } = this;
         const ecken = liesGlb(datei);
         if (name.endsWith(IN_OESTERREICH)) hisseOesterreich(ecken);
-        const feld = gl.createVertexArray();
-        gl.bindVertexArray(feld);
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-        gl.bufferData(gl.ARRAY_BUFFER, ecken, gl.STATIC_DRAW);
-        for (const i of [0, 1, 2]) {
-          gl.enableVertexAttribArray(i);
-          gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12);
-        }
-        gl.bindVertexArray(null);
-        gl.bindBuffer(gl.ARRAY_BUFFER, null);
-        this.netze.set(name, { feld, ecken: ecken.length / 9 });
+        this.netze.set(name, baueNetz(this.gl, ecken));
         this.karte.triggerRepaint();
       })
       .catch((e) => {

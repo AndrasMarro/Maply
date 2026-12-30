@@ -14,6 +14,7 @@
     "text": "Zahlen für die Schlacht bei Zürich, ohne die Kämpfe an der Linth. Andere Quellen zählen 19’600 bis 30’000 Russen.",
     "quellen": ["englisch"]
   },
+  "fussvolk": ["fuesilier", "fuesilier"],
   "einheiten": {
     "bruecke": { "name": "Schiffbrücke", "seite": 1, "zahl": "Schiffbrücke", "bloecke": 1, "staerke": "Boote und Balken auf Wagen", "zeichen": "schiff" },
     "oudinot": { "name": "Oudinot", "seite": 1, "mann": 8000, "staerke": "zuerst die Division Lorge mit 26 Geschützen" },
