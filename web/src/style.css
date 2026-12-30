@@ -599,19 +599,15 @@ input[role="switch"]:checked::before {
   color: var(--tinte);
 }
 
-/* Wehende Fahne: Jeder Streifen zeigt sein Stück vom Bild und schwingt etwas später als der vorige. */
+/* Die Fahne steht still. Ein paar Falten aus Licht und Schatten machen aus dem Bild ein Tuch. */
 .fahne {
-  display: inline-flex;
+  display: inline-block;
   flex: none;
   height: 44px;
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
-}
-
-.fahne i {
-  flex: 1;
-  /* Überlappt um einen Hauch, sonst blitzen Fugen auf. */
-  margin-right: -0.5px;
-  background: var(--bild) calc(var(--i) * 100% / (var(--n) - 1)) 0 / calc(var(--n) * 100%) 100% no-repeat;
+  background:
+    linear-gradient(97deg, rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2) 16%, rgb(0 0 0 / 0.1) 38%, rgb(255 255 255 / 0.16) 60%, rgb(0 0 0 / 0.14) 84%, transparent),
+    var(--bild) 0 0 / 100% 100% no-repeat;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.35);
 }
 
 .fahnen {
@@ -657,25 +653,6 @@ input[role="switch"]:checked::before {
 
 .fahnen a {
   color: inherit;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .fahne i {
-    animation: wehen 0.9s ease-in-out calc(var(--i) * -0.13s) infinite alternate;
-  }
-}
-
-@keyframes wehen {
-  from {
-    filter: brightness(1.1);
-    /* An der Stange steht das Tuch still, aussen schlägt es am weitesten aus. */
-    translate: 0 calc(var(--i) * -0.28px);
-  }
-
-  to {
-    filter: brightness(0.84);
-    translate: 0 calc(var(--i) * 0.28px);
-  }
 }
 
 /* Felder: Beschriftung oben (Filter, Fahrplan) oder daneben (.zeile) */
@@ -1076,6 +1053,71 @@ input[role="switch"]:checked::before {
 
 .zugang.offen {
   background: var(--gut);
+}
+
+.anlagenblatt {
+  display: grid;
+  gap: 10px;
+}
+
+.anlagenblatt dl {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+.anlagenblatt dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 10px;
+}
+
+.anlagenblatt dt {
+  color: var(--leise);
+}
+
+.anlagenblatt dd {
+  margin: 0;
+}
+
+.anlagenblatt summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Zeitstrahl: links die Linie, an jedem Eintrag ein Punkt */
+.baugeschichte {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.baugeschichte li {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding: 0 0 12px 20px;
+  border-left: 2px solid var(--rand);
+  margin-left: 5px;
+}
+
+.baugeschichte li::before {
+  position: absolute;
+  top: 6px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3f4a3c;
+  box-shadow: 0 0 0 2px var(--papier);
+  content: "";
+}
+
+.baugeschichte li:last-child {
+  padding-bottom: 2px;
 }
 
 .links {
@@ -2526,19 +2568,12 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   font-size: 0.8125rem;
 }
 
-.truppe {
-  display: grid;
+/* Zinnfigur in Listen, der leere Rand des Bildes ragt über die Zeile hinaus. */
+.figurbild {
   flex: none;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-}
-
-.truppe svg {
-  width: 18px;
-  height: 18px;
-  fill: #fff;
+  width: 42px;
+  height: 45px;
+  margin: -12px -5px -2px -9px;
 }
 
 .siegel {
@@ -3253,7 +3288,7 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 
 .auftritt h2 {
   /* Das längste Wort füllt am Handy die Breite. */
-  font-size: min(5.6rem, calc((100vw - 40px) / (var(--laenge) * 0.68)));
+  font-size: min(5.6rem, calc((100vw - 48px) / var(--breite)));
   font-style: italic;
   font-weight: 900;
   letter-spacing: -0.03em;
@@ -3451,7 +3486,7 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   }
 
   .auftritt h2 {
-    font-size: min(8rem, 15dvh, calc(43vw / (var(--laenge) * 0.68)));
+    font-size: min(8rem, 15dvh, calc((47vw - 90px) / var(--breite)));
   }
 
   .figur {
@@ -3484,7 +3519,7 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   }
 
   .auftritt h2 {
-    font-size: min(5.5rem, 12dvh, calc(43vw / (var(--laenge) * 0.68)));
+    font-size: min(5.5rem, 12dvh, calc((47vw - 90px) / var(--breite)));
   }
 
   .auftritt .steckbrief {
@@ -3508,7 +3543,6 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 .duell {
   --grund: #17171a;
   --balken: #ffd23f;
-  --laenge: 10;
 }
 
 .arena {
@@ -3575,15 +3609,20 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   font-weight: 600;
 }
 
-.gegner .truppe {
-  outline: 2px solid #fff;
+.gegner .figurbild {
+  width: 104px;
+  height: 112px;
+  margin: -30px -15px -14px -26px;
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.9));
 }
 
+/* Am Handy auf der Naht zwischen den beiden Seiten: Die zweite Zeile beginnt dort. */
 .gegen {
   position: absolute;
-  top: 50%;
+  top: -20px;
   right: 4%;
-  font-size: 4rem;
+  grid-row: 2;
+  font-size: 3.25rem;
   font-style: italic;
   font-weight: 900;
   line-height: 1;
@@ -3653,8 +3692,10 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
   }
 
   .gegen {
+    top: 50%;
     right: auto;
     left: 50%;
+    grid-row: auto;
     font-size: 7rem;
     translate: calc(-50% - 31px) -50%;
   }

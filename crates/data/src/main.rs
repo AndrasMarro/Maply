@@ -1,9 +1,11 @@
 //! Holt Orte aus offenen Quellen und schreibt die Kartendateien.
 //! Aufruf: `maply-data <Zielordner>` für die Orte, die sich laufend ändern,
 //! `maply-data <Zielordner> wanderungen` für die Wanderungen, einmal im Jahr genügt.
+//! `maply-data <Zielordner> anlagen <Ordner>` liest die Objektblätter von armasuisse neu ein (`anlagen.rs`).
 //! Mit `at` oder `li` nach dem Zielordner geht es um Österreich oder Liechtenstein, die Dateien liegen dann im
 //! gleichnamigen Unterordner.
 
+mod anlagen;
 mod bilder;
 mod kantone;
 mod oesterreich;
@@ -93,8 +95,8 @@ const SCHWEIZ: Land = Land {
         (Art::Wirtschaft, 16000),
         (Art::Unterkunft, 4000),
         (Art::Wasser, 13000),
-        (Art::Bunker, 1000),
-        (Art::Sperre, 400),
+        (Art::Bunker, 4000),
+        (Art::Sperre, 1500),
         (Art::Kriegsdenkmal, 850),
         (Art::Schlacht, 45),
     ],
@@ -187,8 +189,14 @@ fn main() -> Ergebnis<()> {
             .nth(1)
             .ok_or("Aufruf: maply-data <Zielordner> [at|li] [wanderungen]")?,
     );
-    let netz = Netz::neu();
     let gewuenscht = |was: &str| env::args().any(|a| a == was);
+    if gewuenscht("anlagen") {
+        let ordner = env::args()
+            .nth(3)
+            .ok_or("Aufruf: maply-data <Zielordner> anlagen <Ordner>")?;
+        return anlagen::schreibe(ordner.as_ref(), &ziel);
+    }
+    let netz = Netz::neu();
     let (land, kantone) = if gewuenscht("at") {
         ziel.push("at");
         (OESTERREICH, netz.bundeslaender()?)
@@ -236,6 +244,9 @@ fn main() -> Ergebnis<()> {
     orte.extend(schlachten);
     if oesterreich {
         wien::denkmaeler(&netz, &mut orte)?;
+    }
+    if schweiz {
+        anlagen::ergaenze(&mut orte, &ziel)?;
     }
 
     von_hand(&mut orte, land.iso)?;

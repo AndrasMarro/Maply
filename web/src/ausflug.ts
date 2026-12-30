@@ -44,7 +44,9 @@ function lies(): Stand {
 
 /** Bekannte Orte kommen öfter, unbekannte bleiben möglich. */
 export const reiz = (o: Ort) =>
-  (o.wiki ? 3 + Math.min(o.rang ?? 1, 25) : hatText(o) || o.web ? 1 : 0.2) + (o.tipp ? 5 : 0);
+  o.zugang === "zurückgebaut"
+    ? 0.02
+    : (o.wiki ? 3 + Math.min(o.rang ?? 1, 25) : hatText(o) || o.web ? 1 : 0.2) + (o.tipp ? 5 : 0) + (o.erhalten ? 1.5 : 0);
 
 export function zieheIdee(
   reise: Reise,

@@ -6,24 +6,17 @@ import { Lautstaerke } from "./Lautstaerke";
 import { flagge, HYMNEN, klangVon, seiteVon } from "./symbole";
 import { Zeichen } from "./Zeichen";
 
-const STREIFEN = 12;
 /** Schweizer Fahnen sind quadratisch. */
 const SEITEN: Record<Land, string> = { ch: "1", at: "3 / 2", li: "5 / 3" };
 
-/** Eine wehende Fahne aus schmalen Streifen, die nacheinander auf und ab gehen */
-export function Fahne({ von }: { von: string }) {
-  return (
-    <span
-      className="fahne"
-      style={{ "--bild": `url("${flagge(von)}")`, "--n": STREIFEN, aspectRatio: SEITEN[landVon(von) ?? (von as Land)] } as CSSProperties}
-      aria-hidden="true"
-    >
-      {Array.from({ length: STREIFEN }, (_, i) => (
-        <i key={i} style={{ "--i": i } as CSSProperties} />
-      ))}
-    </span>
-  );
-}
+/** Eine ruhig hängende Fahne, die Falten sind nur gemalt */
+export const Fahne = ({ von }: { von: string }) => (
+  <span
+    className="fahne"
+    style={{ "--bild": `url("${flagge(von)}")`, aspectRatio: SEITEN[landVon(von) ?? (von as Land)] } as CSSProperties}
+    aria-hidden="true"
+  />
+);
 
 /** Es spielt immer nur eine Hymne, auch wenn der Auftritt über der Seitenleiste liegt. */
 let spieler: HTMLAudioElement | undefined;

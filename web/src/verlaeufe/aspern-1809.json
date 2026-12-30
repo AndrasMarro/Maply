@@ -17,6 +17,7 @@
     { "art": "bruecke", "name": "Donaubrücken", "punkte": [[16.4505, 48.1505], [16.475, 48.168]] },
     { "art": "bruecke", "punkte": [[16.496, 48.185], [16.503, 48.2]] }
   ],
+  "fussvolk": ["grenadier", "grenadier"],
   "einheiten": {
     "hiller": { "name": "Hiller", "seite": 0, "mann": 12900, "staerke": "6. Korps" },
     "bellegarde": { "name": "Bellegarde", "seite": 0, "mann": 24600, "staerke": "1. Korps" },

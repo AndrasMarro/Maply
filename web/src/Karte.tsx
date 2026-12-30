@@ -177,7 +177,7 @@ const STIL: StyleSpecification = {
     orte: {
       type: "geojson",
       data: LEER,
-      attribution: `Orte: ${OSM}, Wikidata, Schweizer Armee`,
+      attribution: `Orte: ${OSM}, Wikidata, Schweizer Armee, armasuisse`,
     },
     gewaehlt: { type: "geojson", data: LEER },
   },

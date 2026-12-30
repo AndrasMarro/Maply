@@ -1,16 +1,14 @@
 import { type CSSProperties, useEffect, useRef } from "react";
+import { figurVon } from "./figuren";
+import { Figurbild } from "./Figurbild";
 import { signal } from "./klang";
 import { staerkeText, zahlText } from "./schlachtfeld";
 import { useEbene } from "./stapel";
-import { type Eintrag, SEITENFARBEN, truppenPfad, type Einheit, type Verlauf } from "./verlauf";
+import { type Eintrag, SEITENFARBEN, type Einheit, type Verlauf } from "./verlauf";
 import { Zeichen } from "./Zeichen";
 
-export const Truppe = ({ einheit }: { einheit: Einheit }) => (
-  <i className="truppe" style={{ background: SEITENFARBEN[einheit.seite] }} aria-hidden="true">
-    <svg viewBox="0 0 24 24">
-      <path fillRule="evenodd" d={truppenPfad(einheit)} />
-    </svg>
-  </i>
+export const Truppe = ({ einheit, v }: { einheit: Einheit; v: Verlauf }) => (
+  <Figurbild name={figurVon(einheit, v)} seite={einheit.seite} />
 );
 
 type Props = { eintrag: Eintrag; v: Verlauf; onFilm: () => void; onLos: () => void; onZu: () => void };
@@ -48,7 +46,7 @@ export function Duell({ eintrag, v, onFilm, onLos, onZu }: Props) {
                   .filter(([, e]) => e.seite === seite)
                   .map(([id, e]) => (
                     <li key={id}>
-                      <Truppe einheit={e} />
+                      <Truppe einheit={e} v={v} />
                       <span>
                         {e.name}
                         {(e.mann || e.zahl) && <small>{staerkeText(e)}</small>}

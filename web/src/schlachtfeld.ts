@@ -1,4 +1,5 @@
 import type { Map as MapLibre } from "maplibre-gl";
+import { BREIT, figur, HOCH, STAND, TIEFE } from "./figuren";
 import type { Punkt } from "./laden";
 import { type Anlage, type Einheit, fortschritt, truppenPfad, type Zug } from "./verlauf";
 
@@ -8,7 +9,7 @@ export type Szene = {
   t: number;
   /** Ungefähr Sekunden, für Rauch und Feuer */
   uhr: number;
-  truppen: { zug: Zug; einheit: Einheit; mann?: number; weicht: number }[];
+  truppen: { zug: Zug; einheit: Einheit; figur: string; mann?: number; weicht: number }[];
   kaempfe: { name: string; punkt: Punkt; wann: number }[];
   anlagen: Anlage[];
   /** So viele Menschen steht ein Block */
@@ -24,6 +25,8 @@ type Feld = { x: number; y: number; b: number; h: number };
 const SCHRIFT = '"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const PAPIER = "rgb(251 244 226 / 0.95)";
 const TINTE = "#2d2113";
+/** So hoch ragen die Figuren über ihren Standplatz. */
+const KOPF = 18;
 
 export const zahlText = (n: number) => n.toLocaleString("de-CH");
 /** «≈ 24’000 Mann», «112 Geschütze» oder nichts bei einem Stab */
@@ -74,6 +77,8 @@ export function legeFeld(karte: MapLibre) {
   karte.getCanvasContainer().after(flaeche);
   const s = flaeche.getContext("2d")!;
   let szene: Szene | undefined;
+  /** Die Figuren sind geladen, oder es bleibt bei den gezeichneten Zeichen. */
+  let bereit = false;
   /** Massstab der Zeichen: am Handy kleiner, im Vollbild grösser */
   let g = 1;
   /** Hier steht schon Schrift */
@@ -171,7 +176,14 @@ export function legeFeld(karte: MapLibre) {
     s.globalAlpha = 1;
   }
 
-  /** Ein Block von oben, seine Front zeigt nach `w` */
+  /** Eine Zinnfigur mit Blick nach `w`, `gross` ist die Breite einer Einheit des Modells */
+  function stelleAuf(platz: Ort, art: string, seite: number, bekannt: boolean, gross: number) {
+    const bild = figur(art, seite, platz.w, bekannt);
+    if (bild) s.drawImage(bild, platz.x - (BREIT / 2) * gross, platz.y - STAND * gross, BREIT * gross, HOCH * gross);
+    return Boolean(bild);
+  }
+
+  /** Ein Block von oben, falls das Gerät keine Figuren zeigen kann */
   function baustein({ x, y, w }: Ort, e: Einheit, farbe: string, bekannt: boolean) {
     const [b, h] = [14 * g, 8.5 * g];
     s.save();
@@ -364,20 +376,27 @@ export function legeFeld(karte: MapLibre) {
     g = klemme(Math.min(breit, hoch * 1.3) / 820, 0.74, 1.5);
     const { t, uhr, truppen, kaempfe, anlagen, block, verdeckt, ende } = szene;
 
-    schilder = [];
+    // Im Film sind Titel und Legende im Weg, dort sucht sich ein Schild einen anderen Platz.
+    const { left, top } = flaeche.getBoundingClientRect();
+    schilder = Array.from(document.querySelectorAll(".kino > :is(header, aside)"), (e) => {
+      const r = e.getBoundingClientRect();
+      return { x: r.left - left, y: r.top - top, b: r.width, h: r.height };
+    });
     for (const a of anlagen) anlage(a);
 
     const orte = kaempfe.map((k) => ({ ...k, ...karte.project(k.punkt), tobt: t >= k.wann - 0.08 && t < k.wann + 0.35 && !ende }));
-    const stehend = truppen.map(({ zug, einheit, mann, weicht }) => {
+    const stehend = truppen.map(({ zug, einheit, figur, mann, weicht }) => {
       const spur = new Spur(zug.linie.map((p) => karte.project(p)));
       const x = fortschritt(zug, t);
-      return { zug, einheit, mann, weicht, spur, x, weit: x * spur.laenge, ort: spur.bei(x * spur.laenge) };
+      return { zug, einheit, figur, mann, weicht, spur, x, weit: x * spur.laenge, ort: spur.bei(x * spur.laenge) };
     });
     for (const { spur, zug, weit } of stehend) pfeil(spur, zug, weit);
 
     const koerper: Feld[] = [];
+    const figuren: { y: number; blass: number; male: () => void }[] = [];
+    const feuer: (() => void)[] = [];
     const beschriftung: { ziel: Ort; hoehe: number; zeilen: string[]; farbe: string; unten: boolean; blass: boolean }[] = [];
-    for (const [nummer, { zug, einheit, mann, weicht, spur, x, weit, ort }] of stehend.entries()) {
+    for (const [nummer, { zug, einheit, figur: art, mann, weicht, spur, x, weit, ort }] of stehend.entries()) {
       const { farbe } = zug;
       const gegner = stehend
         .filter((a) => a.einheit.seite !== einheit.seite)
@@ -390,12 +409,14 @@ export function legeFeld(karte: MapLibre) {
       const front = zieht ? dreh(spur.richtung(weit, 14 * g), zumGegner, sanft((x - 0.8) / 0.2) * (flucht ? 0 : 1)) : zumGegner;
       const kampf = orte.find((k) => k.tobt && Math.hypot(k.x - ort.x, k.y - ort.y) < 120 * g);
       const symbol = einheit.zeichen;
+      const blass = 1 - 0.5 * flucht;
       let tiefe = 14 * g;
 
-      s.globalAlpha = 1 - 0.5 * flucht;
       if (symbol && symbol !== "geschuetz") {
-        tiefe = 20 * g;
-        siegel(ort, einheit, farbe, 27 * g);
+        tiefe = 17 * g;
+        const platz = { ...ort, w: symbol === "schiff" ? front : Math.PI / 2 };
+        const male = () => stelleAuf(platz, art, einheit.seite, true, 5 * g) || siegel(ort, einheit, farbe, 27 * g);
+        figuren.push({ y: ort.y, blass, male });
       } else {
         const bekannt = mann !== undefined || einheit.zahl !== undefined;
         const zahl = einheit.bloecke ?? (mann ? Math.max(1, Math.round(mann / block)) : 5);
@@ -404,7 +425,7 @@ export function legeFeld(karte: MapLibre) {
         const spalten = Math.ceil(anzahl / reihen);
         /** So viele gehen auf dem Marsch nebeneinander */
         const kolonne = anzahl > 8 ? 4 : 2;
-        const [bx, by] = symbol ? [21 * g, 20 * g] : [15.5 * g, 10.5 * g];
+        const [bx, by] = symbol ? [25 * g, 22 * g] : einheit.reiter ? [20 * g, 22 * g] : [18.5 * g, 16.5 * g];
         tiefe = (reihen * by) / 2 + 6 * g;
         for (let i = 0; i < anzahl; i++) {
           const [spalte, reihe] = [i % spalten, Math.floor(i / spalten)];
@@ -413,13 +434,13 @@ export function legeFeld(karte: MapLibre) {
           const tief = (reihe - (reihen - 1) / 2) * by;
           const a: Ort = {
             x: ort.x - Math.sin(front) * quer - Math.cos(front) * tief,
-            y: ort.y + Math.cos(front) * quer - Math.sin(front) * tief,
+            y: ort.y + (Math.cos(front) * quer - Math.sin(front) * tief) * TIEFE,
             w: front,
           };
           const hinten = spur.p.length > 1 ? spur.bei(weit - Math.floor(i / kolonne) * by * 1.15) : ort;
           const w = Number.isNaN(hinten.w) ? front : hinten.w;
           const seitlich = ((i % kolonne) - (kolonne - 1) / 2) * bx;
-          const m = { x: hinten.x - Math.sin(w) * seitlich, y: hinten.y + Math.cos(w) * seitlich };
+          const m = { x: hinten.x - Math.sin(w) * seitlich, y: hinten.y + Math.cos(w) * seitlich * TIEFE };
           const n = nummer * 97 + i;
           const streu = flucht * (14 + 24 * wuerfel(n)) * g;
           const wohin = wuerfel(n + 0.5) * 2 * Math.PI;
@@ -428,24 +449,29 @@ export function legeFeld(karte: MapLibre) {
             y: m.y + linie * (a.y - m.y) + Math.sin(wohin) * streu,
             w: dreh(w, a.w, linie) + flucht * (wuerfel(n + 0.7) - 0.5) * 2.4,
           };
-          if (symbol) siegel(platz, einheit, farbe, 20 * g, front);
-          else baustein(platz, einheit, farbe, bekannt);
+          const male = () => {
+            if (stelleAuf(platz, art, einheit.seite, bekannt, 4 * g)) return;
+            if (symbol) siegel(platz, einheit, farbe, 20 * g, front);
+            else baustein(platz, einheit, farbe, bekannt);
+          };
+          figuren.push({ y: platz.y, blass, male });
           // Die vorderste Reihe feuert, solange gekämpft wird.
           if (kampf && reihe === 0 && !flucht) {
             const takt = rest(uhr * 0.55 + wuerfel(n + 0.3));
-            const vorn = (d: number) => [platz.x + Math.cos(front) * d, platz.y + Math.sin(front) * d] as const;
-            if (takt < 0.09 && !einheit.reiter) blitz(...vorn(10 * g), (symbol ? 11 : 6) * g);
-            else if (takt < 0.6 && !einheit.reiter) rauch(...vorn((11 + 16 * takt) * g), (5 + 13 * takt) * g, 0.8 * (0.6 - takt) * (1 / 0.6));
+            // Die Mündung liegt über dem Boden.
+            const vorn = (d: number) => [platz.x + Math.cos(front) * d, platz.y + Math.sin(front) * d * TIEFE - 10 * g] as const;
+            if (takt < 0.09 && !einheit.reiter) feuer.push(() => blitz(...vorn(12 * g), (symbol ? 11 : 6) * g));
+            else if (takt < 0.6 && !einheit.reiter)
+              feuer.push(() => rauch(...vorn((13 + 16 * takt) * g), (5 + 13 * takt) * g, 0.8 * (0.6 - takt) * (1 / 0.6)));
           }
         }
         // So breit steht die Truppe wirklich da, damit kein Schild darauf liegt.
         const halb = Math.max(tiefe, (linie * spalten * bx * Math.abs(Math.sin(front))) / 2);
-        const hoehe = Math.max(tiefe, (linie * spalten * bx * Math.abs(Math.cos(front))) / 2);
+        const hoehe = Math.max(tiefe, (linie * spalten * bx * Math.abs(Math.cos(front)) * TIEFE) / 2);
         tiefe = hoehe;
-        koerper.push({ x: ort.x - halb, y: ort.y - hoehe, b: 2 * halb, h: 2 * hoehe });
+        koerper.push({ x: ort.x - halb, y: ort.y - hoehe - KOPF * g, b: 2 * halb, h: 2 * hoehe + KOPF * g });
       }
-      s.globalAlpha = 1;
-      if (symbol && symbol !== "geschuetz") koerper.push({ x: ort.x - tiefe, y: ort.y - tiefe, b: 2 * tiefe, h: 2 * tiefe });
+      if (symbol && symbol !== "geschuetz") koerper.push({ x: ort.x - tiefe, y: ort.y - tiefe - KOPF * g, b: 2 * tiefe, h: 2 * tiefe + KOPF * g });
       beschriftung.push({
         ziel: ort,
         hoehe: tiefe,
@@ -454,6 +480,16 @@ export function legeFeld(karte: MapLibre) {
         unten: einheit.seite === 1,
         blass: flucht > 0.5,
       });
+    }
+
+    // Wer weiter unten steht, steht vorne.
+    if (bereit) {
+      for (const { blass, male } of figuren.sort((a, b) => a.y - b.y)) {
+        s.globalAlpha = blass;
+        male();
+      }
+      s.globalAlpha = 1;
+      for (const f of feuer) f();
     }
 
     for (const [i, { x, y, tobt, wann, name }] of orte.entries()) {
@@ -491,13 +527,13 @@ export function legeFeld(karte: MapLibre) {
       for (let stufe = 0; stufe < 9 && !platz; stufe++) {
         for (const oben of unten ? [false, true] : [true, false]) {
           for (const seite of [0, 0.55, -0.55]) {
-            const abstand = hoehe + (9 + stufe * 15) * g;
+            const abstand = hoehe + (9 + stufe * 15 + (oben ? KOPF : 0)) * g;
             const feld = { x: klemme(ziel.x - b / 2 + seite * b, 6, breit - b - 6), y: oben ? ziel.y - abstand - h : ziel.y + abstand, b, h };
             if (!platz && feld.y + h < hoch - verdeckt && ![...schilder, ...koerper].some((f) => stoert(feld, f))) platz = feld;
           }
         }
       }
-      platz ??= { x: ziel.x - b / 2, y: ziel.y - hoehe - h - 9 * g, b, h };
+      platz ??= { x: ziel.x - b / 2, y: ziel.y - hoehe - h - (9 + KOPF) * g, b, h };
       schilder.push(platz);
       const { x, y } = platz;
       zuletzt.push(() => zettel({ x, y, b, h }, zeilen, farbe, blass));
@@ -538,6 +574,10 @@ export function legeFeld(karte: MapLibre) {
   const waechter = new ResizeObserver(zeichne);
   waechter.observe(flaeche);
   return {
+    bereit() {
+      bereit = true;
+      zeichne();
+    },
     zeige(neu: Szene) {
       szene = neu;
       zeichne();

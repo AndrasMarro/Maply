@@ -1,6 +1,18 @@
 /** Was sich in Maply getan hat, das Neuste zuerst. Ein neuer Eintrag oben setzt den Punkt am Knopf «Neu». */
 export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] = [
   {
+    titel: "Festungen, Figuren und neuer Klang",
+    datum: "2026-12-30",
+    punkte: [
+      "Über 6000 Bunker, Festungen und Sperren aus dem Inventar des Bundes sind neu dabei, fast alle mit Baugeschichte. Du schaltest sie unter «Auf der Karte» bei «Geschichte und Militär» ein.",
+      "Bei jeder Anlage steht, ob sie verkauft oder zurückgebaut ist.",
+      "In den Schlachten stehen jetzt Figuren in 3D, passend zur Zeit: Eidgenossen mit Halbarte, Janitscharen, Füsiliere, Reiter und Geschütze.",
+      "Alle Modelle der Spiel-Karte sind neu gebaut. Ruinen, Lost Places, Staatsbauten, Panzersperren und Gasthöfe haben ihr eigenes.",
+      "Alle Klänge sind neu: Hackbrett beim Auftritt, Trommel, Glocke und Geschütze in der Ferne. Es sind viel weniger als vorher.",
+      "Die Fahnen hängen ruhig, und lange Namen haben im Auftritt immer Platz.",
+    ],
+  },
+  {
     titel: "Einfacher zurechtfinden",
     datum: "2026-12-29",
     punkte: [

@@ -15,6 +15,7 @@
     "text": "Zahlen für den 13. August. In der letzten Schlacht am 1. November standen noch rund 8500 Tiroler gegen 6000 Bayern.",
     "quellen": ["bergisel", "englisch"]
   },
+  "fussvolk": ["musketier", "grenadier"],
   "einheiten": {
     "teimer": { "name": "Teimer", "seite": 0, "staerke": "Tiroler Schützen" },
     "hofer": { "name": "Andreas Hofer", "seite": 0, "mann": 15000, "staerke": "Zahlen für die ganze Tiroler Seite" },

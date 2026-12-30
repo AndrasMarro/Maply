@@ -59,7 +59,7 @@ export type Ort = {
   info?: string;
   web?: string;
   pdf?: string;
-  zugang?: "öffentlich" | "nur von aussen" | "mit Bewilligung" | "unbekannt";
+  zugang?: "öffentlich" | "nur von aussen" | "mit Bewilligung" | "privat" | "zurückgebaut" | "unbekannt";
   offen?: string;
   hoehe?: number;
   jahr?: string;
@@ -67,6 +67,10 @@ export type Ort = {
   dauer?: string;
   /** Angaben der Stadt Wien stecken mit drin. */
   quelle?: "wien";
+  /** Nummer im Inventar der Kampf- und Führungsbauten, die Texte dazu lädt `Anlagenblatt` */
+  anlage?: string;
+  /** Soll laut Inventar ganz erhalten bleiben */
+  erhalten?: true;
 };
 
 export type Daten = { stand: string; orte: Ort[] };
@@ -77,7 +81,7 @@ export const googleMaps = ({ name, lon, lat }: Pick<Ort, "name" | "lon" | "lat">
     ? `https://www.google.com/maps/search/${encodeURIComponent(name)}/@${lat},${lon},17z`
     : `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
 
-export const hatText = (o: Ort) => Boolean(o.wiki || o.text || o.pdf || (o.info && o.info.length > 80));
+export const hatText = (o: Ort) => Boolean(o.wiki || o.text || o.pdf || o.anlage || (o.info && o.info.length > 80));
 
 const register = new Map<string, Ort>();
 

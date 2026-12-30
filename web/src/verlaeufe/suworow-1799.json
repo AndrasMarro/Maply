@@ -19,6 +19,7 @@
     "text": "Die Franzosen waren über die ganze Schweiz verteilt, am Gotthard standen nur wenige Tausend. Suworow kam mit rund 14’000 Mann in Graubünden an.",
     "quellen": ["gotthard", "feldzug"]
   },
+  "fussvolk": ["fuesilier", "fuesilier"],
   "einheiten": {
     "suworow": { "name": "Suworow", "seite": 0, "mann": 15000, "staerke": "Hauptmacht" },
     "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 6000, "staerke": "rund 6000 Mann" },

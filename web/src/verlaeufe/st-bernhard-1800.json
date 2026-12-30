@@ -16,6 +16,7 @@
     "text": "Nur die Besatzung der Festung Bard. Die Hauptmacht der Österreicher stand weiter südlich in Italien.",
     "quellen": ["marengo", "bard"]
   },
+  "fussvolk": ["fuesilier", "fuesilier"],
   "einheiten": {
     "bonaparte": { "name": "Bonaparte", "seite": 1, "staerke": "mit seinem Stab", "zeichen": "stab" },
     "heer": { "name": "Reservearmee", "seite": 1, "mann": 40000, "staerke": "in Divisionen gestaffelt" },

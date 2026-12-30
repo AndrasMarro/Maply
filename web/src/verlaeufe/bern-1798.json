@@ -17,6 +17,7 @@
     "text": "Die Berner Zahl gilt für Grauholz und Neuenegg zusammen, ohne den Landsturm, den niemand gezählt hat.",
     "quellen": ["grauholz", "neuenegg", "erlach"]
   },
+  "fussvolk": ["fuesilier", "fuesilier"],
   "einheiten": {
     "erlach": { "name": "Erlach", "seite": 0, "mann": 6400, "staerke": "dazu der Landsturm" },
     "weber": { "name": "Weber", "seite": 0, "mann": 2300, "staerke": "2300 Mann" },

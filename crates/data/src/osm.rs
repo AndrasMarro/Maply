@@ -99,6 +99,12 @@ pub struct Ort {
     /// `wien`, wenn Angaben der Stadt Wien drinstecken
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quelle: Option<&'static str>,
+    /// Nummer im Inventar der Kampf- und Führungsbauten, etwa `ura08613`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub anlage: Option<String>,
+    /// Das Inventar empfiehlt, die Anlage ganz zu erhalten.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub erhalten: bool,
 }
 
 impl Ort {
@@ -125,6 +131,8 @@ impl Ort {
             hoehe: None,
             jahr: None,
             quelle: None,
+            anlage: None,
+            erhalten: false,
         }
     }
 }

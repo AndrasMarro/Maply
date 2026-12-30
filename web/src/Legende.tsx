@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { figurVon } from "./figuren";
+import { Figurbild } from "./Figurbild";
 import { zahlText } from "./schlachtfeld";
-import { blockgroesse, SEITENFARBEN, truppenPfad, type Verlauf } from "./verlauf";
+import { blockgroesse, type Einheit, SEITENFARBEN, type Verlauf } from "./verlauf";
 
 /** Wie stark die beiden Seiten waren, als Balken nebeneinander */
 export function Kraefte({ v }: { v: Verlauf }) {
@@ -26,24 +28,19 @@ const ANLAGEN: Record<string, string> = { mauer: "Stadtmauer mit Bastionen", gra
 export function Legende({ v, alt }: { v: Verlauf; alt: boolean }) {
   const einheiten = Object.values(v.einheiten);
   const block = blockgroesse(v);
-  const [a, b] = SEITENFARBEN;
-  const kasten = (extra?: ReactNode, fuellung = a) => (
-    <>
-      <rect x="8" y="6" width="24" height="12" fill={fuellung} stroke="#2d2113" />
-      {extra}
-    </>
+  const [a] = SEITENFARBEN;
+  const zeichen: [ReactNode, string][] = [];
+  const stelle = (e: Einheit | undefined, text: string, bemalt = true) =>
+    e && zeichen.push([<Figurbild name={figurVon(e, v)} seite={e.seite} bemalt={bemalt} />, text]);
+  const zuFuss = einheiten.filter((e) => !e.zeichen && !e.reiter);
+  stelle(
+    zuFuss.find((e) => e.mann) ?? zuFuss[0],
+    `1 Figur ≈ ${zahlText(block)} Mann${einheiten.some((e) => e.zahl?.includes("Bataillone")) ? " oder 1 Bataillon" : ""}`,
   );
-  const symbol = (zeichen: string) => (
-    <path d={truppenPfad({ name: "", seite: 0, zeichen })} fill={b} fillRule="evenodd" transform="translate(8 0)" />
-  );
-  const zeilen: [ReactNode, string][] = [
-    [kasten(), `1 Block ≈ ${zahlText(block)} Mann${einheiten.some((e) => e.zahl?.includes("Bataillone")) ? " oder 1 Bataillon" : ""}`],
-  ];
-  if (einheiten.some((e) => e.reiter)) zeilen.push([kasten(<path d="M8 18 32 6V18Z" fill="#fffaf0" stroke="#2d2113" />), "Reiter"]);
-  if (einheiten.some((e) => !e.mann && !e.zahl && e.zeichen !== "stab")) {
-    zeilen.push([kasten(<path d="m9 18 11-12m-4 12L27 6m-4 12 9-10" stroke={a} strokeWidth="2" />, "#fdf8ea"), "Stärke unbekannt"]);
-  }
-  if (einheiten.some((e) => e.zeichen === "geschuetz")) zeilen.push([symbol("geschuetz"), "Geschütze"]);
+  stelle(einheiten.find((e) => e.reiter), "Reiter");
+  stelle(einheiten.find((e) => e.zeichen === "geschuetz"), "Geschütze");
+  stelle(einheiten.find((e) => !e.mann && !e.zahl && e.zeichen !== "stab"), "Unbemalt: Stärke unbekannt", false);
+  const zeilen: [ReactNode, string][] = [];
   zeilen.push(
     [<path d="M2 9h24V4l12 8-12 8v-5H2Z" fill={a} fillOpacity="0.45" stroke={a} />, "Marsch oder Angriff"],
     [<path d="M2 9h24V4l12 8-12 8v-5H2Z" fill={a} fillOpacity="0.2" stroke={a} strokeDasharray="4 3" />, "Weg geschätzt"],
@@ -61,6 +58,12 @@ export function Legende({ v, alt }: { v: Verlauf; alt: boolean }) {
   return (
     <div className="legende">
       <ul>
+        {zeichen.map(([bild, text]) => (
+          <li key={text}>
+            {bild}
+            {text}
+          </li>
+        ))}
         {zeilen.map(([bild, text]) => (
           <li key={text}>
             <svg viewBox="0 0 40 24" fill="none" aria-hidden="true">

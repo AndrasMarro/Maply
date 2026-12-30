@@ -2,6 +2,7 @@
 
 pub mod fog;
 pub mod gpx;
+pub mod klang;
 pub mod line;
 pub mod paths;
 pub mod terrain;
@@ -197,6 +198,15 @@ pub fn to_lv95(lonlat: &[f64]) -> Vec<f64> {
         .collect()
 }
 
+/// Umkehrung von `to_lv95` nach den Näherungsformeln von swisstopo, auf rund einen Meter genau
+pub fn to_wgs84(east: f64, north: f64) -> (f64, f64) {
+    let (y, x) = ((east - 2_600_000.0) / 1e6, (north - 1_200_000.0) / 1e6);
+    let lon = 2.677_909_4 + 4.728_982 * y + 0.791_484 * y * x + 0.1306 * y * x * x - 0.0436 * y.powi(3);
+    let lat =
+        16.902_389_2 + 3.238_272 * x - 0.270_978 * y * y - 0.002_528 * x * x - 0.0447 * y * y * x - 0.0140 * x.powi(3);
+    (lon * 100.0 / 36.0, lat * 100.0 / 36.0)
+}
+
 /// Zieht zufällig eine Ausflugsidee: einen Höhepunkt und Orte in seiner Nähe, in kurzer Reihenfolge.
 ///
 /// - `lonlat`: Länge und Breite aller Orte abwechselnd
@@ -281,6 +291,13 @@ fn short_order(places: &[usize], gap: impl Fn(usize, usize) -> f64) -> Vec<usize
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn landesnetz_hin_und_zurueck() {
+        let netz = to_lv95(&[8.590_43, 46.647_12]);
+        let (lon, lat) = to_wgs84(netz[0], netz[1]);
+        assert!(distance_m(lon, lat, 8.590_43, 46.647_12) < 2.0, "{lon} {lat}");
+    }
 
     fn minutes(length: f64, climb: f64) -> u32 {
         stats(&[0.0, length], &[1000.0, 1000.0 + climb]).unwrap().minutes

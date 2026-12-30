@@ -14,6 +14,7 @@
     "text": "Von den Verbündeten kämpften wohl nur 10’500 bis 12’000 mit. Auf der französischen Seite zählen Gazan und Dupont, Dupont kam erst gegen Abend dazu.",
     "quellen": ["wiki", "aufstellung"]
   },
+  "fussvolk": ["grenadier", "grenadier"],
   "einheiten": {
     "miloradowitsch": { "name": "Miloradowitsch", "seite": 0, "zahl": "6 Bataillone", "bloecke": 6, "staerke": "greift im Tal an" },
     "dochturow": { "name": "Dochturow", "seite": 0, "zahl": "16 Bataillone", "bloecke": 16, "staerke": "16 Bataillone, umgeht den Gegner über die Berge" },
