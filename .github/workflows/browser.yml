@@ -1,0 +1,85 @@
+name: Browser prüfen
+
+# Klickt Maply in echten Browsern durch, auch in Safari und auf einem iPhone im Simulator.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/browser.yml
+      - crates/core/**
+      - models/**
+      - web/**
+      - "!web/src-tauri/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: seite
+          path: web/dist
+          retention-days: 1
+
+  browser:
+    needs: bauen
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: safari, rechner: macos-latest }
+          - { browser: iphone, rechner: macos-latest }
+          - { browser: brave, rechner: macos-latest }
+          - { browser: edge, rechner: windows-latest }
+          - { browser: chrome, rechner: ubuntu-latest }
+          - { browser: firefox, rechner: ubuntu-latest }
+    name: ${{ matrix.browser }}
+    runs-on: ${{ matrix.rechner }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: seite
+          path: web/dist
+      - if: matrix.browser == 'safari' || matrix.browser == 'iphone'
+        run: sudo safaridriver --enable
+      - if: matrix.browser == 'brave'
+        run: |
+          brew install --cask brave-browser
+          echo "BRAVE=/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" >> "$GITHUB_ENV"
+      - run: node tests/browser.mjs ${{ matrix.browser }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bilder-${{ matrix.browser }}
+          path: web/bilder
+          retention-days: 5
