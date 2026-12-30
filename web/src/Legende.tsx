@@ -23,7 +23,7 @@ export function Kraefte({ v }: { v: Verlauf }) {
   );
 }
 
-const ANLAGEN: Record<string, string> = { mauer: "Stadtmauer mit Bastionen", graben: "Laufgräben", hag: "Palisade", bruecke: "Brücke" };
+const ANLAGEN: Record<string, string> = { mauer: "Stadtmauer mit Bastionen", graben: "Laufgräben", hag: "Palisade", bruecke: "Brücke", letzi: "Letzi, eine Sperrmauer" };
 
 export function Legende({ v, alt }: { v: Verlauf; alt: boolean }) {
   const einheiten = Object.values(v.einheiten);
@@ -46,12 +46,13 @@ export function Legende({ v, alt }: { v: Verlauf; alt: boolean }) {
     [<path d="M2 9h24V4l12 8-12 8v-5H2Z" fill={a} fillOpacity="0.2" stroke={a} strokeDasharray="4 3" />, "Weg geschätzt"],
     [<path d="m13 4 14 15M27 4 13 19m-1-5 5 5m11-5-5 5" stroke="#2d2113" strokeWidth="2.4" strokeLinecap="round" />, "Gefecht"],
   );
-  for (const art of new Set((v.anlagen ?? []).map((a) => a.art))) {
+  for (const art of new Set((v.anlagen ?? []).map((a) => a.art).filter((art) => art !== "ort"))) {
     const bild: Record<string, ReactNode> = {
       mauer: <path d="M4 15h7l3-8h12l3 8h7" stroke="#7a2f1d" strokeWidth="2.6" />,
       graben: <path d="m3 15 6-7 6 7 6-7 6 7 6-7 5 6" stroke="#54301c" strokeWidth="2.2" />,
       hag: <path d="M3 12h34M7 7v10m6-10v10m6-10v10m6-10v10m6-10v10" stroke="#54301c" strokeWidth="2" />,
       bruecke: <path d="M3 12h34M7 7v10m5-10v10m5-10v10m5-10v10m5-10v10m5-10v10" stroke="#54301c" strokeWidth="1.6" />,
+      letzi: <path d="M3 12h34" stroke="#7a2f1d" strokeWidth="7" strokeDasharray="7 1.5" />,
     };
     zeilen.push([bild[art], ANLAGEN[art]]);
   }
@@ -74,7 +75,7 @@ export function Legende({ v, alt }: { v: Verlauf; alt: boolean }) {
         ))}
       </ul>
       <p>
-        {v.heere.text} Die Zahlen sind gerundet, die Aufstellung ist vereinfacht.
+        {v.heere.text} Die Zahlen sind gerundet, die Aufstellung und die Banner sind vereinfacht.
         {alt && " Gewässer, Wald und Ortsnamen zeigen den heutigen Stand."} Quellen:{" "}
         {v.heere.quellen.map((q, i) => (
           <span key={q}>

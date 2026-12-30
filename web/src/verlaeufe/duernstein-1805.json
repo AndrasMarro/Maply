@@ -16,14 +16,14 @@
   },
   "fussvolk": ["grenadier", "grenadier"],
   "einheiten": {
-    "miloradowitsch": { "name": "Miloradowitsch", "seite": 0, "zahl": "6 Bataillone", "bloecke": 6, "staerke": "greift im Tal an" },
-    "dochturow": { "name": "Dochturow", "seite": 0, "zahl": "16 Bataillone", "bloecke": 16, "staerke": "16 Bataillone, umgeht den Gegner über die Berge" },
-    "stryk": { "name": "Stryk", "seite": 0, "zahl": "5 Bataillone", "bloecke": 5, "staerke": "5 Bataillone" },
-    "gerhardt": { "name": "Gerhardt", "seite": 0, "staerke": "fällt den Franzosen in die Flanke" },
-    "schmitt": { "name": "Schmitt", "seite": 0, "staerke": "österreichischer General, plante die Umgehung" },
-    "mortier": { "name": "Mortier und Gazan", "seite": 1, "mann": 6000, "staerke": "Division Gazan" },
-    "dupont": { "name": "Dupont", "seite": 1, "mann": 4000, "staerke": "zweite Division, einen Tag dahinter" },
-    "flotte": { "name": "Donauflottille", "seite": 1, "zahl": "14 Schiffe", "bloecke": 1, "staerke": "bringt am Schluss die Letzten über die Donau", "zeichen": "schiff" }
+    "miloradowitsch": { "name": "Miloradowitsch", "seite": 0, "zahl": "6 Bataillone", "bloecke": 6, "staerke": "greift im Tal an", "fahne": "russland" },
+    "dochturow": { "name": "Dochturow", "seite": 0, "zahl": "16 Bataillone", "bloecke": 16, "staerke": "16 Bataillone, umgeht den Gegner über die Berge", "fahne": "russland" },
+    "stryk": { "name": "Stryk", "seite": 0, "zahl": "5 Bataillone", "bloecke": 5, "staerke": "5 Bataillone", "fahne": "russland" },
+    "gerhardt": { "name": "Gerhardt", "seite": 0, "staerke": "fällt den Franzosen in die Flanke", "fahne": "russland" },
+    "schmitt": { "name": "Schmitt", "seite": 0, "staerke": "österreichischer General, plante die Umgehung", "fahne": "kaiser" },
+    "mortier": { "name": "Mortier und Gazan", "seite": 1, "mann": 6000, "staerke": "Division Gazan", "fahne": "frankreich" },
+    "dupont": { "name": "Dupont", "seite": 1, "mann": 4000, "staerke": "zweite Division, einen Tag dahinter", "fahne": "frankreich" },
+    "flotte": { "name": "Donauflottille", "seite": 1, "zahl": "14 Schiffe", "bloecke": 1, "staerke": "bringt am Schluss die Letzten über die Donau", "zeichen": "schiff", "fahne": "frankreich" }
   },
   "schritte": [
     {

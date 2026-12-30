@@ -1,4 +1,4 @@
-// Klickt Maply in einem echten Browser durch: Start, Suche, Auftritt, Schlacht als Film, Spiel-Karte, Wanderung, Speicher,
+// Klickt Maply in einem echten Browser durch: Start, Suche, Auftritt, Schlacht als Film, Denkmal, Spiel-Karte, Wanderung, Speicher,
 // Video und offline. Braucht `dist` und den WebDriver des Browsers. Aufruf: node tests/browser.mjs <browser> [Adresse]
 // Bilder und Ergebnis landen im Ordner «bilder/<browser>».
 import { spawn } from "node:child_process";
@@ -26,7 +26,7 @@ const BROWSER = {
     will: { browserName: "firefox", "moz:firefoxOptions": { args: ["-headless", "--width=1280", "--height=800"] } },
   },
   safari: { befehl: ["safaridriver", "--port=9515"], will: { browserName: "safari" } },
-  iphone: { befehl: ["safaridriver", "--port=9515"], will: { browserName: "safari", platformName: "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone" } },
+  iphone: { befehl: ["safaridriver", "--port=9515"], will: { browserName: "safari", platformName: "iOS", "safari:useSimulator": true, "safari:deviceUDID": process.env.IPHONE } },
 };
 const { befehl, will } = BROWSER[name];
 const handy = name === "iphone";
@@ -153,6 +153,14 @@ const PRUEFUNGEN = {
     await bis("Film zu", `return !document.querySelector(".kino")`);
     return `Figuren ${figuren}, Feld ${feld}, Vollbild ${voll ? "ja" : "nein"}`;
   },
+  async denkmal() {
+    await oeffne();
+    const feld = await bis("Suchfeld", `return document.querySelector(".suche input")`);
+    await ruf(`/element/${Object.values(feld)[0]}/value`, { text: "Schlacht von Laupen" });
+    await klick(".suche li button", "Denkmal");
+    await klick(".zur-schlacht");
+    return bis("Duell", `return document.querySelector(".duell[open] h2")?.innerText`);
+  },
   async spiel() {
     await oeffne();
     await klick(".kartenknoepfe button", "Spiel-Karte");
@@ -196,8 +204,10 @@ try {
   for (let i = 0; ; i++) {
     try { await ruf("/status"); break; } catch (e) { if (i > 40) throw e; await warte(250); }
   }
-  // Der iPhone-Simulator braucht beim ersten Mal einige Minuten.
-  const { sessionId, capabilities } = await ruf("/session", { capabilities: { alwaysMatch: { ...will, timeouts: { pageLoad: 45_000 } } } }, "POST", 600_000);
+  // Der iPhone-Simulator braucht manchmal mehrere Anläufe.
+  const oeffneSitzung = (mal) => ruf("/session", { capabilities: { alwaysMatch: { ...will, timeouts: { pageLoad: 45_000 } } } }, "POST", 300_000)
+    .catch((e) => { if (mal === 1) throw e; console.log("noch einmal:", e.message.slice(0, 120)); return warte(5000).then(() => oeffneSitzung(mal - 1)); });
+  const { sessionId, capabilities } = await oeffneSitzung(handy ? 5 : 1);
   sitzung = `/session/${sessionId}`;
   console.log(capabilities.browserName, capabilities.browserVersion, capabilities.platformName);
   if (name === "safari") await ruf("/window/rect", { width: 1280, height: 860 });

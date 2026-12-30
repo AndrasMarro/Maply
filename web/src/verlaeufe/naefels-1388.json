@@ -1,0 +1,114 @@
+{
+  "spruch": "Schnee, Nebel und Steine",
+  "einleitung": "Glarus hat sich von Habsburg losgesagt. Im Februar 1388 öffnen Einwohner von Weesen den Habsburgern nachts die Tore, die eidgenössische Besatzung wird im Schlaf getötet. Im April zieht von dort ein Heer ins Glarnerland. Am Taleingang steht nur eine Mauer im Weg, die Letzi.",
+  "ausgang": "54 Glarner und Helfer sterben, auf der anderen Seite viele Hundert. Allein 579 Tote liess der Abt von Rüti später ausgraben und in seinem Kloster bestatten. 1389 folgte ein Waffenstillstand, der immer wieder verlängert wurde. Jeden ersten Donnerstag im April gehen die Glarner an der Näfelser Fahrt den Weg der Schlacht.",
+  "ergebnis": { "text": "Die Glarner werfen das Heer aus dem Tal", "seite": 0 },
+  "seiten": ["Glarner und Helfer", "Habsburger"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht bei Näfels (1388)", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_N%C3%A4fels_(1388)" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Näfels, Schlacht bei", "url": "https://hls-dhs-dss.ch/de/articles/008873" }
+  },
+  "heere": {
+    "mann": [650, 6500],
+    "block": 100,
+    "text": "Das Historische Lexikon nennt rund 5000 Mann im Haupttal und 1500 am Kerenzerberg gegen etwa 400 Glarner und einige Dutzend Helfer. Wikipedia rechnet mit etwa 600 Eidgenossen.",
+    "quellen": ["hls", "wiki"]
+  },
+  "anlagen": [{"art": "letzi", "name": "Letzi", "punkte": [[9.0608, 47.1022], [9.0663, 47.1012], [9.0745, 47.1003]]}],
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "glarner": { "name": "Glarner", "seite": 0, "mann": 400, "staerke": "Zahl aus dem Historischen Lexikon", "fahne": "GL" },
+    "helfer": { "name": "Schwyzer und Urner", "seite": 0, "mann": 50, "staerke": "einige Dutzend, über den Pragelpass", "fahne": "SZ" },
+    "ritter": {
+      "name": "Toggenburg",
+      "seite": 1,
+      "mann": 600,
+      "staerke": "Reiter unter Donat von Toggenburg und Peter von Thorberg",
+      "reiter": true,
+      "figur": "ritter",
+      "fahne": "oesterreich"
+    },
+    "fuss": { "name": "Fussvolk", "seite": 1, "mann": 4400, "staerke": "Zahl gerundet" },
+    "werdenberg": { "name": "Werdenberg", "seite": 1, "mann": 1500, "staerke": "unter Hans von Werdenberg-Sargans" }
+  },
+  "schritte": [
+    {
+      "zeit": "9. April, früher Morgen",
+      "von": "1388-04-09T04:00",
+      "bis": "1388-04-09T07:00",
+      "titel": "Zwei Kolonnen ziehen ins Tal",
+      "text": "Die Hauptmacht marschiert von Weesen auf die Letzi bei Näfels zu. Ein zweiter Trupp soll über den Kerenzerberg kommen und den Glarnern in den Rücken fallen. Von Westen steigen einige Dutzend Schwyzer und Urner durch den Schnee über den Pragelpass.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["hls", "wiki"],
+      "wanderung": "820.00",
+      "wege": {
+        "ritter": [[9.096, 47.1355], [9.079, 47.1335], [9.0607, 47.1328], [9.061, 47.1152], [9.0655, 47.1045]],
+        "fuss": [[9.1018, 47.1358], [9.079, 47.1335], [9.0607, 47.1328], [9.0604, 47.1172], [9.065, 47.1075]],
+        "werdenberg": [[9.165, 47.114], [9.1198, 47.111]],
+        "glarner": [[9.0668, 47.0992]],
+        "helfer": [[8.94, 47.019], [8.985, 47.027], [9.025, 47.035]]
+      },
+      "takt": { "ritter": [0, 0.9], "fuss": [0.05, 1] }
+    },
+    {
+      "zeit": "9. April, Vormittag",
+      "von": "1388-04-09T07:00",
+      "bis": "1388-04-09T11:00",
+      "titel": "Die Letzi fällt",
+      "text": "Die lange Mauer ist mit wenigen Hundert Leuten nicht zu halten. Die Habsburger brechen durch und verteilen sich im Tal, um Näfels, Mollis und Netstal zu plündern. Die Glarner weichen an den Hang südwestlich von Näfels aus und warten auf Hilfe.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["hls", "wiki"],
+      "wege": {
+        "ritter": [[9.0655, 47.1045], [9.0655, 47.0985], [9.063, 47.085], [9.0575, 47.068]],
+        "fuss": [[9.065, 47.1075], [9.066, 47.101], [9.065, 47.095]],
+        "glarner": [[9.0668, 47.0992], [9.0605, 47.0945], [9.0552, 47.088]],
+        "helfer": [[9.025, 47.035], [9.048, 47.058], [9.052, 47.072], [9.0535, 47.0862]],
+        "werdenberg": [[9.1198, 47.111], [9.085, 47.105]]
+      },
+      "takt": { "ritter": [0.1, 0.8], "fuss": [0.08, 0.6], "glarner": [0.05, 0.5] },
+      "geschlagen": ["glarner"],
+      "kaempfe": [{"name": "Letzi", "punkt": [9.0662, 47.101]}]
+    },
+    {
+      "zeit": "9. April, gegen Mittag",
+      "von": "1388-04-09T11:00",
+      "bis": "1388-04-09T13:00",
+      "titel": "Steine aus dem Nebel",
+      "text": "Die Hauptleute rufen ihre Plünderer zusammen und lassen den kleinen Haufen am Hang angreifen. Es schneit, und im Nebel sieht man kaum etwas. Da rollen Steine und Felsbrocken in die Reiter, die Pferde scheuen, und die Glarner stürmen hinterher.",
+      "ungefaehr": "Die Aufstellung ist geschätzt.",
+      "quellen": ["wiki", "hls"],
+      "mann": { "glarner": 600 },
+      "wege": {
+        "ritter": [[9.0575, 47.068], [9.0615, 47.082], [9.0578, 47.0878]],
+        "fuss": [[9.065, 47.095], [9.0608, 47.0898]],
+        "glarner": [[9.0552, 47.088], [9.0564, 47.088]],
+        "helfer": [[9.0535, 47.0862], [9.0558, 47.0866]],
+        "werdenberg": [[9.085, 47.105]]
+      },
+      "takt": { "ritter": [0, 0.5], "fuss": [0.1, 0.5], "glarner": [0.55, 0.75], "helfer": [0.55, 0.75] },
+      "geschlagen": ["ritter"],
+      "kaempfe": [{"name": "Schneisigen", "punkt": [9.0574, 47.0879]}]
+    },
+    {
+      "zeit": "9. April, Nachmittag",
+      "von": "1388-04-09T13:00",
+      "bis": "1388-04-09T16:30",
+      "titel": "Die Brücke bricht",
+      "text": "Das Heer flieht durch das Tal zurück, die Glarner hinterher. In Weesen drängen sich so viele auf die Brücke über die Maag, dass sie einstürzt. Der zweite Trupp sieht von Beglingen aus, was geschieht, und kehrt um, ohne gekämpft zu haben.",
+      "ungefaehr": "Die Fluchtwege sind geschätzt.",
+      "quellen": ["hls", "wiki"],
+      "wanderung": "967.00",
+      "mann": { "glarner": 600 },
+      "wege": {
+        "ritter": [[9.0578, 47.0878], [9.065, 47.0985], [9.061, 47.1152], [9.0607, 47.1328], [9.079, 47.1335], [9.1018, 47.1358]],
+        "fuss": [[9.0608, 47.0898], [9.0655, 47.101], [9.061, 47.1152], [9.0607, 47.1328], [9.078, 47.1335]],
+        "glarner": [[9.0564, 47.088], [9.065, 47.0985], [9.061, 47.1152], [9.0607, 47.131]],
+        "helfer": [[9.0558, 47.0866], [9.065, 47.0975]],
+        "werdenberg": [[9.085, 47.105], [9.1198, 47.111], [9.165, 47.114]]
+      },
+      "takt": { "ritter": [0, 0.6], "fuss": [0, 0.85], "glarner": [0.08, 0.95] },
+      "geschlagen": ["fuss"],
+      "kaempfe": [{"name": "Brücke über die Maag", "punkt": [9.0788, 47.1335]}]
+    }
+  ]
+}

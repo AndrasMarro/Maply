@@ -1,0 +1,147 @@
+{
+  "spruch": "Bern gegen fast alle Nachbarn",
+  "einleitung": "Bern wächst und kauft oder erobert Burg um Burg. Das macht den Grafen im Umland Angst, und auch Freiburg fühlt sich bedroht. Gemeinsam wollen sie die junge Stadt stoppen und schliessen das bernische Laupen ein.",
+  "ausgang": "Auf der Seite Freiburgs und des Adels sterben 1000 bis 1500 Menschen, darunter drei Grafen und der Freiburger Schultheiss. 1340 vermittelt Agnes von Ungarn den Frieden. 1353 tritt Bern dem Bund der Eidgenossen bei. Die Berner, die in den Wald gerannt waren, nannte man danach spöttisch «Forster». An die Schlacht erinnert das Denkmal auf dem Bramberg.",
+  "ergebnis": { "text": "Bern gewinnt, Laupen ist frei", "seite": 0 },
+  "seiten": ["Berner und Verbündete", "Freiburger und Adel"],
+  "quellen": {
+    "markwalder": { "name": "Hans Markwalder: Der Laupenkrieg", "url": "https://laupen.ch/wp-content/uploads/2025/10/Der-Laupenkrieg-Markwalder.pdf" },
+    "museum": {
+      "name": "Museum Schloss Laupen: Die Schlacht bei Laupen 1339",
+      "url": "https://www.stiftung-schlosslaupen.ch/uploads/docs/04%20Die%20Schlacht%20bei%20Laupen%201339.pdf"
+    },
+    "delbrueck": { "name": "Hans Delbrück, Geschichte der Kriegskunst: Schlacht bei Laupen", "url": "http://www.zeno.org/nid/20002737884" },
+    "wiki": { "name": "Wikipedia: Laupenkrieg", "url": "https://de.wikipedia.org/wiki/Laupenkrieg" },
+    "wikien": { "name": "Wikipedia (englisch): Battle of Laupen", "url": "https://en.wikipedia.org/wiki/Battle_of_Laupen" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Laupenkrieg", "url": "https://hls-dhs-dss.ch/de/articles/008728" }
+  },
+  "heere": {
+    "mann": [6000, 6000],
+    "block": 200,
+    "text": "Das Historische Lexikon rechnet auf beiden Seiten mit rund 6000 Mann. Die Chronik nennt 16’000 Mann zu Fuss und 1000 Reiter gegen Bern, das gilt heute als stark übertrieben. In Laupen selbst liegen 600 Berner.",
+    "quellen": ["hls", "delbrueck"]
+  },
+  "anlagen": [{"art": "ort", "name": "Forst", "punkte": [[7.3085, 46.9185]]}],
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "besatzung": { "name": "Laupen", "seite": 0, "mann": 600, "staerke": "Besatzung unter Johann von Bubenberg und Burkhard von Bennenwil", "zeichen": "festung", "fahne": "BE" },
+    "berner": { "name": "Berner", "seite": 0, "mann": 2000, "staerke": "die vorderen Reihen, mit Helfern aus Solothurn, Zahl geschätzt", "fahne": "BE" },
+    "wald": { "name": "Waldstätter", "seite": 0, "mann": 1000, "staerke": "aus Uri, Schwyz und Unterwalden", "fahne": "eidgenossen" },
+    "simmental": { "name": "Simmental und Oberhasli", "seite": 0, "mann": 1000, "staerke": "unter Johann von Weissenburg" },
+    "nachhut": { "name": "Hintere Berner", "seite": 0, "mann": 2000, "staerke": "die hinteren Reihen, später «Forster» genannt, Zahl geschätzt" },
+    "ritter": {
+      "name": "Ritter des Adels",
+      "seite": 1,
+      "mann": 1000,
+      "staerke": "unter Rudolf von Nidau, Zahl aus der Chronik",
+      "reiter": true,
+      "figur": "ritter",
+      "fahne": "nidau"
+    },
+    "fuss": { "name": "Freiburger Fussvolk", "seite": 1, "mann": 5000, "staerke": "mit Aufgeboten aus der Waadt, Zahl geschätzt", "fahne": "FR" }
+  },
+  "schritte": [
+    {
+      "zeit": "10. bis 20. Juni",
+      "von": "1339-06-10T08:00",
+      "bis": "1339-06-20T06:00",
+      "titel": "Laupen ist eingeschlossen",
+      "text": "Freiburg und die Grafen von Nidau, Valangin, Aarberg und Greyerz lagern vor dem Städtchen. Sechshundert Berner halten Burg und Mauern, elf oder zwölf Tage lang.",
+      "ungefaehr": "Der Beginn ist aus der Dauer der Belagerung zurückgerechnet, die Lage der Zelte ist geschätzt.",
+      "quellen": ["markwalder", "museum"],
+      "wanderung": "2.08",
+      "wege": { "besatzung": [[7.2415, 46.9022]], "fuss": [[7.2475, 46.9055]], "ritter": [[7.2475, 46.8995]] },
+      "kaempfe": [{"name": "Laupen", "punkt": [7.244, 46.9024]}]
+    },
+    {
+      "zeit": "20. Juni, Sonntag",
+      "von": "1339-06-20T07:00",
+      "bis": "1339-06-20T19:00",
+      "titel": "Bern bekommt Hilfe",
+      "text": "Bern ist fast allein, doch aus den Waldstätten, dem Oberhasli und dem Simmental kommen Helfer. In Muri bekommen sie zu essen. Als Erkennungszeichen nähen sich alle ein weisses Kreuz aus Leinen auf.",
+      "ungefaehr": "Eingezeichnet ist nur das letzte Stück, der Weg ist geschätzt.",
+      "quellen": ["markwalder", "wikien"],
+      "wege": {
+        "berner": [[7.444, 46.948]],
+        "nachhut": [[7.45, 46.95]],
+        "wald": [[7.556, 46.898], [7.515, 46.913], [7.487, 46.931], [7.456, 46.9435]],
+        "simmental": [[7.54, 46.885], [7.502, 46.908], [7.484, 46.927], [7.45, 46.94]]
+      }
+    },
+    {
+      "zeit": "21. Juni, früher Morgen",
+      "von": "1339-06-21T05:00",
+      "bis": "1339-06-21T14:00",
+      "titel": "Marsch durch den Forst",
+      "text": "Vor Tagesanbruch zieht das Heer aus, voran der Priester Diebold Baselwind. Es geht über Matzenried und durch den grossen Forst, wo man von Laupen aus nichts sieht. Am Nachmittag stehen die Berner auf dem Bramberg, drei Kilometer vor der Stadt.",
+      "ungefaehr": "Der Weg folgt den überlieferten Orten, dazwischen ist er geschätzt.",
+      "quellen": ["markwalder", "wikien"],
+      "wanderung": "2.09",
+      "wege": {
+        "berner": [[7.444, 46.948], [7.405, 46.9455], [7.375, 46.943], [7.3406, 46.9322], [7.312, 46.92], [7.285, 46.9118]],
+        "nachhut": [[7.45, 46.95], [7.405, 46.946], [7.375, 46.944], [7.3406, 46.933], [7.312, 46.9205], [7.2872, 46.9128]],
+        "wald": [[7.456, 46.9435], [7.405, 46.944], [7.375, 46.9415], [7.3406, 46.931], [7.312, 46.918], [7.2832, 46.9073]],
+        "simmental": [[7.45, 46.94], [7.405, 46.943], [7.375, 46.9405], [7.3406, 46.93], [7.314, 46.917], [7.2895, 46.9095]]
+      },
+      "takt": { "berner": [0, 0.86], "wald": [0.06, 0.94], "simmental": [0.1, 1] }
+    },
+    {
+      "zeit": "21. Juni, Nachmittag",
+      "von": "1339-06-21T14:00",
+      "bis": "1339-06-21T17:30",
+      "titel": "Die Heere stehen sich gegenüber",
+      "text": "Die Belagerer rücken auf der alten Bernstrasse vor und stellen sich im Wydenfeld auf, das Fussvolk links, die Ritter rechts. Die Ritter reiten bis vor die Berner, spotten und schlagen junge Adlige zu Rittern. So vergeht der Nachmittag. Die Waldstätter bitten darum, gegen die Reiter kämpfen zu dürfen.",
+      "ungefaehr": "Die Aufstellung folgt der Beschreibung bei Markwalder, die genauen Plätze sind geschätzt.",
+      "quellen": ["markwalder", "delbrueck"],
+      "wege": {
+        "fuss": [[7.2475, 46.9055], [7.256, 46.9052], [7.264, 46.906], [7.2705, 46.9078]],
+        "ritter": [[7.2475, 46.8995], [7.256, 46.9035], [7.264, 46.903], [7.2712, 46.902]],
+        "berner": [[7.285, 46.9118]],
+        "nachhut": [[7.2872, 46.9128]],
+        "wald": [[7.2832, 46.9073]],
+        "simmental": [[7.2895, 46.9095]]
+      },
+      "takt": { "ritter": [0, 0.7], "fuss": [0.15, 0.95] }
+    },
+    {
+      "zeit": "21. Juni, gegen Abend",
+      "von": "1339-06-21T18:00",
+      "bis": "1339-06-21T19:00",
+      "titel": "Zwei Kämpfe zugleich",
+      "text": "Zur Vesperzeit greifen die Freiburger an. Die Berner Vorhut wirft Steine und weicht zurück, die hintersten Reihen halten das für die Flucht und rennen in den Wald. Die übrigen Berner stürmen bergab und werfen das Fussvolk. Daneben umringen die Ritter die Waldstätter, die sich zu einem Igel aus Spiessen und Halbarten zusammenschliessen.",
+      "ungefaehr": "Wer die Berner führte, ist unsicher. Rudolf von Erlach nennt erst eine Chronik, die achtzig Jahre jünger ist.",
+      "quellen": ["markwalder", "delbrueck", "wikien"],
+      "wege": {
+        "berner": [[7.285, 46.9118], [7.2752, 46.9092]],
+        "nachhut": [[7.2872, 46.9128], [7.296, 46.915], [7.305, 46.9165]],
+        "simmental": [[7.2895, 46.9095], [7.279, 46.91]],
+        "fuss": [[7.2705, 46.9078], [7.2735, 46.9086]],
+        "ritter": [[7.2712, 46.902], [7.2795, 46.905]],
+        "wald": [[7.2832, 46.9073], [7.2822, 46.9058]]
+      },
+      "takt": { "fuss": [0, 0.3], "berner": [0.25, 0.55], "simmental": [0.3, 0.65], "nachhut": [0.2, 0.9], "ritter": [0.1, 0.5], "wald": [0, 0.35] },
+      "geschlagen": ["fuss", "nachhut"],
+      "kaempfe": [{"name": "Wydenfeld", "punkt": [7.2742, 46.9089]}, {"name": "Igel der Waldstätter", "punkt": [7.2808, 46.9054]}]
+    },
+    {
+      "zeit": "21. Juni, bei Sonnenuntergang",
+      "von": "1339-06-21T19:00",
+      "bis": "1339-06-21T20:30",
+      "titel": "Die Berner kehren um",
+      "text": "Die Waldstätter rufen um Hilfe. Statt dem fliehenden Fussvolk nachzulaufen, ordnen sich die Berner neu und fallen den Rittern in den Rücken. Zwischen zwei Haufen eingeklemmt, sterben viele Adlige, der Rest flieht. Nach etwa anderthalb Stunden ist alles vorbei, und die Berner bleiben über Nacht auf dem Feld.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["markwalder", "delbrueck", "wikien"],
+      "wanderung": "2.09",
+      "wege": {
+        "berner": [[7.2752, 46.9092], [7.2748, 46.9068], [7.2772, 46.905]],
+        "simmental": [[7.279, 46.91], [7.278, 46.9072]],
+        "wald": [[7.2822, 46.9058]],
+        "ritter": [[7.2795, 46.905], [7.2795, 46.905], [7.2745, 46.901], [7.26, 46.8995]],
+        "fuss": [[7.2735, 46.9086], [7.264, 46.906], [7.256, 46.9052], [7.2475, 46.9055]]
+      },
+      "takt": { "berner": [0, 0.42], "simmental": [0, 0.42], "ritter": [0.6, 1], "fuss": [0, 0.8] },
+      "geschlagen": ["ritter", "fuss"],
+      "kaempfe": [{"name": "Ende der Ritter", "punkt": [7.2795, 46.9052]}]
+    }
+  ]
+}

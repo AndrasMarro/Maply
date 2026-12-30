@@ -52,8 +52,9 @@ jobs:
           - { browser: iphone, rechner: macos-latest }
           - { browser: brave, rechner: macos-latest }
           - { browser: edge, rechner: windows-latest }
-          - { browser: chrome, rechner: ubuntu-latest }
-          - { browser: firefox, rechner: ubuntu-latest }
+          # Die Linux-Rechner von GitHub haben weder WebGL2 noch Ton.
+          - { browser: chrome, rechner: windows-latest }
+          - { browser: firefox, rechner: macos-latest }
     name: ${{ matrix.browser }}
     runs-on: ${{ matrix.rechner }}
     timeout-minutes: 25
@@ -72,6 +73,14 @@ jobs:
           path: web/dist
       - if: matrix.browser == 'safari' || matrix.browser == 'iphone'
         run: sudo safaridriver --enable
+      - if: matrix.browser == 'iphone'
+        run: |
+          IPHONE=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          echo "IPHONE=$IPHONE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$IPHONE"
+          xcrun simctl bootstatus "$IPHONE"
+          xcrun simctl openurl "$IPHONE" https://example.com
+          sleep 20
       - if: matrix.browser == 'brave'
         run: |
           brew install --cask brave-browser

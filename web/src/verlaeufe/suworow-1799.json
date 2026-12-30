@@ -21,14 +21,14 @@
   },
   "fussvolk": ["fuesilier", "fuesilier"],
   "einheiten": {
-    "suworow": { "name": "Suworow", "seite": 0, "mann": 15000, "staerke": "Hauptmacht" },
-    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 6000, "staerke": "rund 6000 Mann" },
-    "auffenberg": { "name": "Auffenberg", "seite": 0, "mann": 2000, "staerke": "Österreicher" },
-    "bagration": { "name": "Bagration", "seite": 0, "staerke": "Vorhut, später Nachhut" },
-    "gudin": { "name": "Gudin", "seite": 1, "mann": 3800, "staerke": "rund 3800 Mann" },
-    "lecourbe": { "name": "Lecourbe", "seite": 1, "staerke": "Reserve aus Altdorf und die Brigade Loison", "reiter": true },
-    "molitor": { "name": "Molitor", "seite": 1, "zahl": "eine Brigade", "bloecke": 2, "staerke": "später verstärkt" },
-    "massena": { "name": "Masséna", "seite": 1, "mann": 9000, "staerke": "Oberbefehl, hier mit der Division Mortier" }
+    "suworow": { "name": "Suworow", "seite": 0, "mann": 15000, "staerke": "Hauptmacht", "fahne": "russland" },
+    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 6000, "staerke": "rund 6000 Mann", "fahne": "russland" },
+    "auffenberg": { "name": "Auffenberg", "seite": 0, "mann": 2000, "staerke": "Österreicher", "fahne": "kaiser" },
+    "bagration": { "name": "Bagration", "seite": 0, "staerke": "Vorhut, später Nachhut", "fahne": "russland" },
+    "gudin": { "name": "Gudin", "seite": 1, "mann": 3800, "staerke": "rund 3800 Mann", "fahne": "frankreich" },
+    "lecourbe": { "name": "Lecourbe", "seite": 1, "staerke": "Reserve aus Altdorf und die Brigade Loison", "reiter": true, "fahne": "frankreich" },
+    "molitor": { "name": "Molitor", "seite": 1, "zahl": "eine Brigade", "bloecke": 2, "staerke": "später verstärkt", "fahne": "frankreich" },
+    "massena": { "name": "Masséna", "seite": 1, "mann": 9000, "staerke": "Oberbefehl, hier mit der Division Mortier", "fahne": "frankreich" }
   },
   "schritte": [
     {

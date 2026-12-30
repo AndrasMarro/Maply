@@ -149,6 +149,15 @@ export function Ortskarte(p: Props) {
           {ort.kanton && <p>{gebiete([ort.kanton])}</p>}
         </div>
       </header>
+      {verlauf && (
+        <button type="button" className="zur-schlacht" onClick={() => onVerlauf(verlauf)}>
+          <span>
+            <small>{verlauf.jahr}, zum Abspielen</small>
+            {verlauf.titel}
+          </span>
+          <Zeichen name="hilfe" gross={26} />
+        </button>
+      )}
       <div className="aktionen">
         <Merken id={ort.id} vorhaben={vorhabenOrt(ort, Boolean(besuch))} liste={liste} />
         <button type="button" className="besuch" aria-pressed={Boolean(besuch)} onClick={onBesuch}>
@@ -184,11 +193,6 @@ export function Ortskarte(p: Props) {
           <span className="leise">Inschrift</span>
           {ort.text}
         </blockquote>
-      )}
-      {verlauf && (
-        <button type="button" className="knopf" onClick={() => onVerlauf(verlauf)}>
-          Auf der Karte abspielen: {verlauf.titel}
-        </button>
       )}
       <Titelbild ort={ort} onBild={() => setFenster(true)} />
       {ort.wiki && <Wikipedia wiki={ort.wiki} />}

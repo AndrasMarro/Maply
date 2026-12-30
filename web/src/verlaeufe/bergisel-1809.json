@@ -17,17 +17,17 @@
   },
   "fussvolk": ["musketier", "grenadier"],
   "einheiten": {
-    "teimer": { "name": "Teimer", "seite": 0, "staerke": "Tiroler Schützen" },
-    "hofer": { "name": "Andreas Hofer", "seite": 0, "mann": 15000, "staerke": "Zahlen für die ganze Tiroler Seite" },
-    "speckbacher": { "name": "Speckbacher", "seite": 0, "mann": 1000, "staerke": "Schützen aus dem Unterinntal" },
-    "haspinger": { "name": "Haspinger", "seite": 0, "staerke": "Kapuzinerpater, führt Schützen im Westen" },
-    "infanterie": { "name": "Österreicher", "seite": 0, "mann": 1200, "staerke": "mit fünf oder sechs Geschützen", "zeichen": "geschuetz" },
-    "aufgebot": { "name": "Letztes Aufgebot", "seite": 0, "mann": 8500 },
-    "kinkel": { "name": "Kinkel", "seite": 1, "mann": 3900, "staerke": "bayerische Besatzung von Innsbruck" },
-    "bisson": { "name": "Bisson", "seite": 1, "mann": 4600, "staerke": "Bayern und Franzosen, andere Quellen nennen 2000 oder 8000 Mann" },
-    "deroy": { "name": "Deroy", "seite": 1, "mann": 5200, "staerke": "Bayern" },
-    "lefebvre": { "name": "Lefebvre", "seite": 1, "mann": 15000, "staerke": "Bayern, Sachsen und Franzosen" },
-    "drouet": { "name": "Drouet d’Erlon", "seite": 1, "mann": 6000, "staerke": "Bayern mit 12 Geschützen" }
+    "teimer": { "name": "Teimer", "seite": 0, "staerke": "Tiroler Schützen", "fahne": "tirol" },
+    "hofer": { "name": "Andreas Hofer", "seite": 0, "mann": 15000, "staerke": "Zahlen für die ganze Tiroler Seite", "fahne": "tirol" },
+    "speckbacher": { "name": "Speckbacher", "seite": 0, "mann": 1000, "staerke": "Schützen aus dem Unterinntal", "fahne": "tirol" },
+    "haspinger": { "name": "Haspinger", "seite": 0, "staerke": "Kapuzinerpater, führt Schützen im Westen", "fahne": "tirol" },
+    "infanterie": { "name": "Österreicher", "seite": 0, "mann": 1200, "staerke": "mit fünf oder sechs Geschützen", "zeichen": "geschuetz", "fahne": "kaiser" },
+    "aufgebot": { "name": "Letztes Aufgebot", "seite": 0, "mann": 8500, "fahne": "tirol" },
+    "kinkel": { "name": "Kinkel", "seite": 1, "mann": 3900, "staerke": "bayerische Besatzung von Innsbruck", "fahne": "bayern" },
+    "bisson": { "name": "Bisson", "seite": 1, "mann": 4600, "staerke": "Bayern und Franzosen, andere Quellen nennen 2000 oder 8000 Mann", "fahne": "frankreich" },
+    "deroy": { "name": "Deroy", "seite": 1, "mann": 5200, "staerke": "Bayern", "fahne": "bayern" },
+    "lefebvre": { "name": "Lefebvre", "seite": 1, "mann": 15000, "staerke": "Bayern, Sachsen und Franzosen", "fahne": "frankreich" },
+    "drouet": { "name": "Drouet d’Erlon", "seite": 1, "mann": 6000, "staerke": "Bayern mit 12 Geschützen", "fahne": "frankreich" }
   },
   "schritte": [
     {

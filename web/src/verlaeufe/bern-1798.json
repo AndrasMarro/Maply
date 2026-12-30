@@ -19,11 +19,11 @@
   },
   "fussvolk": ["fuesilier", "fuesilier"],
   "einheiten": {
-    "erlach": { "name": "Erlach", "seite": 0, "mann": 6400, "staerke": "dazu der Landsturm" },
-    "weber": { "name": "Weber", "seite": 0, "mann": 2300, "staerke": "2300 Mann" },
-    "tscharner": { "name": "Scharfschützen", "seite": 0, "zahl": "eine Kompanie", "bloecke": 1, "staerke": "unter Hauptmann Tscharner" },
-    "schauenburg": { "name": "Schauenburg", "seite": 1, "mann": 18000, "staerke": "rund 18’000 Mann" },
-    "pijon": { "name": "Pijon", "seite": 1, "mann": 10000, "staerke": "Teil der Armee von General Brune" }
+    "erlach": { "name": "Erlach", "seite": 0, "mann": 6400, "staerke": "dazu der Landsturm", "fahne": "BE" },
+    "weber": { "name": "Weber", "seite": 0, "mann": 2300, "staerke": "2300 Mann", "fahne": "BE" },
+    "tscharner": { "name": "Scharfschützen", "seite": 0, "zahl": "eine Kompanie", "bloecke": 1, "staerke": "unter Hauptmann Tscharner", "fahne": "BE" },
+    "schauenburg": { "name": "Schauenburg", "seite": 1, "mann": 18000, "staerke": "rund 18’000 Mann", "fahne": "frankreich" },
+    "pijon": { "name": "Pijon", "seite": 1, "mann": 10000, "staerke": "Teil der Armee von General Brune", "fahne": "frankreich" }
   },
   "schritte": [
     {

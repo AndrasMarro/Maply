@@ -1,4 +1,5 @@
 import type { Map as MapLibre } from "maplibre-gl";
+import { maleFahne } from "./banner";
 import { BREIT, figur, HOCH, STAND, TIEFE } from "./figuren";
 import type { Punkt } from "./laden";
 import { type Anlage, type Einheit, fortschritt, truppenPfad, type Zug } from "./verlauf";
@@ -14,6 +15,8 @@ export type Szene = {
   anlagen: Anlage[];
   /** So viele Menschen steht ein Block */
   block: number;
+  /** Fuhr schon jemand Pulver mit? Sonst kracht und raucht nichts. */
+  pulver: boolean;
   /** So viele Pixel verdeckt unten das Pult des Films */
   verdeckt: number;
   ende: boolean;
@@ -32,6 +35,18 @@ export const zahlText = (n: number) => n.toLocaleString("de-CH");
 /** «≈ 24’000 Mann», «112 Geschütze» oder nichts bei einem Stab */
 export const staerkeText = (e: Einheit, mann = e.mann) =>
   e.zahl ?? (mann ? `≈ ${zahlText(mann)} Mann` : e.zeichen === "stab" ? "" : "Stärke unbekannt");
+
+/** Diese Figuren schiessen nicht mit Pulver. */
+const STRICH = {
+  hag: ["#54301c", 2.4, "#54301c", 5, 5],
+  bruecke: ["#fffaf0", 9, "#54301c", 4, 5],
+  letzi: ["#7a2f1d", 7, "#fffaf0", 3.5, 8],
+} as const;
+
+export const BLANK = ["spiesser", "ritter", "bogenschuetze"];
+/** So lange tobt ein Gefecht, gemessen in Schrittzeit */
+const VOR = 0.08;
+const NACH = 0.35;
 
 const klemme = (x: number, von = 0, bis = 1) => Math.min(bis, Math.max(von, x));
 const sanft = (x: number) => klemme(x) ** 2 * (3 - 2 * klemme(x));
@@ -83,6 +98,8 @@ export function legeFeld(karte: MapLibre) {
   let g = 1;
   /** Hier steht schon Schrift */
   let schilder: Feld[] = [];
+  /** Wo das Schild jeder Truppe zuletzt stand */
+  const plaetze = new Map<string, string>();
   const pfade = new Map<string, Path2D>();
   const zeichen = (e: Einheit) => {
     const d = truppenPfad(e);
@@ -233,11 +250,12 @@ export function legeFeld(karte: MapLibre) {
     s.restore();
   }
 
-  function rauch(x: number, y: number, r: number, deckkraft: number) {
+  function rauch(x: number, y: number, r: number, deckkraft: number, staub = false) {
     const v = s.createRadialGradient(x, y, 0, x, y, r);
-    v.addColorStop(0, `rgb(244 240 230 / ${deckkraft})`);
-    v.addColorStop(0.6, `rgb(205 197 182 / ${deckkraft * 0.7})`);
-    v.addColorStop(1, "rgb(170 160 143 / 0)");
+    const [hell, dunkel] = staub ? ["214 190 146", "176 148 102"] : ["244 240 230", "205 197 182"];
+    v.addColorStop(0, `rgb(${hell} / ${deckkraft})`);
+    v.addColorStop(0.6, `rgb(${dunkel} / ${deckkraft * 0.7})`);
+    v.addColorStop(1, `rgb(${dunkel} / 0)`);
     s.fillStyle = v;
     s.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
@@ -252,9 +270,29 @@ export function legeFeld(karte: MapLibre) {
     s.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
 
+  /** Wo Klingen aufeinandertreffen, blitzt der Stahl. */
+  function funke(x: number, y: number, r: number) {
+    s.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const [w, weit] = [(i * Math.PI) / 4, i % 2 ? r * 0.28 : r];
+      s.lineTo(x + Math.cos(w) * weit, y + Math.sin(w) * weit);
+    }
+    s.closePath();
+    s.fillStyle = "#fffdf0";
+    s.fill();
+    s.lineWidth = 0.7 * g;
+    s.strokeStyle = "rgb(122 47 29 / 0.8)";
+    s.stroke();
+  }
+
   /** Mauern, Gräben, Palisaden und Brücken im Stil alter Festungspläne */
   function anlage({ art, name, punkte }: Anlage) {
     const p = punkte.map((q) => karte.project(q));
+    if (art === "ort") {
+      schrift(name!, p[0].x, p[0].y, `italic ${15 * g}px ${SCHRIFT}`, "#4d5a2c");
+      const b = s.measureText(name!).width;
+      return void schilder.push({ x: p[0].x - b / 2, y: p[0].y - 9 * g, b, h: 18 * g });
+    }
     const spur = new Spur(p);
     if (spur.laenge < 26) return;
     s.lineJoin = "round";
@@ -301,16 +339,18 @@ export function legeFeld(karte: MapLibre) {
       s.lineWidth = 2.2 * g;
       s.stroke();
     } else {
-      const breite = (art === "hag" ? 5 : 4) * g;
+      // Die Linie, ihre Breite, die Querstriche, deren halbe Länge und Abstand
+      const [linie, dick, quer, halb, abstand] = STRICH[art as keyof typeof STRICH];
+      const breite = halb * g;
       s.beginPath();
       p.forEach((q) => s.lineTo(q.x, q.y));
-      s.strokeStyle = art === "hag" ? "#54301c" : "#fffaf0";
-      s.lineWidth = (art === "hag" ? 2.4 : 9) * g;
+      s.strokeStyle = linie;
+      s.lineWidth = dick * g;
       s.stroke();
-      s.strokeStyle = "#54301c";
+      s.strokeStyle = quer;
       s.lineWidth = 1.7 * g;
       s.beginPath();
-      for (let l = 0; l <= spur.laenge; l += 5 * g) {
+      for (let l = 0; l <= spur.laenge; l += abstand * g) {
         const o = spur.bei(l);
         const [dx, dy] = [-Math.sin(o.w) * breite, Math.cos(o.w) * breite];
         s.moveTo(o.x - dx, o.y - dy);
@@ -374,7 +414,7 @@ export function legeFeld(karte: MapLibre) {
     s.setTransform(dichte, 0, 0, dichte, 0, 0);
     s.clearRect(0, 0, breit, hoch);
     g = klemme(Math.min(breit, hoch * 1.3) / 820, 0.74, 1.5);
-    const { t, uhr, truppen, kaempfe, anlagen, block, verdeckt, ende } = szene;
+    const { t, uhr, truppen, kaempfe, anlagen, block, pulver, verdeckt, ende } = szene;
 
     // Im Film sind Titel und Legende im Weg, dort sucht sich ein Schild einen anderen Platz.
     const { left, top } = flaeche.getBoundingClientRect();
@@ -384,97 +424,241 @@ export function legeFeld(karte: MapLibre) {
     });
     for (const a of anlagen) anlage(a);
 
-    const orte = kaempfe.map((k) => ({ ...k, ...karte.project(k.punkt), tobt: t >= k.wann - 0.08 && t < k.wann + 0.35 && !ende }));
-    const stehend = truppen.map(({ zug, einheit, figur, mann, weicht }) => {
+    const orte = kaempfe.map((k) => ({ ...k, ...karte.project(k.punkt), tobt: t >= k.wann - VOR && t < k.wann + NACH && !ende }));
+
+    // Jeder Verband in Reihen, so gross wie er war
+    const verbaende = truppen.map(({ zug, einheit, figur: art, mann, weicht }) => {
+      const symbol = einheit.zeichen;
+      const einzeln = Boolean(symbol && symbol !== "geschuetz");
+      const zahl = einheit.bloecke ?? (mann ? Math.max(1, Math.round(mann / block)) : 5);
+      const anzahl = einzeln ? 1 : symbol ? Math.min(zahl, 8) : zahl;
+      // Mit Spiess und Halbarte kämpfte man in tiefen Vierecken, mit Gewehren in langen Linien.
+      const tiefe = Math.sqrt(anzahl) * (BLANK.includes(art) ? 0.85 : 0.5);
+      const reihen = anzahl > 5 && !symbol ? Math.max(2, BLANK.includes(art) ? Math.round(tiefe) : Math.ceil(tiefe)) : 1;
+      const [bx, by] = einzeln ? [34, 26] : symbol ? [25, 22] : art === "reiter" || art === "ritter" ? [21, 23] : [18.5, 16.5];
       const spur = new Spur(zug.linie.map((p) => karte.project(p)));
-      const x = fortschritt(zug, t);
-      return { zug, einheit, figur, mann, weicht, spur, x, weit: x * spur.laenge, ort: spur.bei(x * spur.laenge) };
+      return { zug, einheit, art, mann, weicht, symbol, einzeln, anzahl, reihen, spalten: Math.ceil(anzahl / reihen), bx, by, spur, zieht: spur.laenge > 12 * g };
     });
-    for (const { spur, zug, weit } of stehend) pfeil(spur, zug, weit);
+    // Wird es eng, rücken alle Figuren gleich viel zusammen. So bleibt der Vergleich der Stärken richtig.
+    const braucht = verbaende.reduce((summe, v) => summe + v.anzahl * v.bx * v.by * g * g, 0);
+    const f = g * klemme(Math.sqrt((0.13 * breit * (hoch - verdeckt)) / braucht), 0.62, 1);
+
+    /** Wo alle zur Zeit `wann` stehen und wohin sie schauen */
+    const aufstellung = (wann: number) => {
+      const lagen = verbaende.map((v) => {
+        const x = fortschritt(v.zug, wann);
+        const weit = x * v.spur.laenge;
+        // In Marsch hintereinander, vor dem Halt schwenkt die Kolonne zur Linie ein.
+        const linie = v.zieht ? Math.max(sanft(1 - x / 0.14), sanft((x - 0.74) / 0.26)) : 1;
+        return { x, weit, linie, ort: v.spur.bei(weit), dx: 0, dy: 0, front: 0, rx: 0, ry: 0, flucht: sanft((wann - v.weicht) / 0.45) };
+      });
+      const stelle = (l: (typeof lagen)[number]) => ({ x: l.ort.x + l.dx, y: l.ort.y + l.dy });
+      const schaue = () =>
+        lagen.forEach((l, i) => {
+          const v = verbaende[i];
+          const hier = stelle(l);
+          const weite = (n: number) => Math.hypot(stelle(lagen[n]).x - hier.x, stelle(lagen[n]).y - hier.y);
+          const [gegner] = verbaende.flatMap((a, n) => (a.einheit.seite === v.einheit.seite ? [] : [n])).sort((a, b) => weite(a) - weite(b));
+          const ziel = gegner === undefined ? { x: hier.x, y: hier.y - 1 } : stelle(lagen[gegner]);
+          const zumGegner = Math.atan2(ziel.y - hier.y, ziel.x - hier.x);
+          l.front = v.zieht ? dreh(v.spur.richtung(l.weit, 14 * g), zumGegner, sanft((l.x - 0.8) / 0.2) * (l.flucht ? 0 : 1)) : zumGegner;
+          const [b, h] = [(v.spalten * v.bx * f * l.linie) / 2, (v.reihen * v.by * f) / 2];
+          l.rx = Math.max(13 * f, Math.abs(Math.sin(l.front)) * b + Math.abs(Math.cos(l.front)) * h);
+          l.ry = Math.max(11 * f, (Math.abs(Math.cos(l.front)) * b + Math.abs(Math.sin(l.front)) * h) * TIEFE);
+        });
+      schaue();
+      // Verbände, die sich auf der Karte überdecken, machen einander Platz. Wer steht, weicht weniger.
+      for (let runde = 0; runde < 30; runde++) {
+        for (let i = 0; i < lagen.length; i++) {
+          for (let j = i + 1; j < lagen.length; j++) {
+            const [a, b] = [lagen[i], lagen[j]];
+            const [breite, tiefe] = [a.rx + b.rx + 5 * f, a.ry + b.ry + 9 * f];
+            const dx = b.ort.x + b.dx - a.ort.x - a.dx + (j - i) * 0.4;
+            const dy = b.ort.y + b.dy - a.ort.y - a.dy + 0.4;
+            const naehe = Math.hypot(dx / breite, dy / tiefe);
+            if (naehe >= 1) continue;
+            const schub = (1 - naehe) * 0.5;
+            const traege = (n: number) => (verbaende[n].einzeln ? 0.1 : verbaende[n].zieht ? 1 : 0.45);
+            const anteil = traege(i) / (traege(i) + traege(j));
+            const [ux, uy] = [(dx / naehe) * schub, (dy / naehe) * schub];
+            a.dx -= ux * anteil;
+            a.dy -= uy * anteil;
+            b.dx += ux * (1 - anteil);
+            b.dy += uy * (1 - anteil);
+          }
+        }
+      }
+      schaue();
+      return lagen.map((l) => ({ ...l, ort: { ...l.ort, ...stelle(l) } }));
+    };
+    const lagen = aufstellung(t);
+    /** Wer fällt, bleibt liegen, wo er im Gefecht stand. */
+    const imGefecht = kaempfe.map((k) => (t > k.wann ? aufstellung(k.wann + 0.12) : undefined));
+
+    /** Der Platz einer Figur im Verband */
+    const platzVon = (nummer: number, i: number, { ort, front, linie, weit, dx, dy, flucht }: (typeof lagen)[number]): Ort => {
+      const { spalten, reihen, anzahl, spur, bx, by, einzeln, symbol } = verbaende[nummer];
+      if (einzeln) return { ...ort, w: symbol === "schiff" ? front : Math.PI / 2 };
+      const [spalte, reihe] = [i % spalten, Math.floor(i / spalten)];
+      const inReihe = Math.min(spalten, anzahl - reihe * spalten);
+      const n = nummer * 97 + i;
+      // Nicht wie mit dem Lineal: Jede Figur steht ein wenig daneben.
+      const quer = (spalte - (inReihe - 1) / 2) * bx * f + (wuerfel(n + 0.1) - 0.5) * 3 * f;
+      const tief = (reihe - (reihen - 1) / 2) * by * f + (wuerfel(n + 0.2) - 0.5) * 3 * f;
+      const a = { x: ort.x - Math.sin(front) * quer - Math.cos(front) * tief, y: ort.y + (Math.cos(front) * quer - Math.sin(front) * tief) * TIEFE };
+      /** So viele gehen auf dem Marsch nebeneinander */
+      const kolonne = anzahl > 8 ? 4 : 2;
+      const weg = spur.p.length > 1 ? spur.bei(weit - Math.floor(i / kolonne) * by * 1.15 * f) : { x: ort.x - dx, y: ort.y - dy, w: front };
+      const seitlich = ((i % kolonne) - (kolonne - 1) / 2) * bx * f;
+      const m = { x: weg.x + dx - Math.sin(weg.w) * seitlich, y: weg.y + dy + Math.cos(weg.w) * seitlich * TIEFE };
+      const streu = flucht * (14 + 24 * wuerfel(n)) * f;
+      const wohin = wuerfel(n + 0.5) * 2 * Math.PI;
+      return {
+        x: m.x + linie * (a.x - m.x) + Math.cos(wohin) * streu,
+        y: m.y + linie * (a.y - m.y) + Math.sin(wohin) * streu,
+        w: dreh(weg.w, front, linie) + flucht * (wuerfel(n + 0.7) - 0.5) * 2.4,
+      };
+    };
+
+    for (const { spur, zug } of verbaende) pfeil(spur, zug, fortschritt(zug, t) * spur.laenge);
 
     const koerper: Feld[] = [];
     const figuren: { y: number; blass: number; male: () => void }[] = [];
     const feuer: (() => void)[] = [];
     const beschriftung: { ziel: Ort; hoehe: number; zeilen: string[]; farbe: string; unten: boolean; blass: boolean }[] = [];
-    for (const [nummer, { zug, einheit, figur: art, mann, weicht, spur, x, weit, ort }] of stehend.entries()) {
+    for (const [nummer, verband] of verbaende.entries()) {
+      const { zug, einheit, art, mann, symbol, einzeln, anzahl, reihen, spalten, bx, by, spur, zieht, weicht } = verband;
+      const lage = lagen[nummer];
+      const { ort, front, x, weit, linie, flucht, rx, ry } = lage;
       const { farbe } = zug;
-      const gegner = stehend
-        .filter((a) => a.einheit.seite !== einheit.seite)
-        .sort((a, b) => Math.hypot(a.ort.x - ort.x, a.ort.y - ort.y) - Math.hypot(b.ort.x - ort.x, b.ort.y - ort.y))[0];
-      const zumGegner = gegner ? Math.atan2(gegner.ort.y - ort.y, gegner.ort.x - ort.x) : -Math.PI / 2;
-      const zieht = spur.laenge > 12 * g;
-      const flucht = sanft((t - weicht) / 0.45);
-      // In Marsch hintereinander, vor dem Halt schwenkt die Kolonne zur Linie ein.
-      const linie = zieht ? Math.max(sanft(1 - x / 0.14), sanft((x - 0.74) / 0.26)) : 1;
-      const front = zieht ? dreh(spur.richtung(weit, 14 * g), zumGegner, sanft((x - 0.8) / 0.2) * (flucht ? 0 : 1)) : zumGegner;
-      const kampf = orte.find((k) => k.tobt && Math.hypot(k.x - ort.x, k.y - ort.y) < 120 * g);
-      const symbol = einheit.zeichen;
-      const blass = 1 - 0.5 * flucht;
-      let tiefe = 14 * g;
+      const bekannt = einzeln || mann !== undefined || einheit.zahl !== undefined;
+      const blass = 1 - 0.45 * flucht;
+      const blank = BLANK.includes(art);
+      const beritten = art === "reiter" || art === "ritter";
+      /** Das Gefecht, in dem der Verband steckt */
+      const nummerK = orte.findIndex((k, n) => {
+        const da = imGefecht[n]?.[nummer].ort ?? ort;
+        return (k.tobt || t > k.wann) && Math.hypot(k.x - da.x, k.y - da.y) < 120 * g + Math.max(rx, ry) / 2;
+      });
+      const kampf = orte[nummerK];
+      /** 0 steht, 1 ist volles Tempo */
+      const tempo = zieht && x > 0 && x < 1 ? 4 * x * (1 - x) : 0;
+      const feind = lagen.filter((_, n) => verbaende[n].einheit.seite !== einheit.seite).sort((a, b) => Math.hypot(a.ort.x - ort.x, a.ort.y - ort.y) - Math.hypot(b.ort.x - ort.x, b.ort.y - ort.y))[0];
 
-      if (symbol && symbol !== "geschuetz") {
-        tiefe = 17 * g;
-        const platz = { ...ort, w: symbol === "schiff" ? front : Math.PI / 2 };
-        const male = () => stelleAuf(platz, art, einheit.seite, true, 5 * g) || siegel(ort, einheit, farbe, 27 * g);
-        figuren.push({ y: ort.y, blass, male });
-      } else {
-        const bekannt = mann !== undefined || einheit.zahl !== undefined;
-        const zahl = einheit.bloecke ?? (mann ? Math.max(1, Math.round(mann / block)) : 5);
-        const anzahl = symbol ? Math.min(zahl, 8) : zahl;
-        const reihen = anzahl > 14 ? 3 : anzahl > 5 && !symbol ? 2 : 1;
-        const spalten = Math.ceil(anzahl / reihen);
-        /** So viele gehen auf dem Marsch nebeneinander */
-        const kolonne = anzahl > 8 ? 4 : 2;
-        const [bx, by] = symbol ? [25 * g, 22 * g] : einheit.reiter ? [20 * g, 22 * g] : [18.5 * g, 16.5 * g];
-        tiefe = (reihen * by) / 2 + 6 * g;
-        for (let i = 0; i < anzahl; i++) {
-          const [spalte, reihe] = [i % spalten, Math.floor(i / spalten)];
-          const inReihe = Math.min(spalten, anzahl - reihe * spalten);
-          const quer = (spalte - (inReihe - 1) / 2) * bx;
-          const tief = (reihe - (reihen - 1) / 2) * by;
-          const a: Ort = {
-            x: ort.x - Math.sin(front) * quer - Math.cos(front) * tief,
-            y: ort.y + (Math.cos(front) * quer - Math.sin(front) * tief) * TIEFE,
-            w: front,
-          };
-          const hinten = spur.p.length > 1 ? spur.bei(weit - Math.floor(i / kolonne) * by * 1.15) : ort;
-          const w = Number.isNaN(hinten.w) ? front : hinten.w;
-          const seitlich = ((i % kolonne) - (kolonne - 1) / 2) * bx;
-          const m = { x: hinten.x - Math.sin(w) * seitlich, y: hinten.y + Math.cos(w) * seitlich * TIEFE };
-          const n = nummer * 97 + i;
-          const streu = flucht * (14 + 24 * wuerfel(n)) * g;
-          const wohin = wuerfel(n + 0.5) * 2 * Math.PI;
-          const platz: Ort = {
-            x: m.x + linie * (a.x - m.x) + Math.cos(wohin) * streu,
-            y: m.y + linie * (a.y - m.y) + Math.sin(wohin) * streu,
-            w: dreh(w, a.w, linie) + flucht * (wuerfel(n + 0.7) - 0.5) * 2.4,
-          };
-          const male = () => {
-            if (stelleAuf(platz, art, einheit.seite, bekannt, 4 * g)) return;
-            if (symbol) siegel(platz, einheit, farbe, 20 * g, front);
-            else baustein(platz, einheit, farbe, bekannt);
-          };
-          figuren.push({ y: platz.y, blass, male });
-          // Die vorderste Reihe feuert, solange gekämpft wird.
-          if (kampf && reihe === 0 && !flucht) {
-            const takt = rest(uhr * 0.55 + wuerfel(n + 0.3));
-            // Die Mündung liegt über dem Boden.
-            const vorn = (d: number) => [platz.x + Math.cos(front) * d, platz.y + Math.sin(front) * d * TIEFE - 10 * g] as const;
-            if (takt < 0.09 && !einheit.reiter) feuer.push(() => blitz(...vorn(12 * g), (symbol ? 11 : 6) * g));
-            else if (takt < 0.6 && !einheit.reiter)
-              feuer.push(() => rauch(...vorn((13 + 16 * takt) * g), (5 + 13 * takt) * g, 0.8 * (0.6 - takt) * (1 / 0.6)));
-          }
-        }
-        // So breit steht die Truppe wirklich da, damit kein Schild darauf liegt.
-        const halb = Math.max(tiefe, (linie * spalten * bx * Math.abs(Math.sin(front))) / 2);
-        const hoehe = Math.max(tiefe, (linie * spalten * bx * Math.abs(Math.cos(front)) * TIEFE) / 2);
-        tiefe = hoehe;
-        koerper.push({ x: ort.x - halb, y: ort.y - hoehe - KOPF * g, b: 2 * halb, h: 2 * hoehe + KOPF * g });
+      // Die Grundfläche hält den Verband zusammen, der dicke Strich ist die Front.
+      if (!einzeln && linie > 0.5 && flucht < 0.5) {
+        const [b, h] = [(spalten * bx * f) / 2 + 3 * f, (reihen * by * f) / 2 + 3 * f];
+        const ecke = (quer: number, tief: number) =>
+          [ort.x - Math.sin(front) * quer - Math.cos(front) * tief, ort.y + (Math.cos(front) * quer - Math.sin(front) * tief) * TIEFE] as const;
+        s.globalAlpha = (linie - 0.5) * 2 * (1 - 2 * flucht);
+        s.beginPath();
+        for (const e of [ecke(-b, -h), ecke(b, -h), ecke(b, h), ecke(-b, h)]) s.lineTo(...e);
+        s.closePath();
+        s.fillStyle = `${farbe}2e`;
+        s.fill();
+        s.beginPath();
+        s.moveTo(...ecke(-b, -h));
+        s.lineTo(...ecke(b, -h));
+        s.lineCap = "round";
+        s.lineWidth = 3 * f;
+        s.strokeStyle = farbe;
+        s.stroke();
+        s.globalAlpha = 1;
       }
-      if (symbol && symbol !== "geschuetz") koerper.push({ x: ort.x - tiefe, y: ort.y - tiefe - KOPF * g, b: 2 * tiefe, h: 2 * tiefe + KOPF * g });
+
+      // Wer schnell unterwegs ist, zieht Staub hinter sich her.
+      if (tempo > 0.15 && !einzeln) {
+        const laenge = Math.ceil(anzahl / (anzahl > 8 ? 4 : 2)) * by * f;
+        for (let n = 0; n < (beritten ? 7 : 3); n++) {
+          const alter = rest(uhr * 0.45 + n / (beritten ? 7 : 3));
+          const o = spur.bei(Math.max(0, weit - laenge * (0.5 + 0.5 * wuerfel(n)) - alter * 26 * f));
+          rauch(o.x + lage.dx + (wuerfel(n + nummer) - 0.5) * 22 * f, o.y + lage.dy - alter * 7 * f, (5 + 13 * alter) * f, 0.5 * tempo * (1 - alter), true);
+        }
+      }
+
+      for (let i = 0; i < anzahl; i++) {
+        const n = nummer * 97 + i;
+        const platz = platzVon(nummer, i, lage);
+        const reihe = Math.floor(i / spalten);
+        // Beim Verlierer liegt nach dem Gefecht jede vierte Figur, beim Sieger bleibt es bei einzelnen.
+        const faellt = kampf && !symbol && wuerfel(n + 0.9) < (weicht < Infinity ? 0.26 : 0.07) && t > kampf.wann + 0.05 + 0.3 * wuerfel(n + 0.6);
+        if (faellt) {
+          const da = platzVon(nummer, i, imGefecht[nummerK]?.[nummer] ?? lage);
+          const kippt = klemme((t - kampf.wann - 0.05 - 0.3 * wuerfel(n + 0.6)) / 0.05);
+          const male = () => {
+            s.save();
+            s.translate(da.x, da.y);
+            s.rotate((wuerfel(n + 0.8) < 0.5 ? -1 : 1) * 1.45 * kippt);
+            if (!stelleAuf({ x: 0, y: 0, w: da.w }, art, einheit.seite, bekannt, 3.7 * f)) baustein({ x: 0, y: 0, w: da.w }, einheit, farbe, bekannt);
+            s.restore();
+          };
+          // Gefallene liegen unter allen, die noch stehen.
+          figuren.push({ y: da.y - 1e4, blass: 1 - 0.4 * kippt, male });
+          continue;
+        }
+        const haelt = kampf?.tobt && !flucht;
+        // Fussvolk wippt im Schritt, Pferde springen im Galopp.
+        const sprung = einzeln || symbol ? 0 : Math.abs(Math.sin(Math.PI * (uhr * (beritten ? 1.4 : 1.9) + wuerfel(n)))) * (beritten ? 4.5 : 2) * f * Math.min(1, tempo * 1.6 + flucht * (t < 1 ? 1 : 0));
+        // Im Nahkampf stösst die vorderste Reihe vor und weicht wieder.
+        const stoss = haelt && blank && art !== "bogenschuetze" && reihe === 0 ? Math.max(0, Math.sin(uhr * 3.2 + wuerfel(n) * 7)) ** 2 * 7 * f : 0;
+        const steht: Ort = { x: platz.x + Math.cos(front) * stoss, y: platz.y + Math.sin(front) * stoss * TIEFE - sprung, w: platz.w };
+        const male = () => {
+          if (stelleAuf(steht, art, einheit.seite, bekannt, (einzeln ? 5 : 4) * f)) return;
+          if (symbol) siegel(steht, einheit, farbe, (einzeln ? 27 : 20) * f, front);
+          else baustein(steht, einheit, farbe, bekannt);
+        };
+        figuren.push({ y: platz.y, blass, male });
+        if (!haelt || reihe > 0 || einzeln) continue;
+        const takt = rest(uhr * 0.55 + wuerfel(n + 0.3));
+        if (art === "bogenschuetze") {
+          // Pfeile fliegen im Bogen hinüber.
+          if (takt > 0.6 || !feind) continue;
+          const auf = (q: number) => [platz.x + (feind.ort.x - platz.x) * q, platz.y - 12 * f + (feind.ort.y - platz.y) * q - Math.sin(q * Math.PI) * 34 * f] as const;
+          feuer.push(() => {
+            s.beginPath();
+            s.moveTo(...auf(takt / 0.6));
+            s.lineTo(...auf(Math.min(1, takt / 0.6 + 0.09)));
+            s.lineWidth = 1.3 * f;
+            s.strokeStyle = TINTE;
+            s.stroke();
+          });
+        } else if (blank) {
+          if (stoss > 5.5 * f && wuerfel(Math.floor(uhr * 3) + n) < 0.5)
+            feuer.push(() => funke(steht.x + Math.cos(front) * 13 * f, steht.y + Math.sin(front) * 13 * f * TIEFE - 13 * f, 4.5 * f));
+        } else if (!beritten) {
+          // Die vorderste Reihe feuert, die Mündung liegt über dem Boden.
+          const vorn = (d: number) => [platz.x + Math.cos(front) * d, platz.y + Math.sin(front) * d * TIEFE - 10 * f] as const;
+          if (takt < 0.09) feuer.push(() => blitz(...vorn(12 * f), (symbol ? 11 : 6) * f));
+          else if (takt < 0.6) feuer.push(() => rauch(...vorn((13 + 16 * takt) * f), (5 + 13 * takt) * f, 0.8 * (0.6 - takt) * (1 / 0.6)));
+        }
+      }
+
+      // Das Banner steht hinter der Mitte. Auf der Flucht fällt es.
+      const { fahne } = einheit;
+      if (fahne && flucht < 0.6) {
+        const tief = einzeln ? 0 : (linie * reihen * by * f) / 2 + 2 * f;
+        const fuss = { x: ort.x - Math.cos(front) * tief + (einzeln ? 15 * f : 0), y: ort.y - Math.sin(front) * tief * TIEFE };
+        figuren.push({
+          y: fuss.y,
+          blass: 1 - flucht,
+          male: () => {
+            const [breite, mast] = [19 * f, 39 * f];
+            s.beginPath();
+            s.moveTo(fuss.x, fuss.y);
+            s.lineTo(fuss.x, fuss.y - mast);
+            s.lineCap = "round";
+            s.lineWidth = 2 * f;
+            s.strokeStyle = "#3a2614";
+            s.stroke();
+            maleFahne(s, fahne, fuss.x, fuss.y - mast, breite);
+          },
+        });
+      }
+      const mast = fahne && flucht < 0.6 ? 24 * f : 0;
+      koerper.push({ x: ort.x - rx, y: ort.y - ry - KOPF * f - mast, b: 2 * rx, h: 2 * ry + KOPF * f + mast });
       beschriftung.push({
         ziel: ort,
-        hoehe: tiefe,
+        hoehe: ry,
         zeilen: [einheit.name, staerkeText(einheit, mann)].filter(Boolean),
         farbe,
         unten: einheit.seite === 1,
@@ -489,24 +673,26 @@ export function legeFeld(karte: MapLibre) {
         male();
       }
       s.globalAlpha = 1;
-      for (const f of feuer) f();
+      for (const male of feuer) male();
     }
 
     for (const [i, { x, y, tobt, wann, name }] of orte.entries()) {
       if (tobt) {
-        for (let n = 0; n < 16; n++) {
+        for (let n = 0; n < (pulver ? 16 : 9); n++) {
           const alter = rest(uhr * 0.32 + wuerfel(i * 31 + n));
           const [w, weit] = [wuerfel(i * 17 + n + 0.2) * 7, (8 + 38 * wuerfel(n + 0.4)) * g];
-          rauch(x + Math.cos(w) * weit, y + Math.sin(w) * weit * 0.7 - alter * 16 * g, (7 + 22 * alter) * g, 0.75 * (1 - alter));
+          rauch(x + Math.cos(w) * weit, y + Math.sin(w) * weit * 0.7 - alter * 16 * g, (7 + 22 * alter) * g, (pulver ? 0.75 : 0.4) * (1 - alter), !pulver);
         }
         for (let n = 0; n < 6; n++) {
           const takt = Math.floor(uhr * 5 + n * 1.7);
           if (wuerfel(takt * 3.1 + n) < 0.4) {
-            blitz(x + (wuerfel(takt + n) - 0.5) * 70 * g, y + (wuerfel(takt + n + 0.5) - 0.5) * 46 * g, (4 + 6 * wuerfel(takt)) * g);
+            const da = [x + (wuerfel(takt + n) - 0.5) * 70 * g, y + (wuerfel(takt + n + 0.5) - 0.5) * 46 * g] as const;
+            if (pulver) blitz(...da, (4 + 6 * wuerfel(takt)) * g);
+            else funke(...da, (3 + 4 * wuerfel(takt)) * g);
           }
         }
       }
-      if (t < wann - 0.08) continue;
+      if (t < wann - VOR) continue;
       schwerter(x, y, tobt ? 1 + 0.12 * Math.sin(uhr * 14) : 1);
       const art = `italic 700 ${14.5 * g}px ${SCHRIFT}`;
       s.font = art;
@@ -516,24 +702,31 @@ export function legeFeld(karte: MapLibre) {
     }
 
     // Schilder suchen sich den nächsten freien Platz: Die eine Seite zuerst oben, die andere zuerst unten.
-    const stoert = (a: Feld, b: Feld) => a.x < b.x + b.b && b.x < a.x + a.b && a.y < b.y + b.h && b.y < a.y + a.h;
+    const deckt = (a: Feld, b: Feld) =>
+      Math.max(0, Math.min(a.x + a.b, b.x + b.b) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const zuletzt: (() => void)[] = [];
     for (const { ziel, hoehe, zeilen, farbe, unten, blass } of beschriftung) {
       s.font = `700 ${13.5 * g}px ${SCHRIFT}`;
       const b = Math.max(...zeilen.map((z) => s.measureText(z).width * (z === zeilen[0] ? 1 : 0.88))) + 17 * g;
       const h = (zeilen.length > 1 ? 36 : 22) * g;
       if (ziel.x < -b || ziel.y < -h || ziel.x > breit + b || ziel.y > hoch + h) continue;
-      let platz: Feld | undefined;
-      for (let stufe = 0; stufe < 9 && !platz; stufe++) {
-        for (const oben of unten ? [false, true] : [true, false]) {
-          for (const seite of [0, 0.55, -0.55]) {
+      // Der beste Platz verdeckt nichts und liegt nahe. Wo das Schild schon stand, bleibt es möglichst.
+      let platz: Feld = { x: ziel.x - b / 2, y: ziel.y - hoehe - h - (9 + KOPF) * g, b, h };
+      let [kosten, wahl] = [Infinity, ""];
+      for (let stufe = 0; stufe < 9; stufe++) {
+        for (const oben of [true, false]) {
+          for (const seite of [0, 0.55, -0.55, 1, -1]) {
             const abstand = hoehe + (9 + stufe * 15 + (oben ? KOPF : 0)) * g;
             const feld = { x: klemme(ziel.x - b / 2 + seite * b, 6, breit - b - 6), y: oben ? ziel.y - abstand - h : ziel.y + abstand, b, h };
-            if (!platz && feld.y + h < hoch - verdeckt && ![...schilder, ...koerper].some((f) => stoert(feld, f))) platz = feld;
+            if (feld.y < 0 || feld.y + h > hoch - verdeckt) continue;
+            const hier = `${stufe} ${oben} ${seite}`;
+            const flaeche_ = [...schilder, ...koerper].reduce((summe, f) => summe + deckt(feld, f), 0);
+            const preis = flaeche_ * 2 + (stufe * 30 + Math.abs(seite) * 25 + (oben === unten ? 20 : 0) - (hier === plaetze.get(zeilen[0]) ? 45 : 0)) * g;
+            if (preis < kosten) [platz, kosten, wahl] = [feld, preis, hier];
           }
         }
       }
-      platz ??= { x: ziel.x - b / 2, y: ziel.y - hoehe - h - (9 + KOPF) * g, b, h };
+      plaetze.set(zeilen[0], wahl);
       schilder.push(platz);
       const { x, y } = platz;
       zuletzt.push(() => zettel({ x, y, b, h }, zeilen, farbe, blass));
