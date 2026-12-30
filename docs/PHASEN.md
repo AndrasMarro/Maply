@@ -372,7 +372,9 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Alle 17 Schlachten neu gezeichnet: Banner, tiefe Vierecke mit Spiess und Halbarte, lange Linien mit Gewehren, Staub, Gefallene, eine Kamera, die zum Gefecht heranfährt (`web/src/schlachtfeld.ts`)
 - [x] Neue Figuren: Ritter und Bogenschütze (`blender/build_models.py`), Banner von Hand gezeichnet (`web/src/banner.ts`)
 - [x] Truppen stehen nicht mehr ineinander, und Schilder verdecken einander nicht
-- [x] GitHub klickt jeden Stand in Safari, auf dem iPhone, in Brave, Edge, Chrome und Firefox durch (`web/tests/browser.mjs`)
+- [x] GitHub klickt jeden Stand in Chrome, Edge, Brave und Firefox durch (`web/tests/browser.mjs`), alle zehn Prüfungen sind gut
+- [ ] Neue Schlachten in Safari prüfen. Der Stand von Phase 16 lief dort fehlerfrei, danach fand sich bei GitHub kein Mac mehr, der zeichnen konnte.
+- [ ] iPhone prüfen. Der Simulator auf GitHub startet nicht zuverlässig oder hat kein WebGL2, es braucht ein echtes Gerät.
 
 **Fertig, wenn:** du beim Denkmal auf dem Bramberg die Schlacht bei Laupen startest und der Browser-Test überall grün ist.
 
