@@ -1,7 +1,7 @@
 {
   "spruch": "Die reichste Beute aller Zeiten",
-  "einleitung": "Karl der Kühne, Herzog von Burgund, will die Waadt zurück, die ihm die Eidgenossen weggenommen haben. Im Februar 1476 zieht er mit rund 20’000 Mann vor Grandson am Neuenburgersee. Die Eidgenossen brauchen lange, bis sie ein Heer beisammen haben.",
-  "ausgang": "Beide Seiten verlieren nur wenige Leute, aber Karl verliert sein ganzes Lager: 419 Geschütze, Zelte, Gold, Silber und Edelsteine. Teile der Beute liegen heute in Schweizer Museen. Schon im Juni treffen sich beide Heere bei Murten wieder.",
+  "einleitung": "Bern und Freiburg haben in der Waadt Städte besetzt, die Burgund und dem verbündeten Savoyen gehören. Karl der Kühne, Herzog von Burgund, will sie zurückholen und zieht im Februar 1476 mit rund 20’000 Mann vor Grandson am Neuenburgersee. Die Eidgenossen brauchen lange, bis sie ein Heer beisammen haben.",
+  "ausgang": "Beide Seiten verlieren nur wenige Leute, aber Karl verliert sein ganzes Lager: 419 Geschütze, Zelte, Gold, Silber und Edelsteine. Kostbare Wandteppiche daraus hängen heute im Historischen Museum in Bern. Schon im Juni treffen sich beide Heere bei Murten wieder.",
   "ergebnis": { "text": "Karls Heer läuft davon", "seite": 0 },
   "seiten": ["Eidgenossen und Verbündete", "Burgunder"],
   "quellen": { "wiki": { "name": "Wikipedia: Schlacht bei Grandson", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Grandson" } },

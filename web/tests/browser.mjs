@@ -199,6 +199,13 @@ const PRUEFUNGEN = {
   },
 };
 
+/** Probe auf einer Seite ohne Maply: Manche Macs von GitHub zeichnen gar nichts, nicht einmal Text. */
+async function zeichnet() {
+  await ruf("/url", { url: `${ADRESSE}leer` });
+  return js(`try { return [document.createElement("canvas"), new OffscreenCanvas(8, 8)].every((k) => {
+    k.width = k.height = 8; const s = k.getContext("2d"); s.fillRect(0, 0, 8, 8); return s.getImageData(1, 1, 1, 1).data[3] === 255; }); } catch { return false; }`);
+}
+
 const ergebnis = {};
 try {
   for (let i = 0; ; i++) {
@@ -207,9 +214,17 @@ try {
   // Der iPhone-Simulator braucht manchmal mehrere Anläufe.
   const oeffneSitzung = (mal) => ruf("/session", { capabilities: { alwaysMatch: { ...will, timeouts: { pageLoad: 45_000 } } } }, "POST", 300_000)
     .catch((e) => { if (mal === 1) throw e; console.log("noch einmal:", e.message.slice(0, 120)); return warte(5000).then(() => oeffneSitzung(mal - 1)); });
-  const { sessionId, capabilities } = await oeffneSitzung(handy ? 5 : 1);
-  sitzung = `/session/${sessionId}`;
-  console.log(capabilities.browserName, capabilities.browserVersion, capabilities.platformName);
+  for (let mal = 1; ; mal++) {
+    const { sessionId, capabilities } = await oeffneSitzung(handy ? 5 : 1);
+    sitzung = `/session/${sessionId}`;
+    console.log(capabilities.browserName, capabilities.browserVersion, capabilities.platformName);
+    if (await zeichnet()) break;
+    console.log("Der Browser zeichnet nicht einmal auf einer leeren Seite, das liegt am Rechner und nicht an Maply.");
+    if (mal === 3) throw new Error("Dieser Rechner kann nicht zeichnen");
+    await ruf("", undefined, "DELETE");
+    sitzung = "";
+    await warte(5000);
+  }
   if (name === "safari") await ruf("/window/rect", { width: 1280, height: 860 });
   for (const [was, pruefe] of Object.entries(PRUEFUNGEN)) {
     let gut = true, text;

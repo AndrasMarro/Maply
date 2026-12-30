@@ -50,11 +50,11 @@ jobs:
         include:
           - { browser: safari, rechner: macos-latest }
           - { browser: iphone, rechner: macos-latest }
-          - { browser: brave, rechner: macos-latest }
           - { browser: edge, rechner: windows-latest }
-          # Die Linux-Rechner von GitHub haben weder WebGL2 noch Ton.
+          # Die Linux-Rechner von GitHub haben weder WebGL2 noch Ton, und Macs sind knapp.
           - { browser: chrome, rechner: windows-latest }
-          - { browser: firefox, rechner: macos-latest }
+          - { browser: brave, rechner: windows-latest }
+          - { browser: firefox, rechner: windows-latest }
     name: ${{ matrix.browser }}
     runs-on: ${{ matrix.rechner }}
     timeout-minutes: 25
@@ -83,8 +83,8 @@ jobs:
           sleep 20
       - if: matrix.browser == 'brave'
         run: |
-          brew install --cask brave-browser
-          echo "BRAVE=/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" >> "$GITHUB_ENV"
+          choco install brave --yes --no-progress
+          echo "BRAVE=C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe" >> "$GITHUB_ENV"
       - run: node tests/browser.mjs ${{ matrix.browser }}
       - if: always()
         uses: actions/upload-artifact@v7

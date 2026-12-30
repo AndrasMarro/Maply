@@ -1,7 +1,7 @@
 {
   "spruch": "Bern gegen fast alle Nachbarn",
   "einleitung": "Bern wächst und kauft oder erobert Burg um Burg. Das macht den Grafen im Umland Angst, und auch Freiburg fühlt sich bedroht. Gemeinsam wollen sie die junge Stadt stoppen und schliessen das bernische Laupen ein.",
-  "ausgang": "Auf der Seite Freiburgs und des Adels sterben 1000 bis 1500 Menschen, darunter drei Grafen und der Freiburger Schultheiss. 1340 vermittelt Agnes von Ungarn den Frieden. 1353 tritt Bern dem Bund der Eidgenossen bei. Die Berner, die in den Wald gerannt waren, nannte man danach spöttisch «Forster». An die Schlacht erinnert das Denkmal auf dem Bramberg.",
+  "ausgang": "Auf der Seite Freiburgs und des Adels sterben 1000 bis 1500 Menschen, darunter die Anführer Rudolf von Nidau und Gerhard von Valangin und der Freiburger Schultheiss. 1340 vermittelt Agnes von Ungarn den Frieden. 1353 tritt Bern dem Bund der Eidgenossen bei. Die Berner, die in den Wald gerannt waren, nannte man danach spöttisch «Forster». An die Schlacht erinnert das Denkmal auf dem Bramberg.",
   "ergebnis": { "text": "Bern gewinnt, Laupen ist frei", "seite": 0 },
   "seiten": ["Berner und Verbündete", "Freiburger und Adel"],
   "quellen": {
