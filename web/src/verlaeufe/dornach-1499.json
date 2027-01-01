@@ -1,0 +1,133 @@
+{
+  "spruch": "Überfall auf ein Heer im Zeltlager",
+  "einleitung": "Im Schwabenkrieg kämpfen die Eidgenossen gegen König Maximilian und den Schwäbischen Bund. Graf Heinrich von Fürstenberg soll das Solothurner Schloss Dorneck nehmen, von dort steht der Weg ins Aaretal offen. Der Vogt Benedikt Hugi schickt Boten um Hilfe.",
+  "ausgang": "Rund 4000 Mann auf Maximilians Seite sterben, dazu 600 bis 900 Eidgenossen. Die Familien der gefallenen Adligen bitten vergeblich um die Toten. Zwei Monate später wird in Basel Frieden geschlossen. Das Schloss ist heute eine Ruine, die man frei besichtigen kann.",
+  "ergebnis": { "text": "Das Heer der Schwaben zieht sich zurück", "seite": 0 },
+  "seiten": ["Eidgenossen", "Schwäbischer Bund und Habsburg"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht bei Dornach", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Dornach" },
+    "wikien": { "name": "Wikipedia (englisch): Battle of Dornach", "url": "https://en.wikipedia.org/wiki/Battle_of_Dornach" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Dornach, Schlacht bei", "url": "https://hls-dhs-dss.ch/de/articles/008891" }
+  },
+  "heere": {
+    "mann": [6000, 15500],
+    "block": 500,
+    "text": "Die englische Wikipedia nennt 15’000 bis 16’000 Mann unter Fürstenberg und 5000 Eidgenossen, zu denen am Abend 1000 weitere kommen. Die Aufteilung auf die Truppen ist geschätzt.",
+    "quellen": ["wikien", "wiki"]
+  },
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "hugi": { "name": "Schloss Dorneck", "seite": 0, "zahl": "kleine Besatzung", "bloecke": 1, "staerke": "unter Vogt Benedikt Hugi", "zeichen": "festung", "fahne": "SO" },
+    "berner": { "name": "Berner und Solothurner", "seite": 0, "mann": 3500, "staerke": "Zahl geschätzt", "fahne": "BE" },
+    "zuercher": { "name": "Zürcher", "seite": 0, "mann": 1500, "staerke": "Zahl geschätzt", "fahne": "ZH" },
+    "luzerner": { "name": "Luzerner und Zuger", "seite": 0, "mann": 1000, "staerke": "treffen erst am Abend ein", "fahne": "LU" },
+    "fuerstenberg": { "name": "Fürstenberg", "seite": 1, "mann": 12500, "staerke": "im Lager zwischen Dornach und Arlesheim, Zahl geschätzt", "fahne": "kaiser" },
+    "garde": {
+      "name": "Welsche Garde",
+      "seite": 1,
+      "mann": 3000,
+      "staerke": "Reiter, im Quartier in Reinach, Zahl geschätzt",
+      "reiter": true,
+      "figur": "ritter",
+      "fahne": "burgund"
+    },
+    "geschuetz": { "name": "Geschütz", "seite": 1, "zahl": "ein Geschütz", "bloecke": 1, "staerke": "beschiesst das Schloss", "zeichen": "geschuetz" }
+  },
+  "schritte": [
+    {
+      "zeit": "19. bis 21. Juli",
+      "von": "1499-07-19T08:00",
+      "bis": "1499-07-21T20:00",
+      "titel": "Fürstenberg kommt ins Birstal",
+      "text": "Aus dem Sundgau zieht das Heer ins Birstal und besetzt die Brücke von Dornachbrugg. Am Abend des 21. Juli steht zwischen Dornach und Arlesheim ein grosses Zeltlager, die Reiter liegen drüben in Reinach. Hugi hat seine Boten längst losgeschickt.",
+      "ungefaehr": "Der Anmarsch ist geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "32.01",
+      "wege": {
+        "hugi": [[7.6275, 47.48]],
+        "fuerstenberg": [[7.47, 47.515], [7.55, 47.505], [7.5935, 47.4965], [7.6085, 47.488], [7.6165, 47.4895]],
+        "garde": [[7.465, 47.52], [7.55, 47.507], [7.5935, 47.4965]],
+        "geschuetz": [[7.47, 47.515], [7.55, 47.505], [7.5935, 47.4965], [7.6085, 47.488], [7.6195, 47.4822]]
+      }
+    },
+    {
+      "zeit": "22. Juli, Vormittag",
+      "von": "1499-07-22T06:00",
+      "bis": "1499-07-22T13:00",
+      "titel": "Blick von oben ins Lager",
+      "text": "Ein einzelnes Geschütz beschiesst das Schloss, der Rest des Heeres ruht bei den Zelten, manche baden in der Birs. Vom Gempenstollen aus sehen Berner und Solothurner alles. Noch sind sie zu wenige und warten auf die Zürcher.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki", "wikien"],
+      "wanderung": "32.06",
+      "wege": {
+        "hugi": [[7.6275, 47.48]],
+        "fuerstenberg": [[7.6165, 47.4895]],
+        "garde": [[7.5935, 47.4965]],
+        "geschuetz": [[7.6195, 47.4822]],
+        "berner": [[7.7332, 47.4848], [7.693, 47.476], [7.6614, 47.4748], [7.648, 47.4785]],
+        "zuercher": [[7.74, 47.483], [7.693, 47.476], [7.664, 47.4745], [7.6525, 47.4775]]
+      },
+      "takt": { "berner": [0, 0.6], "zuercher": [0.4, 1] },
+      "kaempfe": [{"name": "Schloss Dorneck", "punkt": [7.6262, 47.4803]}]
+    },
+    {
+      "zeit": "22. Juli, Nachmittag",
+      "von": "1499-07-22T14:00",
+      "bis": "1499-07-22T15:30",
+      "titel": "Angriff aus dem Dickicht",
+      "text": "Ortskundige Solothurner führen die Eidgenossen durch das Unterholz bis vor das Lager. Der Überfall gelingt vollständig. Unter den ersten Toten ist Fürstenberg selbst.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "hugi": [[7.6275, 47.48]],
+        "geschuetz": [[7.6195, 47.4822]],
+        "berner": [[7.648, 47.4785], [7.637, 47.484], [7.6215, 47.4873]],
+        "zuercher": [[7.6525, 47.4775], [7.64, 47.4865], [7.6225, 47.4915]],
+        "fuerstenberg": [[7.6165, 47.4895]],
+        "garde": [[7.5935, 47.4965]]
+      },
+      "takt": { "berner": [0, 0.6], "zuercher": [0, 0.65] },
+      "geschlagen": ["fuerstenberg"],
+      "kaempfe": [{"name": "Lager", "punkt": [7.619, 47.4893]}]
+    },
+    {
+      "zeit": "22. Juli, später Nachmittag",
+      "von": "1499-07-22T15:30",
+      "bis": "1499-07-22T19:00",
+      "titel": "Zu weit vorgeprescht",
+      "text": "Die Vorhut stürmt immer weiter in die Ebene. Da greift aus Reinach die Welsche Garde ein, und auch die Schwaben sammeln sich wieder. Stundenlang geht es hin und her, dann müssen die Eidgenossen Richtung Schloss zurück.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "hugi": [[7.6275, 47.48]],
+        "berner": [[7.6215, 47.4873], [7.6135, 47.489], [7.615, 47.488], [7.6225, 47.4825]],
+        "zuercher": [[7.6225, 47.4915], [7.615, 47.4915], [7.617, 47.4895], [7.6245, 47.485]],
+        "fuerstenberg": [[7.6165, 47.4895], [7.609, 47.4905], [7.612, 47.488], [7.618, 47.485]],
+        "garde": [[7.5935, 47.4965], [7.606, 47.4915], [7.614, 47.4905], [7.62, 47.488]],
+        "luzerner": [[7.642, 47.499], [7.633, 47.4975], [7.623, 47.4965]]
+      },
+      "kaempfe": [{"name": "Ebene bei Dornach", "punkt": [7.6155, 47.4885]}]
+    },
+    {
+      "zeit": "22. Juli, 19 Uhr",
+      "von": "1499-07-22T19:00",
+      "bis": "1499-07-22T21:00",
+      "titel": "Hörner aus Arlesheim",
+      "text": "Es dämmert schon fast, da tauchen von Arlesheim her 1000 Luzerner und Zuger auf, mit Hörnern und Geschrei. Damit hat niemand mehr gerechnet. Das Heer der Schwaben zieht über die Birs ab und lässt Zelte, Geschütze und die Kriegskasse zurück.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki", "wikien"],
+      "wanderung": "32.01",
+      "wege": {
+        "hugi": [[7.6275, 47.48]],
+        "luzerner": [[7.623, 47.4965], [7.6195, 47.4905]],
+        "berner": [[7.6225, 47.4825], [7.6165, 47.4855]],
+        "zuercher": [[7.6245, 47.485], [7.6185, 47.4872]],
+        "fuerstenberg": [[7.618, 47.485], [7.609, 47.4882], [7.596, 47.492], [7.585, 47.495]],
+        "garde": [[7.62, 47.488], [7.6095, 47.4887], [7.5935, 47.4965], [7.583, 47.4985]]
+      },
+      "takt": { "luzerner": [0, 0.3], "berner": [0.25, 0.55], "zuercher": [0.25, 0.55], "fuerstenberg": [0.3, 1], "garde": [0.3, 1] },
+      "geschlagen": ["fuerstenberg"],
+      "kaempfe": [{"name": "Birsebene", "punkt": [7.618, 47.4882]}]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "spruch": "Der Tag, an dem ein Herzog fiel",
+  "einleitung": "Luzern hat sich mitten im Frieden habsburgische Orte geholt, darunter Sempach. Herzog Leopold III. zieht mit einem Ritterheer heran, um die Abtrünnigen zu bestrafen. Die Eidgenossen erwarten ihn bei Zürich, dann eilen sie nach Westen.",
+  "ausgang": "Leopold und mindestens 400 Adlige sterben, dazu rund 1100 weitere Männer seiner Seite. Auf der Seite der Eidgenossen fallen wohl gut 200, unter ihnen der Luzerner Anführer Petermann von Gundoldingen. Habsburg erholt sich südlich des Rheins nie mehr davon. Auf dem Schlachtfeld steht eine Kapelle.",
+  "ergebnis": { "text": "Leopold III. ist tot, sein Heer flieht", "seite": 0 },
+  "seiten": ["Luzerner und Waldstätter", "Habsburger"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht bei Sempach", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Sempach" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Sempacherkrieg", "url": "https://hls-dhs-dss.ch/de/articles/008871" },
+    "delbrueck": { "name": "Hans Delbrück, Geschichte der Kriegskunst: Die Schlacht bei Sempach", "url": "http://www.zeno.org/nid/20002737892" },
+    "ebsco": { "name": "EBSCO: Battle of Sempach", "url": "https://www.ebsco.com/research-starters/military-history-and-science/battle-sempach" }
+  },
+  "heere": {
+    "mann": [1600, 4000],
+    "block": 200,
+    "text": "Die Zahlen gehen weit auseinander. Oft liest man von rund 1600 Eidgenossen gegen 4000 bis 6000 Habsburger. Der Historiker Hans Delbrück hält es für umgekehrt: 6000 bis 8000 Eidgenossen gegen 3000 bis 4000. Die Aufteilung auf die Truppen ist geschätzt.",
+    "quellen": ["ebsco", "delbrueck"]
+  },
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "luzerner": { "name": "Vorhut der Luzerner", "seite": 0, "mann": 600, "staerke": "unter Petermann von Gundoldingen, Zahl geschätzt", "fahne": "LU" },
+    "haufen": { "name": "Uri, Schwyz und Unterwalden", "seite": 0, "mann": 1000, "staerke": "Zahl geschätzt", "fahne": "UR" },
+    "leopold": { "name": "Leopold III.", "seite": 1, "mann": 1400, "staerke": "Ritter, im Kampf zu Fuss, Zahl geschätzt", "reiter": true, "figur": "ritter", "fahne": "oesterreich" },
+    "zufuss": { "name": "Ritter zu Fuss", "seite": 1, "mann": 1400, "staerke": "mit langen Spiessen, Zahl geschätzt", "fahne": "oesterreich" },
+    "tross": { "name": "Knechte mit den Pferden", "seite": 1, "mann": 2600, "staerke": "und das übrige Heer, Zahl geschätzt", "reiter": true }
+  },
+  "schritte": [
+    {
+      "zeit": "9. Juli, Morgen",
+      "von": "1386-07-09T05:00",
+      "bis": "1386-07-09T10:00",
+      "titel": "Zwei Heere, ein Ziel",
+      "text": "Leopold bricht in Sursee auf, zieht am See entlang und schliesst Sempach ein. Die Eidgenossen kommen von der Reussbrücke bei Gisikon. Keiner weiss, wie nah der andere ist.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["delbrueck", "wiki"],
+      "wanderung": "7.06",
+      "wege": {
+        "leopold": [[8.106, 47.1736], [8.135, 47.169], [8.165, 47.151], [8.196, 47.135]],
+        "tross": [[8.101, 47.172], [8.135, 47.169], [8.165, 47.151], [8.1905, 47.1395]],
+        "luzerner": [[8.3993, 47.1271], [8.345, 47.136], [8.29, 47.145], [8.24, 47.149]],
+        "haufen": [[8.405, 47.129], [8.345, 47.136], [8.29, 47.145], [8.256, 47.148]]
+      },
+      "takt": { "leopold": [0, 0.75], "tross": [0.05, 0.85], "luzerner": [0, 0.95], "haufen": [0.05, 1] }
+    },
+    {
+      "zeit": "9. Juli, gegen Mittag",
+      "von": "1386-07-09T10:00",
+      "bis": "1386-07-09T12:00",
+      "titel": "Überraschung auf der Höhe",
+      "text": "Leopold will weiter nach Osten. Oberhalb von Sempach stösst seine Spitze auf die Luzerner Vorhut, die sich auf einem steilen Buckel festsetzt. Mit einer Schlacht hat an dieser Stelle niemand gerechnet.",
+      "ungefaehr": "Der genaue Ablauf ist unklar, die alten Berichte widersprechen sich.",
+      "quellen": ["wiki", "delbrueck", "hls"],
+      "wege": {
+        "leopold": [[8.196, 47.135], [8.203, 47.14], [8.2085, 47.1437]],
+        "tross": [[8.1905, 47.1395], [8.1985, 47.1395], [8.2035, 47.141]],
+        "luzerner": [[8.24, 47.149], [8.2266, 47.15], [8.2145, 47.1472]],
+        "haufen": [[8.256, 47.148], [8.24, 47.149]]
+      },
+      "takt": { "luzerner": [0, 0.8], "leopold": [0.2, 0.9], "tross": [0.3, 1] }
+    },
+    {
+      "zeit": "9. Juli, Mittag",
+      "von": "1386-07-09T12:00",
+      "bis": "1386-07-09T13:30",
+      "titel": "Die Ritter kämpfen zu Fuss",
+      "text": "Am Hang nützen die Pferde nichts. Die Ritter steigen ab, geben sie den Knechten und rücken mit langen Spiessen bergauf. Die Luzerner geraten in Not, ihr Banner fällt.",
+      "ungefaehr": "Die Aufstellung ist geschätzt.",
+      "quellen": ["delbrueck", "wiki"],
+      "wege": {
+        "zufuss": [[8.2085, 47.1437], [8.2118, 47.1457]],
+        "tross": [[8.2035, 47.141]],
+        "luzerner": [[8.2145, 47.1472], [8.2148, 47.1474]],
+        "haufen": [[8.24, 47.149], [8.2266, 47.1496], [8.22, 47.1462]]
+      },
+      "takt": { "zufuss": [0.05, 0.4], "luzerner": [0, 0.4], "haufen": [0.1, 1] },
+      "kaempfe": [{"name": "Kapelle", "punkt": [8.2131, 47.1464]}]
+    },
+    {
+      "zeit": "9. Juli, kurz darauf",
+      "von": "1386-07-09T13:30",
+      "bis": "1386-07-09T14:30",
+      "titel": "Der Stoss in die Flanke",
+      "text": "Nun ist die Hauptmacht da und bricht mit Geschrei und Steinwürfen in die Seite der Ritter ein. In den schweren Rüstungen können sie sich nicht mehr neu ordnen. Leopold stürzt sich selbst ins Gefecht und wird erschlagen. Von Arnold Winkelried, der die Spiesse auf sich gezogen haben soll, berichten erst viel spätere Chroniken.",
+      "ungefaehr": "Die Richtung des Angriffs ist geschätzt.",
+      "quellen": ["delbrueck", "wiki", "hls"],
+      "wege": { "haufen": [[8.22, 47.1462], [8.2142, 47.1442]], "luzerner": [[8.2148, 47.1474], [8.2136, 47.1467]], "zufuss": [[8.2118, 47.1457]], "tross": [[8.2035, 47.141]] },
+      "takt": { "haufen": [0, 0.45], "luzerner": [0.1, 0.5] },
+      "geschlagen": ["zufuss"],
+      "kaempfe": [{"name": "Schlachtfeld", "punkt": [8.213, 47.1453]}]
+    },
+    {
+      "zeit": "9. Juli, Nachmittag",
+      "von": "1386-07-09T14:30",
+      "bis": "1386-07-09T17:00",
+      "titel": "Die Knechte nehmen die Pferde",
+      "text": "Als die hinteren Reihen sehen, wie es steht, schwingen sie sich auf die Pferde und reiten davon. Den Rittern fehlt damit auch der Weg zurück. Die Eidgenossen bleiben drei Tage auf dem Schlachtfeld.",
+      "ungefaehr": "Der Fluchtweg ist geschätzt.",
+      "quellen": ["delbrueck", "wiki"],
+      "wanderung": "7.06",
+      "wege": {
+        "tross": [[8.2035, 47.141], [8.1905, 47.1395], [8.165, 47.151], [8.135, 47.169], [8.106, 47.1736]],
+        "haufen": [[8.2142, 47.1442], [8.2085, 47.1425]],
+        "luzerner": [[8.2136, 47.1467]]
+      },
+      "takt": { "tross": [0, 0.8] }
+    }
+  ]
+}

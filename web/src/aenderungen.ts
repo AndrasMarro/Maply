@@ -1,6 +1,16 @@
 /** Was sich in Maply getan hat, das Neuste zuerst. Ein neuer Eintrag oben setzt den Punkt am Knopf «Neu». */
 export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] = [
   {
+    titel: "Vom Denkmal in die Schlacht",
+    datum: "2026-12-30",
+    punkte: [
+      "Stehst du vor einem Schlachtdenkmal, startest du die Schlacht jetzt direkt dort. Das geht bei 163 Denkmälern und Schlachtorten, auch bei Bubenberg, Winkelried, Sobieski oder Andreas Hofer.",
+      "Sieben neue Schlachten: Morgarten, Laupen, Sempach, Näfels, St. Jakob an der Birs, Grandson und Dornach.",
+      "Alle Schlachten sind neu gezeichnet. Jede Truppe trägt ihr Banner, Spiesse und Halbarten stehen im tiefen Viereck, Gewehre in langer Linie.",
+      "Neu reiten gepanzerte Ritter mit, und Bogenschützen schiessen.",
+    ],
+  },
+  {
     titel: "Festungen, Figuren und neuer Klang",
     datum: "2026-12-30",
     punkte: [

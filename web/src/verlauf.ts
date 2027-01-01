@@ -3,8 +3,9 @@ import { GELAENDE } from "./gelaende";
 import { rahmenLinie, rand } from "./Karte";
 import type { Punkt } from "./laden";
 import { abschnitt, glaette, meter, stelleAuf } from "./linie";
+import type { Fahne } from "./banner";
 import { figurVon, ladeFiguren } from "./figuren";
-import { legeFeld } from "./schlachtfeld";
+import { BLANK, legeFeld } from "./schlachtfeld";
 import { linieVon, type Wanderung } from "./wanderungen";
 import verzeichnis from "./verlaeufe.json";
 
@@ -38,9 +39,12 @@ export type Einheit = {
   staerke?: string;
   reiter?: boolean;
   zeichen?: string;
+  /** Ein Modell aus `models/`, wenn die Einheit anders aussieht als das übrige Fussvolk ihrer Seite */
+  figur?: string;
+  fahne?: Fahne;
 };
 
-/** Stadtmauer, Laufgraben, Palisade oder Brücke, sichtbar ab dem Schritt `ab` */
+/** Stadtmauer, Laufgraben, Palisade, Brücke oder nur der Name eines Orts, sichtbar ab dem Schritt `ab` */
 export type Anlage = { art: string; name?: string; punkte: Punkt[]; ab?: number };
 
 /** Eine Datei aus `verlaeufe/`. Der Test in `crates/data/src/verlaeufe.rs` prüft sie. */
@@ -151,6 +155,7 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
     }),
   );
   const block = blockgroesse(v);
+  const pulver = Object.values(v.einheiten).some((e) => !BLANK.includes(figurVon(e, v)));
   karte.addSource(VORHER.id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   karte.addLayer(VORHER, "orte-punkte");
   for (const id of MASKE) karte.setLayoutProperty(id, "visibility", "none");
@@ -170,6 +175,8 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
   let vonHand = false;
   let richtung = 0;
   let verdeckt = 0;
+  /** Zum Gefecht fährt die Kamera einmal näher heran. */
+  let nah = false;
   const greift = (e: MapLibreEvent) => {
     if (e.originalEvent) vonHand = true;
   };
@@ -178,6 +185,7 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
   const beginne = (nummer: number) => {
     schritt = nummer;
     vonHand = false;
+    nah = false;
     const { kaempfe: orte = [], geschlagen = [], mann } = v.schritte[nummer];
     const hier = zuege[nummer];
     const seiten = [0, 1].map((s) => hier.filter((z) => v.einheiten[z.id].seite === s));
@@ -206,7 +214,7 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
     karte.fitBounds(rahmenLinie([...hier.flatMap((z) => z.linie), ...orte.map((k) => k.punkt)]), {
       // Am Rand braucht es Platz für Schilder, im Film auch für Titel und Text.
       padding: abstand,
-      maxZoom: 14.4,
+      maxZoom: 15.2,
       pitch: film ? 42 : 0,
       bearing: richtung,
       duration: ruhig.matches ? 0 : 1600,
@@ -221,13 +229,24 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
       if (nummer !== schritt) beginne(nummer);
       // Im letzten Viertel (t über 1) steht alles still, damit man das Ergebnis ansehen kann.
       const t = ruhig.matches ? 1.33 : (stand - nummer) / 0.75;
-      if (laeuft && richtung && !vonHand && !karte.isMoving()) karte.setBearing(richtung * (1 - 1.5 * (stand - nummer)));
+      const schwenk = (x: number) => richtung * (1 - 1.5 * x);
+      if (laeuft && richtung && !vonHand && !karte.isMoving()) {
+        const [k] = kaempfe;
+        if (k && !nah && t > k.wann - 0.3 && t < k.wann) {
+          nah = true;
+          const mitte = karte.getCenter();
+          const [lon, lat] = [mitte.lng + (k.punkt[0] - mitte.lng) * 0.25, mitte.lat + (k.punkt[1] - mitte.lat) * 0.25];
+          // Während der Fahrt dreht die Karte weiter, darum zählt der Winkel am Ende.
+          karte.easeTo({ center: [lon, lat], zoom: karte.getZoom() + 0.3, bearing: schwenk(stand - nummer + 0.16), duration: 2900 });
+        } else karte.setBearing(schwenk(stand - nummer));
+      }
       feld.zeige({
         t,
         uhr: stand * 18,
         truppen,
         kaempfe,
         block,
+        pulver,
         verdeckt,
         ende,
         anlagen: (v.anlagen ?? []).filter((a) => (a.ab ?? 0) <= nummer),

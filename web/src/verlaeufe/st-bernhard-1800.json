@@ -18,10 +18,10 @@
   },
   "fussvolk": ["fuesilier", "fuesilier"],
   "einheiten": {
-    "bonaparte": { "name": "Bonaparte", "seite": 1, "staerke": "mit seinem Stab", "zeichen": "stab" },
-    "heer": { "name": "Reservearmee", "seite": 1, "mann": 40000, "staerke": "in Divisionen gestaffelt" },
-    "lannes": { "name": "Lannes", "seite": 1, "staerke": "Vorhut" },
-    "bard": { "name": "Festung Bard", "seite": 0, "mann": 400, "staerke": "mit 26 Geschützen", "zeichen": "festung" }
+    "bonaparte": { "name": "Bonaparte", "seite": 1, "staerke": "mit seinem Stab", "zeichen": "stab", "fahne": "frankreich" },
+    "heer": { "name": "Reservearmee", "seite": 1, "mann": 40000, "staerke": "in Divisionen gestaffelt", "fahne": "frankreich" },
+    "lannes": { "name": "Lannes", "seite": 1, "staerke": "Vorhut", "fahne": "frankreich" },
+    "bard": { "name": "Festung Bard", "seite": 0, "mann": 400, "staerke": "mit 26 Geschützen", "zeichen": "festung", "fahne": "kaiser" }
   },
   "schritte": [
     {

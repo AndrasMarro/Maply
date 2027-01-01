@@ -19,18 +19,18 @@
   ],
   "fussvolk": ["grenadier", "grenadier"],
   "einheiten": {
-    "hiller": { "name": "Hiller", "seite": 0, "mann": 12900, "staerke": "6. Korps" },
-    "bellegarde": { "name": "Bellegarde", "seite": 0, "mann": 24600, "staerke": "1. Korps" },
-    "hohenzollern": { "name": "Hohenzollern", "seite": 0, "mann": 21600, "staerke": "2. Korps" },
-    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 21700, "staerke": "4. Korps" },
-    "liechtenstein": { "name": "Liechtenstein", "seite": 0, "mann": 5500, "staerke": "5500 Reiter", "reiter": true },
-    "grenadiere": { "name": "Karl mit den Grenadieren", "seite": 0, "mann": 8000, "staerke": "Reserve" },
+    "hiller": { "name": "Hiller", "seite": 0, "mann": 12900, "staerke": "6. Korps", "fahne": "kaiser" },
+    "bellegarde": { "name": "Bellegarde", "seite": 0, "mann": 24600, "staerke": "1. Korps", "fahne": "kaiser" },
+    "hohenzollern": { "name": "Hohenzollern", "seite": 0, "mann": 21600, "staerke": "2. Korps", "fahne": "kaiser" },
+    "rosenberg": { "name": "Rosenberg", "seite": 0, "mann": 21700, "staerke": "4. Korps", "fahne": "kaiser" },
+    "liechtenstein": { "name": "Liechtenstein", "seite": 0, "mann": 5500, "staerke": "5500 Reiter", "reiter": true, "fahne": "kaiser" },
+    "grenadiere": { "name": "Karl mit den Grenadieren", "seite": 0, "mann": 8000, "staerke": "Reserve", "fahne": "kaiser" },
     "flosse": { "name": "Pioniere", "seite": 0, "zahl": "Schiffe und Flosse", "bloecke": 1, "staerke": "unter Hauptmann Magdeburg", "zeichen": "schiff" },
-    "massena": { "name": "Masséna", "seite": 1, "mann": 24000, "staerke": "4. Korps mit Boudet, am zweiten Tag 32’000 Mann" },
-    "boudet": { "name": "Boudet", "seite": 1, "zahl": "Teil von Massénas Korps", "bloecke": 3, "staerke": "Division in Essling" },
-    "lannes": { "name": "Lannes", "seite": 1, "mann": 22800, "staerke": "2. Korps" },
-    "bessieres": { "name": "Bessières", "seite": 1, "mann": 9100, "staerke": "Reiterei", "reiter": true },
-    "davout": { "name": "Davout", "seite": 1, "zahl": "3. Korps", "bloecke": 3, "staerke": "wartet am anderen Ufer" }
+    "massena": { "name": "Masséna", "seite": 1, "mann": 24000, "staerke": "4. Korps mit Boudet, am zweiten Tag 32’000 Mann", "fahne": "frankreich" },
+    "boudet": { "name": "Boudet", "seite": 1, "zahl": "Teil von Massénas Korps", "bloecke": 3, "staerke": "Division in Essling", "fahne": "frankreich" },
+    "lannes": { "name": "Lannes", "seite": 1, "mann": 22800, "staerke": "2. Korps", "fahne": "frankreich" },
+    "bessieres": { "name": "Bessières", "seite": 1, "mann": 9100, "staerke": "Reiterei", "reiter": true, "fahne": "frankreich" },
+    "davout": { "name": "Davout", "seite": 1, "zahl": "3. Korps", "bloecke": 3, "staerke": "wartet am anderen Ufer", "fahne": "frankreich" }
   },
   "schritte": [
     {

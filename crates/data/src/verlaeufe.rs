@@ -45,7 +45,7 @@ struct Heere {
     quellen: Vec<String>,
 }
 
-/// Stadtmauer, Laufgraben, Palisade oder Brücke, sichtbar ab dem Schritt `ab`
+/// Stadtmauer, Laufgraben, Palisade, Brücke oder nur ein Ortsname, sichtbar ab dem Schritt `ab`
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Anlage {
@@ -89,6 +89,10 @@ struct Einheit {
     #[serde(default)]
     reiter: bool,
     zeichen: Option<String>,
+    /// Eine andere Figur als das Fussvolk der Seite, eine Datei aus `models/`
+    figur: Option<String>,
+    /// Ein Banner aus `web/src/banner.ts`
+    fahne: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -217,13 +221,15 @@ fn nennt_tag(text: &str, zeit: &str) -> bool {
     text.split_whitespace().any(|w| w == format!("{tag}.")) && text.contains(MONATE[monat - 1])
 }
 
-fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>) {
+fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>>, banner: &str) {
     assert!(!v.spruch.is_empty() && !v.ergebnis.text.is_empty(), "{wo}");
     assert!(v.ergebnis.seite.is_none_or(|s| s < 2), "{wo}");
     assert!(!v.einleitung.is_empty() && !v.ausgang.is_empty(), "{wo}");
     assert!(v.seiten.iter().all(|s| !s.is_empty()), "{wo}");
     for q in v.quellen.values() {
-        assert!(q.url.starts_with("https://") && !q.name.is_empty(), "{wo}: {}", q.url);
+        // Zeno.org gibt es nur ohne Verschlüsselung.
+        let sicher = q.url.starts_with("https://") || q.url.starts_with("http://www.zeno.org/");
+        assert!(sicher && !q.name.is_empty(), "{wo}: {}", q.url);
     }
     for e in v.einheiten.values() {
         assert!(e.seite < 2 && !e.name.is_empty(), "{wo}: {}", e.name);
@@ -235,13 +241,20 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
         assert!(e.staerke.as_ref().is_none_or(|s| !s.is_empty()), "{wo}: {}", e.name);
         assert!(e.zahl.is_some() == e.bloecke.is_some(), "{wo}: {}", e.name);
         assert!(e.mann.is_none() || e.zahl.is_none(), "{wo}: {}", e.name);
+        if let Some(f) = &e.fahne {
+            assert!(banner.contains(&format!("\n  {f}: ")), "{wo}: Banner {f}");
+        }
     }
     let heere = &v.heere;
     assert!(
         heere.mann.iter().chain(&heere.block).all(|&m| m > 0) && !heere.text.is_empty(),
         "{wo}"
     );
-    for figur in &v.fussvolk {
+    for figur in v
+        .fussvolk
+        .iter()
+        .chain(v.einheiten.values().filter_map(|e| e.figur.as_ref()))
+    {
         let modell = format!("{}/../../models/{figur}.glb", env!("CARGO_MANIFEST_DIR"));
         assert!(fs::exists(&modell).unwrap(), "{wo}: {modell} fehlt");
     }
@@ -252,7 +265,7 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
     );
     for a in &v.anlagen {
         assert!(
-            ["mauer", "graben", "hag", "bruecke"].contains(&a.art.as_str()),
+            ["mauer", "letzi", "graben", "hag", "bruecke", "ort"].contains(&a.art.as_str()),
             "{wo}: {}",
             a.art
         );
@@ -260,7 +273,12 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
             a.name.as_ref().is_none_or(|n| !n.is_empty()) && a.ab < v.schritte.len(),
             "{wo}"
         );
-        assert!(a.punkte.len() > 1, "{wo}: {}", a.art);
+        let ort = a.art == "ort";
+        assert!(
+            (a.punkte.len() == 1) == ort && (!ort || a.name.is_some()),
+            "{wo}: {}",
+            a.art
+        );
         assert!(
             a.punkte.windows(2).all(|p| meter(p[0], p[1]) < 4000.0),
             "{wo}: {} springt",
@@ -378,27 +396,25 @@ fn verlaeufe_stimmen() {
                 .into_iter()
                 .map(|w| (w.id, dekodiere(&w.linie)))
                 .collect();
-        (linien, lies(&format!("public/daten/{ordner}militaer.json")))
+        let orte = ["militaer", "orte"].map(|d| lies(&format!("public/daten/{ordner}{d}.json")));
+        (linien, orte.concat())
     };
     let laender = HashMap::from([("ch", lade("")), ("at", lade("at/"))]);
+    let banner = lies("src/banner.ts").replace('\r', "");
     let verzeichnis: Vec<Eintrag> = serde_json::from_str(&lies("src/verlaeufe.json")).unwrap();
     for e in &verzeichnis {
-        let (linien, militaer) = &laender[e.land.as_str()];
+        let (linien, orte) = &laender[e.land.as_str()];
         assert!(
             !e.titel.is_empty() && !e.jahr.is_empty() && !e.ort.is_empty(),
             "{}",
             e.id
         );
         for q in &e.schlachten {
-            assert!(
-                militaer.contains(&format!("\"{q}\"")),
-                "{}: {q} fehlt auf der Karte",
-                e.id
-            );
+            assert!(orte.contains(&format!("\"{q}\"")), "{}: {q} fehlt auf der Karte", e.id);
         }
         let v = serde_json::from_str(&lies(&format!("src/verlaeufe/{}.json", e.id)))
             .unwrap_or_else(|f| panic!("{}: {f}", e.id));
-        pruefe(&e.titel, &e.land, &v, linien);
+        pruefe(&e.titel, &e.land, &v, linien, &banner);
     }
     let dateien = fs::read_dir(format!("{web}/src/verlaeufe")).unwrap().count();
     assert_eq!(dateien, verzeichnis.len(), "Datei ohne Eintrag im Verzeichnis");

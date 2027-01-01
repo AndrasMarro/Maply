@@ -22,15 +22,15 @@
   ],
   "fussvolk": ["musketier", "janitschar"],
   "einheiten": {
-    "stadt": { "name": "Starhemberg", "seite": 0, "mann": 16000, "staerke": "11’000 Soldaten und 5000 Bürger und Freiwillige", "zeichen": "festung" },
-    "ausfall": { "name": "Ausfall der Wiener", "seite": 0 },
-    "lothringen": { "name": "Karl von Lothringen", "seite": 0, "mann": 21000, "staerke": "kaiserliche Truppen, 12’900 davon zu Pferd", "reiter": true },
-    "reich": { "name": "Bayern, Sachsen, Franken", "seite": 0, "mann": 29000, "staerke": "10’500 Bayern, 9000 Sachsen und 9500 aus Franken und Schwaben" },
-    "sobieski": { "name": "König Sobieski", "seite": 0, "mann": 24000, "staerke": "polnisches Heer mit den Flügelhusaren, 14’000 davon zu Pferd", "reiter": true },
-    "mustafa": { "name": "Kara Mustafa", "seite": 1, "mann": 100000, "staerke": "Hauptlager auf der Schmelz, die Zahl gilt für das ganze Heer" },
-    "graben": { "name": "Janitscharen", "seite": 1, "staerke": "in den Laufgräben vor der Stadtmauer" },
-    "insel": { "name": "Hizir Pascha", "seite": 1, "staerke": "Truppen in der Leopoldstadt" },
-    "rechts": { "name": "Rechter Flügel", "seite": 1 }
+    "stadt": { "name": "Starhemberg", "seite": 0, "mann": 16000, "staerke": "11’000 Soldaten und 5000 Bürger und Freiwillige", "zeichen": "festung", "fahne": "kaiser" },
+    "ausfall": { "name": "Ausfall der Wiener", "seite": 0, "fahne": "kaiser" },
+    "lothringen": { "name": "Karl von Lothringen", "seite": 0, "mann": 21000, "staerke": "kaiserliche Truppen, 12’900 davon zu Pferd", "reiter": true, "fahne": "kaiser" },
+    "reich": { "name": "Bayern, Sachsen, Franken", "seite": 0, "mann": 29000, "staerke": "10’500 Bayern, 9000 Sachsen und 9500 aus Franken und Schwaben", "fahne": "bayern" },
+    "sobieski": { "name": "König Sobieski", "seite": 0, "mann": 24000, "staerke": "polnisches Heer mit den Flügelhusaren, 14’000 davon zu Pferd", "reiter": true, "fahne": "polen" },
+    "mustafa": { "name": "Kara Mustafa", "seite": 1, "mann": 100000, "staerke": "Hauptlager auf der Schmelz, die Zahl gilt für das ganze Heer", "fahne": "osmanen" },
+    "graben": { "name": "Janitscharen", "seite": 1, "staerke": "in den Laufgräben vor der Stadtmauer", "fahne": "osmanen" },
+    "insel": { "name": "Hizir Pascha", "seite": 1, "staerke": "Truppen in der Leopoldstadt", "fahne": "osmanen" },
+    "rechts": { "name": "Rechter Flügel", "seite": 1, "fahne": "osmanen" }
   },
   "schritte": [
     {

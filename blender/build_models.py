@@ -1216,6 +1216,69 @@ def reiter():
     return m
 
 
+def ritter():
+    """Gepanzerter Reiter mit Lanze, Schild und Topfhelm auf einem Pferd mit Decke"""
+    m = Model("ritter")
+    sockel(m, 2.9, 1.55)
+    with m.an((0, 0.3, 0.78)):
+        fell = "holz2"
+        for x, y, vor in ((-0.6, -1.75, -0.9), (0.6, -1.75, 0.15), (-0.6, 1.75, 0.5), (0.6, 1.75, -0.35)):
+            m.rohr((x, y, 2.4), (x, y + vor * 0.55, 1.3), 0.4, fell, 6, 0.27)
+            m.rohr((x, y + vor * 0.55, 1.3), (x, y + vor, 0.1), 0.24, fell, 6, 0.2)
+            m.cone(0.3, 0.24, 0.3, (x, y + vor, 0), "dunkel", 6)
+        m.rohr((0, 2.3, 3.4), (0, -1.9, 3.5), 1.12, "seite", 9, 1.06)  # Rossdecke bis zu den Knien
+        m.kugel(1.14, (0, 2.2, 3.38), "seite", 1, 2)
+        m.kugel(1.08, (0, -1.85, 3.5), "seite", 1, 2)
+        for s in (-1, 1):
+            m.box((0.2, 2.0, 2.0), (s * 1.08, -1.75, 1.45), "seite", 0, 0.92)
+            m.box((0.2, 2.2, 2.0), (s * 1.12, 1.75, 1.45), "seite", 0, 0.92)
+            for y in (-1.75, 1.75):
+                m.box((0.24, 2.05, 0.28), (s * 1.12, y, 1.45), "weiss")
+        m.rohr((0, -2.0, 3.8), (0, -3.15, 6.0), 0.92, "seite", 8, 0.56)
+        m.rohr((0, -2.95, 6.05), (0, -4.25, 5.25), 0.6, "stahl", 7, 0.36)  # Rossstirn
+        m.rohr((0, 3.0, 3.9), (0, 3.9, 2.1), 0.32, "dunkel", 6, 0.1)
+        m.box((1.7, 0.4, 1.3), (0, 1.35, 4.35), "holz")  # Sattel
+        for s in (-1, 1):
+            m.rohr((s * 0.6, 0.25, 4.7), (s * 1.32, -0.45, 3.3), 0.42, "stahl", 7, 0.34)
+            m.rohr((s * 1.32, -0.45, 3.3), (s * 1.36, -0.3, 1.8), 0.32, "stahl", 7, 0.26)
+        m.cone(0.95, 1.1, 1.8, (0, 0.35, 4.55), "seite", 8)
+        for s in (-1, 1):
+            m.kugel(0.44, (s * 1.12, 0.3, 6.15), "stahl", 0.9, 1)
+        m.cone(0.66, 0.74, 1.25, (0, 0.3, 6.45), "gischt", 9)  # Topfhelm
+        m.cone(0.74, 0.5, 0.28, (0, 0.3, 7.7), "gischt", 9)
+        m.box((1.02, 0.12, 0.14), (0, -0.42, 7.2), "dunkel")
+        m.prism([(-0.5, 0), (0.6, 0), (0.95, 1.0), (0.2, 1.3), (-0.55, 0.8)], 0.26, (0, 0.32, 7.9), "seite", math.pi / 2)
+        m.rohr((1.05, 0.3, 6.0), (1.5, -0.1, 5.0), 0.32, "stahl", 6, 0.28)
+        m.kugel(0.3, (1.5, -0.35, 4.95), "stahl", 1, 1)
+        m.rohr((1.5, 2.4, 4.45), (1.3, -5.6, 6.0), 0.17, "holz", 6, 0.12)  # Lanze eingelegt
+        m.cone(0.2, 0.42, 0.4, (1.46, -0.85, 4.95), "stahl", 7)
+        m.rohr((1.3, -5.6, 6.0), (1.28, -6.3, 6.14), 0.2, "gischt", 4, 0.01)
+        m.prism([(-0.75, 1.0), (0.75, 1.0), (0.7, -0.2), (0, -1.2), (-0.7, -0.2)], 0.2, (-1.5, -0.35, 5.2), "weiss", math.pi / 2)  # Schild
+        m.box((0.24, 0.3, 1.7), (-1.52, -0.35, 4.35), "seite")
+    return m
+
+
+def bogenschuetze():
+    m = Model("bogenschuetze")
+    sockel(m, 2.9)
+    mann(m, (0, 0.1, 0.78), hose="holz2", hut="helm")
+    with m.an((0, 0.1, 0.78)):
+        m.rohr((-1.12, 0, 4.4), (-1.0, -2.1, 4.5), 0.32, "seite", 6, 0.22)  # Bogenarm gestreckt
+        m.kugel(0.27, (-1.0, -2.25, 4.5), "haut", 1, 1)
+        m.rohr((1.12, 0, 4.4), (1.5, 0.55, 4.35), 0.32, "seite", 6, 0.26)
+        m.rohr((1.5, 0.55, 4.35), (0.1, -0.75, 4.55), 0.26, "seite", 6, 0.2)
+        bogen = [(-1.0, -1.35, 1.2), (-1.0, -2.05, 2.5), (-1.0, -2.35, 3.9), (-1.0, -2.35, 5.1), (-1.0, -2.05, 6.5), (-1.0, -1.35, 7.8)]
+        for a, b in zip(bogen, bogen[1:]):
+            m.rohr(a, b, 0.17, "holz", 5)
+        for ende in (bogen[0], bogen[-1]):
+            m.rohr(ende, (-0.1, -0.75, 4.55), 0.05, "weiss", 3)
+        m.rohr((-0.1, -0.75, 4.55), (-1.05, -3.2, 4.5), 0.07, "weiss", 4)
+        m.rohr((0.75, 1.1, 3.0), (0.2, 1.3, 5.0), 0.42, "holz2", 6)  # Koecher
+        for x in (0.0, 0.25, 0.45):
+            m.rohr((x, 1.3, 4.9), (x - 0.1, 1.35, 5.7), 0.08, "weiss", 4)
+    return m
+
+
 def geschuetz():
     m = Model("geschuetz")
     sockel(m, 3.7, 1.15)
@@ -1302,7 +1365,7 @@ def stadt():
 
 MODELS = (burg, ruine, lost, berghuette, gasthof, kirche, museum, staat, denkmal, kriegsdenkmal, tafel, aussicht, see, skilift,
           riesenrad, pavillon, marktstand, teufelsbruecke, bunker, festung, sperre, schlachtfeld, steinmaennchen,
-          fuesilier, grenadier, musketier, janitschar, spiesser, reiter, geschuetz, zelt, schiff, stadt)
+          fuesilier, grenadier, musketier, janitschar, spiesser, bogenschuetze, ritter, reiter, geschuetz, zelt, schiff, stadt)
 
 
 def main(nur=None):

@@ -1,0 +1,98 @@
+name: Browser prüfen
+
+# Klickt Maply in echten Browsern durch, auch in Safari und auf einem iPhone im Simulator.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/browser.yml
+      - crates/core/**
+      - models/**
+      - web/**
+      - "!web/src-tauri/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: seite
+          path: web/dist
+          retention-days: 1
+
+  browser:
+    needs: bauen
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Manche Macs von GitHub zeichnen gar nichts, darum laufen Safari und iPhone auf zwei Sorten.
+          - { browser: safari, rechner: macos-26 }
+          - { browser: safari, rechner: macos-26-intel }
+          - { browser: iphone, rechner: macos-26 }
+          - { browser: iphone, rechner: macos-26-intel }
+          - { browser: edge, rechner: windows-latest }
+          # Die Linux-Rechner von GitHub haben weder WebGL2 noch Ton, und Macs sind knapp.
+          - { browser: chrome, rechner: windows-latest }
+          - { browser: brave, rechner: windows-latest }
+          - { browser: firefox, rechner: windows-latest }
+    name: ${{ matrix.browser }} (${{ matrix.rechner }})
+    runs-on: ${{ matrix.rechner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: seite
+          path: web/dist
+      - if: matrix.browser == 'safari' || matrix.browser == 'iphone'
+        run: sudo safaridriver --enable
+      - if: matrix.browser == 'iphone'
+        run: |
+          IPHONE=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          echo "IPHONE=$IPHONE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$IPHONE"
+          xcrun simctl bootstatus "$IPHONE"
+          # Safari braucht nach dem ersten Start lange, bis es eine Seite öffnet.
+          for i in 1 2 3 4 5; do xcrun simctl openurl "$IPHONE" https://example.com && break; sleep 15; done
+          sleep 20
+      - if: matrix.browser == 'brave'
+        run: |
+          choco install brave --yes --no-progress
+          echo "BRAVE=$(cygpath -m "$LOCALAPPDATA")/BraveSoftware/Brave-Browser/Application/brave.exe" >> "$GITHUB_ENV"
+      - run: node tests/browser.mjs ${{ matrix.browser }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bilder-${{ matrix.browser }}-${{ matrix.rechner }}
+          path: web/bilder
+          retention-days: 5

@@ -808,6 +808,39 @@ input[role="switch"]:checked::before {
   outline: none;
 }
 
+/* Vom Denkmal direkt in die Schlacht, im Ton der alten Karte */
+.zur-schlacht {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: #2d2113;
+  color: #fbf1d8;
+  font-weight: 700;
+  text-align: start;
+}
+
+.zur-schlacht:hover {
+  background: #453420;
+}
+
+.zur-schlacht small {
+  display: block;
+  color: #e5c98a;
+  font-weight: 500;
+}
+
+.zur-schlacht svg {
+  flex: none;
+  padding: 7px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: #a3271d;
+}
+
 /* Bleibt oben stehen, egal wie weit man liest. */
 .zurueckleiste {
   position: sticky;
@@ -2716,8 +2749,24 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
 }
 
 /* Massstab und Quellen rücken über das Pult. */
+/* Bis die fernen Kacheln da sind, sieht man Papier statt Weiss. */
+.kino-an .karte {
+  background: #ead9b0;
+}
+
 .kino-an .karte :is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left) {
   bottom: var(--pult);
+}
+/* Neben der Legende, nicht darunter */
+.kino-an .karte .maplibregl-ctrl-bottom-right {
+  display: flex;
+  align-items: end;
+}
+
+@media (min-width: 720px) {
+  .kino-an .karte .maplibregl-ctrl-bottom-right {
+    right: 310px;
+  }
 }
 
 .kino {

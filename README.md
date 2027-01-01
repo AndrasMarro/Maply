@@ -2,7 +2,7 @@
 
 Interaktive Wanderkarte für die Schweiz, Liechtenstein und Österreich: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 13.** Maply schlägt 978 Wanderungen in der Schweiz, 46 in Liechtenstein und 1424 in Österreich vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. Zehn Schlachten und Feldzüge laufen als Film auf einer alten Karte ab, zum Beispiel Suworows Zug über die Alpen oder die Befreiung von Wien 1683. In Wien zeigt die Karte U-Bahn, S-Bahn und Strassenbahn. Jeder Kanton und jedes Bundesland stellt sich mit einem eigenen Auftritt und seinen Höhepunkten vor. Dazu kommen Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Die Android-App nimmt auch bei gesperrtem Bildschirm auf. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 17.** Maply schlägt 978 Wanderungen in der Schweiz, 46 in Liechtenstein und 1424 in Österreich vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. 17 Schlachten und Feldzüge laufen als Film auf einer alten Karte ab, zum Beispiel Morgarten, Laupen, Suworows Zug über die Alpen oder die Befreiung von Wien 1683. In Wien zeigt die Karte U-Bahn, S-Bahn und Strassenbahn. Jeder Kanton und jedes Bundesland stellt sich mit einem eigenen Auftritt und seinen Höhepunkten vor. Dazu kommen Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Die Android-App nimmt auch bei gesperrtem Bildschirm auf. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle der Spiel-Karte](blender/vorschau.png)
 
@@ -73,6 +73,8 @@ Die fertige Datei liegt danach unter `web/src-tauri/gen/android/app/build/output
 Android nimmt eine neue Fassung nur an, wenn sie mit demselben Schlüssel unterschrieben ist. Gradle legt ihn beim ersten Bau unter `.android/debug.keystore` im Benutzerordner an. Diese Datei sichern und nicht ins Repo legen. Geht sie verloren, muss man die App vor dem nächsten Update löschen, und mit ihr die Touren darin.
 
 Ändert sich etwas an App oder Aufnahme, nimmt GitHub auf jedem Branch ausser `main` im Emulator eine Tour mit gesperrtem Bildschirm auf und prüft sie auf Lücken (`web/tests/android.mjs`).
+
+Ändert sich etwas an der Webseite, klickt GitHub sie in Safari, auf dem iPhone im Simulator, in Brave, Edge, Chrome und Firefox durch (`web/tests/browser.mjs`). Von Hand geht es mit `node tests/browser.mjs chrome` im Ordner `web`, nach `npm run build` und mit dem passenden WebDriver.
 
 ## Aufbau
 

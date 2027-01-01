@@ -1,0 +1,111 @@
+{
+  "spruch": "Ein schmaler Weg zwischen Hang und See",
+  "einleitung": "Die Schwyzer haben das Kloster Einsiedeln überfallen, und Habsburg will sie dafür strafen. Herzog Leopold I. sammelt sein Heer in Zug. Die Schwyzer haben die Zugänge zu ihrem Tal mit Letzinen gesperrt, langen Mauern quer durch das Gelände. Nur am Ägerisee ist noch eine Lücke.",
+  "ausgang": "Die Habsburger verlieren mehrere Hundert Mann, Leopold entkommt. Am 9. Dezember 1315 erneuern Uri, Schwyz und Unterwalden in Brunnen ihren Bund. Wo genau gekämpft wurde, ist bis heute umstritten. Das Denkmal steht am See, die Schlachtkapelle weiter südlich in der Schornen.",
+  "ergebnis": { "text": "Leopolds Heer flieht", "seite": 0 },
+  "seiten": ["Schwyzer und Verbündete", "Habsburger"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht am Morgarten", "url": "https://de.wikipedia.org/wiki/Schlacht_am_Morgarten" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Morgarten, Schlacht am", "url": "https://hls-dhs-dss.ch/de/articles/008726" },
+    "delbrueck": { "name": "Hans Delbrück, Geschichte der Kriegskunst: Die Schlacht am Morgarten", "url": "http://www.zeno.org/nid/20002737876" },
+    "armee": { "name": "Schweizer Armee: Morgarten", "url": "https://www.vtg.admin.ch/dam/de/sd-web/7D4t5hXEJ5jz/morgarten_historique_DE.pdf" }
+  },
+  "heere": {
+    "mann": [1000, 2500],
+    "block": 100,
+    "text": "Gesicherte Zahlen gibt es nicht. Die Armee rechnet mit rund 1000 Mann gegen mehrere Tausend, der Historiker Hans Delbrück dagegen mit 3000 bis 4000 gegen 2000 bis 3000. Die Aufteilung auf Reiter und Fussvolk ist geschätzt.",
+    "quellen": ["armee", "delbrueck"]
+  },
+  "anlagen": [
+    { "art": "letzi", "name": "Letzi Rothenthurm", "punkte": [[8.6672, 47.1069], [8.6739, 47.1058], [8.6764, 47.1062]] },
+    { "art": "hag", "name": "Sperre", "punkte": [[8.6331, 47.0921], [8.6362, 47.0913]], "ab": 2 }
+  ],
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "schwyzer": { "name": "Schwyzer und Urner", "seite": 0, "mann": 900, "staerke": "Zahl geschätzt", "fahne": "SZ" },
+    "sperre": { "name": "Wache an der Sperre", "seite": 0, "mann": 100, "staerke": "Zahl geschätzt" },
+    "ritter": { "name": "Herzog Leopold", "seite": 1, "mann": 1000, "staerke": "Ritter an der Spitze, Zahl geschätzt", "reiter": true, "figur": "ritter", "fahne": "oesterreich" },
+    "fuss": { "name": "Fussvolk", "seite": 1, "mann": 1500, "staerke": "aus Zug, Zürich, Luzern und dem Aargau, Zahl geschätzt" }
+  },
+  "schritte": [
+    {
+      "zeit": "14. November, Abend",
+      "von": "1315-11-14T14:00",
+      "bis": "1315-11-14T20:00",
+      "titel": "Leopold sammelt sein Heer in Zug",
+      "text": "In Zug treffen Ritter und Aufgebote aus den habsburgischen Städten ein. Ein zweiter Trupp soll gleichzeitig über den Brünig nach Obwalden vorstossen. Die Schwyzer warten im Talkessel, damit sie rasch an jede bedrohte Stelle ziehen können. Der Sage nach warnt sie ein Hünenberger mit Pfeilen: Hütet euch am Morgarten.",
+      "ungefaehr": "Der Weg der Schwyzer ist geschätzt. Der Warnpfeil steht erst in Chroniken, die hundert Jahre jünger sind.",
+      "quellen": ["wiki", "delbrueck"],
+      "wanderung": "63.03",
+      "wege": {
+        "ritter": [[8.518, 47.166]],
+        "fuss": [[8.526, 47.172]],
+        "schwyzer": [[8.612, 47.047], [8.632, 47.066], [8.638, 47.082], [8.6415, 47.095]],
+        "sperre": [[8.6345, 47.0905]]
+      }
+    },
+    {
+      "zeit": "15. November, vor Sonnenaufgang",
+      "von": "1315-11-15T01:00",
+      "bis": "1315-11-15T07:00",
+      "titel": "Der Marsch am Ägerisee",
+      "text": "In der Nacht zieht das Heer durch das Ägerital. Voran reiten die Ritter, das Fussvolk folgt dahinter. Am See wird der Weg schmal: links steigt der Hang an, rechts ist das Ufer versumpft.",
+      "ungefaehr": "Der Weg über die Höhe bei Zug ist geschätzt.",
+      "quellen": ["wiki", "delbrueck"],
+      "wege": {
+        "ritter": [[8.518, 47.166], [8.547, 47.153], [8.5815, 47.1364], [8.6117, 47.1355], [8.636, 47.1235], [8.6424, 47.1075]],
+        "fuss": [[8.526, 47.172], [8.552, 47.155], [8.5815, 47.1364], [8.6117, 47.1355], [8.6385, 47.1205]],
+        "schwyzer": [[8.6415, 47.095]],
+        "sperre": [[8.6345, 47.0905]]
+      },
+      "takt": { "ritter": [0, 0.92], "fuss": [0.08, 1] }
+    },
+    {
+      "zeit": "15. November, Morgen",
+      "von": "1315-11-15T07:00",
+      "bis": "1315-11-15T08:30",
+      "titel": "Die Spitze steht still",
+      "text": "Bei Schafstetten laufen die vordersten Reiter auf eine Sperre auf. Von hinten rücken immer mehr nach, bald steckt die Kolonne auf fast zwei Kilometern fest. Oben im Wald warten die Schwyzer und Urner.",
+      "ungefaehr": "Wo die Sperre lag, ist nicht gesichert. Andere suchen das Schlachtfeld weiter nördlich am See.",
+      "quellen": ["wiki", "delbrueck", "armee"],
+      "wege": {
+        "ritter": [[8.6424, 47.1075], [8.6378, 47.1], [8.6352, 47.0945]],
+        "fuss": [[8.6385, 47.1205], [8.6427, 47.1105], [8.6405, 47.1035]],
+        "schwyzer": [[8.6415, 47.095]],
+        "sperre": [[8.6345, 47.0905]]
+      },
+      "takt": { "ritter": [0, 0.75], "fuss": [0.15, 1] }
+    },
+    {
+      "zeit": "15. November, kurz darauf",
+      "von": "1315-11-15T08:30",
+      "bis": "1315-11-15T09:30",
+      "titel": "Der Angriff aus dem Hang",
+      "text": "Steine fliegen und machen die Pferde scheu. Dann stürmen die Schwyzer den Hang hinunter, in den Händen die Halbarte, eine Waffe, die Ritter noch kaum kennen. Auf dem engen Weg können die Reiter weder wenden noch angreifen.",
+      "ungefaehr": "Die Aufstellung ist aus den Beschreibungen geschätzt.",
+      "quellen": ["wiki", "delbrueck", "armee"],
+      "wege": { "schwyzer": [[8.6415, 47.095], [8.6374, 47.0962]], "sperre": [[8.6345, 47.0905], [8.635, 47.0925]], "ritter": [[8.6352, 47.0945]], "fuss": [[8.6405, 47.1035]] },
+      "takt": { "schwyzer": [0, 0.5], "sperre": [0.2, 0.5] },
+      "geschlagen": ["ritter"],
+      "kaempfe": [{"name": "Schornen", "punkt": [8.6358, 47.0955]}]
+    },
+    {
+      "zeit": "15. November, Vormittag",
+      "von": "1315-11-15T09:30",
+      "bis": "1315-11-15T12:00",
+      "titel": "Flucht zurück am See",
+      "text": "Die fliehenden Reiter prallen auf das eigene Fussvolk, das noch nachrückt. Am engsten Stück werden viele in den See und in die Sümpfe gedrängt. Leopold entkommt, weil ihn ein Ortskundiger führt.",
+      "ungefaehr": "Die Fluchtwege sind geschätzt.",
+      "quellen": ["wiki", "delbrueck"],
+      "wanderung": "836.00",
+      "wege": {
+        "ritter": [[8.6352, 47.0945], [8.6385, 47.101], [8.6427, 47.109], [8.636, 47.1235], [8.6117, 47.1355]],
+        "fuss": [[8.6405, 47.1035], [8.6427, 47.1105], [8.6385, 47.1205], [8.625, 47.131]],
+        "schwyzer": [[8.6374, 47.0962], [8.6385, 47.101], [8.6424, 47.1065]]
+      },
+      "takt": { "ritter": [0.1, 1], "fuss": [0, 0.8], "schwyzer": [0.1, 0.7] },
+      "geschlagen": ["fuss"],
+      "kaempfe": [{"name": "Engnis am See", "punkt": [8.6424, 47.1069]}]
+    }
+  ]
+}

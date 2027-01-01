@@ -21,6 +21,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [14 Kartenpunkte](#phase-14-kartenpunkte) | Orte als Nadeln mit Namen, die wichtigen zuerst | klein | online, am Handy zu prüfen |
 | [15 Navigation und Wanderansicht](#phase-15-navigation-und-wanderansicht) | Weniger Menüs, nur der gewählte Weg auf der Karte, leisere Klänge | mittel | online, am Handy zu prüfen |
 | [16 Festungen, Figuren und Klang](#phase-16-festungen-figuren-und-klang) | Verteidigungsanlagen mit Baugeschichte, neue 3D-Modelle, Figuren in den Schlachten, neue Klänge | gross | online, am Handy zu prüfen |
+| [17 Schlachten und Browser](#phase-17-schlachten-und-browser) | Sieben neue Schlachten, vom Denkmal direkt in die Schlacht, Test in allen Browsern | mittel | online, am Handy zu prüfen |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -359,6 +360,25 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 **Neu einlesen:** Die PDF aus `crates/data/anlagen.txt` laden, jedes mit `pdftotext -layout -enc UTF-8` in `<KANTON>.txt` umwandeln und `maply-data <daten> anlagen <Ordner>` aufrufen. Der Montagslauf verbindet sie danach von selbst mit den neuen Orten.
 
 **Grenzen:** Die Texte stehen in der Sprache des Inventars, im Tessin also italienisch und in der Romandie französisch. 63 Blätter haben keine Koordinaten und fehlen auf der Karte. Gilt ein Blatt für mehrere gleiche Unterstände, steht nur der erste auf der Karte.
+
+---
+
+## Phase 17: Schlachten und Browser
+
+**Ziel:** Vom Denkmal mit einem Klick mitten in die Schlacht, und Maply läuft überall gleich gut.
+
+- [x] Sieben neue Verläufe: Morgarten 1315, Laupen 1339, Sempach 1386, Näfels 1388, St. Jakob an der Birs 1444, Grandson 1476 und Dornach 1499
+- [x] 163 Denkmäler und Schlachtorte sind mit ihrer Schlacht verbunden (`web/src/verlaeufe.json`). Der Knopf steht zuoberst beim Ort.
+- [x] Alle 17 Schlachten neu gezeichnet: Banner, tiefe Vierecke mit Spiess und Halbarte, lange Linien mit Gewehren, Staub, Gefallene, eine Kamera, die zum Gefecht heranfährt (`web/src/schlachtfeld.ts`)
+- [x] Neue Figuren: Ritter und Bogenschütze (`blender/build_models.py`), Banner von Hand gezeichnet (`web/src/banner.ts`)
+- [x] Truppen stehen nicht mehr ineinander, und Schilder verdecken einander nicht
+- [x] GitHub klickt jeden Stand in Chrome, Edge, Brave und Firefox durch (`web/tests/browser.mjs`), alle zehn Prüfungen sind gut
+- [ ] Neue Schlachten in Safari prüfen. Der Stand von Phase 16 lief dort fehlerfrei, danach fand sich bei GitHub kein Mac mehr, der zeichnen konnte.
+- [ ] iPhone prüfen. Der Simulator auf GitHub startet nicht zuverlässig oder hat kein WebGL2, es braucht ein echtes Gerät.
+
+**Fertig, wenn:** du beim Denkmal auf dem Bramberg die Schlacht bei Laupen startest und der Browser-Test überall grün ist.
+
+**Grenzen:** Von den alten Schlachten sind die Heeresstärken oft umstritten. Der Text neben der Legende sagt, welche Zahl woher kommt. Stoss, Vögelinsegg, Gubel und Marignano haben noch keinen Verlauf.
 
 ---
 

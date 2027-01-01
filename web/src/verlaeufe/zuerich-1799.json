@@ -17,16 +17,16 @@
   "fussvolk": ["fuesilier", "fuesilier"],
   "einheiten": {
     "bruecke": { "name": "Schiffbrücke", "seite": 1, "zahl": "Schiffbrücke", "bloecke": 1, "staerke": "Boote und Balken auf Wagen", "zeichen": "schiff" },
-    "oudinot": { "name": "Oudinot", "seite": 1, "mann": 8000, "staerke": "zuerst die Division Lorge mit 26 Geschützen" },
-    "massena": { "name": "Masséna", "seite": 1, "zahl": "Brigade Klein", "bloecke": 3, "staerke": "mit der Brigade Klein" },
-    "menard": { "name": "Ménard", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "Ablenkung an der unteren Limmat" },
-    "mortier": { "name": "Mortier", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "Ablenkung bei Wollishofen" },
-    "soult": { "name": "Soult", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "eine Division" },
-    "markow": { "name": "Markow", "seite": 0, "mann": 2600, "staerke": "Russen von Würenlos bis Wipkingen" },
-    "durassow": { "name": "Durassow", "seite": 0, "mann": 3500, "staerke": "Russen an der unteren Limmat" },
-    "korsakow": { "name": "Korsakow", "seite": 0, "mann": 22000, "staerke": "Zahl für alle Russen um Zürich" },
-    "ausfall": { "name": "Russen im Sihlfeld", "seite": 0, "mann": 10300, "staerke": "unter Gortschakow" },
-    "hotze": { "name": "Hotze", "seite": 0, "mann": 20000, "staerke": "Österreicher an der Linth" }
+    "oudinot": { "name": "Oudinot", "seite": 1, "mann": 8000, "staerke": "zuerst die Division Lorge mit 26 Geschützen", "fahne": "frankreich" },
+    "massena": { "name": "Masséna", "seite": 1, "zahl": "Brigade Klein", "bloecke": 3, "staerke": "mit der Brigade Klein", "fahne": "frankreich" },
+    "menard": { "name": "Ménard", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "Ablenkung an der unteren Limmat", "fahne": "frankreich" },
+    "mortier": { "name": "Mortier", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "Ablenkung bei Wollishofen", "fahne": "frankreich" },
+    "soult": { "name": "Soult", "seite": 1, "zahl": "eine Division", "bloecke": 4, "staerke": "eine Division", "fahne": "frankreich" },
+    "markow": { "name": "Markow", "seite": 0, "mann": 2600, "staerke": "Russen von Würenlos bis Wipkingen", "fahne": "russland" },
+    "durassow": { "name": "Durassow", "seite": 0, "mann": 3500, "staerke": "Russen an der unteren Limmat", "fahne": "russland" },
+    "korsakow": { "name": "Korsakow", "seite": 0, "mann": 22000, "staerke": "Zahl für alle Russen um Zürich", "fahne": "russland" },
+    "ausfall": { "name": "Russen im Sihlfeld", "seite": 0, "mann": 10300, "staerke": "unter Gortschakow", "fahne": "russland" },
+    "hotze": { "name": "Hotze", "seite": 0, "mann": 20000, "staerke": "Österreicher an der Linth", "fahne": "kaiser" }
   },
   "schritte": [
     {

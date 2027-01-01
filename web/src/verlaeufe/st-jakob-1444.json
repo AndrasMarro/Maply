@@ -1,0 +1,123 @@
+{
+  "spruch": "1500 gegen ein ganzes Heer",
+  "einleitung": "Zürich hat sich mit Habsburg verbündet und wird von den Eidgenossen belagert. Zu Hilfe kommt ein französisches Söldnerheer, die Armagnaken, angeführt vom Dauphin, dem späteren König Ludwig XI. Es steht schon vor Basel, als die Eidgenossen vor der Farnsburg davon hören.",
+  "ausgang": "Von den 1500 Eidgenossen überleben kaum welche, die Chronik zählt sechzehn Flüchtige. Auch die Armagnaken verlieren sehr viele Leute. Der Dauphin gibt den Marsch nach Zürich auf. In Basel erinnern ein Denkmal und die Kapelle in St. Jakob an die Schlacht.",
+  "ergebnis": { "text": "Fast alle Eidgenossen fallen, doch der Dauphin zieht ab", "seite": 1 },
+  "seiten": ["Eidgenossen", "Armagnaken"],
+  "quellen": { "wiki": { "name": "Wikipedia: Schlacht bei St. Jakob an der Birs", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_St._Jakob_an_der_Birs" } },
+  "heere": {
+    "mann": [1500, 20000],
+    "block": 250,
+    "text": "Die 1500 Eidgenossen sind gut belegt, die 20’000 Armagnaken gerundet. Wie viele davon Reiter, Schützen und Fussvolk waren, ist geschätzt.",
+    "quellen": ["wiki"]
+  },
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "eidgenossen": { "name": "Eidgenossen", "seite": 0, "mann": 1300, "staerke": "ausgewählte, meist junge Krieger", "fahne": "eidgenossen" },
+    "liestal": { "name": "Baselbieter", "seite": 0, "mann": 200, "staerke": "schliessen sich in Liestal an" },
+    "vortrab": { "name": "Vorhut der Armagnaken", "seite": 1, "staerke": "Zahl unbekannt", "reiter": true, "figur": "ritter" },
+    "ritter": { "name": "Reiter", "seite": 1, "mann": 5000, "staerke": "Zahl geschätzt", "reiter": true, "figur": "ritter", "fahne": "lilien" },
+    "schuetzen": { "name": "Bogenschützen", "seite": 1, "mann": 4000, "staerke": "teils aus Schottland, Zahl geschätzt", "figur": "bogenschuetze", "fahne": "lilien" },
+    "fuss": { "name": "Armagnaken", "seite": 1, "mann": 11000, "staerke": "Zahl geschätzt", "fahne": "lilien" },
+    "kanonen": { "name": "Geschütze", "seite": 1, "zahl": "Geschütze", "bloecke": 2, "staerke": "Zahl unbekannt", "zeichen": "geschuetz" }
+  },
+  "schritte": [
+    {
+      "zeit": "Nacht auf den 26. August",
+      "von": "1444-08-25T21:00",
+      "bis": "1444-08-26T04:30",
+      "titel": "Aufbruch von der Farnsburg",
+      "text": "Vor der belagerten Farnsburg brechen 1300 ausgewählte Männer auf. Sie sollen nur einen Streifzug machen. In Liestal kommen 200 Leute dazu, dann geht es hinunter in die Rheinebene.",
+      "ungefaehr": "Der Weg zwischen den genannten Orten ist geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "eidgenossen": [[7.8703, 47.4929], [7.81, 47.466], [7.7332, 47.4848], [7.706, 47.513]],
+        "liestal": [[7.7332, 47.4848], [7.709, 47.51]],
+        "vortrab": [[7.683, 47.527]],
+        "fuss": [[7.585, 47.539]],
+        "ritter": [[7.596, 47.54]],
+        "schuetzen": [[7.59, 47.5345]]
+      },
+      "takt": { "liestal": [0.75, 1] }
+    },
+    {
+      "zeit": "26. August, früher Morgen",
+      "von": "1444-08-26T05:00",
+      "bis": "1444-08-26T07:30",
+      "titel": "Der erste Sieg macht übermütig",
+      "text": "Bei Pratteln überrennen die Eidgenossen die Vorhut der Armagnaken, bei Muttenz gleich noch eine Abteilung. Ihr Befehl lautet: nicht über die Birs. Doch nach diesem Anfang will niemand mehr umkehren.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "80.01",
+      "wege": {
+        "eidgenossen": [[7.706, 47.513], [7.686, 47.5262], [7.6413, 47.529], [7.625, 47.54]],
+        "liestal": [[7.709, 47.51], [7.689, 47.5245], [7.644, 47.5275], [7.627, 47.538]],
+        "vortrab": [[7.683, 47.527], [7.683, 47.527], [7.64, 47.531], [7.615, 47.541], [7.6, 47.543]],
+        "fuss": [[7.585, 47.539]],
+        "ritter": [[7.596, 47.54]],
+        "schuetzen": [[7.59, 47.5345]]
+      },
+      "takt": { "vortrab": [0.25, 0.85], "liestal": [0.02, 1] },
+      "geschlagen": ["vortrab"],
+      "kaempfe": [{"name": "Pratteln", "punkt": [7.685, 47.5265]}, {"name": "Muttenz", "punkt": [7.6413, 47.5295]}]
+    },
+    {
+      "zeit": "26. August, Vormittag",
+      "von": "1444-08-26T08:00",
+      "bis": "1444-08-26T10:00",
+      "titel": "Über die Birs",
+      "text": "Trotz des strengen Verbots waten die Eidgenossen durch den Fluss. Auf dem Gundeldinger Feld steht das ganze Heer des Dauphins bereit, rund 20’000 Mann. Die 1500 greifen trotzdem an.",
+      "ungefaehr": "Die Aufstellung der Armagnaken ist geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "eidgenossen": [[7.625, 47.54], [7.6177, 47.541], [7.6045, 47.5398]],
+        "liestal": [[7.627, 47.538], [7.619, 47.5392], [7.606, 47.538]],
+        "ritter": [[7.596, 47.54], [7.6005, 47.5425]],
+        "fuss": [[7.585, 47.539], [7.5965, 47.5385]],
+        "schuetzen": [[7.59, 47.5345], [7.599, 47.5345]]
+      },
+      "takt": { "eidgenossen": [0, 0.6], "liestal": [0.05, 0.65], "ritter": [0.3, 0.7], "fuss": [0.3, 0.7], "schuetzen": [0.3, 0.7] },
+      "kaempfe": [{"name": "Gundeldinger Feld", "punkt": [7.6015, 47.5395]}]
+    },
+    {
+      "zeit": "26. August, Nachmittag",
+      "von": "1444-08-26T10:00",
+      "bis": "1444-08-26T16:00",
+      "titel": "Von allen Seiten eingeschlossen",
+      "text": "Stundenlang drängen die Eidgenossen vorwärts, doch die Übermacht legt sich Stück um Stück um sie herum. Mehrmals fordert man sie auf, sich zu ergeben. Sie lehnen jedes Mal ab und weichen zum Siechenhaus von St. Jakob zurück.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "eidgenossen": [[7.6045, 47.5398], [7.611, 47.5405], [7.6168, 47.5413]],
+        "liestal": [[7.606, 47.538], [7.612, 47.5395], [7.6174, 47.5405]],
+        "ritter": [[7.6005, 47.5425], [7.609, 47.5445], [7.6165, 47.5438]],
+        "fuss": [[7.5965, 47.5385], [7.606, 47.5398], [7.6128, 47.5411]],
+        "schuetzen": [[7.599, 47.5345], [7.609, 47.5365], [7.616, 47.5382]],
+        "kanonen": [[7.59, 47.542], [7.603, 47.542], [7.6115, 47.5432]]
+      },
+      "takt": { "eidgenossen": [0.2, 0.8], "liestal": [0.2, 0.8], "ritter": [0.2, 0.85], "fuss": [0.25, 0.9], "schuetzen": [0.2, 0.9] },
+      "kaempfe": [{"name": "Rückzug", "punkt": [7.61, 47.5404]}]
+    },
+    {
+      "zeit": "26. August, gegen Abend",
+      "von": "1444-08-26T16:00",
+      "bis": "1444-08-26T19:00",
+      "titel": "Der Garten von St. Jakob",
+      "text": "Im ummauerten Garten des Siechenhauses halten die Letzten aus, bis Geschütze die Mauern zerschlagen. Die Sage erzählt vom Ritter Burkhard Münch, der über die Sterbenden spottet, er sehe in einen Rosengarten. Ein Verwundeter wirft ihm einen Stein ins offene Visier.",
+      "ungefaehr": "Der Steinwurf ist eine Legende.",
+      "quellen": ["wiki"],
+      "wanderung": "80.01",
+      "wege": {
+        "eidgenossen": [[7.6168, 47.5413]],
+        "liestal": [[7.6174, 47.5405]],
+        "ritter": [[7.6165, 47.5438], [7.6172, 47.5426]],
+        "fuss": [[7.6128, 47.5411], [7.6152, 47.5412]],
+        "schuetzen": [[7.616, 47.5382], [7.6166, 47.5394]],
+        "kanonen": [[7.6115, 47.5432], [7.6138, 47.5426]]
+      },
+      "takt": { "ritter": [0.5, 0.8], "fuss": [0.5, 0.8], "schuetzen": [0.1, 0.4], "kanonen": [0, 0.2] },
+      "geschlagen": ["eidgenossen", "liestal"],
+      "kaempfe": [{"name": "Siechenhaus", "punkt": [7.6168, 47.5411]}]
+    }
+  ]
+}

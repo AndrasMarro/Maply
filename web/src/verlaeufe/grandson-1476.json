@@ -1,0 +1,150 @@
+{
+  "spruch": "Die reichste Beute aller Zeiten",
+  "einleitung": "Bern und Freiburg haben in der Waadt Städte besetzt, die Burgund und dem verbündeten Savoyen gehören. Karl der Kühne, Herzog von Burgund, will sie zurückholen und zieht im Februar 1476 mit rund 20’000 Mann vor Grandson am Neuenburgersee. Die Eidgenossen brauchen lange, bis sie ein Heer beisammen haben.",
+  "ausgang": "Beide Seiten verlieren nur wenige Leute, aber Karl verliert sein ganzes Lager: 419 Geschütze, Zelte, Gold, Silber und Edelsteine. Kostbare Wandteppiche daraus hängen heute im Historischen Museum in Bern. Schon im Juni treffen sich beide Heere bei Murten wieder.",
+  "ergebnis": { "text": "Karls Heer läuft davon", "seite": 0 },
+  "seiten": ["Eidgenossen und Verbündete", "Burgunder"],
+  "quellen": { "wiki": { "name": "Wikipedia: Schlacht bei Grandson", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Grandson" } },
+  "heere": {
+    "mann": [18000, 20000],
+    "text": "Beide Zahlen sind gerundet. Von den 18’000 Eidgenossen und Verbündeten waren beim Angriff erst etwa 10’000 auf dem Feld. Die Aufteilung auf die Haufen und Waffen ist geschätzt.",
+    "quellen": ["wiki"]
+  },
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "besatzung": { "name": "Besatzung Grandson", "seite": 0, "mann": 500, "staerke": "Berner und andere Eidgenossen im Schloss", "zeichen": "festung", "fahne": "BE" },
+    "vorhut": { "name": "Vorhut", "seite": 0, "mann": 2500, "staerke": "Schwyzer, Berner, Luzerner, Zürcher und andere", "fahne": "SZ" },
+    "berg": { "name": "Haufen am Berg", "seite": 0, "mann": 4000, "staerke": "Zahl geschätzt", "fahne": "BE" },
+    "see": { "name": "Haufen am See", "seite": 0, "mann": 3500, "staerke": "Zahl geschätzt", "fahne": "LU" },
+    "karl": { "name": "Karl der Kühne", "seite": 1, "mann": 2000, "staerke": "schwere Reiter, Zahl geschätzt", "reiter": true, "figur": "ritter", "fahne": "burgund" },
+    "bogen": { "name": "Langbogenschützen", "seite": 1, "mann": 3000, "staerke": "aus England, Zahl geschätzt", "figur": "bogenschuetze", "fahne": "burgund" },
+    "fuss": { "name": "Fussvolk", "seite": 1, "mann": 8000, "staerke": "Zahl geschätzt", "fahne": "burgund" },
+    "nachhut": { "name": "Hauptmacht und Nachhut", "seite": 1, "mann": 7000, "staerke": "noch auf dem Marsch, Zahl geschätzt", "fahne": "burgund" },
+    "kanonen": { "name": "Geschütze", "seite": 1, "zahl": "419 Geschütze", "bloecke": 4, "staerke": "in der ganzen Armee", "zeichen": "geschuetz", "fahne": "burgund" }
+  },
+  "schritte": [
+    {
+      "zeit": "19. bis 28. Februar",
+      "von": "1476-02-19T08:00",
+      "bis": "1476-02-28T16:00",
+      "titel": "Karl belagert Grandson",
+      "text": "Karl lagert am Arnon nordöstlich der Stadt und lässt das Schloss beschiessen. Nach neun Tagen gibt die Besatzung auf. Karl lässt 412 Männer hängen oder im See ertränken. Das macht die Eidgenossen erst recht wütend.",
+      "ungefaehr": "Der Anmarsch von Süden ist geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "71.01",
+      "wege": {
+        "besatzung": [[6.6463, 46.8096]],
+        "fuss": [[6.5322, 46.7245], [6.605, 46.78], [6.636, 46.813], [6.656, 46.8215]],
+        "karl": [[6.5322, 46.7245], [6.605, 46.78], [6.636, 46.816], [6.662, 46.8265]],
+        "bogen": [[6.5322, 46.7245], [6.605, 46.78], [6.639, 46.814]],
+        "nachhut": [[6.525, 46.718], [6.605, 46.78], [6.633, 46.82], [6.65, 46.826]],
+        "kanonen": [[6.5322, 46.7245], [6.605, 46.78], [6.6405, 46.8112]]
+      },
+      "takt": { "fuss": [0, 0.2], "karl": [0, 0.2], "bogen": [0.02, 0.22], "nachhut": [0.02, 0.25], "kanonen": [0.05, 0.25] },
+      "geschlagen": ["besatzung"],
+      "kaempfe": [{"name": "Schloss Grandson", "punkt": [6.6452, 46.81]}]
+    },
+    {
+      "zeit": "1. März",
+      "von": "1476-03-01T08:00",
+      "bis": "1476-03-01T20:00",
+      "titel": "Die Eidgenossen sammeln sich",
+      "text": "Zwischen Neuenburg und Bevaix kommen etwa 18’000 Mann zusammen. In der Nacht versuchen sie, Karls Leute aus dem Schloss Vaumarcus zu locken, aber das misslingt. Am nächsten Morgen marschieren sie trotzdem los.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "vorhut": [[6.9295, 46.9951], [6.87, 46.97], [6.806, 46.927]],
+        "berg": [[6.935, 46.998], [6.87, 46.97], [6.817, 46.933]],
+        "see": [[6.942, 47.0], [6.87, 46.97], [6.827, 46.938]],
+        "karl": [[6.662, 46.8265]],
+        "fuss": [[6.656, 46.8215]],
+        "nachhut": [[6.65, 46.826]]
+      }
+    },
+    {
+      "zeit": "2. März, Vormittag",
+      "von": "1476-03-02T06:00",
+      "bis": "1476-03-02T11:00",
+      "titel": "Zwei Wege nach Concise",
+      "text": "Karl will die Engstelle am See besetzen und zieht nach Concise. Die Vorhut der Eidgenossen geht hoch über dem See durch den Wald bei Vernéaz. Als sie am Waldrand steht, sieht sie unten in der Ebene das burgundische Heer.",
+      "ungefaehr": "Die Wege zwischen den genannten Orten sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "vorhut": [[6.806, 46.927], [6.775, 46.895], [6.7383, 46.8764], [6.7262, 46.8628]],
+        "berg": [[6.817, 46.933], [6.785, 46.903], [6.756, 46.886]],
+        "see": [[6.827, 46.938], [6.785, 46.9], [6.76, 46.878]],
+        "karl": [[6.662, 46.8265], [6.6898, 46.8382], [6.7065, 46.8476], [6.715, 46.8548]],
+        "bogen": [[6.662, 46.824], [6.6898, 46.8372], [6.7065, 46.8466], [6.7195, 46.8545]],
+        "fuss": [[6.656, 46.8215], [6.6898, 46.8362], [6.7065, 46.8456], [6.715, 46.85]],
+        "nachhut": [[6.65, 46.826], [6.6721, 46.833], [6.686, 46.838]],
+        "kanonen": [[6.662, 46.8225], [6.6898, 46.837], [6.712, 46.852]]
+      },
+      "takt": { "karl": [0.3, 0.9], "bogen": [0.3, 0.95], "fuss": [0.35, 1], "kanonen": [0.35, 1], "nachhut": [0.5, 1] }
+    },
+    {
+      "zeit": "2. März, gegen Mittag",
+      "von": "1476-03-02T11:30",
+      "bis": "1476-03-02T13:30",
+      "titel": "Das Viereck hält stand",
+      "text": "Die Vorhut kniet zum Gebet und bildet dann ein grosses Viereck, aussen die langen Spiesse, innen die Halbarten. Englische Langbogen und Geschütze schiessen hinein, danach greift Karls schwere Reiterei an. Sie versucht es mehrmals und kommt nicht durch.",
+      "ungefaehr": "Die Aufstellung ist geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "vorhut": [[6.7262, 46.8628], [6.725, 46.8608]],
+        "karl": [[6.715, 46.8548], [6.7222, 46.8598], [6.7178, 46.8566], [6.7226, 46.8598]],
+        "bogen": [[6.7195, 46.8545], [6.7222, 46.8573]],
+        "kanonen": [[6.712, 46.852], [6.7165, 46.8545]],
+        "fuss": [[6.715, 46.85], [6.719, 46.8525]],
+        "nachhut": [[6.686, 46.838], [6.696, 46.842]],
+        "berg": [[6.756, 46.886], [6.7383, 46.8764], [6.733, 46.87]],
+        "see": [[6.76, 46.878], [6.744, 46.865]]
+      },
+      "takt": { "vorhut": [0, 0.15], "bogen": [0, 0.2], "kanonen": [0, 0.2], "karl": [0.25, 0.85], "berg": [0.3, 1], "see": [0.3, 1] },
+      "geschlagen": ["karl"],
+      "kaempfe": [{"name": "Reiterangriff", "punkt": [6.7238, 46.8602]}]
+    },
+    {
+      "zeit": "2. März, früher Nachmittag",
+      "von": "1476-03-02T13:30",
+      "bis": "1476-03-02T14:30",
+      "titel": "Hörner im Wald",
+      "text": "Karl zieht seine Truppen zurück, um die Eidgenossen in die Ebene vor seine Geschütze zu locken. Genau in diesem Moment tönen die Harsthörner. Aus dem Wald und vom See her kommen zwei weitere Haufen. Das burgundische Fussvolk hält den Rückzug für eine Niederlage und rennt los.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "karl": [[6.7226, 46.8598], [6.716, 46.855], [6.71, 46.8508]],
+        "bogen": [[6.7222, 46.8573], [6.7165, 46.8525]],
+        "kanonen": [[6.7165, 46.8545]],
+        "fuss": [[6.719, 46.8525], [6.712, 46.849], [6.702, 46.845]],
+        "nachhut": [[6.696, 46.842]],
+        "vorhut": [[6.725, 46.8608], [6.7205, 46.8568]],
+        "berg": [[6.733, 46.87], [6.723, 46.8615], [6.716, 46.8565]],
+        "see": [[6.744, 46.865], [6.7358, 46.8594], [6.7235, 46.8545]]
+      },
+      "takt": { "karl": [0, 0.4], "bogen": [0.05, 0.45], "fuss": [0.1, 0.9], "vorhut": [0.45, 0.8], "berg": [0.3, 0.9], "see": [0.3, 0.9] },
+      "geschlagen": ["fuss", "bogen"],
+      "kaempfe": [{"name": "Ebene von Concise", "punkt": [6.7185, 46.8545]}]
+    },
+    {
+      "zeit": "2. März, bis zum Abend",
+      "von": "1476-03-02T14:30",
+      "bis": "1476-03-02T18:00",
+      "titel": "Die Flucht reisst alle mit",
+      "text": "Die Panik erfasst auch jene, die noch gar nicht gekämpft haben. Selbst am Arnon kann Karl niemanden aufhalten, zuletzt flieht er mit seiner Leibgarde. Die Eidgenossen haben kaum Reiter für die Verfolgung und finden dafür ein volles Lager.",
+      "ungefaehr": "Die Fluchtwege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "71.01",
+      "wege": {
+        "karl": [[6.71, 46.8508], [6.6898, 46.8382], [6.662, 46.8265], [6.636, 46.816], [6.605, 46.78]],
+        "bogen": [[6.7165, 46.8525], [6.6898, 46.8372], [6.662, 46.824], [6.636, 46.813]],
+        "fuss": [[6.702, 46.845], [6.6898, 46.8362], [6.656, 46.8215], [6.625, 46.8]],
+        "nachhut": [[6.696, 46.842], [6.6721, 46.833], [6.633, 46.82], [6.61, 46.79]],
+        "vorhut": [[6.7205, 46.8568], [6.7065, 46.8476], [6.68, 46.834]],
+        "berg": [[6.716, 46.8565], [6.6898, 46.84], [6.662, 46.8275]],
+        "see": [[6.7235, 46.8545], [6.7065, 46.8456], [6.674, 46.829]]
+      },
+      "takt": { "karl": [0, 0.75], "nachhut": [0, 0.7], "fuss": [0, 0.8] },
+      "kaempfe": [{"name": "Arnon", "punkt": [6.664, 46.8265]}]
+    }
+  ]
+}

@@ -19,7 +19,7 @@ const PIXEL = 12;
 const MODELLE: Record<string, string> = { reiter: "reiter", geschuetz: "geschuetz", festung: "stadt", stab: "zelt", schiff: "schiff" };
 /** Fussvolk trägt, was zu seiner Zeit und Seite passt, das steht im Verlauf. */
 export const figurVon = (e: Einheit, v: Pick<Verlauf, "fussvolk">) =>
-  MODELLE[e.zeichen ?? (e.reiter ? "reiter" : "")] ?? v.fussvolk[e.seite];
+  e.figur ?? MODELLE[e.zeichen ?? (e.reiter ? "reiter" : "")] ?? v.fussvolk[e.seite];
 
 const linear = (hex: string) =>
   [1, 3, 5].map((i) => (Number.parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2) as Farbe;

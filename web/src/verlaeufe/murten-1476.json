@@ -20,16 +20,16 @@
   ],
   "fussvolk": ["spiesser", "spiesser"],
   "einheiten": {
-    "besatzung": { "name": "Bubenberg", "seite": 0, "mann": 2000, "staerke": "Besatzung von Murten, je nach Quelle 1500 bis 2000 Mann" },
-    "haufen": { "name": "Gewalthaufen", "seite": 0, "mann": 23000, "staerke": "Zahl für das ganze Heer" },
-    "vorhut": { "name": "Vorhut", "seite": 0 },
-    "schwyzer": { "name": "Schwyzer", "seite": 0, "staerke": "unter Landammann Dietrich in der Halden" },
-    "reiter": { "name": "Reiter", "seite": 0, "mann": 1800, "staerke": "viele aus Lothringen", "reiter": true },
-    "karl": { "name": "Karl der Kühne", "seite": 1, "mann": 22500, "staerke": "Zahl für das ganze Heer" },
-    "trupp": { "name": "Voraustrupp Laupen", "seite": 1 },
-    "trupp2": { "name": "Voraustrupp Gümmenen", "seite": 1 },
-    "hag": { "name": "Grünhag", "seite": 1, "mann": 2000, "staerke": "mit Geschützen", "zeichen": "geschuetz" },
-    "lombarden": { "name": "Lombarden", "seite": 1 }
+    "besatzung": { "name": "Bubenberg", "seite": 0, "mann": 2000, "staerke": "Besatzung von Murten, je nach Quelle 1500 bis 2000 Mann", "fahne": "BE" },
+    "haufen": { "name": "Gewalthaufen", "seite": 0, "mann": 23000, "staerke": "Zahl für das ganze Heer", "fahne": "eidgenossen" },
+    "vorhut": { "name": "Vorhut", "seite": 0, "fahne": "eidgenossen" },
+    "schwyzer": { "name": "Schwyzer", "seite": 0, "staerke": "unter Landammann Dietrich in der Halden", "fahne": "SZ" },
+    "reiter": { "name": "Reiter", "seite": 0, "mann": 1800, "staerke": "viele aus Lothringen", "reiter": true, "figur": "ritter" },
+    "karl": { "name": "Karl der Kühne", "seite": 1, "mann": 22500, "staerke": "Zahl für das ganze Heer", "fahne": "burgund" },
+    "trupp": { "name": "Voraustrupp Laupen", "seite": 1, "fahne": "burgund" },
+    "trupp2": { "name": "Voraustrupp Gümmenen", "seite": 1, "fahne": "burgund" },
+    "hag": { "name": "Grünhag", "seite": 1, "mann": 2000, "staerke": "mit Geschützen", "zeichen": "geschuetz", "fahne": "burgund" },
+    "lombarden": { "name": "Lombarden", "seite": 1, "fahne": "burgund" }
   },
   "schritte": [
     {
