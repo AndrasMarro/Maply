@@ -1,5 +1,5 @@
-/** Trennt den Text in Sätze, aber nicht nach «14.» in einem Datum. */
-export const saetze = (text: string) => text.split(/(?<=[^\d\s][.!?]»?)\s+(?=[A-ZÄÖÜ«\d])/);
+/** Trennt den Text in Sätze, aber nicht nach «14.» in einem Datum oder nach «St.». */
+export const saetze = (text: string) => text.split(/(?<=[^\d\s][.!?]»?)(?<!\bSt\.)\s+(?=[A-ZÄÖÜ«\d])/);
 
 /** Welcher Satz nach diesem Anteil des Schritts an der Reihe ist: Lange Sätze bleiben länger stehen. */
 export function satzBei(text: string, anteil: number) {

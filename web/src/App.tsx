@@ -9,8 +9,11 @@ import { type Mitte, useAuswahl } from "./auswahl";
 import { type Besuche, useBesucht } from "./besucht";
 import { distances } from "./core/core";
 import { GRUNDKARTEN } from "./ebenen";
+import type { Festung } from "./festungen";
+import { Festungsliste } from "./Festungsliste";
 import { Haltestellenkarte } from "./Haltestellenkarte";
 import { Gebietskopf } from "./Gebietskopf";
+import { HeutePasst } from "./HeutePasst";
 import { Hoehepunkte } from "./Hoehepunkte";
 import { jetzt } from "./jahreszeit";
 import { ALLE, type KantonFlaeche, kantonName, ladeKantone, landVon } from "./kantone";
@@ -59,6 +62,7 @@ import { distanz, Ortskarte } from "./Ortskarte";
 import { Planen } from "./Planen";
 import { usePlanung } from "./planung";
 import { alsDatum, lies } from "./speicher";
+import { Rundweg } from "./Rundweg";
 import { kurzstand, Spielstand } from "./Spielstand";
 import { berechne } from "./spielrechnung";
 import { useEbene } from "./stapel";
@@ -66,7 +70,7 @@ import { type Stelle, Suche } from "./Suche";
 import { useThema } from "./thema";
 import { Tourenseite } from "./Tourenseite";
 import { Tourenliste } from "./Tourenliste";
-import { Lesefehler, type Tour, useTouren, type Wegpunkt, werteAus } from "./touren";
+import { ausLink, Lesefehler, type Tour, useTouren, type Wegpunkt, werteAus } from "./touren";
 import { Unterteilung } from "./Unterteilung";
 import { Verlaufsseite } from "./Verlaufsseite";
 import { type Eintrag, VERLAEUFE } from "./verlauf";
@@ -122,6 +126,8 @@ export function App() {
   const [ort, setOrt] = useState<Ort>();
   const [halt, setHalt] = useState<Halt>();
   const [wanderung, setWanderung] = useState<Wanderung>();
+  /** Von diesem Ort aus wurde die Wanderung geöffnet, «Zurück» führt wieder hin. */
+  const [herkunft, setHerkunft] = useState<Ort>();
   const [stelle, setStelle] = useState<Stelle>();
   const [offen, setOffen] = useState(true);
   const [anzahl, setAnzahl] = useState(PRO_SEITE);
@@ -142,6 +148,10 @@ export function App() {
   const [nurWeg, setNurWeg] = useState(true);
   /** Was an der offenen Wanderung liegt, solange die Seite es gerade aufzählt */
   const [amWeg, setAmWeg] = useState<Ort[]>();
+  /** Was im Link hinter dem # steht, bis es geöffnet ist */
+  const [link, setLink] = useState(location.hash);
+  const [geteilt, setGeteilt] = useState<Tour>();
+  const [hinweis, setHinweis] = useState("");
   const planung = usePlanung(kernStand === "bereit");
   const aufnahme = useAufnahme(kernStand === "bereit");
   const karte = useRef<MapLibre>(undefined);
@@ -327,7 +337,11 @@ export function App() {
   }, [bereiteKarte, kantone]);
 
   useEbene(Boolean(verlauf), () => setVerlauf(undefined));
-  useEbene(Boolean(wanderung), () => setWanderung(undefined));
+  const schliesseWanderung = () => {
+    setWanderung(undefined);
+    setOrt(herkunft);
+  };
+  useEbene(Boolean(wanderung), schliesseWanderung);
   useEbene(aufnahmeOffen, () => setAufnahmeOffen(false));
   useEbene(standOffen, () => setStandOffen(false));
   useEbene(Boolean(halt), () => setHalt(undefined));
@@ -430,8 +444,9 @@ export function App() {
   const merkeRollstand = () => {
     if (!detail) rollstand.current = inhalt.current?.scrollTop ?? 0;
   };
-  const oeffneWanderung = (w: Wanderung) => {
+  const oeffneWanderung = (w: Wanderung, her?: Ort) => {
     merkeRollstand();
+    setHerkunft(her);
     verlasse(kanton && w.kantone.includes(kanton) ? [kanton] : w.kantone);
     setHalt(undefined);
     setOrt(undefined);
@@ -544,7 +559,27 @@ export function App() {
     setWartend(undefined);
     const w = findeTour(wartend.wanderung!.id);
     if (w) oeffneWanderung(w);
+    else setHinweis("Diese Wanderung gibt es in Maply nicht mehr.");
   }, [wartend, routen]);
+  useEffect(() => {
+    const neu = () => setLink(location.hash);
+    window.addEventListener("hashchange", neu);
+    return () => window.removeEventListener("hashchange", neu);
+  }, []);
+  useEffect(() => {
+    const was = new URLSearchParams(link.slice(1));
+    const [tour, id] = [was.get("tour"), was.get("wanderung")];
+    if (!bereiteKarte || kernStand !== "bereit" || (!tour && !id)) return;
+    setLink("");
+    history.replaceState(history.state, "", location.pathname + location.search);
+    setHinweis("");
+    if (id) return oeffneVorhaben({ name: "", saison: "immer", wanderung: { id, meter: 0, auf: 0, kantone: [was.get("kanton") ?? ""] } });
+    ausLink(tour!).then((t) => {
+      if (!t) return setHinweis("Dieser Link ist unvollständig. Bitte die andere Person, ihn nochmals zu schicken.");
+      setGeteilt(t);
+      oeffneWanderung(t.w);
+    });
+  }, [link, bereiteKarte, kernStand]);
   const oeffne = (o: Ort, hinfliegen = true) => {
     merkeRollstand();
     verlasse([o.kanton]);
@@ -552,6 +587,16 @@ export function App() {
     setStelle(undefined);
     setOffen(true);
     if (hinfliegen || !istBreit()) zeigePunkt(karte.current, o);
+  };
+  const oeffneFestung = async ({ id, land: l }: Festung) => {
+    try {
+      const dateien = await Promise.all([ladeOrte(l, "orte"), ladeOrte(l, "militaer")]);
+      const dort = dateien.flatMap((d) => d.orte).find((o) => o.id === id);
+      if (dort) oeffne(dort);
+    } catch (e) {
+      console.error("Festung", e);
+      setMeldung("Die Festung liess sich nicht laden. Prüf deine Verbindung und versuch es noch einmal.");
+    }
   };
   const oeffneHalt = (h: Halt, hinfliegen = true) => {
     merkeRollstand();
@@ -581,6 +626,7 @@ export function App() {
     }
   };
   const eigene = wanderung && touren.werte[wanderung.id];
+  const ausDemLink = wanderung && !eigene && geteilt?.w === wanderung ? geteilt : undefined;
   const stand = ortsdaten !== "fehler" && ortsdaten?.stand;
   const { hoehepunkte, orte: umliegende, ...immer } = TEILE;
   const teile: Partial<typeof TEILE> = { ...(kanton && { hoehepunkte }), ...(umkreis && { orte: umliegende }), ...immer };
@@ -730,6 +776,7 @@ export function App() {
             onOrt={oeffne}
             onStelle={nimmStelle}
             onRoute={zeigeRoute}
+            onVerlauf={oeffneVerlauf}
             onAnfang={() => ALLE_LAENDER.forEach(brauche)}
           />
         </header>
@@ -742,12 +789,22 @@ export function App() {
           ))}
         </nav>
 
+        {hinweis && (
+          <p role="alert" className="warnung hinweis">
+            {hinweis}{" "}
+            <button type="button" className="textknopf" onClick={() => setHinweis("")}>
+              Verstanden
+            </button>
+          </p>
+        )}
         <div className="inhalt" ref={inhalt} hidden={!offen}>
           {ort && (
             <Ortskarte
               key={ort.id}
               ort={ort}
               liste={liste}
+              routen={kernStand === "bereit" ? alleRouten : KEINE_ROUTEN}
+              onWanderung={(w) => oeffneWanderung(w, ort)}
               meter={treffer.find((t) => t.ort === ort)?.meter}
               besuch={besuche[ort.id]}
               ungesichert={ungesichert}
@@ -809,17 +866,19 @@ export function App() {
                 onLoeschen={eigene && (() => loescheTour(eigene))}
                 w={wanderung}
                 aufnahme={eigene?.aufnahme}
+                eigene={eigene ?? ausDemLink}
+                onSpeichern={ausDemLink && (() => touren.setze(ausDemLink.w.id, { ...ausDemLink, stand: Date.now() }))}
                 grundkarte={grundkarte}
                 onAufnehmen={oeffneAufnahme}
                 alle={alleRouten}
                 orte={sichtbar}
                 kernBereit={kernStand === "bereit"}
                 liste={liste}
-                wohin={verlauf ? "zum Verlauf" : heim}
+                wohin={herkunft ? "zum Ort" : verlauf ? "zum Verlauf" : heim}
                 onAmWeg={setAmWeg}
-                onZurueck={() => setWanderung(undefined)}
+                onZurueck={schliesseWanderung}
                 onOrt={oeffne}
-                onWanderung={oeffneWanderung}
+                onWanderung={(w) => oeffneWanderung(w)}
                 onRoute={zeigeRoute}
                 onZeiger={(anteil) => zeigeAnteil(linieVon(wanderung), anteil)}
               />
@@ -867,6 +926,16 @@ export function App() {
                   Routen: {land === "ch" ? "Wanderland Schweiz (ASTRA)" : "OpenStreetMap, Höhen: Mapterhorn"}. Prüfe vor dem Start Wetter, Schnee und Sperrungen.
                 </p>
               </>
+            )}
+            {reiter === "planen" && !planung.id && (
+              <Rundweg
+                bereit={bereit}
+                orte={sichtbar.filter((o) => !NEBENBEI.includes(o.art))}
+                onRunde={({ punkte, name, weg }) => {
+                  planung.uebernimm(punkte, name);
+                  zeigeRahmen(karte.current, rahmenLinie(weg.linie));
+                }}
+              />
             )}
             {reiter === "planen" && (
               <Planen
@@ -943,6 +1012,9 @@ export function App() {
                 <Hoehepunkte key={kanton} kanton={kanton} orte={alle} onOrt={oeffne} />
               )}
               {teil === "ideen" && (
+                <HeutePasst bereit={bereit} gemacht={gegangen.map((w) => w.id)} onWanderung={(w) => oeffneWanderung(w)} onOrt={oeffne} />
+              )}
+              {teil === "ideen" && (
                 <Ausflugsideen
                   saison={saison}
                   onSaison={setSaison}
@@ -958,6 +1030,8 @@ export function App() {
               )}
               {teil === "geschichte" && (
                 <section aria-labelledby="geschichte">
+                  <Festungsliste land={land} onFestung={oeffneFestung} />
+                  {meldung && <p role="alert">{meldung}</p>}
                   <h2 id="geschichte">Schlachten und Feldzüge zum Abspielen</h2>
                   <ul className="liste">
                     {VERLAEUFE.filter((v) => v.land === land).map((v) => (

@@ -25,5 +25,7 @@
   {"land": "CH", "id": "n3114957911", "art": "staat", "typ": "Staatsbank", "name": "Berner Kantonalbank", "lon": 7.44337, "lat": 46.94713, "wikidata": "Q824579", "web": "https://www.bekb.ch", "info": "Die Bank des Kantons Bern, 1834 als erste Kantonalbank der Schweiz gegründet. Der Kanton besitzt noch immer mehr als die Hälfte der Aktien."},
   {"land": "CH", "id": "w378879935", "art": "kirche", "typ": "Kapelle", "name": "Vierzehn-Nothelfer-Kapelle", "lon": 8.67251, "lat": 46.77912, "wikidata": ""},
   {"land": "CH", "id": "w73222123", "art": "staat", "typ": "Rathaus", "name": "Municipio Morbio Inferiore", "lon": 9.01608, "lat": 45.85263, "wikidata": ""},
-  {"land": "AT", "id": "w1332948333", "art": "kirche", "typ": "Kapelle", "name": "Schutzengelkapelle", "lon": 10.97793, "lat": 47.1342, "wikidata": ""}
+  {"land": "AT", "id": "w1332948333", "art": "kirche", "typ": "Kapelle", "name": "Schutzengelkapelle", "lon": 10.97793, "lat": 47.1342, "wikidata": ""},
+  {"land": "CH", "id": "hand-faulensee", "art": "bunker", "typ": "Artilleriewerk", "name": "Artilleriewerk Faulensee", "lon": 7.69764, "lat": 46.67501, "web": "https://www.artilleriewerk-faulensee.ch/", "info": "Das Werk wurde 1941 in rund sechs Monaten gebaut, ein 160 Meter langer Stollen verbindet die Teile. Eingezeichnet ist die Adresse der Betreiber."},
+  {"land": "CH", "id": "hand-krattigen", "art": "bunker", "typ": "Artilleriewerk", "name": "Artillerie-Fort Spiez-Krattigen", "lon": 7.72295, "lat": 46.66185, "web": "http://www.afosk.ch/", "info": "Drei verbunkerte Geschütze aus den Jahren 1941 und 1942, teils auf Spiezer, teils auf Krattiger Boden. Eingezeichnet ist die Adresse der Betreiber."}
 ]

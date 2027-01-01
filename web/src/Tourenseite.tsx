@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
 import { Anreise } from "./Anreise";
 import { type Sperrung, sperrungenAn } from "./bund";
-import { along, performance_km } from "./core/core";
+import { performance_km } from "./core/core";
 import { reiz } from "./ausflug";
 import type { Grundkarte } from "./ebenen";
 import { useBilder } from "./fotos";
@@ -16,10 +16,10 @@ import { ladeOrte, type Ort, SYMBOL } from "./orte";
 import { Ortsbild } from "./Ortsbild";
 import { distanz } from "./Ortskarte";
 import { alsDatum, heute } from "./speicher";
-import { type Aufnahme, speichereGpx, unterwegs } from "./touren";
+import { type Aufnahme, linkZu, speichereGpx, type Tour, unterwegs } from "./touren";
 import { Unterteilung } from "./Unterteilung";
 import { Unterwegskarte } from "./Unterwegskarte";
-import { dauer, FAHRT, kilometer, linieVon, nurKategorie, stufe, titel, uhrzeit, type Wanderung, wegart } from "./wanderungen";
+import { type AmWeg, amWeg, dauer, FAHRT, kilometer, linieVon, nurKategorie, stufe, titel, uhrzeit, type Wanderung, wegart } from "./wanderungen";
 import { Wetter } from "./Wetter";
 import { Zeichen, type Zeichenname } from "./Zeichen";
 import { Zurueck } from "./Zurueck";
@@ -61,20 +61,6 @@ function Schwierigkeit({ w }: { w: Wanderung }) {
       )}
     </p>
   );
-}
-
-type AmWeg = { ort: Ort; /** Meter ab Start */ ab: number; /** Meter neben dem Weg */ weit: number };
-
-/** Orte höchstens `abstand` Meter neben dem Weg, in der Reihenfolge, in der man vorbeikommt */
-function amWeg(w: Wanderung, orte: Ort[], abstand: number): AmWeg[] {
-  const lonlat = new Float64Array(orte.length * 2);
-  orte.forEach((o, i) => lonlat.set([o.lon, o.lat], i * 2));
-  const treffer = along(Float64Array.from(linieVon(w).flat()), lonlat, abstand);
-  return Array.from({ length: treffer.length / 3 }, (_, i) => ({
-    ort: orte[treffer[3 * i]],
-    ab: treffer[3 * i + 1],
-    weit: treffer[3 * i + 2],
-  }));
 }
 
 /** `wann` macht aus den Metern ab Start die Uhrzeit, zu der man dort war. */
@@ -295,6 +281,10 @@ type Props = {
   w: Wanderung;
   /** Nur bei Touren mit Zeiten */
   aufnahme?: Aufnahme;
+  /** Nur bei eigenen Touren und solchen aus einem Link */
+  eigene?: Tour;
+  /** Nur bei Touren aus einem Link, die noch nicht gespeichert sind */
+  onSpeichern?: () => void;
   grundkarte: Grundkarte;
   onAufnehmen: () => void;
   alle: Wanderung[];
@@ -316,6 +306,38 @@ type Props = {
   /** Nur bei eigenen Touren */
   onLoeschen?: () => void;
 };
+
+/** Am Handy öffnet sich das Teilen-Menü, am PC liegt der Link in der Zwischenablage. */
+function Teilen({ w, eigene }: { w: Wanderung; eigene?: Tour }) {
+  const [link, setLink] = useState("");
+  const [kopiert, setKopiert] = useState(false);
+  // Safari erlaubt beides nur direkt nach dem Antippen, darum liegt der Link vorher bereit.
+  useEffect(() => {
+    setKopiert(false);
+    linkZu(w, eigene).then(setLink, (e) => console.error("Teilen", e));
+  }, [w, eigene]);
+  const teile = async () => {
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: titel(w), url: link });
+      await navigator.clipboard.writeText(link);
+      setKopiert(true);
+    } catch (e) {
+      // Wer das Menü schliesst, wollte doch nicht teilen.
+      if ((e as Error).name !== "AbortError") prompt("Diesen Link kannst du weitergeben:", link);
+    }
+  };
+  return (
+    <div className="merken">
+      <button type="button" disabled={!link} onClick={teile}>
+        <Zeichen name="teilen" />
+        Teilen
+      </button>
+      <p role="status" className="leise">
+        {kopiert && `Link kopiert.${eigene ? " Er enthält den ganzen Weg mit Start und Ziel, aber kein Datum und keine Zeiten." : ""}`}
+      </p>
+    </div>
+  );
+}
 
 export function Tourenseite(p: Props) {
   const { w, aufnahme, alle, orte, kernBereit, liste } = p;
@@ -418,22 +440,33 @@ export function Tourenseite(p: Props) {
           </Zahl>
         )}
       </dl>
+      {p.onSpeichern && (
+        <div className="geteilt">
+          <p>Jemand hat diese Tour mit dir geteilt. Sie liegt noch nicht auf diesem Gerät.</p>
+          <button type="button" className="knopf" onClick={p.onSpeichern}>
+            <Zeichen name="gespeichert" gross={20} />
+            Bei mir speichern
+          </button>
+        </div>
+      )}
       <div className="aktionen">
-        {!aufnahme && <Merken id={id} vorhaben={vorhaben} liste={liste} />}
-        <button
-          type="button"
-          className="besuch"
-          aria-pressed={Boolean(gemacht)}
-          onClick={() =>
-            liste.setze(id, {
-              ...(liste.werte[id] ?? vorhaben),
-              erledigt: gemacht ? undefined : aufnahme ? new Date(aufnahme.beginn).toLocaleDateString("sv") : heute(),
-            })
-          }
-        >
-          Gemacht
-          {gemacht && <small>{alsDatum(gemacht)}</small>}
-        </button>
+        {!aufnahme && !p.onSpeichern && <Merken id={id} vorhaben={vorhaben} liste={liste} />}
+        {!p.onSpeichern && (
+          <button
+            type="button"
+            className="besuch"
+            aria-pressed={Boolean(gemacht)}
+            onClick={() =>
+              liste.setze(id, {
+                ...(liste.werte[id] ?? vorhaben),
+                erledigt: gemacht ? undefined : aufnahme ? new Date(aufnahme.beginn).toLocaleDateString("sv") : heute(),
+              })
+            }
+          >
+            Gemacht
+            {gemacht && <small>{alsDatum(gemacht)}</small>}
+          </button>
+        )}
         {!aufnahme && (
           <button type="button" onClick={p.onAufnehmen}>
             <Zeichen name="aufnahme" />
@@ -444,6 +477,7 @@ export function Tourenseite(p: Props) {
           <Zeichen name="datei" />
           GPX {APP ? "teilen" : "laden"}
         </button>
+        {kernBereit && <Teilen w={w} eigene={p.eigene} />}
         {onAendern && (
           <button type="button" onClick={onAendern}>
             <Zeichen name="planen" />

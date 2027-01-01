@@ -1,10 +1,12 @@
 import { gemeindeBei, kantoneAn, wegkategorie } from "./bund";
 import { clean_track, encode_line, even_heights, read_gpx, write_gpx } from "./core/core";
 import { type Hoehen, type Masse, type Stelle, STELLEN, vermesse } from "./fussweg";
+import { APP, WEBSEITE } from "./geraet";
 import { landVon } from "./kantone";
 import { luftlinie } from "./kern";
 import { dekodiere, type Punkt } from "./laden";
 import { alsDatum, ladeHerunter, useSpeicher } from "./speicher";
+import { liesTour, packe } from "./teilen";
 import { linieVon, titel, type Wanderung } from "./wanderungen";
 
 export type Wegpunkt = Stelle & { name?: string };
@@ -175,6 +177,26 @@ export async function werteAus(punkte: Float64Array, { name = "", route = "", ak
   };
   return { ...tour, aufnahme };
 }
+
+/** Länger schneiden manche Nachrichten-Apps einen Link ab. */
+const LANGER_LINK = 3000;
+
+/** Ein Link, der genau diese Wanderung öffnet. Eigene Touren stecken ganz im Link, deshalb braucht es kein Konto. */
+export async function linkZu(w: Wanderung, eigene?: Tour) {
+  const seite = APP ? WEBSEITE : location.origin + import.meta.env.BASE_URL;
+  if (!eigene) return `${seite}#${new URLSearchParams({ wanderung: w.id, kanton: w.kantone[0] ?? "" })}`;
+  const linie = Float64Array.from(linieVon(w).flat());
+  let link = "";
+  // Bei sehr langen Touren wird die Linie im Link gröber.
+  for (const genau of [4, 15, 50, 150]) {
+    link = `${seite}#tour=${await packe(eigene, encode_line(linie, genau))}`;
+    if (link.length < LANGER_LINK) break;
+  }
+  return link;
+}
+
+/** Die Tour aus einem Link von `linkZu`, oder nichts, wenn er kaputt ist */
+export const ausLink = (gepackt: string) => liesTour(gepackt, dekodiere, neueKennung());
 
 /** Lädt die Tour als GPX-Datei herunter, zum Beispiel für die Uhr oder die swisstopo-App. */
 export function speichereGpx(w: Wanderung, a?: Aufnahme) {

@@ -67,6 +67,7 @@ const ADRESSE = fremd ?? "http://127.0.0.1:4180/Maply/";
 
 const fahrer = spawn(befehl[0], befehl.slice(1), { stdio: ["ignore", "inherit", "inherit"] });
 fahrer.on("error", (e) => { console.error(e); process.exit(1); });
+fahrer.on("exit", (code, signal) => console.log("Treiber beendet:", code ?? signal));
 let sitzung = "";
 async function ruf(weg, was, art = was === undefined ? "GET" : "POST", geduld = 60_000) {
   const antwort = await fetch(`http://127.0.0.1:9515${sitzung}${weg}`, {
@@ -213,13 +214,14 @@ async function zeichnetNicht() {
 const ergebnis = {};
 try {
   for (let i = 0; ; i++) {
-    try { await ruf("/status"); break; } catch (e) { if (i > 40) throw e; await warte(250); }
+    // Auf den Macs von GitHub braucht der Treiber manchmal über eine halbe Minute.
+    try { await ruf("/status"); break; } catch (e) { if (i > 120) throw e; await warte(1000); }
   }
-  // Der iPhone-Simulator braucht manchmal mehrere Anläufe.
+  // Safari und der iPhone-Simulator brauchen manchmal mehrere Anläufe.
   const oeffneSitzung = (mal) => ruf("/session", { capabilities: { alwaysMatch: { ...will, timeouts: { pageLoad: 45_000 } } } }, "POST", 300_000)
     .catch((e) => { if (mal === 1) throw e; console.log("noch einmal:", e.message.slice(0, 120)); return warte(5000).then(() => oeffneSitzung(mal - 1)); });
   for (let mal = 1; ; mal++) {
-    const { sessionId, capabilities } = await oeffneSitzung(handy ? 5 : 1);
+    const { sessionId, capabilities } = await oeffneSitzung(name === "safari" || handy ? 5 : 1);
     sitzung = `/session/${sessionId}`;
     console.log(capabilities.browserName, capabilities.browserVersion, capabilities.platformName);
     const grund = await zeichnetNicht();

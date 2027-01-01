@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { type Schiessplatz, schiessplaetzeAn } from "./bund";
 import { minutes_along, sun_times, water_l, weather_tips } from "./core/core";
-import { morgen, ortszeit, spaeter } from "./fahrplan";
+import { morgen, ortszeit, spaeter, uhr } from "./fahrplan";
 import { landVon } from "./kantone";
 import { alsDatum, heute } from "./speicher";
 import { stelleAuf } from "./linie";
+import { himmel, rund, vorhersage, type Werte } from "./vorhersage";
 import { dauer, linieVon, type Wanderung } from "./wanderungen";
 
 const TAG = 86_400_000;
@@ -13,25 +14,7 @@ const VORAUS = 15;
 /** Danach wird die Tabelle unleserlich und die Tour ist ohnehin mehrtägig. */
 const LAENGSTENS = 24;
 
-/** Wettercodes der WMO, jeder gilt bis zum nächsten */
-const WETTER: [number, string][] = [
-  [0, "klar"],
-  [1, "sonnig"],
-  [2, "teils bewölkt"],
-  [3, "bewölkt"],
-  [45, "Nebel"],
-  [51, "Niesel"],
-  [56, "Eisregen"],
-  [61, "Regen"],
-  [66, "Eisregen"],
-  [71, "Schnee"],
-  [80, "Schauer"],
-  [85, "Schneeschauer"],
-  [95, "Gewitter"],
-];
-
 type Stunde = { /** Volle Stunde als JJJJ-MM-TTThh:mm */ wann: string; minuten: number; hoehe: number; lon: number; lat: number };
-type Werte = { grad: number; gefuehlt: number; regen: number; boeen: number; uv: number; code: number };
 
 /** Wo man in jeder Stunde etwa ist. Die Pause verteilt sich gleichmässig. */
 function stundenplan(w: Wanderung, start: string, pause: number): Stunde[] {
@@ -50,35 +33,10 @@ function stundenplan(w: Wanderung, start: string, pause: number): Stunde[] {
   return stunden;
 }
 
-async function vorhersage(stunden: Stunde[], signal: AbortSignal): Promise<Werte[]> {
-  const frage = new URLSearchParams({
-    latitude: stunden.map((s) => s.lat.toFixed(3)).join(),
-    longitude: stunden.map((s) => s.lon.toFixed(3)).join(),
-    elevation: stunden.map((s) => s.hoehe).join(),
-    hourly: "temperature_2m,apparent_temperature,precipitation,wind_gusts_10m,uv_index,weather_code",
-    timezone: "Europe/Zurich",
-    start_hour: stunden[0].wann,
-    end_hour: spaeter(stunden.at(-1)!.wann, 60),
-  });
-  const antwort = await fetch(`https://api.open-meteo.com/v1/forecast?${frage}`, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
-  });
-  if (!antwort.ok) throw new Error(`Wetter: HTTP ${antwort.status}`);
-  const daten = await antwort.json();
-  const orte: { hourly: Record<string, (number | null)[]> }[] = Array.isArray(daten) ? daten : [daten];
-  return orte.map(({ hourly: h }, i) => ({
-    grad: h.temperature_2m[i] ?? NaN,
-    gefuehlt: h.apparent_temperature[i] ?? NaN,
-    // Der Niederschlag gilt jeweils für die Stunde davor.
-    regen: h.precipitation[i + 1] ?? NaN,
-    boeen: h.wind_gusts_10m[i] ?? NaN,
-    uv: h.uv_index[i] ?? NaN,
-    code: h.weather_code[i] ?? NaN,
-  }));
-}
+/** Jede Stunde an der Stelle, an der man dann ist */
+const unterwegs = async (stunden: Stunde[], signal: AbortSignal) =>
+  (await vorhersage(stunden, stunden[0].wann, stunden.at(-1)!.wann, signal)).map((ort, i) => ort[i]);
 
-const uhr = (wann: string) => wann.slice(11, 16);
-const rund = (n: number) => (Number.isFinite(n) ? String(Math.round(n)).replace("-", "−") : "–");
 const komma = (n: number) => String(n).replace(".", ",");
 
 export function Wetter({ w }: { w: Wanderung }) {
@@ -99,7 +57,7 @@ export function Wetter({ w }: { w: Wanderung }) {
     const abbruch = new AbortController();
     // Beim Einstellen der Zeit ändert sich der Wert mehrmals kurz hintereinander.
     const warten = setTimeout(() => {
-      vorhersage(stunden.slice(0, LAENGSTENS), abbruch.signal).then(setWetter, (e) => {
+      unterwegs(stunden.slice(0, LAENGSTENS), abbruch.signal).then(setWetter, (e) => {
         if (abbruch.signal.aborted) return;
         console.error("Wetter", e);
         setWetter("fehler");
@@ -263,7 +221,7 @@ export function Wetter({ w }: { w: Wanderung }) {
                         <small>{stunden[i]?.hoehe} m</small>
                       </th>
                       <td>
-                        {WETTER.filter(([code]) => code <= v.code).at(-1)?.[1] ?? "–"}
+                        {himmel(v.code)}
                         {v.regen >= 0.1 && <small>{komma(Number(v.regen.toFixed(1)))} mm</small>}
                       </td>
                       <td>

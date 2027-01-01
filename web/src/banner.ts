@@ -10,6 +10,9 @@ const ADLER =
 /** Eine Lilie mit der Mitte bei x, y */
 const lilie = (x: number, y: number) =>
   `M${x} ${y - 3}c1.1 1.2 1.2 2.2.5 3.2 1.1-.9 2.3-.4 2.1.9-.7-.4-1.4-.1-1.6.6h-.4l.4 1.4h-2l.4-1.4h-.4c-.2-.7-.9-1-1.6-.6-.2-1.3 1-1.8 2.1-.9-.7-1-.6-2 .5-3.2Z`;
+/** Der aufrechte Bär von Appenzell und St. Gallen */
+const BAER =
+  "M10.4 1.6l1-.6.7.7 1.7.3 1.4 1.7.7 3.2-.1 2.6.9 2.2-.3 3.2h-2.3l.3-.9.6-.3-.9-2-1.5 1.1-.5 2.1h-2.3l.3-.9.7-.3.2-2.5.4-2.1-.3-1.2-2.3 1-.8-.9.3-.7 2.5-1.5-2.4-.3-.3-1.2.7-.4 2.5.1-.1-.8-1.7-.2-.2-.8Z";
 const ROT = "#c8202a";
 
 const FAHNEN = {
@@ -24,6 +27,8 @@ const FAHNEN = {
   SO: [["#fff", TUCH], [ROT, OBEN]],
   FR: [["#fff", TUCH], ["#1b1b1b", OBEN]],
   BS: [["#fff", TUCH], ["#1b1b1b", "M11 14V6.5c-1.7-.6-1.9-3.7.9-4.2 2.5-.3 3.5 2.3 1.9 3.5-.6-1.5-1.3-1.7-1.9-1.3-.7.6.1 1.5 1.1 1.7V14l-1 1Z"]],
+  AI: [["#fff", TUCH], ["#1b1b1b", BAER]],
+  stgallen: [["#f4c430", TUCH], ["#1b1b1b", BAER]],
   eidgenossen: [[ROT, TUCH], ["#fff", "M10 2.5h4v3.5h5v4h-5v3.5h-4V10H5V6h5Z"]],
   oesterreich: [["#fff", TUCH], [ROT, "M0 0h24v5.3H0ZM0 10.7h24V16H0Z"]],
   kaiser: [["#f4c430", TUCH], ["#1b1b1b", ADLER]],

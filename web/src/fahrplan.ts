@@ -88,6 +88,52 @@ const FAHRZEUGE: Record<string, string> = {
   RIDE_SHARING: "Mitfahrt",
 };
 
+const STARTORT = "maply.startort";
+/** Der Bahnhof, von dem man meistens losfährt. Er bleibt auf diesem Gerät. */
+export const startort = () => {
+  try {
+    return localStorage.getItem(STARTORT) ?? "";
+  } catch {
+    return "";
+  }
+};
+export const merkeStartort = (von: string) => {
+  try {
+    localStorage.setItem(STARTORT, von);
+  } catch {
+    // Dann tippt man den Startort beim nächsten Mal neu.
+  }
+};
+
+type Bahnhof = Ziel & { name: string };
+const schlicht = (s: string) => s.normalize("NFD").replace(/[^a-z ]/gi, "").toLowerCase();
+
+/** Wo ein Bahnhof liegt, dessen Namen jemand eingetippt hat */
+export async function bahnhof(name: string, signal: AbortSignal): Promise<Bahnhof | undefined> {
+  const worte = schlicht(name).split(" ").filter(Boolean);
+  const genau = (b: Bahnhof) => worte.every((w) => schlicht(b.name).includes(w));
+  type Station = { id: string | null; name: string; coordinate: { x: number | null; y: number | null } };
+  const { stations } = await frage<{ stations: Station[] }>("locations", { query: name, type: "station" }, signal);
+  const schweizer = stations
+    .flatMap(({ id, name, coordinate: k }) => (id && k.x && k.y ? [{ name, lon: k.y, lat: k.x }] : []))
+    .filter(landBei);
+  const treffer = schweizer.find(genau);
+  if (treffer) return treffer;
+  // Zu «Wien Hütteldorf» findet der Schweizer Fahrplan «Wittnau, Mitteldorf», zu «Genf» aber richtig «Genève».
+  const funde = await frage<Bahnhof[]>("v1/geocode", { text: name, type: "STOP", language: "de" }, signal, TRANSITOUS).catch(() => []);
+  const uebrige = funde.filter(landBei);
+  const { name: voll, lon, lat } = uebrige.find(genau) ?? schweizer[0] ?? uebrige[0] ?? {};
+  return voll ? { name: voll, lon, lat } : undefined;
+}
+
+/** «IR 15, Bus 101, 1-mal umsteigen» */
+export const womit = (v: Verbindung) =>
+  v.fahrten.map((f) => (f.mittel === "Zug" ? f.linie : `${f.mittel} ${f.linie}`)).join(", ") +
+  (v.umsteigen ? `, ${v.umsteigen}-mal umsteigen` : ", direkt");
+
+/** Die Uhrzeit aus JJJJ-MM-TTThh:mm */
+export const uhr = (wann: string) => wann.slice(11, 16);
+
 /** Kennungen von Haltestellen, alles andere hat jemand von Hand eingetippt. */
 const kennungen = new Set<string>();
 

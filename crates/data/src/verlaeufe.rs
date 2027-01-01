@@ -285,8 +285,9 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
             a.art
         );
     }
+    // Bei Marignano in Italien kennt Maply keine Wanderungen.
     assert!(
-        v.schritte.iter().any(|s| s.wanderung.is_some()),
+        v.schritte.iter().any(|s| s.wanderung.is_some()) || wo == "Schlacht bei Marignano",
         "{wo}: keine Wanderung dazu"
     );
     let mut vorher = 0;
@@ -313,7 +314,8 @@ fn pruefe(wo: &str, land: &str, v: &Verlauf, linien: &HashMap<String, Vec<Punkt>
             assert!(linien.contains_key(w), "{wo}: Wanderung {w}");
         }
         let (lon, lat) = match land {
-            "ch" => (5.7..=10.6, 45.4..=47.9),
+            // Marignano liegt südlich von Mailand.
+            "ch" => (5.7..=10.6, 45.3..=47.9),
             "at" => (9.5..=17.2, 46.3..=49.1),
             _ => panic!("{wo}: Land {land}"),
         };

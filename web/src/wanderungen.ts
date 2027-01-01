@@ -1,8 +1,9 @@
 import type { Mitte } from "./auswahl";
-import { distances } from "./core/core";
+import { along, distances } from "./core/core";
 import { type Saison, schneefrei } from "./jahreszeit";
 import { dekodiere, ladeDatei, type Punkt } from "./laden";
 import type { Land } from "./land";
+import type { Ort } from "./orte";
 import { heute } from "./speicher";
 
 export type Halt = { art: "zug" | "bus" | "tram" | "seilbahn" | "schiff"; name: string; meter: number };
@@ -85,7 +86,7 @@ export type Filter = {
 export const OHNE_FILTER: Filter = { minuten: 0, meter: 0, auf: 0, schwer: 0, saison: true, bahn: false };
 
 /** Mischt jeden Tag anders, aber über den Tag gleich. */
-function los(id: string) {
+export function los(id: string) {
   let h = 2166136261;
   for (const z of heute() + id) h = Math.imul(h ^ z.charCodeAt(0), 16777619);
   return (h ^ (h >>> 13)) >>> 0;
@@ -125,10 +126,41 @@ export function suche(alle: Wanderung[], f: Filter, saison: Saison, { kanton, um
       .map((w) => ({ w }))
       .sort((a, b) => Number(Boolean(a.w.nr)) - Number(Boolean(b.w.nr)) || los(a.w.id) - los(b.w.id));
   }
-  // Auf manchen Etappen laufen mehrere Routen, zum Beispiel ViaSuworow und Trans Swiss Trail. Eine genügt.
+  return ohneDoppel(funde);
+}
+
+/** Auf manchen Etappen laufen mehrere Routen, zum Beispiel ViaSuworow und Trans Swiss Trail. Eine genügt. */
+function ohneDoppel(funde: Fund[]) {
   const gesehen = new Set<string>();
   return funde.filter(({ w }) => {
     const strecke = [w.von, w.nach].sort().join("|") + Math.round(w.meter / 500);
     return !gesehen.has(strecke) && gesehen.add(strecke);
   });
+}
+
+export type AmWeg = { ort: Ort; /** Meter ab Start */ ab: number; /** Meter neben dem Weg */ weit: number };
+
+/** Orte höchstens `abstand` Meter neben dem Weg, in der Reihenfolge, in der man vorbeikommt */
+export function amWeg(w: Wanderung, orte: Ort[], abstand: number): AmWeg[] {
+  const lonlat = new Float64Array(orte.length * 2);
+  orte.forEach((o, i) => lonlat.set([o.lon, o.lat], i * 2));
+  const treffer = along(Float64Array.from(linieVon(w).flat()), lonlat, abstand);
+  return Array.from({ length: treffer.length / 3 }, (_, i) => ({
+    ort: orte[treffer[3 * i]],
+    ab: treffer[3 * i + 1],
+    weit: treffer[3 * i + 2],
+  }));
+}
+
+/** Wanderungen, die höchstens `abstand` Meter neben einer Stelle vorbeiführen. Was zur Jahreszeit passt, steht zuerst. */
+export function vorbeiAn({ lon, lat }: { lon: number; lat: number }, alle: Wanderung[], saison: Saison, abstand = 1000): Fund[] {
+  const starts = distances(Float64Array.from(alle.flatMap((w) => linieVon(w)[0])), lon, lat);
+  const stelle = Float64Array.of(lon, lat);
+  const funde = alle.flatMap((w, i) => {
+    if (starts[i] > w.meter + abstand) return [];
+    const treffer = along(Float64Array.from(linieVon(w).flat()), stelle, abstand);
+    return treffer.length ? [{ w, meter: treffer[2] }] : [];
+  });
+  const passt = ({ w }: Fund) => Number(schneefrei(w.hoch, saison));
+  return ohneDoppel(funde.sort((a, b) => passt(b) - passt(a) || a.meter! - b.meter!));
 }
