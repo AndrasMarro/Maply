@@ -1,6 +1,6 @@
 # Konto mit Supabase einrichten
 
-Ohne diese Schritte läuft Maply normal, nur ohne Konto. Mit ihnen erscheint im Reiter «Meine» die Anmeldung, und Touren, Merkliste und besuchte Orte sind auf allen Geräten gleich.
+Ohne diese Schritte läuft Maply normal, nur ohne Konto. Mit ihnen erscheint im Reiter «Gespeichert» die Anmeldung, und Touren, Merkliste und besuchte Orte sind auf allen Geräten gleich.
 
 Reihenfolge: Projekt, SQL, GitHub-Login, Adressen, Werte bei GitHub. Danach lässt sich alles testen. Google kommt zum Schluss dazu.
 
