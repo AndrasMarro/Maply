@@ -48,11 +48,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Manche Macs von GitHub zeichnen gar nichts, darum laufen Safari und iPhone auf zwei Sorten.
+          # Manche Macs von GitHub zeichnen gar nichts, oder Safari startet nicht. Dann sagt der Test das.
           - { browser: safari, rechner: macos-26 }
-          - { browser: safari, rechner: macos-26-intel }
           - { browser: iphone, rechner: macos-26 }
-          - { browser: iphone, rechner: macos-26-intel }
           - { browser: edge, rechner: windows-latest }
           # Die Linux-Rechner von GitHub haben weder WebGL2 noch Ton, und Macs sind knapp.
           - { browser: chrome, rechner: windows-latest }
@@ -90,6 +88,14 @@ jobs:
           choco install brave --yes --no-progress
           echo "BRAVE=$(cygpath -m "$LOCALAPPDATA")/BraveSoftware/Brave-Browser/Application/brave.exe" >> "$GITHUB_ENV"
       - run: node tests/browser.mjs ${{ matrix.browser }}
+      - name: Absturzberichte sammeln
+        if: failure() && (matrix.browser == 'iphone' || matrix.browser == 'safari')
+        run: |
+          mkdir -p bilder/absturz
+          find ~/Library/Logs/DiagnosticReports -type f \( -name '*Safari*' -o -name '*WebKit*' -o -name '*WebContent*' \) -exec cp {} bilder/absturz/ \; || true
+          if [ -n "${IPHONE:-}" ]; then
+            xcrun simctl spawn "$IPHONE" log show --last 25m --style compact --predicate '(process CONTAINS "Safari" OR process CONTAINS "WebKit" OR process CONTAINS "SpringBoard") AND (eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memory limit" OR eventMessage CONTAINS[c] "terminat")' | tail -400 > bilder/absturz/iphone.log || true
+          fi
       - if: always()
         uses: actions/upload-artifact@v7
         with:

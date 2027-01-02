@@ -22,7 +22,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [15 Navigation und Wanderansicht](#phase-15-navigation-und-wanderansicht) | Weniger Menüs, nur der gewählte Weg auf der Karte, leisere Klänge | mittel | online, am Handy zu prüfen |
 | [16 Festungen, Figuren und Klang](#phase-16-festungen-figuren-und-klang) | Verteidigungsanlagen mit Baugeschichte, neue 3D-Modelle, Figuren in den Schlachten, neue Klänge | gross | online, am Handy zu prüfen |
 | [17 Schlachten und Browser](#phase-17-schlachten-und-browser) | Sieben neue Schlachten, vom Denkmal direkt in die Schlacht, Test in allen Browsern | mittel | online, am Handy zu prüfen |
-| [18 Ausflüge](#phase-18-ausflüge) | Festungen zum Besichtigen, Vorschlag nach Wetter und Zug, Runden ab Bahnhof, Touren per Link, vier Schlachten | mittel | gebaut, noch nicht online |
+| [18 Ausflüge](#phase-18-ausflüge) | Festungen zum Besichtigen, Vorschlag nach Wetter und Zug, Runden ab Bahnhof, Touren per Link, vier Schlachten | mittel | online, am Handy zu prüfen |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
