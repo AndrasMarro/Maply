@@ -2612,8 +2612,12 @@ button.kartenknopf:hover:not([aria-pressed="true"]) {
     bottom: 14px;
   }
 
+  /* Rechts stehen schon Zoom und Standort. Auf kurzen Bildschirmen lägen die Knöpfe sonst darüber. */
   .kartenecke {
+    right: auto;
+    left: 10px;
     bottom: 96px;
+    grid-auto-flow: column;
   }
 }
 

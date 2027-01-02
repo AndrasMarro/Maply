@@ -10,6 +10,7 @@ export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] =
       "Touren teilst du jetzt mit einem Link. Wer ihn öffnet, sieht deinen Weg sofort und kann ihn bei sich speichern, auch ohne Konto.",
       "Vier neue Schlachten: Vögelinsegg, Stoss, Marignano und Gubel. Damit sind es 21, und du findest sie jetzt auch über die Suche.",
       "Nimmt dein Handy der Karte im Hintergrund die Grafik weg, baut sie sich von selbst neu auf. Vorher konnte die ganze Seite weiss werden.",
+      "Am Handy liegen auf der Karte keine Knöpfe mehr übereinander. Auf kurzen Bildschirmen war der Standort-Knopf verdeckt.",
     ],
   },
   {
