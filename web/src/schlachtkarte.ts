@@ -160,6 +160,7 @@ export function legeAlteKarte(karte: MapLibre) {
   for (const e of EBENEN) karte.addLayer(e, UNTERSTE_EBENE);
   for (const e of NAMEN) karte.addLayer(e, "orte");
   return () => {
+    if (!karte.style) return;
     for (const { id } of [...EBENEN, ...NAMEN]) karte.removeLayer(id);
     for (const id of ["alt-boden", "alt-gelaende"]) karte.removeSource(id);
   };

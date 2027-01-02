@@ -20,6 +20,24 @@ pub fn even_heights(dist_m: &[f64], height_m: &[f64], count: usize) -> Vec<f64> 
     evenly(dist_m, height_m, count)
 }
 
+/// Anteil einer Strecke, den man zweimal geht, von 0 bis 1. Ein reiner Hin- und Rückweg ergibt 1.
+#[wasm_bindgen]
+pub fn walked_twice(lonlat: &[f64]) -> f64 {
+    const STEP_M: f64 = 25.0;
+    /// So nah liegen Hin- und Rückweg auf derselben Strasse höchstens beieinander.
+    const NEAR_M: f64 = 25.0;
+    /// So weit vorher oder nachher zählt eine Stelle nicht als zweites Mal.
+    const APART: usize = 8;
+    let points = sample(lonlat.as_chunks().0, STEP_M);
+    let again = |(i, p): (usize, &Point)| {
+        points
+            .iter()
+            .enumerate()
+            .any(|(j, q)| i.abs_diff(j) > APART && distance_m(p[0], p[1], q[0], q[1]) < NEAR_M)
+    };
+    points.iter().enumerate().filter(|&v| again(v)).count() as f64 / points.len().max(1) as f64
+}
+
 /// Lässt Punkte weg, die weniger als `tolerance_m` neben der vereinfachten Linie liegen (Douglas-Peucker).
 pub fn simplify(line: &[Point], tolerance_m: f64) -> Vec<Point> {
     if line.len() < 3 {
@@ -113,6 +131,18 @@ pub fn lengths(line: &[Point]) -> Vec<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hin_und_zurueck_ist_keine_runde() {
+        let square = [7.0, 47.0, 7.03, 47.0, 7.03, 47.02, 7.0, 47.02, 7.0, 47.0];
+        // Nur rund um Start und Ziel liegen Anfang und Ende nebeneinander.
+        assert!(walked_twice(&square) < 0.01);
+        assert!(walked_twice(&[7.0, 47.0, 7.03, 47.0, 7.0, 47.0]) > 0.9);
+        // Ein Abstecher von einem Viertel des Umfangs
+        let detour = [&square[..], &[6.97, 47.0, 7.0, 47.0]].concat();
+        assert!((0.3..0.5).contains(&walked_twice(&detour)), "{}", walked_twice(&detour));
+        assert_eq!(walked_twice(&[]), 0.0);
+    }
 
     /// Beispiel aus der Beschreibung des Formats von Google
     #[test]

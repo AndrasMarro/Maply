@@ -136,17 +136,15 @@ async function schweizerGemeinde(punkt: Punkt, signal: AbortSignal) {
 export const kantoneAn = (linie: Punkt[], signal: AbortSignal) =>
   an<{ ak: string }>("ch.swisstopo.swissboundaries3d-kanton-flaeche.fill", linie, signal).then((k) => k.map((a) => a.ak));
 
-/**
- * Wegkategorie aus den Farben der amtlichen Wanderwegkarte. `stufe` ist die tiefste passende der SAC-Skala
- * (1, 2 oder 4) und fehlt, wenn weniger als die Hälfte der Strecke auf Wanderwegen liegt.
- */
-export async function wegkategorie(linie: Punkt[], signal: AbortSignal) {
-  const lonlat = Float64Array.from(linie.flat());
-  const lv95 = to_lv95(lonlat);
+export type Wegkarte = { rgba: Uint8Array; breite: number; /** West, Süd, Ost und Nord in LV95 */ rahmen: Float64Array };
+
+/** Die amtliche Wanderwegkarte rund um eine Linie. Fehlt, wenn die Gegend zu gross für ein genaues Bild ist. */
+export async function wegkarte(linie: Punkt[], signal: AbortSignal, abstand = 100): Promise<Wegkarte | undefined> {
+  const lv95 = to_lv95(Float64Array.from(linie.flat()));
   const [ost, nord] = [lv95.filter((_, i) => i % 2 === 0), lv95.filter((_, i) => i % 2 === 1)];
   const rand = (werte: Float64Array) => [
-    Math.floor(werte.reduce((a, b) => Math.min(a, b)) - 100),
-    Math.ceil(werte.reduce((a, b) => Math.max(a, b)) + 100),
+    Math.floor(werte.reduce((a, b) => Math.min(a, b)) - abstand),
+    Math.ceil(werte.reduce((a, b) => Math.max(a, b)) + abstand),
   ];
   const [[x0, x1], [y0, y1]] = [rand(ost), rand(nord)];
   const meter = Math.max(4, Math.max(x1 - x0, y1 - y0) / 1600);
@@ -173,7 +171,17 @@ export async function wegkategorie(linie: Punkt[], signal: AbortSignal) {
   const flaeche = Object.assign(document.createElement("canvas"), { width: breite, height: hoehe }).getContext("2d")!;
   flaeche.drawImage(bild, 0, 0);
   const { data } = flaeche.getImageData(0, 0, breite, hoehe);
-  const weg = official_path(new Uint8Array(data.buffer), breite, Float64Array.from(rahmen), lonlat);
+  return { rgba: new Uint8Array(data.buffer), breite, rahmen: Float64Array.from(rahmen) };
+}
+
+/**
+ * Wegkategorie aus den Farben der amtlichen Wanderwegkarte. `stufe` ist die tiefste passende der SAC-Skala
+ * (1, 2 oder 4) und fehlt, wenn weniger als die Hälfte der Strecke auf Wanderwegen liegt.
+ */
+export async function wegkategorie(linie: Punkt[], signal: AbortSignal) {
+  const karte = await wegkarte(linie, signal);
+  if (!karte) return;
+  const weg = official_path(karte.rgba, karte.breite, karte.rahmen, Float64Array.from(linie.flat()));
   const kategorie = { stufe: weg.level || undefined, anteil: weg.share };
   weg.free();
   return kategorie;

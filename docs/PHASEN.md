@@ -12,7 +12,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [5 Aufnehmen](#phase-5-aufnehmen) | Tour aufzeichnen und auswerten | gross | online, echte Wanderung fehlt noch |
 | [6 Spiel-Karte](#phase-6-spiel-karte) | 3D-Karte zum Aufdecken und Sammeln | mittel | online, am Handy zu prüfen |
 | [7 Geschichte](#phase-7-geschichte-animiert) | Animierte Schlachten und Feldzüge | mittel | online, am Handy zu prüfen |
-| [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | gebaut, echte Wanderung fehlt noch |
+| [8 Handy-App](#phase-8-handy-app) | Aufnahme bei gesperrtem Bildschirm | gross | Fassung 0.2.0 gebaut, ruht seit 1. Januar 2027 |
 | [9 Österreich](#phase-9-österreich) | Karte, Orte und Wanderungen auch für Österreich | mittel | online, am Handy zu prüfen |
 | [10 Auftritt](#phase-10-auftritt) | Neue Oberfläche, Auftritt pro Kanton, mehr Wien | mittel | online, am Handy zu prüfen |
 | [11 Wien und Schlachten](#phase-11-wien-und-schlachten) | Schlachten für Österreich, lebendigere Animation, U-Bahn und Denkmäler in Wien | mittel | online, am Handy zu prüfen |
@@ -22,6 +22,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 | [15 Navigation und Wanderansicht](#phase-15-navigation-und-wanderansicht) | Weniger Menüs, nur der gewählte Weg auf der Karte, leisere Klänge | mittel | online, am Handy zu prüfen |
 | [16 Festungen, Figuren und Klang](#phase-16-festungen-figuren-und-klang) | Verteidigungsanlagen mit Baugeschichte, neue 3D-Modelle, Figuren in den Schlachten, neue Klänge | gross | online, am Handy zu prüfen |
 | [17 Schlachten und Browser](#phase-17-schlachten-und-browser) | Sieben neue Schlachten, vom Denkmal direkt in die Schlacht, Test in allen Browsern | mittel | online, am Handy zu prüfen |
+| [18 Ausflüge](#phase-18-ausflüge) | Festungen zum Besichtigen, Vorschlag nach Wetter und Zug, Runden ab Bahnhof, Touren per Link, vier Schlachten | mittel | online, am Handy zu prüfen |
 
 **Reihenfolge:** Phase 7 und Phase 9 brauchen nur Phase 1 und lassen sich vorziehen. Phase 6 braucht für das Aufdecken die Aufnahmen aus Phase 5. Alle anderen bauen aufeinander auf.
 
@@ -70,7 +71,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Ortskarte mit Wikipedia-Text, Bild und Quelle
 - [x] Bunker mit Hinweis «öffentlich», «nur von aussen», «mit Bewilligung» oder «unbekannt»
 - [x] Suche nach Orten und Adressen
-- [ ] Orte jeden Montag automatisch erneuern (eingerichtet, der erste Lauf steht aus)
+- [ ] Orte jeden Montag automatisch erneuern (eingerichtet, am 28. Dezember 2026 antwortete OpenStreetMap nicht, die bisherigen Orte blieben online)
 
 **Danach dazugekommen:**
 
@@ -373,19 +374,37 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Neue Figuren: Ritter und Bogenschütze (`blender/build_models.py`), Banner von Hand gezeichnet (`web/src/banner.ts`)
 - [x] Truppen stehen nicht mehr ineinander, und Schilder verdecken einander nicht
 - [x] GitHub klickt jeden Stand in Chrome, Edge, Brave und Firefox durch (`web/tests/browser.mjs`), alle zehn Prüfungen sind gut
-- [ ] Neue Schlachten in Safari prüfen. Der Stand von Phase 16 lief dort fehlerfrei, danach fand sich bei GitHub kein Mac mehr, der zeichnen konnte.
+- [ ] Neue Schlachten in Safari prüfen. Der Stand von Phase 16 lief dort fehlerfrei. Seither scheitern die Macs von GitHub, bevor Maply geladen ist: Safari startet nicht oder zeichnet nicht einmal eine leere Seite (zuletzt am 1. Januar 2027).
 - [ ] iPhone prüfen. Der Simulator auf GitHub startet nicht zuverlässig oder hat kein WebGL2, es braucht ein echtes Gerät.
 
 **Fertig, wenn:** du beim Denkmal auf dem Bramberg die Schlacht bei Laupen startest und der Browser-Test überall grün ist.
 
-**Grenzen:** Von den alten Schlachten sind die Heeresstärken oft umstritten. Der Text neben der Legende sagt, welche Zahl woher kommt. Stoss, Vögelinsegg, Gubel und Marignano haben noch keinen Verlauf.
+**Grenzen:** Von den alten Schlachten sind die Heeresstärken oft umstritten. Der Text neben der Legende sagt, welche Zahl woher kommt.
+
+---
+
+## Phase 18: Ausflüge
+
+**Ziel:** Maply sagt dir, was du morgen machen kannst, und du schickst es deinen Leuten.
+
+- [x] 33 Festungen und Bunker, die man besichtigen kann, mit Öffnungstagen, nächstem Termin und Link zum Betreiber (`web/src/festungen.json`, von Hand gesammelt)
+- [x] Beim Ort stehen die Wanderungen, die daran vorbeiführen
+- [x] «Was passt morgen?»: ein Vorschlag nach Wetter, Tageslicht, Schnee und Verbindung ab dem eigenen Startort (`web/src/passt.ts`, die Wertung des Wetters rechnet Rust)
+- [x] Runde ab Bahnhof: Maply legt einen Kreis, rückt ihn auf amtliche Wanderwege und verwirft Runden mit viel doppeltem Weg (`web/src/runde.ts`)
+- [x] Touren per Link teilen: Der ganze Weg steckt im Link, es braucht weder Konto noch Server. Beim Öffnen wird jedes Feld geprüft (`web/src/teilen.ts`).
+- [x] Vier neue Verläufe: Vögelinsegg 1403, Stoss 1405, Marignano 1515 und Gubel 1531, mit den Bannern von Appenzell und St. Gallen
+- [x] Die Suche findet Schlachten auch, wenn die Ebene «Geschichte und Militär» aus ist
+- [x] Verliert der Browser die Grafik, baut sich die Karte am selben Ort neu auf. Vorher wurde beim nächsten Klick die ganze Seite weiss (gefunden im Safari-Test).
+- [x] Am PC in Chrome und Firefox geprüft, in Handygrösse in Chrome
+
+**Fertig, wenn:** du am Vorabend einen Vorschlag bekommst, der am nächsten Tag wirklich aufgeht.
+
+**Grenzen:** Die Öffnungstage der Festungen ändern sich, die Liste braucht jeden Frühling einen Blick. Die Wegsuche läuft über einen Gratis-Dienst mit höchstens einer Anfrage pro Sekunde, eine Runde braucht darum ein paar Sekunden. In Österreich gibt es keine amtliche Karte der Wanderwege, dort hält sich die Runde an bekannte Routen. Zu Marignano führt keine Wanderung, das Schlachtfeld liegt bei Mailand.
 
 ---
 
 ## Bewusst später
 
-- Automatisch erzeugte Rundwanderungen
-- Touren mit anderen teilen
 - Weitere Sprachen neben Deutsch
 - Aktuelle Veranstaltungen am Weg
 

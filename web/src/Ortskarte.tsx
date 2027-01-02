@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { marktzeit } from "./advent";
 import { Anlagenblatt } from "./Anlagenblatt";
 import { Anreise } from "./Anreise";
 import type { Besuch } from "./besucht";
+import { Besichtigung } from "./Festungsliste";
+import { festungAn } from "./festungen";
 import { bildname, useOrtsbild } from "./fotos";
 import { Infofenster } from "./Infofenster";
+import { jetzt } from "./jahreszeit";
 import { gebiete, landVon } from "./kantone";
 import { type Liste, Merken } from "./Merken";
 import { vorhabenOrt } from "./merkliste";
@@ -13,7 +16,9 @@ import { Linien } from "./Haltestellenkarte";
 import { ARTEN, googleMaps, type Ort, SYMBOL } from "./orte";
 import { Ortsbild } from "./Ortsbild";
 import { alsDatum } from "./speicher";
+import { Tourenzeilen } from "./Tourenliste";
 import { type Eintrag, VERLAEUFE } from "./verlauf";
+import { vorbeiAn, type Wanderung } from "./wanderungen";
 import { artikelLink, useArtikel } from "./wikipedia";
 import { Zeichen } from "./Zeichen";
 import { Zurueck } from "./Zurueck";
@@ -117,6 +122,9 @@ type Props = {
   /** Der Browser hat den Besuch nicht gespeichert */
   ungesichert: boolean;
   liste: Liste;
+  /** Leer, solange der Rechenkern oder die Wanderungen fehlen */
+  routen: Wanderung[];
+  onWanderung: (w: Wanderung) => void;
   onBesuch: () => void;
   /** Ergänzt «Zurück» */
   wohin?: string;
@@ -133,6 +141,8 @@ export function Ortskarte(p: Props) {
   const name = ort.name ?? ort.typ;
   const [fenster, setFenster] = useState(false);
   const ubahn = naechsteUbahn(useNetz(ort.kanton === "Wien"), ort);
+  const festung = festungAn(ort.id);
+  const vorbei = useMemo(() => (p.routen.length ? vorbeiAn(ort, p.routen, jetzt()).slice(0, 3) : []), [ort, p.routen]);
   return (
     <article className="ortskarte" aria-labelledby="ort-name" tabIndex={-1}>
       <Zurueck wohin={wohin} onClick={onZurueck} />
@@ -179,7 +189,8 @@ export function Ortskarte(p: Props) {
         </p>
       )}
       {meter !== undefined && <p>{distanz(meter)} entfernt (Luftlinie)</p>}
-      {ort.zugang && <p className={ort.zugang === "öffentlich" ? "zugang offen" : "zugang"}>{ZUGANG[ort.zugang]}</p>}
+      {festung && <Besichtigung f={festung} />}
+      {!festung && ort.zugang && <p className={ort.zugang === "öffentlich" ? "zugang offen" : "zugang"}>{ZUGANG[ort.zugang]}</p>}
       {ort.art === "lost" && ort.zugang === "nur von aussen" && (
         <p className="warnung">Verlassen heisst nicht herrenlos: Drinnen drohen Einsturz und eine Anzeige.</p>
       )}
@@ -201,7 +212,7 @@ export function Ortskarte(p: Props) {
         {ort.wiki ? "Ganzer Text und Fotos" : "Fotos und mehr"}
       </button>
       {fenster && <Infofenster ort={ort} onZu={() => setFenster(false)} />}
-      {ort.offen && <p>Öffnungszeiten: {zeiten(ort.offen)}</p>}
+      {ort.offen && !festung && <p>Öffnungszeiten: {zeiten(ort.offen)}</p>}
       {(ort.web || ort.pdf) && (
         <p className="links">
           {ort.pdf && (
@@ -222,6 +233,12 @@ export function Ortskarte(p: Props) {
           {ubahn.halt.name}
           <span className="meter">{distanz(ubahn.meter)}</span>
         </button>
+      )}
+      {vorbei.length > 0 && (
+        <section aria-labelledby="vorbei">
+          <h3 id="vorbei">Wanderungen hier vorbei</h3>
+          <Tourenzeilen funde={vorbei} weit="neben dem Weg" onOeffne={p.onWanderung} />
+        </section>
       )}
       <Anreise ziel={ort} />
       <div className="knoepfe">

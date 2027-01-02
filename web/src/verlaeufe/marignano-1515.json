@@ -1,0 +1,165 @@
+{
+  "spruch": "Zwei Tage gegen einen König",
+  "einleitung": "Seit 1512 steht das Herzogtum Mailand unter dem Schutz der Eidgenossen. König Franz I. von Frankreich will es zurück und kommt 1515 mit einem grossen Heer. In Gallarate bietet er eine Million Kronen, und rund 10’000 Mann aus Bern, Solothurn, Freiburg, Biel und dem Wallis ziehen heim. Die anderen bleiben in Mailand.",
+  "ausgang": "Geschätzt werden 9000 bis 10’000 tote Eidgenossen und 5000 bis 8000 auf der Seite des Königs. Mailand fällt an Frankreich. 1516 schliessen beide einen Frieden, den man «Ewige Richtung» nennt. Im 19. Jahrhundert sah man in der Niederlage den Anfang der Neutralität. In Zivido steht seit 1965 ein Schweizer Denkmal: «Ex Clade Salus», aus der Niederlage das Heil.",
+  "ergebnis": { "text": "Die Eidgenossen ziehen sich nach Mailand zurück", "seite": 1 },
+  "seiten": ["Eidgenossen", "Frankreich und Venedig"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht bei Marignano", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Marignano" },
+    "wikiit": { "name": "Wikipedia (italienisch): Battaglia di Marignano", "url": "https://it.wikipedia.org/wiki/Battaglia_di_Marignano" },
+    "wikien": { "name": "Wikipedia (englisch): Battle of Marignano", "url": "https://en.wikipedia.org/wiki/Battle_of_Marignano" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Marignano, Schlacht von", "url": "https://hls-dhs-dss.ch/de/articles/008896" }
+  },
+  "heere": {
+    "mann": [20000, 40000],
+    "block": 1000,
+    "text": "Die deutsche Wikipedia nennt rund 20’000 Eidgenossen und 55’000 Franzosen zu Beginn des Feldzugs, die italienische gut 40’000 Franzosen und 70 Geschütze. Am zweiten Tag kommen 12’000 Venezianer dazu. Wie sich die Heere aufteilen, ist geschätzt.",
+    "quellen": ["wiki", "wikiit"]
+  },
+  "anlagen": [
+    { "art": "graben", "name": "Graben mit Wall", "punkte": [[9.2905, 45.3862], [9.2985, 45.3922], [9.3085, 45.3962]] },
+    { "art": "ort", "name": "Zivido", "punkte": [[9.3007, 45.3895]] }
+  ],
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "mitte": { "name": "Innerschweizer", "seite": 0, "mann": 8000, "staerke": "Uri, Schwyz, Unterwalden und Glarus, Zahl geschätzt", "fahne": "UR" },
+    "rechts": { "name": "Zürcher", "seite": 0, "mann": 6000, "staerke": "Zahl geschätzt", "fahne": "ZH" },
+    "links": { "name": "Luzerner und Basler", "seite": 0, "mann": 6000, "staerke": "5000 bis 6000 Mann", "fahne": "LU" },
+    "bourbon": { "name": "Bourbon und Trivulzio", "seite": 1, "mann": 16000, "staerke": "Vorhut, meist Landsknechte, Zahl geschätzt", "fahne": "lilien" },
+    "koenig": { "name": "König Franz I.", "seite": 1, "mann": 14000, "staerke": "mit der Schwarzen Bande, 6000 Landsknechten", "fahne": "lilien" },
+    "alencon": { "name": "Alençon", "seite": 1, "mann": 5500, "staerke": "Nachhut, Zahl geschätzt", "fahne": "lilien" },
+    "reiter": { "name": "Schwere Reiter", "seite": 1, "mann": 4500, "staerke": "2950 schwere und 1500 leichte Reiter", "reiter": true, "figur": "ritter", "fahne": "lilien" },
+    "geschuetz": { "name": "Geschütze", "seite": 1, "zahl": "rund 70 Geschütze", "bloecke": 3, "staerke": "im Halbkreis hinter dem Wall", "zeichen": "geschuetz" },
+    "venedig": { "name": "Venezianer", "seite": 1, "mann": 12000, "staerke": "unter Bartolomeo d’Alviano, die Reiter voraus", "reiter": true, "figur": "reiter" }
+  },
+  "schritte": [
+    {
+      "zeit": "13. September, Mittag",
+      "von": "1515-09-13T11:00",
+      "bis": "1515-09-13T15:30",
+      "titel": "Auszug aus Mailand",
+      "text": "Kardinal Matthäus Schiner drängt zum Angriff, viele Hauptleute zweifeln. Ein Scharmützel vor den Toren gibt den Ausschlag. Durch die Porta Romana ziehen die Eidgenossen nach Süden und teilen sich in drei Gewalthaufen. Die Franzosen lagern hinter Gräben zwischen Zivido und Melegnano.",
+      "ungefaehr": "Die Wege und die Aufstellung sind geschätzt.",
+      "quellen": ["wiki", "wikiit"],
+      "wege": {
+        "mitte": [[9.2035, 45.4512], [9.245, 45.43], [9.2716, 45.415], [9.2729, 45.4039], [9.286, 45.3965]],
+        "rechts": [[9.203, 45.45], [9.225, 45.43], [9.241, 45.4165], [9.265, 45.3962], [9.278, 45.3895]],
+        "links": [[9.205, 45.452], [9.25, 45.432], [9.2781, 45.42], [9.2851, 45.4123], [9.2955, 45.403]],
+        "bourbon": [[9.3005, 45.3895]],
+        "geschuetz": [[9.3, 45.3915]],
+        "reiter": [[9.3075, 45.386]],
+        "koenig": [[9.3165, 45.3775]],
+        "alencon": [[9.3232, 45.3703]]
+      },
+      "takt": { "mitte": [0.05, 0.95], "rechts": [0.1, 1], "links": [0.08, 0.95] }
+    },
+    {
+      "zeit": "13. September, gegen 16 Uhr",
+      "von": "1515-09-13T15:30",
+      "bis": "1515-09-13T18:00",
+      "titel": "Sturm auf die Geschütze",
+      "text": "Ungewöhnlich spät am Tag greifen die Eidgenossen an. 2000 Mann laufen vor den anderen her gegen den Wall und nehmen sieben Geschütze. Die Landsknechte weichen zurück, die französischen Reiter bleiben in den vielen Gräben stecken.",
+      "ungefaehr": "Die Wege sind geschätzt. Über die Uhrzeit sind sich die Quellen nicht einig.",
+      "quellen": ["wikiit", "wikien"],
+      "wege": {
+        "mitte": [[9.286, 45.3965], [9.2945, 45.3925], [9.3, 45.3895]],
+        "rechts": [[9.278, 45.3895], [9.288, 45.388]],
+        "links": [[9.2955, 45.403], [9.303, 45.3965]],
+        "bourbon": [[9.3005, 45.3895], [9.305, 45.386]],
+        "geschuetz": [[9.3, 45.3915], [9.306, 45.3875]],
+        "reiter": [[9.3075, 45.386], [9.303, 45.389], [9.309, 45.385]],
+        "koenig": [[9.3165, 45.3775]],
+        "alencon": [[9.3232, 45.3703]]
+      },
+      "takt": { "mitte": [0.1, 0.7], "rechts": [0.2, 0.8], "links": [0.2, 0.8], "bourbon": [0.4, 0.8], "geschuetz": [0.4, 0.8] },
+      "kaempfe": [{"name": "Am Wall", "punkt": [9.2985, 45.391]}]
+    },
+    {
+      "zeit": "13. September, Nacht",
+      "von": "1515-09-13T18:00",
+      "bis": "1515-09-13T23:30",
+      "titel": "Kampf im Mondlicht",
+      "text": "Der König greift selbst ein, mit Reitern und Landsknechten. Im Staub und im Dunkeln sind Freund und Feind kaum zu unterscheiden. Irgendwann hören beide auf und lagern auf dem Schlachtfeld. Entschieden ist nichts.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki", "wikiit", "wikien"],
+      "wege": {
+        "mitte": [[9.3, 45.3895], [9.304, 45.3868], [9.29, 45.3945]],
+        "rechts": [[9.288, 45.388], [9.294, 45.3868], [9.283, 45.3905]],
+        "links": [[9.303, 45.3965], [9.306, 45.3935], [9.2975, 45.3985]],
+        "bourbon": [[9.305, 45.386], [9.304, 45.3862]],
+        "geschuetz": [[9.306, 45.3875]],
+        "reiter": [[9.309, 45.385], [9.305, 45.388], [9.31, 45.385]],
+        "koenig": [[9.3165, 45.3775], [9.3085, 45.3845]],
+        "alencon": [[9.3232, 45.3703], [9.319, 45.379]]
+      },
+      "takt": { "koenig": [0, 0.35], "reiter": [0.1, 0.6] },
+      "kaempfe": [{"name": "Im Lager", "punkt": [9.305, 45.3873]}]
+    },
+    {
+      "zeit": "14. September, Morgen",
+      "von": "1515-09-14T06:00",
+      "bis": "1515-09-14T10:00",
+      "titel": "Noch einmal gegen die Kanonen",
+      "text": "Über Nacht haben die Franzosen ihre Geschütze neu aufgestellt und den Graben geflutet. Die Innerschweizer stürmen trotzdem, und die Kugeln reissen tiefe Lücken in ihre Reihen. Links drängen Luzerner und Basler den Herzog von Alençon zurück. Die Zürcher halten sich zurück.",
+      "ungefaehr": "Die Wege sind geschätzt. Die Lage am rechten Flügel beschreibt nur die italienische Wikipedia.",
+      "quellen": ["wikiit", "wikien"],
+      "wege": {
+        "mitte": [[9.29, 45.3945], [9.2965, 45.3915], [9.3, 45.3893]],
+        "rechts": [[9.283, 45.3905], [9.2885, 45.388]],
+        "links": [[9.2975, 45.3985], [9.307, 45.394], [9.312, 45.39]],
+        "bourbon": [[9.304, 45.3862], [9.2985, 45.3862]],
+        "geschuetz": [[9.306, 45.3875], [9.303, 45.3878]],
+        "reiter": [[9.31, 45.385], [9.303, 45.3868]],
+        "koenig": [[9.3085, 45.3845], [9.3055, 45.3862]],
+        "alencon": [[9.319, 45.379], [9.3135, 45.388], [9.3165, 45.3855]]
+      },
+      "takt": { "mitte": [0.05, 0.5], "links": [0.1, 0.7], "geschuetz": [0, 0.05], "bourbon": [0.1, 0.4] },
+      "kaempfe": [{"name": "Vor den Geschützen", "punkt": [9.3008, 45.3886]}, {"name": "Linker Flügel", "punkt": [9.313, 45.3892]}]
+    },
+    {
+      "zeit": "14. September, gegen 10 Uhr",
+      "von": "1515-09-14T10:00",
+      "bis": "1515-09-14T12:00",
+      "titel": "«San Marco!»",
+      "text": "Von Süden kommen die Venezianer, voraus ihre leichten Reiter, und fallen dem linken Flügel in die Seite. Die Luzerner und Basler können sich gegen die Übermacht nicht halten. Ein Trupp verschanzt sich in Zivido und geht mit dem brennenden Dorf unter.",
+      "ungefaehr": "Der Anmarsch der Venezianer ist geschätzt.",
+      "quellen": ["wiki", "wikiit"],
+      "wege": {
+        "venedig": [[9.37, 45.348], [9.333, 45.366], [9.325, 45.383], [9.3165, 45.3905]],
+        "links": [[9.312, 45.39], [9.306, 45.393], [9.301, 45.3965]],
+        "mitte": [[9.3, 45.3893], [9.2975, 45.3908]],
+        "rechts": [[9.2885, 45.388]],
+        "bourbon": [[9.2985, 45.3862], [9.2975, 45.3878]],
+        "geschuetz": [[9.303, 45.3878]],
+        "reiter": [[9.303, 45.3868], [9.3, 45.3882]],
+        "koenig": [[9.3055, 45.3862], [9.3025, 45.3885]],
+        "alencon": [[9.3165, 45.3855], [9.311, 45.39]]
+      },
+      "takt": { "venedig": [0, 0.55], "links": [0.45, 0.9], "mitte": [0.5, 1] },
+      "geschlagen": ["links"],
+      "kaempfe": [{"name": "Flanke", "punkt": [9.31, 45.3922]}]
+    },
+    {
+      "zeit": "14. September, gegen Mittag",
+      "von": "1515-09-14T12:00",
+      "bis": "1515-09-14T18:00",
+      "titel": "Rückzug nach Mailand",
+      "text": "Gegen Mittag weichen die Eidgenossen mit Verwundeten, Fahnen und Geschützen nach Mailand zurück. Lange galt das als geordneter Rückzug. Heute wird das bestritten, es könnte auch eine Flucht gewesen sein. Der König verzichtet auf die Verfolgung, die Venezianer nicht.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki", "wikiit"],
+      "wege": {
+        "mitte": [[9.2975, 45.3908], [9.286, 45.3965], [9.2729, 45.4039], [9.2716, 45.415], [9.245, 45.43], [9.21, 45.448]],
+        "rechts": [[9.2885, 45.388], [9.278, 45.3895], [9.265, 45.3962], [9.241, 45.4165], [9.215, 45.442]],
+        "links": [[9.301, 45.3965], [9.2851, 45.4123], [9.2781, 45.42], [9.25, 45.432]],
+        "venedig": [[9.3165, 45.3905], [9.305, 45.396], [9.295, 45.402]],
+        "bourbon": [[9.2975, 45.3878], [9.295, 45.3905]],
+        "geschuetz": [[9.303, 45.3878]],
+        "reiter": [[9.3, 45.3882], [9.293, 45.3925]],
+        "koenig": [[9.3025, 45.3885]],
+        "alencon": [[9.311, 45.39]]
+      },
+      "takt": { "mitte": [0.05, 1], "rechts": [0, 0.9], "links": [0, 0.8], "venedig": [0.05, 0.3], "bourbon": [0.1, 0.25], "reiter": [0.1, 0.3] },
+      "geschlagen": ["mitte", "links"]
+    }
+  ]
+}

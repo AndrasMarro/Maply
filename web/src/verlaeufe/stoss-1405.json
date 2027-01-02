@@ -1,0 +1,114 @@
+{
+  "spruch": "Nasse Sehnen und rollende Felsen",
+  "einleitung": "Nach der Niederlage bei Vögelinsegg holt sich der Abt von St. Gallen Habsburg als Verbündeten. Herzog Friedrich IV. sammelt ein Heer in Arbon und Rheineck. Die Appenzeller warten nicht ab und belagern mit den St. Gallern Altstätten. Da teilt der Herzog sein Heer, um sie in die Zange zu nehmen.",
+  "ausgang": "Rund 330 Mann des Herzogs sterben, 95 davon aus Winterthur und 80 aus Feldkirch. Auf der anderen Seite sind es etwa 20. Danach wächst der Bund ob dem See bis nach Vorarlberg. Von Ueli Rotach, der allein gegen eine ganze Schar gekämpft haben soll, erzählt nur die Sage. Jedes Jahr führt eine Wallfahrt zur Kapelle am Stoss.",
+  "ergebnis": { "text": "Das Heer des Herzogs flieht ins Rheintal", "seite": 0 },
+  "seiten": ["Appenzeller und St. Galler", "Habsburg und Städte"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht am Stoss", "url": "https://de.wikipedia.org/wiki/Schlacht_am_Stoss" },
+    "kriege": { "name": "Wikipedia: Appenzellerkriege", "url": "https://de.wikipedia.org/wiki/Appenzellerkriege" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Stoss, Schlacht am", "url": "https://hls-dhs-dss.ch/de/articles/008876" }
+  },
+  "heere": {
+    "mann": [400, 4000],
+    "block": 100,
+    "text": "Die 4000 Mann sind überliefert, aber nicht gesichert. Durch die Letzi kamen rund 1200, ihnen standen etwa 400 Appenzeller gegenüber. Wie gross das andere Heer vor St. Gallen war, ist nicht bekannt.",
+    "quellen": ["wiki"]
+  },
+  "anlagen": [{"art": "letzi", "name": "Letzi", "punkte": [[9.5012, 47.366], [9.5016, 47.3636], [9.5008, 47.3612]]}],
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "appenzeller": { "name": "Appenzeller", "seite": 0, "mann": 400, "staerke": "Zahl aus Wikipedia", "fahne": "AI" },
+    "stadt": { "name": "Stadt St. Gallen", "seite": 0, "zahl": "unbekannt", "bloecke": 3, "staerke": "Zahl unbekannt", "fahne": "stgallen" },
+    "vorhut": { "name": "Winterthurer und Feldkircher", "seite": 1, "mann": 1200, "staerke": "so viele kommen durch die Letzi, Zusammensetzung geschätzt", "fahne": "oesterreich" },
+    "haupt": { "name": "Ritter und Konstanzer", "seite": 1, "mann": 2800, "staerke": "Rest der überlieferten 4000", "figur": "ritter", "reiter": true, "fahne": "oesterreich" },
+    "lupfen": { "name": "Johann von Lupfen", "seite": 1, "zahl": "der grössere Teil des Heeres", "bloecke": 8, "staerke": "Zahl unbekannt", "fahne": "oesterreich" }
+  },
+  "schritte": [
+    {
+      "zeit": "16. Juni",
+      "von": "1405-06-16T08:00",
+      "bis": "1405-06-16T20:00",
+      "titel": "In die Zange genommen",
+      "text": "Der grössere Teil des Heeres zieht unter Johann von Lupfen von Arbon gegen St. Gallen und verwüstet unterwegs das Land. Der andere kommt durchs Rheintal nach Altstätten. Die Appenzeller brechen die Belagerung ab und gehen auf den Stoss zurück, die St. Galler kehren in ihre Stadt heim.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "86.02",
+      "wege": {
+        "appenzeller": [[9.5395, 47.3772], [9.53, 47.374], [9.518, 47.37], [9.508, 47.3655], [9.5016, 47.3636], [9.493, 47.3612]],
+        "stadt": [[9.537, 47.38], [9.508, 47.395], [9.466, 47.413], [9.425, 47.4195], [9.4027, 47.4263], [9.38, 47.426]],
+        "vorhut": [[9.593, 47.456], [9.565, 47.415], [9.545, 47.383]],
+        "haupt": [[9.596, 47.46], [9.57, 47.42], [9.548, 47.3855]],
+        "lupfen": [[9.433, 47.515], [9.415, 47.48], [9.395, 47.456], [9.383, 47.447]]
+      },
+      "takt": { "appenzeller": [0.1, 0.5], "stadt": [0.1, 0.9], "vorhut": [0.1, 0.9], "haupt": [0.15, 1], "lupfen": [0, 0.7] }
+    },
+    {
+      "zeit": "17. Juni, Morgen",
+      "von": "1405-06-17T05:00",
+      "bis": "1405-06-17T09:00",
+      "titel": "Durch die offene Letzi",
+      "text": "Es regnet und ist kalt. Das Heer steigt von Altstätten zum Pass hinauf. Unterhalb der Höhe steht eine Letzi, aber niemand verteidigt sie. Rund 1200 Mann gehen durch die enge Öffnung, müde vom Aufstieg. Oben am Hang warten etwa 400 Appenzeller.",
+      "ungefaehr": "Der genaue Weg und der Ort der Letzi sind geschätzt.",
+      "quellen": ["wiki", "kriege"],
+      "wege": {
+        "appenzeller": [[9.493, 47.3612], [9.494, 47.3625]],
+        "vorhut": [[9.545, 47.383], [9.5395, 47.3772], [9.53, 47.374], [9.518, 47.37], [9.508, 47.3655], [9.5016, 47.3636], [9.4982, 47.363]],
+        "haupt": [[9.548, 47.3855], [9.5395, 47.3772], [9.53, 47.374], [9.518, 47.37], [9.5085, 47.3657]]
+      },
+      "takt": { "vorhut": [0, 0.95], "haupt": [0.1, 1] }
+    },
+    {
+      "zeit": "17. Juni, Vormittag",
+      "von": "1405-06-17T09:00",
+      "bis": "1405-06-17T10:00",
+      "titel": "Felsblöcke und Hellebarden",
+      "text": "Zuerst rollen die Appenzeller Felsblöcke den Hang hinunter, dann stürmen sie als Keil hinterher. Die Bogenschützen können nicht schiessen, weil ihre Sehnen nass sind. In schweren Rüstungen findet auf der nassen Wiese kaum jemand Halt.",
+      "ungefaehr": "Die Aufstellung ist geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "979.00",
+      "wege": {
+        "appenzeller": [[9.494, 47.3625], [9.4972, 47.363]],
+        "vorhut": [[9.4982, 47.363], [9.4978, 47.363], [9.5002, 47.3634]],
+        "haupt": [[9.5085, 47.3657], [9.505, 47.3646]]
+      },
+      "takt": { "appenzeller": [0.15, 0.45], "vorhut": [0.1, 0.9], "haupt": [0, 0.5] },
+      "kaempfe": [{"name": "Oberhalb der Letzi", "punkt": [9.4978, 47.363]}]
+    },
+    {
+      "zeit": "17. Juni, die Flucht",
+      "von": "1405-06-17T10:00",
+      "bis": "1405-06-17T12:30",
+      "titel": "Die Falle an der Mauer",
+      "text": "Der Kampf ist kurz. Alle wollen gleichzeitig durch die schmale Öffnung zurück, und dort sterben im Gedränge wohl die meisten. Unter den Toten ist auch Laurenz von Sal, der Schultheiss von Winterthur. Die Appenzeller erbeuten 170 Rüstungen und die Banner von Winterthur und Feldkirch.",
+      "ungefaehr": "Wie weit die Verfolgung ging, ist geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "979.00",
+      "wege": {
+        "appenzeller": [[9.4972, 47.363], [9.501, 47.3635], [9.5075, 47.3654]],
+        "vorhut": [[9.5002, 47.3634], [9.5016, 47.3636], [9.508, 47.3655], [9.518, 47.37], [9.529, 47.3738]],
+        "haupt": [[9.505, 47.3646], [9.518, 47.37], [9.53, 47.374], [9.5395, 47.3772]]
+      },
+      "takt": { "appenzeller": [0, 0.5], "vorhut": [0.05, 1], "haupt": [0, 0.8] },
+      "geschlagen": ["vorhut", "haupt"],
+      "kaempfe": [{"name": "Letzi", "punkt": [9.5016, 47.3636]}]
+    },
+    {
+      "zeit": "17. Juni, vor St. Gallen",
+      "von": "1405-06-17T12:30",
+      "bis": "1405-06-17T18:00",
+      "titel": "Auch das zweite Heer zieht ab",
+      "text": "Ohne Belagerungsgerät kann Lupfen gegen St. Gallen nichts ausrichten. Als sein Heer abzieht, fallen die St. Galler am Hauptlisberg bei Rotmonten über es her, und es verliert viele Leute.",
+      "ungefaehr": "Die Uhrzeit ist nicht überliefert, die Wege sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "stadt": [[9.38, 47.426], [9.38, 47.435], [9.383, 47.444]],
+        "lupfen": [[9.383, 47.447], [9.389, 47.451], [9.402, 47.465], [9.415, 47.48]],
+        "appenzeller": [[9.5075, 47.3654], [9.5016, 47.3636], [9.4947, 47.3612]]
+      },
+      "takt": { "stadt": [0.1, 0.5], "lupfen": [0.3, 1] },
+      "geschlagen": ["lupfen"],
+      "kaempfe": [{"name": "Hauptlisberg", "punkt": [9.385, 47.4472]}]
+    }
+  ]
+}

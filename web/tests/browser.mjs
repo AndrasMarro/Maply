@@ -1,5 +1,5 @@
-// Klickt Maply in einem echten Browser durch: Start, Suche, Auftritt, Schlacht als Film, Denkmal, Spiel-Karte, Wanderung, Speicher,
-// Video und offline. Braucht `dist` und den WebDriver des Browsers. Aufruf: node tests/browser.mjs <browser> [Adresse]
+// Klickt Maply in einem echten Browser durch: Start, Suche, Auftritt, Schlacht als Film, Denkmal, Spiel-Karte, Wanderung,
+// Verlust der Grafik, Speicher, Video und offline. Braucht `dist` und den WebDriver des Browsers. Aufruf: node tests/browser.mjs <browser> [Adresse]
 // Bilder und Ergebnis landen im Ordner «bilder/<browser>».
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -67,6 +67,7 @@ const ADRESSE = fremd ?? "http://127.0.0.1:4180/Maply/";
 
 const fahrer = spawn(befehl[0], befehl.slice(1), { stdio: ["ignore", "inherit", "inherit"] });
 fahrer.on("error", (e) => { console.error(e); process.exit(1); });
+fahrer.on("exit", (code, signal) => console.log("Treiber beendet:", code ?? signal));
 let sitzung = "";
 async function ruf(weg, was, art = was === undefined ? "GET" : "POST", geduld = 60_000) {
   const antwort = await fetch(`http://127.0.0.1:9515${sitzung}${weg}`, {
@@ -178,6 +179,15 @@ const PRUEFUNGEN = {
     await warte(3000);
     return js(`return document.querySelector(".inhalt article h2").innerText`);
   },
+  /** Handys nehmen der Karte im Hintergrund die Grafik weg. Sie muss neu entstehen, und die Seite darf nicht weiss werden. */
+  async grafik() {
+    await oeffne();
+    await js(`const k = document.querySelector(".maplibregl-canvas"); k.dataset.alt = 1; k.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()`);
+    await klick(".reiter button", "Wandern");
+    await bis("Liste der Wanderungen", `return document.querySelector(".inhalt li button")`);
+    await bis("neue Karte", `return document.querySelector(".maplibregl-canvas:not([data-alt])") && document.querySelector(".kartenknoepfe button:not([disabled])")`);
+    return "Karte baut sich neu auf";
+  },
   async speicher() {
     await oeffne();
     const feld = await bis("Suchfeld", `return document.querySelector(".suche input")`);
@@ -210,16 +220,27 @@ async function zeichnetNicht() {
     return a > 200 ? "" : "Deckkraft " + a; }).join(""); } catch (e) { return String(e); }`);
 }
 
+/** Gegenprobe ohne Maply: Stürzt der Browser schon hier ab, liegt es am Rechner. */
+async function probeWebgl() {
+  const text = await js(`try { const k = document.createElement("canvas"); k.width = k.height = 512; document.body.append(k);
+    const g = k.getContext("webgl2"); if (!g) return "fehlt"; let n = 0;
+    const male = () => { g.clearColor(1, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); if (++n < 120) requestAnimationFrame(male); }; male();
+    const p = new Uint8Array(4); g.readPixels(1, 1, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return p.join() + " " + g.getParameter(g.VERSION); } catch (e) { return String(e); }`);
+  await warte(4000);
+  await js("return 1");
+  return text;
+}
+
 const ergebnis = {};
-try {
-  for (let i = 0; ; i++) {
-    try { await ruf("/status"); break; } catch (e) { if (i > 40) throw e; await warte(250); }
-  }
-  // Der iPhone-Simulator braucht manchmal mehrere Anläufe.
+/** Öffnet den Browser und gibt erst auf, wenn er auch beim dritten Mal nicht zeichnet. */
+async function starte() {
+  if (sitzung) await ruf("", undefined, "DELETE").catch(() => {});
+  sitzung = "";
+  // Safari und der iPhone-Simulator brauchen manchmal mehrere Anläufe.
   const oeffneSitzung = (mal) => ruf("/session", { capabilities: { alwaysMatch: { ...will, timeouts: { pageLoad: 45_000 } } } }, "POST", 300_000)
     .catch((e) => { if (mal === 1) throw e; console.log("noch einmal:", e.message.slice(0, 120)); return warte(5000).then(() => oeffneSitzung(mal - 1)); });
   for (let mal = 1; ; mal++) {
-    const { sessionId, capabilities } = await oeffneSitzung(handy ? 5 : 1);
+    const { sessionId, capabilities } = await oeffneSitzung(name === "safari" || handy ? 5 : 1);
     sitzung = `/session/${sessionId}`;
     console.log(capabilities.browserName, capabilities.browserVersion, capabilities.platformName);
     const grund = await zeichnetNicht();
@@ -230,10 +251,30 @@ try {
     sitzung = "";
     await warte(5000);
   }
+  console.log("WebGL2 ohne Maply:", await probeWebgl());
   if (name === "safari") await ruf("/window/rect", { width: 1280, height: 860 });
+}
+let verloren = 0;
+/** Geht das Fenster verloren, ist der Browser abgestürzt. Dann einmal von vorn, sonst reisst ein Absturz alle übrigen Prüfungen mit. */
+async function versuche(was, pruefe) {
+  const beginn = Date.now();
+  try { return await pruefe(); } catch (e) {
+    if (!/invalid session id|no such window/.test(e.message) || ++verloren > 3) throw e;
+    console.log(`  Fenster verloren bei «${was}» nach ${Math.round((Date.now() - beginn) / 1000)} s, neuer Anlauf`);
+    await warte(5000);
+    await starte();
+    return `zweiter Anlauf: ${await pruefe()}`;
+  }
+}
+try {
+  for (let i = 0; ; i++) {
+    // Auf den Macs von GitHub braucht der Treiber manchmal über eine halbe Minute.
+    try { await ruf("/status"); break; } catch (e) { if (i > 120) throw e; await warte(1000); }
+  }
+  await starte();
   for (const [was, pruefe] of Object.entries(PRUEFUNGEN)) {
     let gut = true, text;
-    try { text = await pruefe(); } catch (e) { [gut, text] = [false, e.message]; }
+    try { text = await versuche(was, pruefe); } catch (e) { [gut, text] = [false, e.message]; }
     const fehler = [...new Set(await js(`return window.__fehler ?? []`).catch((e) => [e.message]))];
     await bild(was).catch((e) => console.log("  kein Bild:", e.message));
     // Fremde Dienste dürfen ausfallen, das fängt Maply ab. Hier zählt der eigene Code.

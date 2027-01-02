@@ -1,0 +1,107 @@
+{
+  "spruch": "632 Mann um zwei Uhr nachts",
+  "einleitung": "Die Reformation hat die Eidgenossenschaft gespalten. Am 11. Oktober 1531 verliert Zürich bei Kappel gegen die fünf katholischen Orte, und Huldrych Zwingli fällt. Danach verschanzen sich die Sieger bei Inwil im Baarer Boden. Die Reformierten bekommen sie dort nicht heraus und versuchen, sie über die Berge zu umgehen.",
+  "ausgang": "Überliefert sind rund 800 Tote bei den Reformierten und 87 bei den Katholiken. Vier Wochen später, am 20. November, endet der Krieg mit dem zweiten Landfrieden. Auf dem Schlachtfeld steht seit 1559 eine Kapelle, heute mit einem Kloster und einem Gasthaus daneben.",
+  "ergebnis": { "text": "Die Reformierten verlieren ihr Lager auf dem Gubel", "seite": 0 },
+  "seiten": ["Katholische Orte", "Zürich und Verbündete"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht am Gubel", "url": "https://de.wikipedia.org/wiki/Schlacht_am_Gubel" },
+    "kappel": { "name": "Wikipedia: Schlacht bei Kappel", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_Kappel" },
+    "wikien": { "name": "Wikipedia (englisch): Second War of Kappel", "url": "https://en.wikipedia.org/wiki/Second_War_of_Kappel" },
+    "museum": { "name": "Blog des Schweizerischen Nationalmuseums: The Second War of Kappel", "url": "https://blog.nationalmuseum.ch/en/2021/10/the-second-war-of-kappel/" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Gubel", "url": "https://hls-dhs-dss.ch/de/articles/007498" }
+  },
+  "heere": {
+    "mann": [632, 5000],
+    "block": 100,
+    "text": "Verlässliche Zahlen gibt es nicht. Auf dem Gubel lagerten wohl um die 5000 Reformierte, angegriffen haben 600 bis 700 Mann. Die genaue Zahl 632 stammt aus der Überlieferung. Zum katholischen Heer bei Inwil ist keine Zahl für diesen Tag bekannt.",
+    "quellen": ["wiki", "museum"]
+  },
+  "anlagen": [
+    { "art": "graben", "name": "Lager der fünf Orte", "punkte": [[8.53, 47.1865], [8.5345, 47.1872], [8.5385, 47.185]] },
+    { "art": "ort", "name": "Menzingen", "punkte": [[8.5927, 47.1781]] },
+    { "art": "ort", "name": "Gubel", "punkte": [[8.5735, 47.162]] }
+  ],
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "heer": { "name": "Heer der fünf Orte", "seite": 0, "zahl": "unbekannt", "bloecke": 6, "staerke": "verschanzt bei Inwil", "fahne": "ZG" },
+    "beobachter": { "name": "Beobachter", "seite": 0, "mann": 800, "staerke": "Rest der 1400 ausgeschickten Männer, Zahl geschätzt", "fahne": "LU" },
+    "angreifer": { "name": "Angreifer", "seite": 0, "mann": 632, "staerke": "mit Burschen aus dem Ägerital, Zahl überliefert", "fahne": "ZG" },
+    "zuercher": { "name": "Zürcher", "seite": 1, "mann": 3000, "staerke": "Zahl geschätzt", "fahne": "ZH" },
+    "verbuendete": { "name": "Verbündete der Zürcher", "seite": 1, "mann": 2000, "staerke": "Zahl geschätzt" }
+  },
+  "schritte": [
+    {
+      "zeit": "23. Oktober, Tag",
+      "von": "1531-10-23T07:00",
+      "bis": "1531-10-23T17:00",
+      "titel": "Der Umweg über die Hügel",
+      "text": "Um die 5000 Reformierte ziehen über Sihlbrugg, Neuheim und Menzingen in den Rücken des katholischen Heeres. Unterwegs wird geplündert, und es geht langsam vorwärts. Am Abend schlagen sie ihr Lager auf dem Gubel auf.",
+      "ungefaehr": "Der Weg ist nach den genannten Orten gezeichnet.",
+      "quellen": ["wiki", "wikien"],
+      "wanderung": "47.02",
+      "wege": {
+        "heer": [[8.534, 47.1835]],
+        "zuercher": [[8.56, 47.223], [8.5818, 47.2172], [8.579, 47.2045], [8.5927, 47.1781], [8.579, 47.168], [8.5742, 47.1632]],
+        "verbuendete": [[8.55, 47.2235], [8.5818, 47.2172], [8.579, 47.2045], [8.5927, 47.1781], [8.583, 47.17], [8.5782, 47.1655]]
+      },
+      "takt": { "zuercher": [0, 0.92], "verbuendete": [0.08, 1] }
+    },
+    {
+      "zeit": "23. Oktober, Abend",
+      "von": "1531-10-23T17:00",
+      "bis": "1531-10-23T23:30",
+      "titel": "Man beobachtet sich",
+      "text": "Das Heer der fünf Orte schickt etwa 1400 Mann los, um das Lager im Auge zu behalten. Ein kleinerer Trupp zieht weiter Richtung Ägerital. Dort schliessen sich ihm viele Burschen aus der Gegend an.",
+      "ungefaehr": "Welchen Weg die Trupps nahmen, steht nicht in den Quellen. Er ist geschätzt.",
+      "quellen": ["wiki"],
+      "wanderung": "3.09",
+      "wege": {
+        "heer": [[8.534, 47.1835]],
+        "beobachter": [[8.535, 47.182], [8.544, 47.172], [8.5533, 47.1656]],
+        "angreifer": [[8.5355, 47.1815], [8.5445, 47.1715], [8.554, 47.163], [8.566, 47.148], [8.57, 47.1475]],
+        "zuercher": [[8.5742, 47.1632]],
+        "verbuendete": [[8.5782, 47.1655]]
+      },
+      "takt": { "beobachter": [0, 0.6], "angreifer": [0.05, 1] }
+    },
+    {
+      "zeit": "24. Oktober, 2 Uhr nachts",
+      "von": "1531-10-24T01:00",
+      "bis": "1531-10-24T03:00",
+      "titel": "Überfall auf das Nachtlager",
+      "text": "Um zwei Uhr nachts greift der Trupp das Lager an. Auf einen Angreifer kommen ungefähr acht Reformierte, aber die Überraschung wirkt stärker als die Überzahl. Mit dem Rest des katholischen Heeres war der Angriff offenbar nicht klar abgesprochen.",
+      "ungefaehr": "Der Weg ist geschätzt.",
+      "quellen": ["wiki", "museum"],
+      "wege": {
+        "heer": [[8.534, 47.1835]],
+        "beobachter": [[8.5533, 47.1656]],
+        "angreifer": [[8.57, 47.1475], [8.5722, 47.156], [8.5738, 47.1622]],
+        "zuercher": [[8.5742, 47.1632], [8.5752, 47.1645]],
+        "verbuendete": [[8.5782, 47.1655], [8.579, 47.1662]]
+      },
+      "takt": { "angreifer": [0, 0.6], "zuercher": [0.55, 1], "verbuendete": [0.65, 1] },
+      "geschlagen": ["zuercher"],
+      "kaempfe": [{"name": "Lager auf dem Gubel", "punkt": [8.5742, 47.163]}]
+    },
+    {
+      "zeit": "24. Oktober, vor dem Morgen",
+      "von": "1531-10-24T03:00",
+      "bis": "1531-10-24T07:00",
+      "titel": "Das Lager löst sich auf",
+      "text": "Die Reformierten fliehen vom Hügel. Danach laufen dem reformierten Heer die Leute davon, Anfang November zieht es nach Bremgarten ab. Es war das letzte Gefecht dieses Krieges.",
+      "ungefaehr": "Wohin die Reformierten flohen, steht nicht in den Quellen. Der Weg ist angenommen.",
+      "quellen": ["wiki", "wikien"],
+      "wanderung": "3.08",
+      "wege": {
+        "heer": [[8.534, 47.1835]],
+        "beobachter": [[8.5533, 47.1656]],
+        "angreifer": [[8.5738, 47.1622], [8.5765, 47.1648]],
+        "zuercher": [[8.5752, 47.1645], [8.583, 47.17], [8.5927, 47.1781], [8.584, 47.195]],
+        "verbuendete": [[8.579, 47.1662], [8.59, 47.175], [8.59, 47.185], [8.579, 47.2045]]
+      },
+      "takt": { "angreifer": [0, 0.3], "zuercher": [0.03, 1], "verbuendete": [0, 1] },
+      "geschlagen": ["zuercher", "verbuendete"]
+    }
+  ]
+}

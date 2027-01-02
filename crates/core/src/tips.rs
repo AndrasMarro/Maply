@@ -171,6 +171,35 @@ pub fn weather_tips(hours: &[f64]) -> Vec<String> {
     tips
 }
 
+/// Wie gut sich ein Tag zum Wandern eignet, von 0 bis 100. Pro Stunde sieben Zahlen, siehe `Hour`.
+///
+/// Eine eigene Abstufung: Gewitter, Eis und Sturm verderben den Tag, Regen kostet am meisten, danach kommen
+/// Wind, Hitze, Kälte und Wolken. Ohne Vorhersage gibt es NaN.
+#[wasm_bindgen]
+pub fn day_score(hours: &[f64]) -> f64 {
+    let hours: Vec<Hour> = read(hours).filter(|h| h.feels.is_finite()).collect();
+    if hours.is_empty() {
+        return f64::NAN;
+    }
+    let count = hours.len() as f64;
+    let mean = |value: &dyn Fn(&Hour) -> f64| hours.iter().map(value).filter(|v| v.is_finite()).sum::<f64>() / count;
+    let rain = mean(&|h| h.rain) * count;
+    let gusts = hours.iter().map(|h| h.gusts).fold(0.0, f64::max);
+    let sky = mean(&|h| match h.code {
+        c if c >= 95.0 => 60.0,
+        c if [56.0, 57.0, 66.0, 67.0].contains(&c) => 50.0,
+        c if (71.0..=77.0).contains(&c) || (85.0..=86.0).contains(&c) => 20.0,
+        c if (45.0..=48.0).contains(&c) => 20.0,
+        c if c >= 51.0 => 15.0,
+        c if c >= 3.0 => 10.0,
+        c if c >= 2.0 => 4.0,
+        _ => 0.0,
+    });
+    // Angenehm ist es zwischen gefühlten 5 und 22 Grad, Hitze belastet mehr als Kälte.
+    let comfort = mean(&|h| (5.0 - h.feels).max(0.0) * 1.5 + (h.feels - 22.0).max(0.0) * 4.0);
+    (100.0 - sky - (rain * 8.0).min(50.0) - (gusts - 40.0).max(0.0) - comfort).clamp(0.0, 100.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -215,6 +244,21 @@ mod tests {
         assert_eq!([X, 10.0, 28.0, 35.0].map(|f| water_l(&tour(f))), [2.0, 2.0, 3.0, 4.0]);
         assert_eq!(water_l(&[20.0, 10.0, X, X, X, X, X]), 0.5);
         assert_eq!(water_l(&[70.0, 10.0, X, X, X, X, X]), 1.0);
+    }
+
+    #[test]
+    fn der_schoenste_tag_gewinnt() {
+        let day = |feels, gusts, rain, code| day_score(&[60.0, 12.0, feels, 1.0, gusts, rain, code].repeat(6));
+        assert_eq!(day(15.0, 20.0, 0.0, 1.0), 100.0);
+        let order = [
+            day(15.0, 20.0, 0.0, 1.0),
+            day(-2.0, 20.0, 0.0, 1.0),  // kalt, aber sonnig
+            day(2.0, 20.0, 0.0, 45.0),  // Nebel
+            day(12.0, 20.0, 0.5, 61.0), // Regen
+            day(20.0, 90.0, 2.0, 95.0), // Gewittersturm
+        ];
+        assert!(order.windows(2).all(|w| w[0] > w[1]), "{order:?}");
+        assert!(day(X, X, X, X).is_nan() && day_score(&[]).is_nan());
     }
 
     #[test]

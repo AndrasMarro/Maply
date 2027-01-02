@@ -5,7 +5,7 @@
 
 use crate::{
     line::{Point, sample},
-    to_lv95,
+    to_lv95, to_wgs84,
 };
 use wasm_bindgen::prelude::*;
 
@@ -62,6 +62,32 @@ pub fn official_path(rgba: &[u8], width: usize, extent: &[f64], lonlat: &[f64]) 
     }
 }
 
+/// Zu jedem Punkt die nächste Stelle auf einem amtlichen Wanderweg, als Länge und Breite. Liegt im Umkreis
+/// von `reach_m` keiner, steht dort zweimal NaN. Bild und `extent` wie bei `official_path`.
+#[wasm_bindgen]
+pub fn nearest_trail(rgba: &[u8], width: usize, extent: &[f64], lonlat: &[f64], reach_m: f64) -> Vec<f64> {
+    let (pixels, &[west, _, east, north]) = (rgba.as_chunks::<4>().0, extent) else {
+        return vec![f64::NAN; lonlat.len()];
+    };
+    let metres = (east - west) / width.max(1) as f64;
+    let trail: Vec<[f64; 2]> = (pixels.iter().enumerate())
+        .filter(|(_, p)| category(**p).is_some())
+        .map(|(i, _)| {
+            let (x, y) = ((i % width) as f64 + 0.5, (i / width) as f64 + 0.5);
+            [west + x * metres, north - y * metres]
+        })
+        .collect();
+    let nearest = |p: &[f64; 2]| {
+        let c = to_lv95(p);
+        (trail.iter())
+            .map(|t| ((t[0] - c[0]).hypot(t[1] - c[1]), t))
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .filter(|(away, _)| *away <= reach_m)
+            .map_or([f64::NAN; 2], |(_, t)| to_wgs84(t[0], t[1]).into())
+    };
+    lonlat.as_chunks().0.iter().flat_map(nearest).collect()
+}
+
 fn category([r, g, b, alpha]: [u8; 4]) -> Option<u8> {
     match (alpha > 100, r > 150, g > 110, b > 150) {
         (true, false, false, true) => Some(4),
@@ -112,6 +138,17 @@ mod tests {
         assert_eq!(official_path(&img, 200, &e, &WALK).level, 1);
         let (img, e) = map(|x, y| band(y).then_some(if x < 80 { BLUE } else { RED }));
         assert_eq!(official_path(&img, 200, &e, &WALK).level, 4);
+    }
+
+    #[test]
+    fn findet_den_naechsten_wanderweg() {
+        // Der Weg liegt in den Zeilen 20 bis 24, also gut 250 m nördlich.
+        let (img, e) = map(|_, y| (20..25).contains(&y).then_some(YELLOW));
+        let p = nearest_trail(&img, 200, &e, &[8.01, 47.0], 300.0);
+        let away = crate::distance_m(8.01, 47.0, p[0], p[1]);
+        assert!(p[1] > 47.0 && (away - 255.0).abs() < 10.0, "{away}");
+        assert!(nearest_trail(&img, 200, &e, &[8.01, 47.0], 200.0)[0].is_nan());
+        assert!(nearest_trail(&[], 0, &[], &[8.01, 47.0], 200.0)[0].is_nan());
     }
 
     #[test]

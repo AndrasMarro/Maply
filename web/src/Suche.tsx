@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LAENDER, LAND } from "./land";
 import { type Ort, SYMBOL } from "./orte";
+import { type Eintrag, VERLAEUFE } from "./verlauf";
 
 /** Ein Ort oder eine Adresse von swisstopo oder aus OpenStreetMap */
 export type Stelle = {
@@ -112,7 +113,8 @@ async function sucheInDerSchweiz(text: string, signal: AbortSignal): Promise<Ste
   // Ohne echten Treffer schlägt der Dienst ähnlich klingende Orte vor, die niemand gemeint hat.
   const worte = alsAscii(text).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
   const stellen = results
-    .filter(({ attrs }) => worte.length === 0 || worte.some((w) => attrs.detail.includes(w)))
+    // Der Name steht vorn. Bei Grossregionen wie «Mittelland» folgen Hunderte Gemeinden, da passt fast jedes Wort.
+    .filter(({ attrs }) => worte.length === 0 || worte.some((w) => attrs.detail.slice(0, 80).includes(w)))
     .map(({ attrs: a }) => {
       const doc = new DOMParser().parseFromString(a.label, "text/html");
       const typ = doc.querySelector("i")?.textContent ?? "";
@@ -120,7 +122,7 @@ async function sucheInDerSchweiz(text: string, signal: AbortSignal): Promise<Ste
       const zahlen = a.geom_st_box2d.match(/-?[\d.]+/g)?.slice(1).map(Number) ?? [];
       return {
         // Orte in Liechtenstein haben keinen Kanton in der Klammer.
-        name: doc.body.textContent.replace("()", "").replace(/\s+/g, " ").trim(),
+        name: (doc.body.textContent.length > 200 ? doc.body.textContent.split(" (")[0] : doc.body.textContent).replace("()", "").replace(/\s+/g, " ").trim(),
         typ: typ.replace("Flurname swisstopo", "Flurname"),
         lon: a.lon,
         lat: a.lat,
@@ -146,11 +148,12 @@ type Props = {
   onOrt: (o: Ort) => void;
   onStelle: (s: Stelle) => void;
   onRoute: (route: string) => void;
+  onVerlauf: (v: Eintrag) => void;
   /** Jemand will suchen: Zeit, die Orte aller Länder zu laden */
   onAnfang: () => void;
 };
 
-export function Suche({ orte, routen, onOrt, onStelle, onRoute, onAnfang }: Props) {
+export function Suche({ orte, routen, onOrt, onStelle, onRoute, onVerlauf, onAnfang }: Props) {
   const [text, setText] = useState("");
   const [stellen, setStellen] = useState<Stelle[]>([]);
   const [zustand, setZustand] = useState<"ruht" | "sucht" | "fehler">("ruht");
@@ -181,6 +184,12 @@ export function Suche({ orte, routen, onOrt, onStelle, onRoute, onAnfang }: Prop
     const s = schlicht(text);
     return s.length < 3 ? [] : routen.filter((r) => schlicht(r.route).includes(s)).slice(0, 3);
   }, [text, routen]);
+
+  /** Schlachten findet man auch, wenn ihre Ebene aus ist. «Schlacht von Laupen» meint die «Schlacht bei Laupen». */
+  const schlachten = useMemo(() => {
+    const worte = text.split(/\s+/).map(schlicht).filter((w) => w.length > 2 && !/^(von|vom|bei|der|die|das|den)$/.test(w));
+    return worte.length ? VERLAEUFE.filter((v) => worte.every((w) => schlicht(v.titel + v.jahr).includes(w))).slice(0, 3) : [];
+  }, [text]);
 
   useEffect(() => {
     setStellen([]);
@@ -222,21 +231,26 @@ export function Suche({ orte, routen, onOrt, onStelle, onRoute, onAnfang }: Prop
     setText("");
     onRoute(route);
   };
+  const nimmVerlauf = (v: Eintrag) => {
+    setText("");
+    onVerlauf(v);
+  };
   const offen = text.trim().length >= 2;
 
   // Heisst eine Gemeinde genau so, ist fast immer sie gemeint: «Murten (FR)» vor «Murtenholzhütte».
   const genau = stellen.filter((s) => s.gemeinde && schlicht(s.name.replace(/\(.*/, "")) === schlicht(text)).slice(0, 1);
   // Wer «Murtenlauf» schreibt, meint die Strecke. Wer «Suworow» schreibt, eher das Denkmal.
   const zuerst = wege.filter((r) => schlicht(r.route).startsWith(schlicht(text)));
-  const vorschlaege: (Ort | Stelle | Route)[] = [
+  const vorschlaege: (Ort | Stelle | Route | Eintrag)[] = [
     ...genau,
     ...zuerst,
     ...eigene,
+    ...schlachten,
     ...wege.filter((r) => !zuerst.includes(r)),
     ...stellen.filter((s) => !genau.includes(s)),
   ];
-  const nimm = (v: Ort | Stelle | Route) =>
-    "route" in v ? nimmRoute(v) : "rahmen" in v ? nimmStelle(v) : nimmOrt(v);
+  const nimm = (v: Ort | Stelle | Route | Eintrag) =>
+    "titel" in v ? nimmVerlauf(v) : "route" in v ? nimmRoute(v) : "rahmen" in v ? nimmStelle(v) : nimmOrt(v);
 
   // Enter wartet auf die Ortssuche, damit schnelles Tippen nicht beim falschen Ort landet.
   useEffect(() => {
@@ -271,12 +285,17 @@ export function Suche({ orte, routen, onOrt, onStelle, onRoute, onAnfang }: Prop
             {vorschlaege.map((v, i) => (
               <li key={i}>
                 <button type="button" onClick={() => nimm(v)}>
-                  {"art" in v ? (
-                    <img src={SYMBOL[v.art]} alt="" width="26" height="26" />
+                  {"art" in v || "titel" in v ? (
+                    <img src={SYMBOL["art" in v ? v.art : "schlacht"]} alt="" width="26" height="26" />
                   ) : (
                     <span className={"route" in v ? "punkt weg" : "punkt"} aria-hidden="true" />
                   )}
-                  {"route" in v ? (
+                  {"titel" in v ? (
+                    <span>
+                      {v.titel}
+                      <small>Zum Abspielen, {v.jahr}</small>
+                    </span>
+                  ) : "route" in v ? (
                     <span>
                       {v.route}
                       <small>{v.anzahl > 1 ? `${v.anzahl} ${v.etappen ? "Etappen" : "Wanderungen"}` : "Wanderung"}</small>

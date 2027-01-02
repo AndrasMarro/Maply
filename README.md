@@ -2,7 +2,7 @@
 
 Interaktive Wanderkarte für die Schweiz, Liechtenstein und Österreich: Wanderungen entdecken, planen, aufnehmen und dabei sehen, was am Weg liegt.
 
-> **Status: Phase 17.** Maply schlägt 978 Wanderungen in der Schweiz, 46 in Liechtenstein und 1424 in Österreich vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. 17 Schlachten und Feldzüge laufen als Film auf einer alten Karte ab, zum Beispiel Morgarten, Laupen, Suworows Zug über die Alpen oder die Befreiung von Wien 1683. In Wien zeigt die Karte U-Bahn, S-Bahn und Strassenbahn. Jeder Kanton und jedes Bundesland stellt sich mit einem eigenen Auftritt und seinen Höhepunkten vor. Dazu kommen Orte mit Text und Fotos, Ausflugsideen und eine Merkliste. Die Android-App nimmt auch bei gesperrtem Bildschirm auf. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
+> **Status: Phase 18.** Maply schlägt 978 Wanderungen in der Schweiz, 46 in Liechtenstein und 1424 in Österreich vor und plant eigene Routen, mit Höhenprofil, Anreise, Wetter im Verlauf der Tour, Wassermenge und Warnungen. Touren lassen sich speichern, mit GPS aufnehmen und als GPX austauschen, und die Karte dazu geht auch ohne Empfang. Auf der 3D-Spiel-Karte lichtet sich der Nebel dort, wo du schon warst. 21 Schlachten und Feldzüge laufen als Film auf einer alten Karte ab, zum Beispiel Morgarten, Laupen, Suworows Zug über die Alpen oder die Befreiung von Wien 1683. In Wien zeigt die Karte U-Bahn, S-Bahn und Strassenbahn. Jeder Kanton und jedes Bundesland stellt sich mit einem eigenen Auftritt und seinen Höhepunkten vor. Dazu kommen Orte mit Text und Fotos, Festungen mit Öffnungstagen, Ausflugsideen nach Wetter und Fahrplan, Rundwanderungen ab Bahnhof und eine Merkliste. Touren lassen sich per Link teilen. Die Android-App nimmt auch bei gesperrtem Bildschirm auf, ihre Entwicklung ruht zurzeit. Das Konto für mehrere Geräte ist gebaut und erscheint, sobald [Supabase eingerichtet](docs/SUPABASE.md) ist. Was wann kommt, steht in den [Umsetzungsphasen](docs/PHASEN.md).
 
 ![3D-Modelle der Spiel-Karte](blender/vorschau.png)
 
@@ -11,17 +11,19 @@ Interaktive Wanderkarte für die Schweiz, Liechtenstein und Österreich: Wanderu
 - **Entdecken:** Burgen, Kirchen, Staatsbauten, Lost Places, Seen, Museen, Skigebiete, Wirtschaften und Brunnen auf einer Karte, nach Art, Umkreis, Kanton oder Bundesland gefiltert
 - **Auftritt:** jeden Kanton und jedes Bundesland mit Umriss, Kennzahlen und Höhepunkten kennenlernen
 - **Aufdecken:** jeden Tag drei neue Ideen für die Umgebung, einen Tag oder ein Wochenende
+- **Passend zum Tag:** ein Vorschlag nach Wetter, Tageslicht, Schnee und Zugverbindung ab deinem Ort
 - **Sammeln:** festhalten, wo du schon warst
 - **Vorschlagen:** Wanderungen in der Nähe und bekannte Strecken wie der Murtenlauf, mit Schwierigkeit, Dauer, Jahreszeit und Anreise
 - **Vormerken:** eine Merkliste, sortiert nach der Jahreszeit, in der es passt
-- **Planen:** eigene Routen mit Höhenprofil, dazu GPX importieren und exportieren
+- **Planen:** eigene Routen mit Höhenprofil oder eine fertige Runde ab Bahnhof, dazu GPX importieren und exportieren
+- **Teilen:** eine Tour als Link verschicken, ohne Konto
 - **Vorbereiten:** Temperatur, UV, Wind und Wassermenge im Verlauf der Tour
 - **Abgleichen:** mit einem freiwilligen Konto dieselben Touren und Listen auf PC und Handy
 - **Aufnehmen:** Strecke, Steigung, Tempo und Sehenswürdigkeiten im Rückblick. Im Browser muss der Bildschirm an bleiben, in der Android-App nicht
 - **Spielen:** 3D-Karte, die sich aufdeckt, wo du schon warst, mit gesammelten Orten und Medaillen
 - **Wien:** U-Bahn, S-Bahn und Strassenbahn auf der Karte, und zu jeder Station, wofür sich das Aussteigen lohnt
 - **Advent:** Christkindlmärkte in beiden Ländern, von Ende Oktober bis Anfang Januar
-- **Extra Geschichte und Militär** (zuschaltbar): Bunker, Sperrstellen, Kriegsdenkmäler und Schlachten zum Abspielen, mit Text und Quelle zu jedem Schritt
+- **Extra Geschichte und Militär** (zuschaltbar): Bunker, Festungen zum Besichtigen, Kriegsdenkmäler und Schlachten zum Abspielen, mit Text und Quelle zu jedem Schritt
 
 ## Technik
 
@@ -56,6 +58,8 @@ Jede Änderung auf `main` wird geprüft und auf GitHub Pages veröffentlicht. Mo
 Unten rechts auf der Karte stehen «So geht’s» und «Neu». Das Video liegt unter `web/public/video/` und hat keinen Ton. Die Android-App hat es nicht dabei und lädt es von der Webseite. Was sich ändert, kommt oben in die Liste in `web/src/aenderungen.ts`. Ein neuer Titel setzt den roten Punkt am Knopf.
 
 ## Android-App bauen
+
+Die App ruht seit dem 1. Januar 2027. Die letzte Fassung ist 0.2.0, sie kennt den Stand bis Phase 10.
 
 Voraussetzungen zusätzlich: Java 21, das Android-SDK mit Plattform 37, Build-Tools 37 und NDK 29 sowie `rustup target add aarch64-linux-android`. Die Pfade unten an den eigenen PC anpassen.
 
@@ -121,6 +125,7 @@ In Blender im Text-Editor `blender/build_models.py` öffnen und **Run Script** d
 | Christkindlmärkte | von Hand aus [austria.info](https://www.austria.info/de-at/inspiration/advent-und-weihnachtsmaerkte/), [wien.info](https://www.wien.info/de/weihnachtsmarkt), [nume.ch](https://www.nume.ch/weihnachtsmaerkte-2026-schweiz/) und [Swiss Activities](https://www.swissactivities.com/en-ch/christmas-markets/), Lage aus OpenStreetMap |
 | Symbole | [Maki](https://github.com/mapbox/maki) und [Temaki](https://github.com/rapideditor/temaki), gemeinfrei (CC0) |
 | Bunker, Festungen und Sperren mit Baugeschichte | [armasuisse, Inventar der Kampf- und Führungsbauten](https://www.ar.admin.ch/de/adab-hobim-de), Stand Mai 2023, dazu OpenStreetMap |
+| Öffnungstage der Festungen | von Hand bei den Betreibern gesammelt, Stand in `web/src/festungen.json` |
 | Kriegsdenkmäler | [Inventar der Schweizer Armee](https://www.vtg.admin.ch/de/inventario) |
 
 ## Lizenz

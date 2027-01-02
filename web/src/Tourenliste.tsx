@@ -30,6 +30,37 @@ const STUFEN: Record<Zahl, { name: string; werte: [number, string][] }> = {
   schwer: { name: "Schwierigkeit", werte: [[1, "nur leicht (T1)"], [2, "bis T2"], [3, "bis T3"]] },
 };
 
+/** `weit` sagt, was die Meter bedeuten. */
+export function Tourenzeilen({ funde, weit, onOeffne }: { funde: Fund[]; weit: string; onOeffne: (w: Wanderung) => void }) {
+  return (
+    <ul className="touren">
+      {funde.map(({ w, meter }) => (
+        <li key={w.id}>
+          <button type="button" onClick={() => onOeffne(w)}>
+            <small>
+              {w.route}
+              {w.etappe ? `, Etappe ${w.etappe}` : ""}
+            </small>
+            <strong>{titel(w)}</strong>
+            <span>
+              {dauer(w.minuten)}, {kilometer(w.meter)}, {w.auf} m Aufstieg{w.schwer ? `, ${stufe(w)}` : ""}
+            </span>
+            <small>
+              {[
+                w.kantone.length && w.kantone.join(", "),
+                w.start ? `${FAHRT[w.start.art]} am Start` : "ohne Haltestelle am Start",
+                meter !== undefined && `${distanz(meter)} ${weit}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 type Props = {
   funde: Fund[];
   filter: Filter;
@@ -111,31 +142,7 @@ export function Tourenliste({ funde, filter, onFilter, saison, onSaison, onOeffn
           Alle auf der Karte zeigen
         </button>
       )}
-      <ul className="touren">
-        {funde.slice(0, anzahl).map(({ w, meter }) => (
-          <li key={w.id}>
-            <button type="button" onClick={() => onOeffne(w)}>
-              <small>
-                {w.route}
-                {w.etappe ? `, Etappe ${w.etappe}` : ""}
-              </small>
-              <strong>{titel(w)}</strong>
-              <span>
-                {dauer(w.minuten)}, {kilometer(w.meter)}, {w.auf} m Aufstieg{w.schwer ? `, ${stufe(w)}` : ""}
-              </span>
-              <small>
-                {[
-                  w.kantone.length && w.kantone.join(", "),
-                  w.start ? `${FAHRT[w.start.art]} am Start` : "ohne Haltestelle am Start",
-                  meter !== undefined && `${distanz(meter)} entfernt`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </small>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <Tourenzeilen funde={funde.slice(0, anzahl)} weit="entfernt" onOeffne={onOeffne} />
       {funde.length > anzahl && (
         <button type="button" className="knopf" onClick={() => setAnzahl(anzahl + PRO_SEITE)}>
           Weitere Wanderungen zeigen

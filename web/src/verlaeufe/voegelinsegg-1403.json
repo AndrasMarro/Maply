@@ -1,0 +1,114 @@
+{
+  "spruch": "Ein Hohlweg, eine Mauer, ein Steinhagel",
+  "einleitung": "Die Appenzeller wollen dem Abt von St. Gallen nicht mehr alles abliefern, was er fordert. Anfang 1403 nimmt Schwyz sie in sein Landrecht auf und schickt Hauptleute. Abt Kuno von Stoffeln will den Aufstand mit einem Schlag beenden und zieht mit den Städten vom Bodensee Richtung Appenzell.",
+  "ausgang": "Gegen 300 Mann aus dem Heer des Abtes sterben, 99 davon aus Konstanz. Die Appenzeller sollen nur acht verloren haben. Die Städte am Bodensee verlassen den Abt und schliessen 1404 Frieden. Dafür mischt sich jetzt Habsburg ein, zwei Jahre später kommt es am Stoss zur nächsten Schlacht.",
+  "ergebnis": { "text": "Das Heer des Abtes flieht bis vor St. Gallen", "seite": 0 },
+  "seiten": ["Appenzeller und Schwyzer", "Abt von St. Gallen und Städte"],
+  "quellen": {
+    "wiki": { "name": "Wikipedia: Schlacht bei Vögelinsegg", "url": "https://de.wikipedia.org/wiki/Schlacht_bei_V%C3%B6gelinsegg" },
+    "kriege": { "name": "Wikipedia: Appenzellerkriege", "url": "https://de.wikipedia.org/wiki/Appenzellerkriege" },
+    "wikien": { "name": "Wikipedia (englisch): Appenzell Wars", "url": "https://en.wikipedia.org/wiki/Appenzell_Wars" },
+    "hls": { "name": "Historisches Lexikon der Schweiz: Vögelinsegg, Schlacht bei", "url": "https://hls-dhs-dss.ch/de/articles/008875" }
+  },
+  "heere": {
+    "mann": [2500, 5200],
+    "block": 100,
+    "text": "Sicher ist keine dieser Zahlen. Die englische Wikipedia nennt nach einem Buch von 1908 rund 5000 Mann zu Fuss und dazu Reiter gegen 2000 Appenzeller, 300 Schwyzer und 200 Glarner. Die deutsche Wikipedia nennt nur die 200 Zimmerleute.",
+    "quellen": ["wikien", "wiki"]
+  },
+  "anlagen": [{"art": "letzi", "name": "Letzi", "punkte": [[9.4272, 47.4212], [9.4276, 47.419], [9.4266, 47.417]]}],
+  "fussvolk": ["spiesser", "spiesser"],
+  "einheiten": {
+    "letzi": { "name": "Appenzeller an der Letzi", "seite": 0, "mann": 400, "staerke": "Zahl geschätzt", "fahne": "AI" },
+    "haupt": { "name": "Hauptmacht der Appenzeller", "seite": 0, "mann": 1600, "staerke": "Rest der 2000 aus der englischen Wikipedia", "fahne": "AI" },
+    "helfer": { "name": "Schwyzer und Glarner", "seite": 0, "mann": 500, "staerke": "300 und 200 Mann", "fahne": "SZ" },
+    "zimmer": { "name": "Zimmerleute", "seite": 1, "mann": 200, "staerke": "sollen Hindernisse wegräumen" },
+    "schuetzen": { "name": "Schützen", "seite": 1, "zahl": "unbekannt", "bloecke": 3, "staerke": "ausgewählte Leute, Zahl unbekannt", "figur": "bogenschuetze" },
+    "reiter": { "name": "Reiter", "seite": 1, "zahl": "unbekannt", "bloecke": 3, "staerke": "Zahl unbekannt", "reiter": true, "figur": "ritter", "fahne": "stgallen" },
+    "harst": { "name": "Hauptharst der Städte", "seite": 1, "mann": 5000, "staerke": "viele aus Konstanz und St. Gallen", "fahne": "stgallen" }
+  },
+  "schritte": [
+    {
+      "zeit": "15. Mai, Anmarsch",
+      "von": "1403-05-15T07:00",
+      "bis": "1403-05-15T09:00",
+      "titel": "Der Plan ist verraten",
+      "text": "Marktfrauen aus St. Gallen sollen den Appenzellern erzählt haben, was der Abt vorhat. So wird es jedenfalls überliefert. Die Strasse nach Speicher ist jetzt mit einer Mauer gesperrt, der Letzi. Dahinter und auf den Höhen warten die Appenzeller, während das Heer St. Gallen verlässt.",
+      "ungefaehr": "Uhrzeiten sind nicht überliefert, die Wege sind geschätzt.",
+      "quellen": ["wiki", "hls"],
+      "wanderung": "970.00",
+      "wege": {
+        "letzi": [[9.436, 47.4165], [9.4292, 47.419]],
+        "haupt": [[9.44, 47.4125], [9.43, 47.4125]],
+        "helfer": [[9.444, 47.415], [9.435, 47.4215]],
+        "zimmer": [[9.383, 47.4243], [9.4027, 47.4263], [9.4125, 47.4235]],
+        "schuetzen": [[9.38, 47.424], [9.4027, 47.4263], [9.409, 47.4248]],
+        "reiter": [[9.378, 47.4236], [9.396, 47.4262], [9.405, 47.4262]],
+        "harst": [[9.3775, 47.423], [9.39, 47.4258], [9.399, 47.4265]]
+      }
+    },
+    {
+      "zeit": "15. Mai, vor der Letzi",
+      "von": "1403-05-15T09:00",
+      "bis": "1403-05-15T10:00",
+      "titel": "Ohne Späher in den Hohlweg",
+      "text": "Das Heer kommt in drei Staffeln: vorn 200 Zimmerleute, dann die Schützen, zuletzt der grosse Haufen. Späher schickt niemand voraus, man erwartet ein paar Bauern. Im Loch zwischen St. Gallen und Speicher wird der Weg eng. Die Zimmerleute beginnen, die Mauer aufzubrechen.",
+      "ungefaehr": "Die Wege und der genaue Ort der Letzi sind geschätzt.",
+      "quellen": ["wiki"],
+      "wege": {
+        "letzi": [[9.4292, 47.419]],
+        "haupt": [[9.43, 47.4125], [9.4262, 47.4138]],
+        "helfer": [[9.435, 47.4215], [9.4302, 47.4225]],
+        "zimmer": [[9.4125, 47.4235], [9.42, 47.4205], [9.4264, 47.4191]],
+        "schuetzen": [[9.409, 47.4248], [9.418, 47.4212], [9.4236, 47.4198]],
+        "reiter": [[9.405, 47.4262], [9.415, 47.4225], [9.42, 47.4212]],
+        "harst": [[9.399, 47.4265], [9.406, 47.4258], [9.415, 47.423]]
+      },
+      "takt": { "haupt": [0.4, 1] },
+      "kaempfe": [{"name": "Letzi", "punkt": [9.4272, 47.4191]}]
+    },
+    {
+      "zeit": "15. Mai, der Überfall",
+      "von": "1403-05-15T10:00",
+      "bis": "1403-05-15T11:00",
+      "titel": "Steine von vorn, Spiesse von der Seite",
+      "text": "Grosse Steine prasseln auf die Spitze herunter, dann brechen die Appenzeller von vorn los. Die Hauptmacht stösst von Süden in die Flanke. Im Hohlweg hat niemand Platz, sich aufzustellen, und die Schützen kommen gar nicht zum Schuss.",
+      "ungefaehr": "Die Wege sind geschätzt. Dass Schwyzer und Glarner die Flanken umgingen, steht nur in der englischen Wikipedia.",
+      "quellen": ["wiki", "wikien"],
+      "wege": {
+        "letzi": [[9.4292, 47.419], [9.4255, 47.4193]],
+        "haupt": [[9.4262, 47.4138], [9.4215, 47.4168], [9.419, 47.4195]],
+        "helfer": [[9.4302, 47.4225], [9.424, 47.422], [9.4215, 47.4216]],
+        "zimmer": [[9.4264, 47.4191], [9.4235, 47.4199]],
+        "schuetzen": [[9.4236, 47.4198], [9.4205, 47.4208]],
+        "reiter": [[9.42, 47.4212], [9.416, 47.4224]],
+        "harst": [[9.415, 47.423], [9.4165, 47.422], [9.414, 47.423]]
+      },
+      "takt": { "letzi": [0.1, 0.5], "haupt": [0.1, 0.6], "helfer": [0.15, 0.6], "zimmer": [0.3, 0.7], "schuetzen": [0.4, 0.8], "reiter": [0.5, 1], "harst": [0, 1] },
+      "geschlagen": ["zimmer", "schuetzen"],
+      "kaempfe": [{"name": "Im Loch", "punkt": [9.4222, 47.42]}]
+    },
+    {
+      "zeit": "15. Mai, die Flucht",
+      "von": "1403-05-15T11:00",
+      "bis": "1403-05-15T13:00",
+      "titel": "Bis vor die Tore von St. Gallen",
+      "text": "Die Vorhut rennt zurück und reisst das Fussvolk mit, das sich gerade erst aufstellen will. Die Appenzeller verfolgen das Heer bis vor die Stadt und zünden die Häuser vor den Mauern an. Vier Banner der Städte nehmen sie mit nach Hause.",
+      "ungefaehr": "Die Wege sind geschätzt.",
+      "quellen": ["wiki", "hls"],
+      "wanderung": "22.04",
+      "wege": {
+        "letzi": [[9.4255, 47.4193], [9.415, 47.4228], [9.406, 47.426]],
+        "haupt": [[9.419, 47.4195], [9.41, 47.4246], [9.4, 47.4264], [9.3868, 47.4252]],
+        "helfer": [[9.4215, 47.4216], [9.408, 47.4256], [9.395, 47.4264]],
+        "zimmer": [[9.4235, 47.4199], [9.41, 47.4246], [9.4027, 47.4263]],
+        "schuetzen": [[9.4205, 47.4208], [9.406, 47.426], [9.39, 47.4258]],
+        "reiter": [[9.416, 47.4224], [9.4, 47.4264], [9.3815, 47.4243], [9.378, 47.4236]],
+        "harst": [[9.414, 47.423], [9.4, 47.4264], [9.385, 47.425], [9.3785, 47.4232]]
+      },
+      "takt": { "reiter": [0, 0.5], "harst": [0, 0.8], "haupt": [0.1, 1] },
+      "geschlagen": ["zimmer", "schuetzen", "reiter", "harst"],
+      "kaempfe": [{"name": "Vor der Stadt", "punkt": [9.3845, 47.4247]}]
+    }
+  ]
+}

@@ -5,25 +5,19 @@ import {
   fahrplanland,
   type Haltestelle,
   haltestellenBei,
+  merkeStartort,
   morgen,
   spaeter,
+  startort,
+  uhr,
   type Verbindung,
   verbindungen,
+  womit,
   type Ziel,
 } from "./fahrplan";
 import { distanz } from "./Ortskarte";
 import { dauer } from "./wanderungen";
 
-const STARTORT = "maply.startort";
-const lies = () => {
-  try {
-    return localStorage.getItem(STARTORT) ?? "";
-  } catch {
-    return "";
-  }
-};
-
-const uhr = (wann: string) => wann.slice(11, 16);
 const PAUSE = 60;
 
 const MIT: Record<string, string> = {
@@ -53,7 +47,7 @@ type Props = {
 export function Anreise({ ziel, ende, gehzeit, ohneRueckreise }: Props) {
   const land = fahrplanland(ziel);
   const [halte, setHalte] = useState<Haltestelle[] | "fehler">();
-  const [von, setVon] = useState(lies);
+  const [von, setVon] = useState(startort);
   const [wann, setWann] = useState(morgen);
   const [hin, setHin] = useState<Verbindung[]>();
   const [zurueck, setZurueck] = useState<{ ab: string; von: string; liste: Verbindung[] }>();
@@ -100,11 +94,7 @@ export function Anreise({ ziel, ende, gehzeit, ohneRueckreise }: Props) {
     frage(async (signal) => {
       setHin(undefined);
       setZurueck(undefined);
-      try {
-        localStorage.setItem(STARTORT, von.trim());
-      } catch {
-        // Dann tippt man den Startort beim nächsten Mal neu.
-      }
+      merkeStartort(von.trim());
       setHin(await verbindungen(land, von.trim(), bei!.id, wann, signal));
     });
   const sucheZurueck = (erste: Verbindung) =>
@@ -197,8 +187,7 @@ function Fahrten({ liste, leer }: { liste: Verbindung[]; leer: string }) {
           </strong>
           <span>{dauer(v.minuten)}</span>
           <small>
-            {v.fahrten.map((f) => (f.mittel === "Zug" ? f.linie : `${f.mittel} ${f.linie}`)).join(", ")}
-            {v.umsteigen ? `, ${v.umsteigen}-mal umsteigen` : ", direkt"}
+            {womit(v)}
           </small>
         </li>
       ))}

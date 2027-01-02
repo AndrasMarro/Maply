@@ -715,6 +715,16 @@ input[role="switch"]:checked::before {
   gap: 10px;
 }
 
+/* Zwei kurze Angaben nebeneinander, der Knopf darunter */
+.fahrplan.kurz {
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+}
+
+.fahrplan.kurz button {
+  grid-column: 1 / -1;
+}
+
 .knoepfe {
   display: flex;
   flex-wrap: wrap;
@@ -803,9 +813,94 @@ input[role="switch"]:checked::before {
   background: var(--warnung);
 }
 
+.hinweis {
+  margin: 0 16px 10px;
+}
+
+/* Eine Tour aus einem Link */
+.geteilt {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--gut);
+}
+
 /* Ein Ort im Detail */
 .ortskarte:focus {
   outline: none;
+}
+
+.besichtigung,
+.passt {
+  display: grid;
+  gap: 10px;
+}
+
+/* «Heute passt»: eine Wanderung mit Bild, darunter die Gründe */
+.tageskarte {
+  display: grid;
+  overflow: hidden;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--linie);
+  border-radius: 18px;
+  background: var(--feld);
+  text-align: left;
+}
+
+.tageskarte:hover strong {
+  text-decoration: underline;
+}
+
+.tageskarte .foto {
+  position: relative;
+  height: 168px;
+  background: var(--flaeche);
+}
+
+.tageskarte .foto :is(img, canvas) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tageskarte > span:last-child {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px 14px;
+}
+
+.tageskarte strong {
+  font-size: 1.125rem;
+}
+
+.gruende {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gruende li {
+  display: flex;
+  gap: 10px;
+}
+
+.gruende .zeichen {
+  flex: none;
+}
+
+.gruende small {
+  display: block;
+}
+
+.einladung small {
+  display: block;
+  margin-top: 2px;
+  color: #d5e8dc;
+  font-weight: 500;
 }
 
 /* Vom Denkmal direkt in die Schlacht, im Ton der alten Karte */

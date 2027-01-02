@@ -107,6 +107,8 @@ export function usePlanung(bereit: boolean) {
       setVerlauf(verlauf.slice(0, -1));
       setEntwurf(vorher);
     },
+    /** Eine vorgeschlagene Route zum Anpassen übernehmen */
+    uebernimm: (punkte: Wegpunkt[], name: string) => aendere({ punkte, name, id: undefined }),
     /** Eine gespeicherte Tour zum Ändern öffnen */
     oeffne: ({ w, punkte }: Tour) => aendere({ punkte: punkte ?? [], name: w.name ?? "", id: w.id }),
   };
