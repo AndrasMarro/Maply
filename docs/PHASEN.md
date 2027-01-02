@@ -375,7 +375,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Truppen stehen nicht mehr ineinander, und Schilder verdecken einander nicht
 - [x] GitHub klickt jeden Stand in Chrome, Edge, Brave und Firefox durch (`web/tests/browser.mjs`), alle zehn Prüfungen sind gut
 - [ ] Neue Schlachten in Safari prüfen. Der Stand von Phase 16 lief dort fehlerfrei. Seither scheitern die Macs von GitHub, bevor Maply geladen ist: Safari startet nicht oder zeichnet nicht einmal eine leere Seite (zuletzt am 1. Januar 2027).
-- [ ] iPhone prüfen. Der Simulator auf GitHub startet nicht zuverlässig oder hat kein WebGL2, es braucht ein echtes Gerät.
+- [ ] iPhone prüfen, es braucht ein echtes Gerät. Im Simulator auf GitHub startet Maply mit iOS 18 und iOS 26 und ist offline bereit. Danach stürzt dort der Grafikdienst des Simulators ab (`SimMetalHost`, 18 Absturzberichte am 2. Januar 2027, alle mit dieser Ursache), und Safari verliert das Fenster.
 
 **Fertig, wenn:** du beim Denkmal auf dem Bramberg die Schlacht bei Laupen startest und der Browser-Test überall grün ist.
 
@@ -395,6 +395,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Vier neue Verläufe: Vögelinsegg 1403, Stoss 1405, Marignano 1515 und Gubel 1531, mit den Bannern von Appenzell und St. Gallen
 - [x] Die Suche findet Schlachten auch, wenn die Ebene «Geschichte und Militär» aus ist
 - [x] Verliert der Browser die Grafik, baut sich die Karte am selben Ort neu auf. Vorher wurde beim nächsten Klick die ganze Seite weiss (gefunden im Safari-Test).
+- [x] «So geht’s» und «Neu» stehen am Handy unten links. Auf kurzen Bildschirmen verdeckten sie den Standort-Knopf (gefunden im iPhone-Test).
 - [x] Am PC in Chrome und Firefox geprüft, in Handygrösse in Chrome
 
 **Fertig, wenn:** du am Vorabend einen Vorschlag bekommst, der am nächsten Tag wirklich aufgeht.
