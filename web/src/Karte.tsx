@@ -3,6 +3,7 @@ import {
   type ExpressionSpecification,
   GeolocateControl,
   type GeoJSONSource,
+  type LngLat,
   LngLatBounds,
   type LngLatBoundsLike,
   Map as MapLibre,
@@ -16,6 +17,7 @@ import {
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AUFTRITTE } from "./auftritte";
 import type { Mitte } from "./auswahl";
 import { type Idee, reiz, type useFusswege } from "./ausflug";
@@ -580,6 +582,8 @@ type Props = {
   onKanton: (kurz: string) => void;
   onHalt: (h: Halt) => void;
   onBereit: (karte: MapLibre) => void;
+  /** Die Karte ist weg, gleich kommt eine neue. */
+  onVerloren: () => void;
   /** Die Karte steht nach einer Bewegung wieder still. */
   onBewegt: (karte: MapLibre) => void;
 };
@@ -616,14 +620,19 @@ export function Karte(p: Props) {
   const netz = useRef<Netz>(undefined);
   const aktuell = useRef(p);
   aktuell.current = p;
+  const [anlauf, setAnlauf] = useState(0);
+  const verluste = useRef<number[]>([]);
+  const ausschnitt = useRef<{ center: LngLat; zoom: number }>(undefined);
 
   useEffect(() => {
+    // Wer die Grafik in einer Minute viermal verliert, bekommt sie nicht mehr stabil.
+    if (verluste.current.length > 3) return setFehler(true);
+    let gilt = true;
     try {
       const m = new MapLibre({
         container: box.current!,
         style: STIL,
-        bounds: HIER.rahmen,
-        fitBoundsOptions: { padding: rand(12) },
+        ...(ausschnitt.current ?? { bounds: HIER.rahmen, fitBoundsOptions: { padding: rand(12) } }),
         maxBounds: SPIELRAUM,
         maxZoom: 19,
         locale: DEUTSCH,
@@ -643,12 +652,33 @@ export function Karte(p: Props) {
       m.once("style.load", () => {
         ladeSymbole(m).then(
           () => {
+            if (!gilt) return;
             setKarte(m);
             aktuell.current.onBereit(m);
             m.on("moveend", () => aktuell.current.onBewegt(m));
           },
           (e) => console.error("Symbole", e),
         );
+      });
+
+      // Der Browser nimmt die Grafik manchmal weg, am Handy vor allem im Hintergrund. MapLibre verwirft dann den ganzen
+      // Stil, und jeder Zugriff darauf stürzt ab. Darum kommt eine neue Karte an denselben Ort, sobald jemand hinschaut.
+      m.on("webglcontextlost", () => {
+        gilt = false;
+        const jetzt = Date.now();
+        verluste.current = [...verluste.current.filter((t) => jetzt - t < 60_000), jetzt];
+        ausschnitt.current = { center: m.getCenter(), zoom: m.getZoom() };
+        flushSync(() => {
+          setKarte(undefined);
+          aktuell.current.onVerloren();
+        });
+        const beginne = () => {
+          if (document.hidden) return;
+          document.removeEventListener("visibilitychange", beginne);
+          setAnlauf((n) => n + 1);
+        };
+        document.addEventListener("visibilitychange", beginne);
+        beginne();
       });
 
       // Etwas Spielraum um den Finger, denn die Punkte sind klein.
@@ -699,6 +729,7 @@ export function Karte(p: Props) {
       });
       m.on("mouseout", () => beruehre());
       return () => {
+        gilt = false;
         setKarte(undefined);
         m.remove();
       };
@@ -706,7 +737,7 @@ export function Karte(p: Props) {
       console.error("Karte", e);
       setFehler(true);
     }
-  }, []);
+  }, [anlauf]);
 
   useEffect(() => {
     if (!karte) return;
@@ -722,6 +753,7 @@ export function Karte(p: Props) {
     ladeNetz().then(
       (n) => {
         netz.current = n;
+        if (!karte.style) return;
         karte.getSource<GeoJSONSource>("netz-linien")?.setData({
           type: "FeatureCollection",
           features: n.linien.map(({ name, typ, linie }) => ({

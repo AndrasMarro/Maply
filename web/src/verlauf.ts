@@ -259,6 +259,8 @@ export function starteVerlauf(karte: MapLibre, v: Verlauf, routen: Wanderung[], 
     beende() {
       karte.off("movestart", greift);
       feld.weg();
+      // Ging die Grafik verloren, ist der Stil schon weg.
+      if (!karte.style) return;
       karte.removeLayer(VORHER.id);
       karte.removeSource(VORHER.id);
       if (film) {

@@ -1,5 +1,5 @@
-// Klickt Maply in einem echten Browser durch: Start, Suche, Auftritt, Schlacht als Film, Denkmal, Spiel-Karte, Wanderung, Speicher,
-// Video und offline. Braucht `dist` und den WebDriver des Browsers. Aufruf: node tests/browser.mjs <browser> [Adresse]
+// Klickt Maply in einem echten Browser durch: Start, Suche, Auftritt, Schlacht als Film, Denkmal, Spiel-Karte, Wanderung,
+// Verlust der Grafik, Speicher, Video und offline. Braucht `dist` und den WebDriver des Browsers. Aufruf: node tests/browser.mjs <browser> [Adresse]
 // Bilder und Ergebnis landen im Ordner «bilder/<browser>».
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -178,6 +178,15 @@ const PRUEFUNGEN = {
     await bis("Titel der Wanderung", `return document.querySelector(".inhalt article h2")`);
     await warte(3000);
     return js(`return document.querySelector(".inhalt article h2").innerText`);
+  },
+  /** Handys nehmen der Karte im Hintergrund die Grafik weg. Sie muss neu entstehen, und die Seite darf nicht weiss werden. */
+  async grafik() {
+    await oeffne();
+    await js(`const k = document.querySelector(".maplibregl-canvas"); k.dataset.alt = 1; k.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()`);
+    await klick(".reiter button", "Wandern");
+    await bis("Liste der Wanderungen", `return document.querySelector(".inhalt li button")`);
+    await bis("neue Karte", `return document.querySelector(".maplibregl-canvas:not([data-alt])") && document.querySelector(".kartenknoepfe button:not([disabled])")`);
+    return "Karte baut sich neu auf";
   },
   async speicher() {
     await oeffne();

@@ -260,6 +260,11 @@ export function starteSpiel(karte: MapLibre) {
     },
     trifft: (punkt: { x: number; y: number }) => modelle.trifft(punkt),
     beende() {
+      removeProtocol("nebel");
+      nebel?.free();
+      nebel = undefined;
+      // Ging die Grafik verloren, ist der Stil schon weg.
+      if (!karte.style) return modelle.onRemove();
       karte.setTerrain(null);
       karte.setSky(undefined as never);
       karte.removeLayer(modelle.id);
@@ -269,9 +274,6 @@ export function starteSpiel(karte: MapLibre) {
       for (const id of PAUSE) karte.setLayoutProperty(id, "visibility", "visible");
       karte.setPaintProperty("gewaehlt", "icon-translate", undefined);
       karte.setPaintProperty("gewaehlt", "text-opacity", undefined);
-      removeProtocol("nebel");
-      nebel?.free();
-      nebel = undefined;
       karte.setPixelRatio(window.devicePixelRatio);
       karte.easeTo({ pitch: 0, bearing: 0, duration: 600 });
       karte.once("moveend", () => karte.setMaxPitch(60));

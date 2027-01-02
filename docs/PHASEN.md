@@ -394,6 +394,7 @@ Maply ist eine normale Wander-App für die Schweiz und Österreich. Geschichte u
 - [x] Touren per Link teilen: Der ganze Weg steckt im Link, es braucht weder Konto noch Server. Beim Öffnen wird jedes Feld geprüft (`web/src/teilen.ts`).
 - [x] Vier neue Verläufe: Vögelinsegg 1403, Stoss 1405, Marignano 1515 und Gubel 1531, mit den Bannern von Appenzell und St. Gallen
 - [x] Die Suche findet Schlachten auch, wenn die Ebene «Geschichte und Militär» aus ist
+- [x] Verliert der Browser die Grafik, baut sich die Karte am selben Ort neu auf. Vorher wurde beim nächsten Klick die ganze Seite weiss (gefunden im Safari-Test).
 - [x] Am PC in Chrome und Firefox geprüft, in Handygrösse in Chrome
 
 **Fertig, wenn:** du am Vorabend einen Vorschlag bekommst, der am nächsten Tag wirklich aufgeht.

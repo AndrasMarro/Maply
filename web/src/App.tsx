@@ -155,6 +155,8 @@ export function App() {
   const planung = usePlanung(kernStand === "bereit");
   const aufnahme = useAufnahme(kernStand === "bereit");
   const karte = useRef<MapLibre>(undefined);
+  /** Nach einem Verlust der Grafik bleibt die neue Karte dort, wo die alte war. */
+  const warVerloren = useRef(false);
   const inhalt = useRef<HTMLDivElement>(null);
   /** So weit war die Übersicht gescrollt, bevor sich ein Ort oder eine Wanderung öffnete */
   const rollstand = useRef(0);
@@ -333,7 +335,7 @@ export function App() {
   };
   // Der gespeicherte Kanton, sobald Karte und Grenzen da sind
   useEffect(() => {
-    if (bereiteKarte && kantone.length) zeigeKanton(kanton);
+    if (bereiteKarte && kantone.length && !warVerloren.current) zeigeKanton(kanton);
   }, [bereiteKarte, kantone]);
 
   useEbene(Boolean(verlauf), () => setVerlauf(undefined));
@@ -686,7 +688,12 @@ export function App() {
             karte.current = k;
             setBereiteKarte(k);
             sichtbareLaender(k).forEach(brauche);
-            if (umkreis) zeigeRahmen(k, umkreisRahmen(umkreis.mitte, umkreis.km));
+            if (umkreis && !warVerloren.current) zeigeRahmen(k, umkreisRahmen(umkreis.mitte, umkreis.km));
+          }}
+          onVerloren={() => {
+            warVerloren.current = true;
+            karte.current = undefined;
+            setBereiteKarte(undefined);
           }}
           onBewegt={folgeKarte}
         />
@@ -728,7 +735,8 @@ export function App() {
             setImSpiel(false);
             aendere({ grundkarte: id });
             const { nur } = GRUNDKARTEN[land][id]!;
-            const { lon, lat } = blickpunkt(karte.current!);
+            if (!karte.current) return;
+            const { lon, lat } = blickpunkt(karte.current);
             if (nur && !(lon > nur[0] && lat > nur[1] && lon < nur[2] && lat < nur[3])) zeigeRahmen(karte.current, nur);
           }}
         />

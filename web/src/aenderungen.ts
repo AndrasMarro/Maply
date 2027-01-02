@@ -5,10 +5,11 @@ export const AENDERUNGEN: { titel: string; datum: string; punkte: string[] }[] =
     datum: "2027-01-01",
     punkte: [
       "33 Festungen und Bunker, in die man hineinkommt, mit Öffnungstagen, nächster Führung und Wanderungen in der Nähe. Du findest sie unter «Geschichte».",
-      "«Was passt morgen?» schlägt dir unter «Ideen» eine Wanderung vor, passend zu Wetter, Tageslicht, Schnee und Zug ab deinem Ort.",
+      "Was passt heute oder morgen? Unter «Ideen» schlägt dir Maply eine Wanderung vor, passend zu Wetter, Tageslicht, Schnee und Zug ab deinem Ort.",
       "Runde ab Bahnhof: Unter «Planen» gibst du Bahnhof und Gehzeit an, und Maply baut dir eine Rundwanderung.",
       "Touren teilst du jetzt mit einem Link. Wer ihn öffnet, sieht deinen Weg sofort und kann ihn bei sich speichern, auch ohne Konto.",
       "Vier neue Schlachten: Vögelinsegg, Stoss, Marignano und Gubel. Damit sind es 21, und du findest sie jetzt auch über die Suche.",
+      "Nimmt dein Handy der Karte im Hintergrund die Grafik weg, baut sie sich von selbst neu auf. Vorher konnte die ganze Seite weiss werden.",
     ],
   },
   {
